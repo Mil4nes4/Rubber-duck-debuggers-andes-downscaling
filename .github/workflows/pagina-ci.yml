@@ -1,0 +1,43 @@
+# Revisión de la página en cada push o pull request que toque web/ o app/:
+# tipos, pruebas y compilación del frontend, y el generador de datos de ejemplo.
+name: Página · revisión
+
+on:
+  push:
+    paths: ["web/**", "app/**", ".github/workflows/pagina-*.yml"]
+  pull_request:
+    paths: ["web/**", "app/**", ".github/workflows/pagina-*.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx vite build
+
+  generador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "numpy>=2.0"
+      - name: Datos de ejemplo con el formato de la página
+        run: |
+          python app/generar_pronostico.py --ejemplo --salida /tmp/ejemplo
+          python -c "import sys; sys.path.insert(0, 'app'); import formato_pronostico as f; m, a, g = f.leer('/tmp/ejemplo'); assert a.shape[1:] == (70, 35, 4) and g.shape[1:] == (17, 13, 4); print(a.shape, g.shape)"
