@@ -10,6 +10,10 @@ on:
   schedule:
     - cron: "40 */6 * * *"
   workflow_dispatch:
+  # Mientras la página no esté en main, cada push a su rama también la publica.
+  push:
+    branches: [producto/ariana-pagina]
+    paths: ["web/**", "app/**", "models/**", ".github/workflows/pagina-publicar.yml"]
 
 permissions:
   contents: read
