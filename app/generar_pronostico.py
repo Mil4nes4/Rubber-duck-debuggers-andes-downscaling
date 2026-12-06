@@ -1,0 +1,123 @@
+"""Genera el pronóstico que publica la página (``pronostico.json`` + ``pronostico.bin``).
+
+Modo real: baja el GFS de las próximas horas (Open-Meteo), corre el modelo y guarda la salida
+a 3 km junto con la entrada de 27 km de cada hora (la página muestra las dos).
+Modo ejemplo: campos simulados con el mismo formato, sin red ni pesos.
+
+Uso (desde la raíz del repo):
+    python app/generar_pronostico.py --ejemplo
+    python app/generar_pronostico.py --modelo models/modelo_final.pt
+    python app/generar_pronostico.py --estricto      # falla en vez de caer a datos de ejemplo
+
+Si el modelo o el GFS fallan y no se pidió ``--estricto``, se conserva el último pronóstico
+real que haya en la carpeta de salida; si no hay ninguno, se escriben datos de ejemplo.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import traceback
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+AQUI = Path(__file__).resolve().parent
+RAIZ = AQUI.parent
+sys.path.insert(0, str(AQUI))
+import datos_ejemplo  # noqa: E402
+import formato_pronostico as fmt  # noqa: E402
+
+SALIDA = RAIZ / "web" / "public" / "datos"
+CELDAS = RAIZ / "web" / "public" / "terreno" / "celdas.json"
+MODELO = RAIZ / "models" / "modelo_final.pt"
+HORAS_PASADAS = 2   # las ventanas del modelo usan t-2 y t-1
+
+
+def grilla_celdas(ruta: Path = CELDAS) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    c = json.loads(Path(ruta).read_text(encoding="utf-8"))
+    dem = np.asarray(c["dem"], np.float32).reshape(c["filas"], c["cols"])
+    return dem, np.asarray(c["lats"]), np.asarray(c["lons"])
+
+
+def ejemplo(horas: int, celdas: Path = CELDAS) -> fmt.Pronostico:
+    dem, lats, lons = grilla_celdas(celdas)
+    return datos_ejemplo.generar(dem, lats, lons, horas=horas)
+
+
+def real(ruta_modelo: Path, horas: int) -> fmt.Pronostico:
+    from gfs_forecast import LATS, LONS, get_gfs_forecast
+    from modelo_ensamble import ModeloEnsamble
+
+    modelo = ModeloEnsamble(ruta_modelo)
+    X, t = get_gfs_forecast(forecast_hours=horas, past_hours=HORAS_PASADAS)
+    if len(t) <= HORAS_PASADAS:
+        raise RuntimeError(f"el GFS devolvió solo {len(t)} horas")
+    y = modelo.predecir(X, t)
+    # las horas pasadas solo sirven de rezago; se publica desde la hora actual
+    X, y, t = X[HORAS_PASADAS:], y[HORAS_PASADAS:], t[HORAS_PASADAS:]
+    gfs = X.copy()
+    gfs[..., 1] -= 273.15
+    y = y.copy()
+    y[..., 1] -= 273.15
+    avisos = []
+    if len(t) < horas:
+        avisos.append(f"El GFS trajo {len(t)} de {horas} horas pedidas.")
+    return fmt.Pronostico(
+        horas_utc=[str(h) for h in t], fino=y.astype(np.float32), gfs=gfs.astype(np.float32),
+        wrf_lats=modelo.wrf_lats, wrf_lons=modelo.wrf_lons, gfs_lats=LATS, gfs_lons=LONS,
+        ejemplo=False, modelo={"nombre": modelo.nombre, "descripcion": modelo.descripcion,
+                               "archivo": Path(ruta_modelo).name},
+        origen_gfs="open-meteo (GFS 0,25°)", avisos=avisos)
+
+
+def hay_real_vigente(carpeta: Path) -> bool:
+    """True si en ``carpeta`` hay un pronóstico real que todavía cubre horas futuras."""
+    try:
+        meta = json.loads((carpeta / "pronostico.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if meta.get("ejemplo", True) or not meta.get("horas_utc"):
+        return False
+    ultima = datetime.strptime(meta["horas_utc"][-1], "%Y%m%d%H").replace(tzinfo=timezone.utc)
+    return ultima > datetime.now(timezone.utc)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Genera el pronóstico de la página.")
+    ap.add_argument("--ejemplo", action="store_true", help="escribir datos de ejemplo")
+    ap.add_argument("--modelo", type=Path, default=MODELO, help="checkpoint del modelo (.pt)")
+    ap.add_argument("--horas", type=int, default=48, help="horas hacia adelante (máx. ~120)")
+    ap.add_argument("--salida", type=Path, default=SALIDA)
+    ap.add_argument("--celdas", type=Path, default=CELDAS, help="relieve por celda (modo ejemplo)")
+    ap.add_argument("--estricto", action="store_true",
+                    help="terminar con error si falla el modo real (para la publicación automática)")
+    a = ap.parse_args(argv)
+
+    if a.ejemplo:
+        p = ejemplo(a.horas, a.celdas)
+    else:
+        try:
+            if not a.modelo.exists():
+                raise FileNotFoundError(f"no existe el modelo {a.modelo}")
+            p = real(a.modelo, a.horas)
+        except Exception as e:  # noqa: BLE001 - se informa y se decide qué publicar
+            traceback.print_exc()
+            if a.estricto:
+                return 1
+            if hay_real_vigente(a.salida):
+                print(f"Falló el modo real ({e}); se conserva el pronóstico real anterior.")
+                return 0
+            print(f"Falló el modo real ({e}); se escriben datos de ejemplo.")
+            p = ejemplo(a.horas, a.celdas)
+            p.avisos.append(f"No se pudo correr el modelo: {e}")
+
+    ruta = fmt.escribir(p, a.salida)
+    print(f"{'Ejemplo' if p.ejemplo else 'Pronóstico'}: {len(p.horas_utc)} horas "
+          f"({p.horas_utc[0]}–{p.horas_utc[-1]} UTC) -> {ruta}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

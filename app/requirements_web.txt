@@ -1,0 +1,7 @@
+# Dependencias para generar el pronóstico de la página y servirla con FastAPI.
+# torch se instala aparte (ver requirements_propuesto.txt); para la publicación basta la build de CPU:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy>=2.0
+requests>=2.31
+fastapi>=0.115
+uvicorn>=0.30

@@ -36,3 +36,11 @@ kaggle.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Página (web/) y su backend local
+app/cache/
+web/node_modules/
+web/dist/
+web/scripts/_cache_teselas/
+web/public/datos/
+*.tsbuildinfo
