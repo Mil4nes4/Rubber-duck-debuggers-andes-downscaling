@@ -12,6 +12,8 @@ Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el start
 
 - `CONTRIBUTING.md`: configuración del entorno y reglas de trabajo (leer antes de empezar)
 - `RESULTADOS.md`: registro de experimentos y scores
+- `web/README.md`: cómo correr la página del producto
+- `web/ARQUITECTURA.md`: arquitectura propuesta de la página y puntos abiertos
 
 ## 0. Crea el repositorio de tu equipo
 
