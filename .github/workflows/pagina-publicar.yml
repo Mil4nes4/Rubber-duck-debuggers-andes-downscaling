@@ -1,7 +1,8 @@
 # Publica la página en GitHub Pages con el pronóstico más reciente.
 # Cada 6 horas (después de cada corrida del GFS) y a mano desde la pestaña Actions.
 # Requisitos: Settings > Pages > Source = "GitHub Actions" y el modelo en models/modelo_final.pt.
-# Si el modelo no está, se publica la página con los datos de ejemplo (marcados como tales).
+# Mientras no exista, usa models/modelo_provisional.pt (un ensamble anterior del equipo).
+# Si no hay ninguno, se publica la página con los datos de ejemplo (marcados como tales).
 # Si el modelo está pero la corrida falla, el trabajo falla y queda publicada la versión anterior.
 name: Página · publicar
 
@@ -36,10 +37,15 @@ jobs:
       - name: Pronóstico con el modelo
         run: |
           if [ -f models/modelo_final.pt ]; then
-            python app/generar_pronostico.py --modelo models/modelo_final.pt --estricto --salida web/public/datos
+            MODELO=models/modelo_final.pt
+          elif [ -f models/modelo_provisional.pt ]; then
+            MODELO=models/modelo_provisional.pt
+            echo "::warning::Se usa el modelo provisional; reemplazarlo por models/modelo_final.pt."
           else
-            echo "::warning::No hay models/modelo_final.pt: se publica con los datos de ejemplo."
+            echo "::warning::No hay modelo en models/: se publica con los datos de ejemplo."
+            exit 0
           fi
+          python app/generar_pronostico.py --modelo "$MODELO" --estricto --salida web/public/datos
       - uses: actions/setup-node@v4
         with:
           node-version: 22
