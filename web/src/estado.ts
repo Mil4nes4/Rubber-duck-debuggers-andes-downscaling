@@ -1,0 +1,73 @@
+/* Estado de la interfaz: un almacén mínimo con useSyncExternalStore (sin librerías). */
+import { useSyncExternalStore } from "react";
+import type { Sentido } from "./datos/consultas";
+
+export type Vista = "chacra" | "subir" | "viajar" | "distrito" | "como";
+export const VISTAS: Vista[] = ["chacra", "subir", "viajar", "distrito", "como"];
+export type Orden = "pct" | "tmin" | "n" | "area";
+
+export interface Estado {
+  cargando: boolean;
+  carga: number; // 0..1, avance mostrado
+  listoParaEntrar: boolean;
+  error: string | null;
+  vista: Vista | null; // null = portada
+  vistaLista: boolean; // panel visible (terminó el vuelo)
+  saliendo: boolean; // transición en curso
+  enVista: boolean; // tema claro
+  seccion: string; // sección actual de la portada
+  pueblo: string;
+  destino: string;
+  noche: number;
+  hora: number;
+  sentido: Sentido;
+  sector: string | null;
+  orden: Orden;
+  modoOsc: number; // variable del mapa en la portada (1 T, 2 RH, 3 viento, 4 heladas)
+  hOsc: number; // hora en la portada
+  reproduciendo: boolean;
+  reproduciendoOsc: boolean;
+  recorrido: boolean;
+  girar: boolean;
+  mantener27: boolean;
+  sonido: boolean;
+  ligero: boolean;
+  aviso: string | null; // mensaje breve (copiado)
+}
+
+const GUARDADO = "cordillera3km";
+
+function inicial(): Estado {
+  let g: Partial<Estado> = {};
+  try { g = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "{}"); } catch { /* sin almacenamiento */ }
+  return {
+    cargando: true, carga: 0, listoParaEntrar: false, error: null,
+    vista: null, vistaLista: false, saliendo: false, enVista: false, seccion: "",
+    pueblo: g.pueblo ?? "Recuay", destino: g.destino ?? "Laguna 69", noche: 0, hora: 0, sentido: g.sentido ?? "ida",
+    sector: null, orden: "pct", modoOsc: 1, hOsc: 0, reproduciendo: false, reproduciendoOsc: false,
+    recorrido: false, girar: false, mantener27: false, sonido: false, ligero: false, aviso: null,
+  };
+}
+
+type Oyente = () => void;
+let estado: Estado = inicial();
+const oyentes = new Set<Oyente>();
+
+export const tienda = {
+  get: () => estado,
+  set(cambio: Partial<Estado>) {
+    let distinto = false;
+    for (const k in cambio) if (cambio[k as keyof Estado] !== estado[k as keyof Estado]) { distinto = true; break; }
+    if (!distinto) return;
+    estado = { ...estado, ...cambio };
+    if ("pueblo" in cambio || "destino" in cambio || "sentido" in cambio) {
+      try { sessionStorage.setItem(GUARDADO, JSON.stringify({ pueblo: estado.pueblo, destino: estado.destino, sentido: estado.sentido })); } catch { /* sin almacenamiento */ }
+    }
+    oyentes.forEach((o) => o());
+  },
+  suscribir(o: Oyente) { oyentes.add(o); return () => { oyentes.delete(o); }; },
+};
+
+export function useEstado<T>(sel: (e: Estado) => T): T {
+  return useSyncExternalStore(tienda.suscribir, () => sel(estado), () => sel(estado));
+}
