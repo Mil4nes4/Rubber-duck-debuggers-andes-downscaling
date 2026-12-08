@@ -267,7 +267,7 @@ export class Escena {
     const L = M.lugar("Recuay"), m = M.minimaNoche(L.f, L.c, 0);
     R.chacra = { lugar: "Recuay", b: `${fmt(m.T)}°`, s: `mínima en Recuay ${(M.noches[0]?.etiqueta ?? "esta noche").toLowerCase()}, ${tx.horaAP(m.h)}` };
     const v = ventana(M, "Laguna 69");
-    R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? `empieza la mejor ventana para subir a la Laguna 69, ${tx.diaTxt(v.mejor.ini)}` : `sin ventana verde en ${M.H} h en la Laguna 69` };
+    R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? `empieza la mejor ventana de día para subir a la Laguna 69, ${tx.diaTxt(v.mejor.ini)}` : `sin ventana verde de día en ${M.H} h en la Laguna 69` };
     const hm = horaMadrugada(M), n = tramosRiesgo(rutaH(M, hm, "ida")).length;
     R.viajar = { lugar: "Túnel Punta Olímpica", b: `${n} ${n === 1 ? "tramo" : "tramos"}`, s: `con hielo probable ${tx.cuando(hm)} por Punta Olímpica` };
     const al = M.sectores(0).filter((s) => s.prioridad === "Alta").length;

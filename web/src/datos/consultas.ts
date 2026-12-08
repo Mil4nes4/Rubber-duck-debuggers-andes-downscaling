@@ -30,30 +30,33 @@ export interface Ventana {
   L: Lugar;
   horas: HoraDestino[];
   mejor: { ini: number; fin: number } | null;
+  /** Siguiente tramo verde de día más largo, distinto del mejor. */
+  otra: { ini: number; fin: number } | null;
   menosDura: HoraDestino;
 }
 
-/** Horas locales en que se considera subir: 5 a. m. a 5 p. m. (hay luz y no se camina de noche). */
-export const LUZ_INI = 5, LUZ_FIN = 16;
-const esDeDia = (local: number) => local >= LUZ_INI && local <= LUZ_FIN;
+/** Horas locales en que se considera subir: 6 a. m. a 5 p. m. (hay luz y no se camina de noche). */
+export const LUZ_INI = 6, LUZ_FIN = 16;
+export const esDeDia = (local: number) => local >= LUZ_INI && local <= LUZ_FIN;
 
 /**
- * Semáforo hora por hora en un destino y el tramo verde más largo.
+ * Semáforo hora por hora en un destino, el tramo verde más largo y el siguiente.
  * La mejor ventana solo cuenta horas de luz: una ventana que cruza la noche no sirve para subir.
  */
 export function ventana(M: Modelo, destino: string): Ventana {
-  const L = M.lugar(destino), horas: HoraDestino[] = [];
-  let mejor: Ventana["mejor"] = null, act: Ventana["mejor"] = null;
+  const L = M.lugar(destino), horas: HoraDestino[] = [], tramos: { ini: number; fin: number }[] = [];
+  let act: Ventana["mejor"] = null;
   for (let h = 0; h < M.H; h++) {
     const d = { ...M.enDestino(L, h), h };
     horas.push(d);
     if (d.sem === "verde" && esDeDia(M.horas[h].local)) {
-      if (!act) act = { ini: h, fin: h }; else act.fin = h;
-      if (!mejor || act.fin - act.ini > mejor.fin - mejor.ini) mejor = { ...act };
+      if (!act) { act = { ini: h, fin: h }; tramos.push(act); } else act.fin = h;
     } else act = null;
   }
+  // Orden estable: a igual duración queda primero el tramo más temprano.
+  const largos = tramos.slice().sort((a, b) => (b.fin - b.ini) - (a.fin - a.ini));
   const menosDura = horas.reduce((a, b) => (b.sens > a.sens ? b : a), horas[0]);
-  return { L, horas, mejor, menosDura };
+  return { L, horas, mejor: largos[0] ?? null, otra: largos[1] ?? null, menosDura };
 }
 
 /** Ruta en el sentido elegido, con km desde la salida. */

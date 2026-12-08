@@ -261,6 +261,7 @@ select{appearance:none;-webkit-appearance:none;font:600 15px/1 var(--sans);paddi
 .eje{display:flex;justify-content:space-between;font:500 10px/1 var(--mono);color:var(--gris);margin-top:6px}
 .tira{display:grid;gap:1px;height:26px;margin-top:8px}
 .tira i{border-radius:2px;cursor:pointer;position:relative}
+.tira i.noche{box-shadow:inset 0 0 0 99px rgba(29,31,36,.5)}
 .tira i.ah::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--tinta);border-radius:1px}
 .paso{display:flex;gap:6px}
 .paso button{width:30px;height:28px;border-radius:8px;border:1px solid var(--linea);font-weight:700}

@@ -1,4 +1,4 @@
-import { DESTINOS, LUZ_FIN, LUZ_INI, ventana } from "../../datos/consultas";
+import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, ventana } from "../../datos/consultas";
 import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
 import { SEMC } from "../../escena";
 import { useEstado } from "../../estado";
@@ -35,10 +35,14 @@ export function Subir() {
   const S = useEscena(), M = S.M, tx = S.tx;
   const destino = useEstado((e) => e.destino), hora = useEstado((e) => e.hora);
   const w = ventana(M, destino), L = w.L, d = M.enDestino(L, hora);
-  const fin = w.mejor ? Math.min(M.H - 1, w.mejor.fin + 1) : 0;
-  const resp = !w.mejor ? `Sin ventana verde de día en ${M.H} h`
-    : tx.dia(w.mejor.ini) === tx.dia(fin) ? `Mejor ventana de día: ${tx.diaTxt(w.mejor.ini)} de ${tx.horaAP(w.mejor.ini)} a ${tx.horaAP(fin)}`
-      : `Mejor ventana de día: de ${tx.diaTxt(w.mejor.ini)} ${tx.horaAP(w.mejor.ini)} a ${tx.diaTxt(fin)} ${tx.horaAP(fin)}`;
+  /** Tramo como texto: «hoy de 9 a. m. a 1 p. m.» (la hora final es el cierre de la última hora verde). */
+  const tramo = (t: { ini: number; fin: number }) => {
+    const fin = Math.min(M.H - 1, t.fin + 1);
+    return tx.dia(t.ini) === tx.dia(fin) ? `${tx.diaTxt(t.ini)} de ${tx.horaAP(t.ini)} a ${tx.horaAP(fin)}`
+      : `de ${tx.diaTxt(t.ini)} ${tx.horaAP(t.ini)} a ${tx.diaTxt(fin)} ${tx.horaAP(fin)}`;
+  };
+  const resp = w.mejor ? `Mejor ventana de día: ${tramo(w.mejor)}` : `Sin ventana verde de día en ${M.H} h`;
+  const largo = w.mejor ? w.mejor.fin - w.mejor.ini + 1 : 0;
   const motivo = d.sem === "rojo" ? (d.kmh >= 43 ? "viento desde 43 km/h" : "sensación bajo −10 °C") : d.sem === "ambar" ? (d.kmh >= 29 ? "viento desde 29 km/h" : "sensación bajo −5 °C") : "frío y viento manejables";
   const ejes = [0, Math.round(M.H / 2), M.H - 1].map((h) => tx.etiqueta(h));
   return (
@@ -52,6 +56,10 @@ export function Subir() {
         <p className="meta">Voy a subir · {miles(L.alt)} m</p>
         <h1 className="resp-t">{resp}</h1>
         {!w.mejor && <p className="contexto">La hora menos dura sería {tx.cuando(w.menosDura.h)} (sensación de {fmt(w.menosDura.sens, 0)} °C).</p>}
+        {w.mejor && largo <= 2 && <p className="contexto">
+          Ventana corta: solo {largo === 1 ? "1 hora" : `${largo} horas seguidas`} en verde.
+          {w.otra ? ` La siguiente ventana de día es ${tramo(w.otra).replace(/\.$/, "")}.` : " No hay otra ventana verde de día en el pronóstico."}
+        </p>}
         <div className="cifra" style={{ marginTop: 8 }}><b>{fmt(d.sens, 0)}°</b><span>sensación térmica {tx.cuando(hora)}</span></div>
         <div style={{ marginTop: 12 }}>
           <span className={`etq ${d.sem}`}><i />{{ verde: "Verde", ambar: "Ámbar", rojo: "Rojo" }[d.sem]}</span>
@@ -71,9 +79,13 @@ export function Subir() {
           <button aria-label="Una hora después" onClick={() => S.ponerHora(hora + 1)}>+</button>
         </span>}>
         <div className="tira" style={{ gridTemplateColumns: `repeat(${M.H},1fr)` }}>
-          {w.horas.map((q) => <i key={q.h} title={tx.etiqueta(q.h)} className={q.h === hora ? "ah" : ""} style={{ background: SEMC[q.sem] }} onClick={() => S.ponerHora(q.h)} />)}
+          {w.horas.map((q) => {
+            const noche = !esDeDia(M.horas[q.h].local);
+            return <i key={q.h} title={tx.etiqueta(q.h) + (noche ? " · noche" : "")} className={[q.h === hora ? "ah" : "", noche ? "noche" : ""].join(" ").trim()} style={{ background: SEMC[q.sem] }} onClick={() => S.ponerHora(q.h)} />;
+          })}
         </div>
         <div className="eje">{ejes.map((t, i) => <span key={i}>{t}</span>)}</div>
+        <p className="nota">Las horas de noche se muestran atenuadas: no cuentan para la ventana.</p>
       </Tarjeta>
       <Tarjeta titulo="Temperatura con la altura" extra={tx.horaAP(hora)}>
         <PerfilAltura M={M} L={L} h={hora} />
@@ -81,7 +93,7 @@ export function Subir() {
       </Tarjeta>
       <Tarjeta titulo="Antes de salir">
         <p className="nota">
-          Estimación del modelo a partir del pronóstico global GFS; no es una medición. El modelo solo calcula temperatura, humedad y viento: <b>no predice lluvia, nieve, nubosidad ni tormentas</b>, y diciembre es temporada de lluvias en la cordillera.
+          Estimación del modelo a partir del pronóstico global GFS; no es una medición. El modelo solo calcula temperatura, humedad y viento: <b>no predice lluvia, nieve, nubosidad ni tormentas</b>, y de noviembre a abril es temporada de lluvias en la cordillera.
         </p>
         <p className="nota">
           Es un apoyo para decidir, no reemplaza los avisos oficiales (SENAMHI), a un guía de montaña ni las normas del Parque Nacional Huascarán.
