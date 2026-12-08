@@ -32,17 +32,21 @@ def folds(data, train):
     return [train[recent & (age % 2 == k)] for k in (0, 1)]
 
 
+def tag(seed):
+    return f"{NOMBRE}_{seed}" + ("" if DIAS == 14 else f"_d{DIAS}")
+
+
 def generate(cuts, seed):
     data = starter.Data(starter.DATA)
     ROOT.mkdir(parents=True, exist_ok=True)
     for cut in cuts:
-        path = ROOT / f"{cut}_{NOMBRE}_{seed}.pt"
+        path = ROOT / f"{cut}_{tag(seed)}.pt"
         if path.exists():
             continue
         train = np.arange(len(data.times)) if cut == "todo" else u.split(data, cut)[0]
         idx, preds = [], []
         for k, held in enumerate(folds(data, train)):
-            folder = ROOT / f"{cut}_{NOMBRE}_{seed}_pliegue{k}"
+            folder = ROOT / f"{cut}_{tag(seed)}_pliegue{k}"
             folder.mkdir(parents=True, exist_ok=True)
             ck = v2.fit(data, np.setdiff1d(train, held), seed, u.VARIANTES[NOMBRE], folder)
             preds.append(u.predict(ck, data.x, data.times, held))
@@ -74,7 +78,7 @@ def evaluate(seed):
         near[w] = {"st": st, "y": torch.as_tensor(data.y[idx.numpy()]).float(), "hours": hours}
     table = {}
     for k, cut in enumerate(ridge.CUTS, start=1):
-        path = ROOT / f"{cut}_{NOMBRE}_{seed}.pt"
+        path = ROOT / f"{cut}_{tag(seed)}.pt"
         if not path.exists():
             continue
         weights = ps.gram_weights([near[w]["st"] - near[w]["y"] for w in af.ORDEN[:k]])
@@ -107,6 +111,8 @@ if __name__ == "__main__":
     parser.add_argument("--generar", action="store_true")
     parser.add_argument("--corte", nargs="+", default=list(ridge.CUTS))
     parser.add_argument("--semilla", type=int, default=0)
+    parser.add_argument("--dias", type=int, default=14, help="días finales del ajuste que se reparten en dos pliegues")
     args = parser.parse_args()
+    DIAS = args.dias
     torch.set_num_threads(4)
     generate(args.corte, args.semilla) if args.generar else evaluate(args.semilla)
