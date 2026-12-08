@@ -1,4 +1,4 @@
-import { mejorSalida, rutaH, tramosRiesgo } from "../../datos/consultas";
+import { fraseHielo, mejorSalida, rutaH, tramosRiesgo } from "../../datos/consultas";
 import type { PuntoRutaH } from "../../datos/modelo";
 import { useEstado } from "../../estado";
 import { useT, type FnT } from "../../i18n/usar";
@@ -36,11 +36,11 @@ function PerfilRuta({ r, t }: { r: PuntoRutaH[]; t: FnT }) {
       {r.filter((p) => p.hito && /Carhuaz|Túnel|Chacas/.test(p.hito)).map((p) => (
         <g key={p.hito}>
           <circle cx={X(p.km)} cy={Y(p.z)} r={3.5} fill="#1d1f24" />
-          <text x={Math.max(30, Math.min(W - 40, X(p.km)))} y={Y(p.z) - 8} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#1d1f24">{/Túnel/.test(p.hito!) ? t("viajar.perfil.tunel") : p.hito}</text>
+          <text x={Math.max(36, Math.min(W - 52, X(p.km)))} y={Y(p.z) - 9} textAnchor="middle" fontSize={13} fontWeight={700} fill="#1d1f24">{/Túnel/.test(p.hito!) ? t("viajar.perfil.tunel") : p.hito}</text>
         </g>
       ))}
-      <text x={8} y={H - 5} fontSize={9.5} fill="#6d6a62" fontFamily={MONO}>0 km</text>
-      <text x={W - 8} y={H - 5} textAnchor="end" fontSize={9.5} fill="#6d6a62" fontFamily={MONO}>{Math.round(kmMax)} km</text>
+      <text x={8} y={H - 5} fontSize={12.5} fill="#6d6a62" fontFamily={MONO}>0 km</text>
+      <text x={W - 8} y={H - 5} textAnchor="end" fontSize={12.5} fill="#6d6a62" fontFamily={MONO}>{Math.round(kmMax)} km</text>
     </svg>
   );
 }
@@ -49,7 +49,9 @@ export function Viajar() {
   const S = useEscena(), M = S.M, tx = S.tx, { t, idioma } = useT(), es = idioma === "es";
   const hora = useEstado((e) => e.hora), sentido = useEstado((e) => e.sentido), recorrido = useEstado((e) => e.recorrido);
   const r = rutaH(M, hora, sentido), tr = tramosRiesgo(r), tunel = r.find((p) => p.hito === "Túnel Punta Olímpica")!;
-  const titulo = tr.length ? t(tr.length === 1 ? "viajar.titulo.uno" : "viajar.titulo.varios", { n: tr.length }) : t("viajar.titulo.no");
+  const nPeligro = tr.filter((p) => p.riesgo === "alto").length, nCuidado = tr.length - nPeligro;
+  // «probable» solo para Peligro; si solo hay Cuidado, «posible» (fraseHielo en datos/consultas.ts)
+  const titulo = fraseHielo(nPeligro, nCuidado, String, idioma);
   const salida = mejorSalida(M, hora, sentido);
   const orden = t(sentido === "ida" ? "viajar.orden.ida" : "viajar.orden.vuelta");
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
@@ -61,7 +63,7 @@ export function Viajar() {
   const hablado = [
     t(sentido === "ida" ? "v.viajar.voz.ida" : "v.viajar.voz.vuelta"),
     tr.length
-      ? t(tr.length === 1 ? "v.viajar.voz.hielo.uno" : "v.viajar.voz.hielo.varios", { cuando: cuandoH(hora), n: numeroEnPalabras(tr.length, true) })
+      ? t("v.viajar.voz.hielo", { cuando: cuandoH(hora), frase: fraseHielo(nPeligro, nCuidado, (n) => numeroEnPalabras(n, true), idioma).toLowerCase() })
       : t("v.viajar.voz.sinHielo", { cuando: cuandoH(hora) }),
     t("v.viajar.voz.tunel", { grados: gradosHablados(tunel.T) }),
     peligro.length ? t("v.viajar.voz.peligro", { lista: peligro.join("; ") }) : "",
@@ -78,7 +80,17 @@ export function Viajar() {
             <button className={sentido === "vuelta" ? "on" : ""} aria-pressed={sentido === "vuelta"} onClick={() => S.ponerSentido("vuelta")}>{t("viajar.vuelta")}</button>
           </div>
         </div>
-        <p className="meta">{t("viajar.meta", { cuando: tx.cuando(hora) })}</p>
+        {/* hora de salida dentro de la tarjeta: en celular el reloj de abajo no se muestra */}
+        <div className="salida" role="group" aria-label={t("v.viajar.salida.t")} data-guia="salida">
+          <span className="meta">{t("v.viajar.salida.t")}</span>
+          <span className="paso">
+            <button aria-label={t("v.viajar.salida.antes")} disabled={hora <= 0} onClick={() => S.ponerHora(hora - 1)}>−</button>
+            <b aria-live="polite">{tx.etiqueta(hora)}</b>
+            <button aria-label={t("v.viajar.salida.despues")} disabled={hora >= M.H - 1} onClick={() => S.ponerHora(hora + 1)}>+</button>
+          </span>
+          {salida != null && <button className="btn claro" onClick={() => S.ponerHora(salida)}>{t("v.viajar.salida.btn", { cuando: tx.cuando(salida) })}</button>}
+        </div>
+        <p className="meta">{t("vista.viajar.t")}</p>
         <h1 className="resp-t" data-guia="titular">{titulo}</h1>
         <div className="cifra" data-guia="cifra"><b>{fmt(tunel.T, 0)}°</b><span>{t("viajar.cifra")}</span></div>
         {tr.length

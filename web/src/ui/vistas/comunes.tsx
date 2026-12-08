@@ -1,7 +1,9 @@
 import type { PointerEvent as RPointerEvent, ReactNode } from "react";
+import { modeloProvisional } from "../../datos/consultas";
 import { useEstado } from "../../estado";
 import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
+import { fechaHoraPeruI } from "../texto";
 
 /** Botones para elegir la noche (si el pronóstico cubre más de una). `noches` cambia los nombres (caso pasado). */
 export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: string; clave?: number }[] } = {}) {
@@ -36,7 +38,21 @@ export function Tarjeta({ children, titulo, extra }: { children: ReactNode; titu
 }
 
 export function AvisoEjemplo() {
-  const S = useEscena(), { t } = useT();
-  if (!S.M.ejemplo) return null;
+  const S = useEscena(), { t, idioma } = useT();
+  if (!S.M.ejemplo) {
+    // en celular la barra no muestra el sello: fecha compacta (y rótulo del modelo) dentro de la tarjeta
+    return (
+      <p className="nota sello-tarjeta">
+        {t("barra.sello.real", { fecha: fechaHoraPeruI(S.M.meta.generado_utc, idioma) })}
+        {modeloProvisional(S.M.meta) && <> · <RotuloProvisional /></>}
+      </p>
+    );
+  }
   return <p className="nota aviso-ej">{t("comunes.ejemplo")}</p>;
+}
+
+/** Rótulo pequeño cuando el pronóstico sale del modelo provisional (no de modelo_final.pt). */
+export function RotuloProvisional() {
+  const { t } = useT();
+  return <span className="prov" title={t("como.provisional.prueba")}>{t("v.prov.rotulo")}</span>;
 }

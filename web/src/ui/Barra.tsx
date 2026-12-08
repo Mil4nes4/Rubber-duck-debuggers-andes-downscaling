@@ -6,6 +6,8 @@ import { AVISO_QUECHUA, BotonSonido } from "./BotonSonido";
 import { useEscena } from "./contexto";
 import { nombreVista } from "./Iconos";
 import { fechaHoraPeruI } from "./texto";
+import { modeloProvisional } from "../datos/consultas";
+import { RotuloProvisional } from "./vistas/comunes";
 
 /** Barra superior: oscura en la portada, clara en las vistas. «Inicio» y la marca llevan a los
     cuatro paneles de la entrada; «Cordillera 3D» a la portada con el relieve (#inicio). */
@@ -48,7 +50,9 @@ export function Barra() {
           </button>
         )}
         <BotonSonido />
-        <span className={`ejemplo${M.ejemplo ? "" : " real"}`} title={M.meta.modelo.descripcion ?? ""}>{sello}</span>
+        <span className={`ejemplo${M.ejemplo ? "" : " real"}${modeloProvisional(M.meta) ? " con-prov" : ""}`} title={M.meta.modelo.descripcion ?? ""}>
+          {sello}{modeloProvisional(M.meta) && <><br /><RotuloProvisional /></>}
+        </span>
       </div>
     </header>
   );

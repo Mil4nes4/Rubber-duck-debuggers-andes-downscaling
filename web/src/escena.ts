@@ -2,7 +2,7 @@
    27 a 3 km, reconfiguración del mapa), vuelo con amanecer hacia las vistas, etiquetas
    proyectadas sobre el relieve y efectos del puntero. React pinta los paneles; aquí vive todo
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
-import { DESTINOS, calcChacra, casoCuadro, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
+import { DESTINOS, calcChacra, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
 import type { Idioma } from "./i18n/textos";
@@ -333,7 +333,10 @@ export class Escena {
     if (!v.mejor) R.subir.alerta = t("ui.res.subir.alerta", { lugar: "Laguna 69" });
     const hm = horaMadrugada(M), tr = tramosRiesgo(rutaH(M, hm, "ida")), n = tr.length;
     const rV = tr.some((p) => p.riesgo === "alto") ? "alto" : n ? "medio" : "bajo";
-    R.viajar = { lugar: "Túnel Punta Olímpica", b: t(n === 1 ? "resumen.viajar.b.uno" : "resumen.viajar.b.varios", { n }), s: t("resumen.viajar.s", { cuando: tx.cuando(hm) }), cat: { t: riesgoPalabra(rV, i), c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
+    // «probable» solo para Peligro y «posible» para Cuidado (como el titular de «Voy a viajar»)
+    const nP = tr.filter((p) => p.riesgo === "alto").length, nC = n - nP;
+    const hieloS = nP && nC ? t("v.res.viajar.ambos", { p: nP, c: nC, cuando: tx.cuando(hm) }) : nC ? t("v.res.viajar.posible", { cuando: tx.cuando(hm) }) : t("resumen.viajar.s", { cuando: tx.cuando(hm) });
+    R.viajar = { lugar: "Túnel Punta Olímpica", b: t(n === 1 ? "resumen.viajar.b.uno" : "resumen.viajar.b.varios", { n }), s: hieloS, cat: { t: riesgoPalabra(rV, i), c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
     if (n) R.viajar.alerta = t("ui.res.viajar.alerta");
     const sc = M.sectores(0), al = sc.filter((s) => s.prioridad === "Alta").length;
     const pD = al ? "Alta" : sc.some((s) => s.prioridad === "Media") ? "Media" : "Baja";
@@ -535,6 +538,9 @@ export class Escena {
     if (e.recorrido) this.pararRecorrido();
     this.previa = null; E.hover = 0; $("lectura")?.classList.remove("si"); this.arrastre.a = this.arrastre.p = 0;
     tienda.set({ vista: v, vistaLista: false, mantener27: false });
+    // «Voy a subir» abre en la hora que recomienda (inicio de la mejor ventana o la menos dura);
+    // solo al entrar o al cambiar de destino: después la hora queda donde la persona la ponga
+    if (v === "subir") tienda.set({ hora: horaInicialSubir(ventana(this.M, e.destino)) });
     S.toque();
     const cfg = this.mapa(v);
     if (desdePortada) {
@@ -542,7 +548,7 @@ export class Escena {
       tienda.set({ saliendo: true });
       this.limpiarMarcas(); E.res = 99; E.malla27Obj = 0;
       if (this.relojOsc) this.alternarReproduccionOsc();
-      this.ponerCamposHora(e.hora);
+      this.ponerCamposHora(tienda.get().hora);
       const dur = inmediato || REDUCIDO ? 0.01 : 3.0, alba = $("alba");
       if (!inmediato) { S.soplo(dur); setTimeout(() => S.amanecer(true), dur * 450); }
       this.tween(dur, (u) => {
@@ -556,6 +562,7 @@ export class Escena {
       E.volar(cfg.cam, dur, () => this.llegar(v, cfg), inmediato ? 0 : null);
       if (inmediato) { E.terminarVuelo(); E.corrX = E.corrXObj; }
     } else {
+      if (v === "subir") this.ponerCamposHora(tienda.get().hora);
       this.montarVista(v);
       E.volar(cfg.cam, REDUCIDO ? 0.01 : 1.9, () => this.llegar(v, cfg));
       S.soplo(1.9);
@@ -691,7 +698,9 @@ export class Escena {
     this.reconfigurar(4, c.cam.t, 1.2); S.soplo(1.4);
   }
   elegirDestino(n: string) {
-    tienda.set({ destino: n });
+    const h = horaInicialSubir(ventana(this.M, n));
+    tienda.set({ destino: n, hora: h });
+    this.ponerCamposHora(h);
     const c = this.mapa("subir");
     this.limpiarMarcas();
     this.E.volar(c.cam, 2.0, () => this.marcasVista("subir", true)); S.soplo(2);

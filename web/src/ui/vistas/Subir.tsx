@@ -1,4 +1,5 @@
-import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, ventana } from "../../datos/consultas";
+import { useEffect, useRef } from "react";
+import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, isoceroCelda, ventana } from "../../datos/consultas";
 import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
 import { SEMC } from "../../escena";
 import { useEstado } from "../../estado";
@@ -22,19 +23,19 @@ function PerfilAltura({ M, L, h, t }: { M: Modelo; L: Lugar; h: number; t: FnT }
   const T = (z: number) => p.T - (LAPSO * (z - p.z)) / 1000;
   const t0 = T(z1) - 2, t1 = T(z0) + 2;
   const X = (t: number) => 30 + ((t - t0) / (t1 - t0)) * (W - 40), Y = (z: number) => H - 18 - ((z - z0) / (z1 - z0)) * (H - 30);
-  const iso = p.z + (p.T / LAPSO) * 1000;
+  const iso = isoceroCelda(p); // mismo valor que «0 °C a» en «Ver detalles»
   return (
     <svg className="perfil" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("subir.perfil.aria", { lugar: corto(L.n) })}>
       <line x1={X(0)} y1={8} x2={X(0)} y2={H - 18} stroke="#9b958a" strokeDasharray="3 3" />
-      <text x={X(0) + 4} y={16} fontSize={10} fill="#6d6a62" fontFamily={MONO}>0 °C</text>
+      <text x={X(0) + 4} y={16} fontSize={13} fill="#6d6a62" fontFamily={MONO}>0 °C</text>
       <line x1={X(T(z0))} y1={Y(z0)} x2={X(T(z1))} y2={Y(z1)} stroke="#1d1f24" strokeWidth={2} />
       {iso > z0 && iso < z1 && <>
         <line x1={30} y1={Y(iso)} x2={W - 10} y2={Y(iso)} stroke="#3d74d4" strokeDasharray="2 3" />
-        <text x={32} y={Y(iso) - 4} fontSize={10} fill="#3d74d4" fontFamily={MONO}>{t("subir.perfil.iso", { alt: miles(iso) })}</text>
+        <text x={32} y={Y(iso) - 4} fontSize={13} fill="#3d74d4" fontFamily={MONO}>{t("subir.perfil.iso", { alt: miles(iso) })}</text>
       </>}
       <circle cx={X(T(L.alt))} cy={Y(L.alt)} r={5} fill="#1d1f24" />
-      <text x={X(T(L.alt)) + 9} y={Y(L.alt) + 4} fontSize={11} fontWeight={700} fill="#1d1f24">{t("subir.perfil.lugar", { lugar: corto(L.n), temp: fmt(T(L.alt), 0) })}</text>
-      {[3000, 4000, 5000, 6000].filter((z) => z > z0 && z < z1).map((z) => <text key={z} x={0} y={Y(z) + 3} fontSize={9.5} fill="#6d6a62" fontFamily={MONO}>{z / 1000}k</text>)}
+      <text x={X(T(L.alt)) + 9} y={Y(L.alt) + 4} fontSize={14} fontWeight={700} fill="#1d1f24">{t("subir.perfil.lugar", { lugar: corto(L.n), temp: fmt(T(L.alt), 0) })}</text>
+      {[3000, 4000, 5000, 6000].filter((z) => z > z0 && z < z1).map((z) => <text key={z} x={0} y={Y(z) + 4} fontSize={12.5} fill="#6d6a62" fontFamily={MONO}>{z / 1000}k</text>)}
     </svg>
   );
 }
@@ -53,6 +54,15 @@ export function Subir() {
   const resp = w.mejor ? t("subir.resp.mejor", { tramo: tramo(w.mejor) }) : t("subir.resp.sin", { n: M.H });
   const largo = w.mejor ? w.mejor.fin - w.mejor.ini + 1 : 0;
   const motivo = t(d.sem === "rojo" ? (d.kmh >= 43 ? "subir.motivo.rojoViento" : "subir.motivo.rojoFrio") : d.sem === "ambar" ? (d.kmh >= 29 ? "subir.motivo.ambarViento" : "subir.motivo.ambarFrio") : "subir.motivo.ok");
+  // 0 °C en la celda del destino (el mismo que el perfil). Antes: M.isocero(hora), regresión de toda la grilla.
+  const iso0 = isoceroCelda(M.punto(L.f, L.c, hora));
+  // la tira se desplaza en celular: la hora elegida siempre a la vista
+  const tiraRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const s = tiraRef.current, a = s?.querySelector<HTMLElement>("i.ah");
+    if (!s || !a || s.scrollWidth <= s.clientWidth) return;
+    s.scrollTo({ left: a.offsetLeft - s.clientWidth / 2 + a.offsetWidth / 2 });
+  }, [hora, destino]);
   const ejes = [0, Math.round(M.H / 2), M.H - 1].map((h) => tx.etiqueta(h));
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
   // en quechua: horas del catálogo («tutapa 5 hora»); las cifras, en palabras castellanas
@@ -80,9 +90,9 @@ export function Subir() {
     <>
       <Tarjeta>
         <div className="fila-sel">
-          <Buscador etiqueta={t("v.subir.buscar")} nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} />
+          <Buscador etiqueta={t("v.subir.buscar")} nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} conUbicacion={false} />
         </div>
-        <p className="meta">{t("subir.meta", { alt: miles(L.alt) })}</p>
+        <p className="meta">{t("vista.subir.t")}</p>
         <h1 className="resp-t" data-guia="titular">{resp}</h1>
         {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: tx.cuando(w.menosDura.h), sens: fmt(w.menosDura.sens, 0) })}</p>}
         {w.mejor && largo <= 2 && <p className="contexto">
@@ -92,22 +102,31 @@ export function Subir() {
         <div className="cifra" style={{ marginTop: 8 }} data-guia="cifra"><b>{fmt(d.sens, 0)}°</b><span>{t("subir.cifra", { cuando: tx.cuando(hora) })}</span></div>
         <div style={{ marginTop: 12 }} data-guia="pastilla">
           <span className={`etq ${d.sem}`}><i />{semPalabra(d.sem, idioma)}</span>
-          <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{motivo}</span>
+          <span className="motivo">{motivoH.charAt(0).toUpperCase() + motivoH.slice(1)}</span>
         </div>
-        <div className="datos">
-          <div><span className="meta">{t("var.temperatura")}</span><b>{fmt(d.T, 0)} °C</b></div>
-          <div><span className="meta">{t("var.viento")}</span><b>{Math.round(d.kmh)} km/h</b></div>
-          <div><span className="meta">{t("subir.dato.iso")}</span><b>{miles(M.isocero(hora))} m</b></div>
-        </div>
-        <p className="nota">{t("subir.nota.luz", { ini: horaAP(LUZ_INI, idioma), fin: horaAP(LUZ_FIN + 1, idioma) })}</p>
         <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
+        <details className="detalles">
+          <summary>{t("v.subir.detalles")}</summary>
+          <div className="datos">
+            <div><span className="meta">{t("var.temperatura")}</span><b>{fmt(d.T, 0)} °C</b></div>
+            <div><span className="meta">{t("var.viento")}</span><b>{Math.round(d.kmh)} km/h</b></div>
+            <div><span className="meta">{t("subir.dato.iso")}</span><b>{miles(iso0)} m</b></div>
+          </div>
+          <p className="nota">{t("v.subir.det.nota", { lugar: corto(L.n), alt: miles(L.alt), hora: tx.horaAP(hora), sem: semPalabra(d.sem, idioma).toLowerCase(), motivo })} {t("subir.nota.luz", { ini: horaAP(LUZ_INI, idioma), fin: horaAP(LUZ_FIN + 1, idioma) })}</p>
+          <h3 className="sub-det">{t("subir.altura.titulo")} · {tx.horaAP(hora)}</h3>
+          <PerfilAltura M={M} L={L} h={hora} t={t} />
+          <p className="nota">{t("subir.altura.nota", { z: miles(d.z), alt: miles(L.alt) })}</p>
+        </details>
       </Tarjeta>
       <Tarjeta titulo={t("subir.semaforo.titulo", { n: M.H })} extra={
         <span className="paso">
-          <button aria-label={t("subir.antes.aria")} onClick={() => S.ponerHora(hora - 1)}>−</button>
-          <button aria-label={t("subir.despues.aria")} onClick={() => S.ponerHora(hora + 1)}>+</button>
+          <button aria-label={t("subir.antes.aria")} disabled={hora <= 0} onClick={() => S.ponerHora(hora - 1)}>−</button>
+          <b className="paso-h">{tx.etiqueta(hora)}</b>
+          <button aria-label={t("subir.despues.aria")} disabled={hora >= M.H - 1} onClick={() => S.ponerHora(hora + 1)}>+</button>
         </span>}>
+        <div className="tira-desliza" ref={tiraRef}>
+        <div className="tira-in" style={{ ["--n" as string]: M.H }}>
         <div className="tira" data-guia="semaforo" style={{ gridTemplateColumns: `repeat(${M.H},1fr)` }}>
           {w.horas.map((q) => {
             const noche = !esDeDia(M.horas[q.h].local);
@@ -116,12 +135,10 @@ export function Subir() {
           })}
         </div>
         <div className="eje">{ejes.map((t, i) => <span key={i}>{t}</span>)}</div>
+        </div>
+        </div>
         <div className="ley-cat">{SEMAFOROS.map((s) => <span key={s}><i style={{ background: fondoCategoria(SEMC[s], NIVEL_SEM[s]) }} />{semLeyenda(s, idioma)}</span>)}</div>
         <p className="nota">{t("v.subir.nota.rayado")} {t("subir.nota.noche")}</p>
-      </Tarjeta>
-      <Tarjeta titulo={t("subir.altura.titulo")} extra={tx.horaAP(hora)}>
-        <PerfilAltura M={M} L={L} h={hora} t={t} />
-        <p className="nota">{t("subir.altura.nota", { z: miles(d.z), alt: miles(L.alt) })}</p>
       </Tarjeta>
       <Tarjeta titulo={t("subir.antes.titulo")}>
         <p className="nota" data-guia="antes">

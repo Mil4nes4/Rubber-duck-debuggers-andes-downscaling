@@ -1,3 +1,4 @@
+import { modeloProvisional } from "../../datos/consultas";
 import { useEstado } from "../../estado";
 import { useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
@@ -103,6 +104,7 @@ export function Como() {
             <li>Salida: {meta.grilla.filas} × {meta.grilla.cols} celdas ({meta.grilla.filas * meta.grilla.cols}) con temperatura, humedad y viento U/V para las próximas {M.H} h, en hora de Perú.</li>
             {medido && <li>Validación del modelo provisional (corte temporal: entrenado hasta el 16 de mayo, el 1 de junio y el 16 de junio de 2024 y probado en las dos semanas siguientes; 3 semillas; horas cada 3 h): RMSE de temperatura 0,91 °C, humedad 9,6 puntos, viento U 1,6 m/s y V 1,5 m/s. Puntaje local 0,469 (1 − promedio de RMSE / RMSE de la climatología; 0 = climatología, 1 = perfecto); no es el puntaje de Kaggle. Con la entrada 1,5 °C más fría y más seca, el RMSE de temperatura sube a 1,34 °C.</li>}
             <li>Este pronóstico: {meta.modelo.descripcion ?? meta.modelo.nombre ?? "—"}.</li>
+            {modeloProvisional(meta) && <li><b>{t("como.provisional.prueba")}</b></li>}
             <li>Entrada usada: {meta.origen_gfs}.</li>
             <li>Generado: {fechaHoraPeru(meta.generado_utc, true)} (hora de Perú). Se publica de nuevo cada 6 horas, tras cada corrida del GFS.</li>
             <li>El GFS que llega hoy no es idéntico al usado para entrenar (fuente y época del año): puede haber sesgo.</li>

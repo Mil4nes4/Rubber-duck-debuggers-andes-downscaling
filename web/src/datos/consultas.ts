@@ -1,7 +1,18 @@
 /* Respuestas que muestran las vistas, calculadas a partir del modelo. Sin DOM ni WebGL. */
-import { t, type Idioma } from "../i18n/textos";
+import { t, type Clave, type Idioma } from "../i18n/textos";
 import { fmt } from "../ui/texto";
-import type { Lugar, Modelo, Punto, PuntoRutaH, Sector, Semaforo, TipoHelada } from "./modelo";
+import type { MetaPronostico } from "./formato";
+import { LAPSO, type Lugar, type Modelo, type Punto, type PuntoRutaH, type Sector, type Semaforo, type TipoHelada } from "./modelo";
+
+/**
+ * True si el pronóstico real usa un modelo que no es el final (p. ej. `modelo_provisional.pt`).
+ * Se lee de `meta.modelo.archivo`, que escribe app/generar_pronostico.py. Si el campo falta en un
+ * pronóstico real, también se toma como provisional (no se puede afirmar que sea el final).
+ */
+export function modeloProvisional(meta: Pick<MetaPronostico, "ejemplo" | "modelo">): boolean {
+  if (meta.ejemplo) return false;
+  return !/modelo_final\.pt$/.test(meta.modelo?.archivo ?? "");
+}
 
 export type Sentido = "ida" | "vuelta";
 
@@ -151,6 +162,33 @@ export interface Ventana {
 /** Horas locales en que se considera subir: 6 a. m. a 5 p. m. (hay luz y no se camina de noche). */
 export const LUZ_INI = 6, LUZ_FIN = 16;
 export const esDeDia = (local: number) => local >= LUZ_INI && local <= LUZ_FIN;
+
+/**
+ * Altura del 0 °C para «este destino»: recta con el gradiente estándar desde la celda de 3 km
+ * del destino (la misma que dibuja el perfil de altura).
+ * DECISIÓN A CONFIRMAR por el equipo del modelo: antes la fila de datos usaba M.isocero(h), una
+ * regresión sobre toda la grilla, y daba otro número que el perfil (p. ej. 3 334 m contra 3 562 m).
+ */
+export function isoceroCelda(p: { T: number; z: number }): number {
+  return p.z + (p.T / LAPSO) * 1000;
+}
+
+/** Hora con la que se abre «Voy a subir»: el inicio de la mejor ventana de día o, si no hay, la hora menos dura. */
+export function horaInicialSubir(w: Pick<Ventana, "mejor" | "menosDura">): number {
+  return w.mejor ? w.mejor.ini : w.menosDura.h;
+}
+
+/**
+ * Titular de hielo en la ruta según cuántos tramos son Peligro (hielo probable) y cuántos
+ * Cuidado (hielo posible). `num` escribe el número (cifra o palabras, para la voz); textos del catálogo.
+ */
+export function fraseHielo(peligro: number, cuidado: number, num: (n: number) => string = String, idioma: Idioma = "es"): string {
+  const uno = (n: number) => (n === 1 ? "uno" : "varios");
+  if (peligro && cuidado) return t(cuidado === 1 ? `v.hielo.ambos.otro.${uno(peligro)}` as Clave : `v.hielo.ambos.otros.${uno(peligro)}` as Clave, idioma, { n: num(peligro), m: num(cuidado) });
+  if (peligro) return t(`viajar.titulo.${uno(peligro)}` as Clave, idioma, { n: num(peligro) });
+  if (cuidado) return t(`v.hielo.posible.${uno(cuidado)}` as Clave, idioma, { n: num(cuidado) });
+  return t("viajar.titulo.no", idioma);
+}
 
 /**
  * Semáforo hora por hora en un destino, el tramo verde más largo y el siguiente.

@@ -359,8 +359,7 @@ export const BASE = {
   // ui/vistas/Viajar.tsx:48 · certeza: media
   "viajar.vuelta": { es: "Vuelta a Carhuaz", qu: "Carhuazman kutikuy", certeza: "media", fuente: "ui/vistas/Viajar.tsx:48" },
   "viajar.meta": { es: "Voy a viajar · salida {cuando}", qu: "Aywakushaq · yarqunayki {cuando}", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:51", nota: "Validar aywakushaq con la salida sugerida y el contexto de carretera." },
-  // ui/vistas/Viajar.tsx:53 · certeza: alta
-  "viajar.cifra": { es: "en el túnel Punta Olímpica (4 735 m)", qu: "Punta Olímpica túnelchaw (4 735 m)", certeza: "alta", fuente: "ui/vistas/Viajar.tsx:53" },
+  "viajar.cifra": { es: "en el túnel Punta Olímpica (4 735 m)", qu: "Punta Olímpica túnelchaw (4 735 m)", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Texto cambiado con los arreglos de las vistas (Viajar.tsx: espacios que no se parten en la cifra.)" },
   // ui/vistas/Viajar.tsx:57 · certeza: media
   "viajar.mas": { es: "y {n} más (ver el perfil)", qu: "y {n} mas (perfilta rikay)", certeza: "media", fuente: "ui/vistas/Viajar.tsx:57" },
   "viajar.sinHielo": { es: "Temperatura sobre el punto de hielo en toda la ruta a esa hora.", qu: "Chay horachaw, temperatura pronosticada > 0 °C en toda la ruta.", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:59", nota: "Validar que el umbral se lea como temperatura prevista para toda la ruta a esa hora." },
@@ -405,8 +404,7 @@ export const BASE = {
   "distrito.cifra": { es: "de la zona agrícola de {lugar} helaría (mín. {temp} °C)", qu: "{lugar}pa chakrankunapita qasanmanchi (mas chiri {temp} °C)", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:22", nota: "Va después de «{pct} %» en negrita. Pendiente de hablante nativo (Codex): Validar el denominador con el porcentaje que precede al texto y la mínima prevista." },
   // ui/vistas/Distrito.tsx:25 · certeza: alta
   "distrito.tabla.titulo": { es: "Distritos", qu: "Distritokuna", certeza: "alta", fuente: "ui/vistas/Distrito.tsx:25" },
-  // ui/vistas/Distrito.tsx:25 · certeza: baja
-  "distrito.tabla.extra": { es: "clic para ir", qu: "clic ruray aywanaykipaq", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:25" },
+  "distrito.tabla.extra": { es: "toque uno para verlo", qu: "hukta yatay rikanaykipaq", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Texto cambiado con los arreglos de las vistas (Distrito.tsx: antes «clic para ir». «yatay» = tocar (guía).)" },
   // ui/vistas/Distrito.tsx:45 · certeza: media
   "distrito.com.tarjeta": { es: "Comunicado listo", qu: "Willakuy listum", certeza: "media", fuente: "ui/vistas/Distrito.tsx:45" },
   "distrito.btn.copiar": { es: "Copiar comunicado", qu: "Willakuyta copiay", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:47", nota: "Validar copiay como acción de copiar el comunicado." },

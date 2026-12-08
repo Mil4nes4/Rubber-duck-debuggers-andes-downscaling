@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { PronosticoCrudo } from "./cargar";
 import {
-  casoCuadro, casoDistrito, comunicadoDistrito, fechaLargaDeUtc, masFrios, nochesConFecha, periodoPronostico, sinHeladaEnTodas,
-  textoMasFrios, textosNoHiela,
+  casoCuadro, casoDistrito, comunicadoDistrito, fechaLargaDeUtc, fraseHielo, horaInicialSubir, isoceroCelda, masFrios, modeloProvisional,
+  nochesConFecha, periodoPronostico, sinHeladaEnTodas, textoMasFrios, textosNoHiela, ventana,
 } from "./consultas";
 import type { Campo, MetaPronostico } from "./formato";
 import { Modelo, type Sector } from "./modelo";
@@ -143,5 +143,41 @@ describe("caso real del afinado (portada)", () => {
   });
   it("sin dos pueblos en un mismo cuadro no hay caso", () => {
     expect(casoCuadro(modeloPlano("2026120800", 48, () => 1), ["Recuay"], 0)).toBeNull();
+  });
+});
+
+describe("arreglos de las vistas (08/12)", () => {
+  it("0 °C en la celda del destino con 6,5 °C por cada 1 000 m", () => {
+    expect(isoceroCelda({ T: 6.5, z: 3000 })).toBeCloseTo(4000, 6);
+    expect(isoceroCelda({ T: -3.25, z: 5000 })).toBeCloseTo(4500, 6);
+  });
+  it("hielo probable solo para Peligro y posible para Cuidado", () => {
+    expect(fraseHielo(2, 0)).toBe("Hielo probable en 2 tramos");
+    expect(fraseHielo(0, 2)).toBe("Hielo posible en 2 tramos");
+    expect(fraseHielo(0, 1)).toBe("Hielo posible en 1 tramo");
+    expect(fraseHielo(1, 1)).toBe("Hielo probable en 1 tramo y posible en otro");
+    expect(fraseHielo(1, 3)).toBe("Hielo probable en 1 tramo y posible en otros 3");
+    expect(fraseHielo(0, 0)).toBe("Ruta sin hielo probable");
+    expect(fraseHielo(2, 0, (n) => (n === 2 ? "dos" : String(n)))).toBe("Hielo probable en dos tramos");
+    expect(fraseHielo(0, 2, String, "qu")).toBe("2 tramochaw chullunku kanman");
+    expect(fraseHielo(1, 3, String, "qu")).toBe("1 tramochaw chullunku kanmanchi, wakin 3 tramochawpis kanman");
+  });
+  it("Voy a subir abre en el inicio de la mejor ventana o en la hora menos dura", () => {
+    const menosDura = { h: 7, T: 0, kmh: 0, sens: 0, sem: "rojo" as const, z: 0 };
+    expect(horaInicialSubir({ mejor: { ini: 29, fin: 33 }, menosDura })).toBe(29);
+    expect(horaInicialSubir({ mejor: null, menosDura })).toBe(7);
+  });
+  it("con un modelo real, la hora inicial cae en una hora verde de día", () => {
+    // 6 p. m. de Perú en adelante; frío de noche y templado de día en todas las celdas
+    const M = modeloPlano("2026120623", 48, (h) => (h % 24 >= 12 && h % 24 <= 20 ? 8 : -12));
+    const w = ventana(M, "Laguna 69"), h = horaInicialSubir(w);
+    expect(w.mejor).not.toBeNull();
+    expect(w.horas[h].sem).toBe("verde");
+  });
+  it("rótulo de modelo provisional", () => {
+    expect(modeloProvisional({ ejemplo: false, modelo: { archivo: "modelo_provisional.pt" } })).toBe(true);
+    expect(modeloProvisional({ ejemplo: false, modelo: { archivo: "modelo_final.pt" } })).toBe(false);
+    expect(modeloProvisional({ ejemplo: true, modelo: { nombre: "datos de ejemplo" } })).toBe(false);
+    expect(modeloProvisional({ ejemplo: false, modelo: { nombre: "peso_mayjun" } })).toBe(true);
   });
 });

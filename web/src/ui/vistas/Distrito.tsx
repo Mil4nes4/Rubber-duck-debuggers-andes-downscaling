@@ -2,6 +2,7 @@ import { casoDistrito, comunicadoDistrito, masFrios, textoMasFrios } from "../..
 import { useEstado, tienda, type Orden } from "../../estado";
 import { horaAP, type Clave } from "../../i18n/textos";
 import { nocheDe, useT } from "../../i18n/usar";
+import { prioridadLeyenda } from "../categorias";
 import { useEscena } from "../contexto";
 import { gradosHablados, horaHablada, numeroEnPalabras, porcientoHablado } from "../hablar";
 import { fmt } from "../texto";
@@ -11,6 +12,9 @@ import { BotonEscuchar } from "./Escuchar";
 
 /** «A, B y C». */
 const listaY = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
+
+/** Colores de prioridad del mapa (los mismos de la leyenda flotante). */
+const PRIORIDAD_COLORES: ["Alta" | "Media" | "Baja", string][] = [["Alta", "#d2483c"], ["Media", "#e3a032"], ["Baja", "#3f9d6b"]];
 
 const COLUMNAS: [Orden | null, Clave][] = [["n", "distrito.col.n"], ["pct", "distrito.col.pct"], ["tmin", "distrito.col.tmin"], ["area", "distrito.col.area"], [null, "distrito.col.prio"]];
 
@@ -66,7 +70,7 @@ export function Distrito() {
             {ord.map((s) => (
               <tr key={s.n} className={sector === s.n ? "sel" : ""} onClick={() => S.irSector(s.n)}>
                 <td>{s.n}</td>
-                <td className="num"><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)} %</td>
+                <td className="num"><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</td>
                 <td className="num">{fmt(s.tmin, 0)}°</td>
                 <td className="num">{s.area}</td>
                 <td className={`p-${s.prioridad}`}>{t(`prioridad.${s.prioridad}`)}</td>
@@ -74,6 +78,9 @@ export function Distrito() {
             ))}
           </tbody>
         </table>
+        {/* leyenda del mapa dentro de la tarjeta (en celular la leyenda flotante no se muestra) */}
+        <div className="ley-cat">{PRIORIDAD_COLORES.map(([p, c]) => <span key={p}><i style={{ background: c }} />{prioridadLeyenda(p, idioma)}</span>)}</div>
+        <p className="nota">{t("v.distrito.mapa.nota")}</p>
       </Tarjeta>
       <Tarjeta titulo={t("distrito.com.tarjeta")}>
         <div className="aviso">{com}</div>

@@ -8,10 +8,10 @@ export function fmt(x: number, d = 1): string {
   return (x < 0 && /[1-9]/.test(s) ? "−" : "") + s;
 }
 
-/** Entero con espacio fino de miles (6 768). */
+/** Entero con espacio de miles que no se parte al final de la línea (6 768). */
 export function miles(n: number): string {
   n = Math.round(n);
-  return n >= 1000 ? `${Math.floor(n / 1000)} ${String(n % 1000).padStart(3, "0")}` : `${n}`;
+  return n >= 1000 ? `${Math.floor(n / 1000)}\u00a0${String(n % 1000).padStart(3, "0")}` : `${n}`;
 }
 
 export function horaAPde(hl: number): string {

@@ -10,9 +10,10 @@ const HAY_GEO = typeof navigator !== "undefined" && "geolocation" in navigator;
 /**
  * Buscador de lugar con sugerencias (patrón «combobox» accesible): se escribe el nombre sin
  * importar tildes ni mayúsculas, se elige con el dedo, el ratón o las flechas y Enter.
- * Al tocarlo sin escribir muestra la lista completa. Incluye «Usar mi ubicación».
+ * Al tocarlo sin escribir muestra la lista completa. Incluye «Usar mi ubicación» salvo con
+ * `conUbicacion={false}` (en «Voy a subir» el destino más cercano no responde «¿adónde va?»).
  */
-export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: string; nombres: string[]; valor: string; alElegir: (n: string) => void }) {
+export function Buscador({ etiqueta, nombres, valor, alElegir, conUbicacion = true }: { etiqueta: string; nombres: string[]; valor: string; alElegir: (n: string) => void; conUbicacion?: boolean }) {
   const S = useEscena(), M = S.M, id = useId(), { t } = useT();
   const [abierto, setAbierto] = useState(false), [consulta, setConsulta] = useState(""), [activo, setActivo] = useState(0);
   // el mensaje se guarda como clave del catálogo: si cambia el idioma, cambia con él
@@ -81,7 +82,7 @@ export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: str
           onChange={(e) => { setConsulta(e.target.value); setActivo(0); if (!abierto) setAbierto(true); }}
           onKeyDown={tecla}
         />
-        {HAY_GEO && (
+        {HAY_GEO && conUbicacion && (
           <button type="button" className="btn claro ubicar" onClick={ubicar} disabled={buscando}>
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /><path d="M8 0v3M8 13v3M0 8h3M13 8h3" stroke="currentColor" strokeWidth="1.5" /></svg>
             {t("v.buscar.ubicar")}
