@@ -15,7 +15,7 @@ function PerfilRuta({ r }: { r: PuntoRutaH[] }) {
   const X = (km: number) => 8 + (km / kmMax) * (W - 16), Y = (z: number) => H - 20 - ((z - zMin) / (zMax - zMin)) * (H - 36);
   const area = `M${X(0)},${H - 20}${r.map((p) => ` L${X(p.km).toFixed(1)},${Y(p.z).toFixed(1)}`).join("")} L${X(kmMax)},${H - 20}Z`;
   return (
-    <svg className="perfil" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Perfil de altura de la ruta con los tramos de hielo probable">
+    <svg className="perfil" data-guia="perfil" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Perfil de altura de la ruta con los tramos de hielo probable">
       <defs>
         <pattern id="rayas-hielo" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="2.4" height="6" fill="rgba(255,255,255,.6)" />
@@ -70,14 +70,14 @@ export function Viajar() {
     <>
       <Tarjeta>
         <div className="fila-sel">
-          <div className="chips" role="group" aria-label="Sentido">
+          <div className="chips" role="group" aria-label="Sentido" data-guia="sentido">
             <button className={sentido === "ida" ? "on" : ""} aria-pressed={sentido === "ida"} onClick={() => S.ponerSentido("ida")}>Ida a Chacas</button>
             <button className={sentido === "vuelta" ? "on" : ""} aria-pressed={sentido === "vuelta"} onClick={() => S.ponerSentido("vuelta")}>Vuelta a Carhuaz</button>
           </div>
         </div>
         <p className="meta">Voy a viajar · salida {tx.cuando(hora)}</p>
-        <h1 className="resp-t">{titulo}</h1>
-        <div className="cifra"><b>{fmt(tunel.T, 0)}°</b><span>en el túnel Punta Olímpica (4 735 m)</span></div>
+        <h1 className="resp-t" data-guia="titular">{titulo}</h1>
+        <div className="cifra" data-guia="cifra"><b>{fmt(tunel.T, 0)}°</b><span>en el túnel Punta Olímpica (4 735 m)</span></div>
         {tr.length
           ? <p className="contexto">
               {tr.slice(0, 3).map((p) => <span key={p.tramo} className={`etq ${p.riesgo === "alto" ? "fuerte" : "ambar"}`} style={{ margin: "2px 4px 2px 0" }}><i />{RIESGO_PALABRA[p.riesgo]} · {p.tramo.replace(" → ", " – ")}</span>)}
@@ -86,7 +86,7 @@ export function Viajar() {
           : <p className="contexto">Temperatura sobre el punto de hielo en toda la ruta a esa hora.</p>}
         {salida != null && <p className="contexto"><b>Si puede, salga {tx.cuando(salida)}: ya no habría hielo probable alto.</b></p>}
         <BotonEscuchar texto={hablado} />{" "}
-        <button className="btn" onClick={() => (recorrido ? S.pararRecorrido() : S.recorrer())}>{recorrido ? "Detener el recorrido" : "Recorrer la ruta en 3D"}</button>
+        <button className="btn" data-guia="recorrer" onClick={() => (recorrido ? S.pararRecorrido() : S.recorrer())}>{recorrido ? "Detener el recorrido" : "Recorrer la ruta en 3D"}</button>
         <AvisoEjemplo />
       </Tarjeta>
       <Tarjeta titulo="Perfil de la ruta" extra={`${Math.round(r[r.length - 1].km)} km`}>

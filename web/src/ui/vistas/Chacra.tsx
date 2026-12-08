@@ -60,9 +60,9 @@ export function Chacra() {
           <ChipsNoche />
         </div>
         <p className="meta">Mi chacra · {miles(L.alt)} m</p>
-        <h1 className="resp-t">{titulo}</h1>
-        <div className="cifra"><b>{fmt(m.T)}°</b><span>mínima hacia {las(tx.hl(m.h))} {tx.horaAP(m.h)}</span></div>
-        <div style={{ marginTop: 12 }}>
+        <h1 className="resp-t" data-guia="titular">{titulo}</h1>
+        <div className="cifra" data-guia="cifra"><b>{fmt(m.T)}°</b><span>mínima hacia {las(tx.hl(m.h))} {tx.horaAP(m.h)}</span></div>
+        <div style={{ marginTop: 12 }} data-guia="pastilla">
           <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" ? "helada" : "no"}`}><i />{k.cat === "fuerte" ? "Helada fuerte" : k.cat === "helada" ? "Helada" : "Sin helada"}</span>
           {tipoTxt && <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{tipoTxt}</span>}
         </div>
@@ -71,7 +71,7 @@ export function Chacra() {
         <AvisoEjemplo />
       </Tarjeta>
       <Tarjeta titulo="Hora por hora" extra={horas.length ? `${tx.horaAP(horas[0])} → ${tx.horaAP(horas[horas.length - 1])}` : ""}>
-        <div className="barras" onPointerMove={tipMover} onPointerLeave={tipSalir}>
+        <div className="barras" data-guia="barras" onPointerMove={tipMover} onPointerLeave={tipSalir}>
           <div className="cero" style={{ bottom: `${(altoDe(0) * 100).toFixed(0)}%` }}><span>0 °C</span></div>
           {horas.map((h) => {
             const p = M.punto(L.f, L.c, h), alto = altoDe(p.T);
@@ -85,7 +85,7 @@ export function Chacra() {
       <Tarjeta titulo="Qué hacer">{consejo}</Tarjeta>
       <Tarjeta titulo="Aviso para el grupo">
         <div className="aviso">{aviso}</div>
-        <button className="btn" onClick={() => S.copiar(aviso, "Aviso copiado. Péguelo en WhatsApp.")}>Copiar para WhatsApp</button>
+        <button className="btn" data-guia="copiar" onClick={() => S.copiar(aviso, "Aviso copiado. Péguelo en WhatsApp.")}>Copiar para WhatsApp</button>
       </Tarjeta>
     </>
   );

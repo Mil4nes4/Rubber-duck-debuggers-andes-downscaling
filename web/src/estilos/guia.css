@@ -1,0 +1,84 @@
+/* Guía de primera vez (resaltado + globo) y ayuda (botón «?» + panel con preguntas y glosario).
+   Siempre en tema claro (papel y tinta) para que se lea bien, también sobre la portada oscura.
+   Se importa desde ui/guia/Guia.tsx y ui/ayuda/Ayuda.tsx. */
+
+/* ---------- guía: velo, hueco y globo ---------- */
+.guia{position:fixed;inset:0;z-index:95;font-family:var(--texto);color:var(--tinta)}
+.guia-velo{position:fixed;inset:0;background:transparent;cursor:default}
+.guia-velo.lleno{background:rgba(8,10,16,.5)}
+.guia-hueco{position:fixed;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 7px rgba(94,230,255,.55),0 0 0 200vmax rgba(8,10,16,.62);
+  transition:left .35s var(--ease-out),top .35s var(--ease-out),width .35s var(--ease-out),height .35s var(--ease-out)}
+.guia-globo{position:fixed;width:min(360px,calc(100vw - 24px));padding:14px 16px 14px;border-radius:16px;background:var(--papel);color:var(--tinta);
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.55),0 0 0 1px rgba(29,31,36,.08);transition:left .35s var(--ease-out),top .35s var(--ease-out);
+  animation:guia-entra .3s var(--ease-out)}
+@keyframes guia-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.guia.quieta .guia-hueco,.guia.quieta .guia-globo{transition:none;animation:none}
+.guia-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.guia-cont{font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gris)}
+.guia-saltar{font:600 13px/1 var(--texto);color:#4a4740;padding:8px 6px;margin:-8px -6px -8px 0;border-radius:8px;text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){ .guia-saltar:hover{color:var(--tinta);background:rgba(29,31,36,.06)} }
+.guia-globo h2{font:800 19px/1.2 var(--sans);letter-spacing:-.01em;margin-bottom:6px}
+.guia-globo p{font-size:15.5px;line-height:1.45;color:#2f2d29}
+.guia-acc{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.guia-acc .btn{margin-top:0;padding:11px 16px;font-size:14px}
+.guia-acc .btn.claro.escuchar{margin-right:0;padding:10px 12px}
+.guia-esp{flex:1}
+
+/* ---------- botón de ayuda ---------- */
+.ayuda-boton{position:fixed;z-index:31;right:22px;top:88px;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 6px;border-radius:999px;
+  background:rgba(5,7,13,.6);border:1px solid rgba(255,255,255,.18);color:var(--tinta-o);font:600 13px/1 var(--texto);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .3s,background-color .2s}
+.ayuda-boton b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tinta-o);color:var(--noche);font:800 16px/1 var(--sans)}
+.ayuda-boton:active{transform:scale(.96)}
+body.cargando .ayuda-boton,.ayuda-boton.oculto{opacity:0;pointer-events:none;visibility:hidden}
+/* en las vistas, debajo de los controles del mapa (⟲ ◎), con su mismo estilo */
+body.en-vista .ayuda-boton{top:176px;width:38px;height:38px;padding:0;justify-content:center;border-radius:11px;background:var(--papel-v);border-color:rgba(29,31,36,.1);color:var(--tinta)}
+body.en-vista .ayuda-boton b{width:auto;height:auto;background:none;color:var(--tinta);font-size:18px}
+body.en-vista .ayuda-boton span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (hover:hover){ body.en-vista .ayuda-boton:hover{background:#fff} }
+
+/* ---------- panel de ayuda ---------- */
+.ayuda{position:fixed;inset:0;z-index:90;font-family:var(--texto);color:var(--tinta)}
+.ayuda-fondo{position:fixed;inset:0;background:rgba(8,10,16,.45);animation:ayuda-fondo .25s ease-out}
+@keyframes ayuda-fondo{from{opacity:0}}
+.ayuda-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);display:flex;flex-direction:column;background:var(--papel);
+  box-shadow:-24px 0 60px -30px rgba(0,0,0,.6);animation:ayuda-lado .35s var(--ease-out)}
+@keyframes ayuda-lado{from{transform:translateX(40px);opacity:0}}
+.ayuda-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--linea2)}
+.ayuda-cab h2{font:800 22px/1.1 var(--sans);letter-spacing:-.02em}
+.ayuda-cab .btn{margin-top:0}
+.ayuda-cuerpo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 18px calc(24px + env(safe-area-inset-bottom))}
+.ayuda-sec{padding:14px 0;border-bottom:1px solid var(--linea2)}
+.ayuda-sec:last-child{border-bottom:0}
+.ayuda-sec h3{font:800 17px/1.2 var(--sans);margin-bottom:8px}
+.ayuda-sec .nota{font-size:14px;margin-top:0}
+.ayuda-guia{margin-top:0;width:100%;justify-content:center;padding:13px 16px;font-size:15px}
+.ayuda-preg{border-top:1px solid var(--linea2);padding:2px 0}
+.ayuda-preg:first-of-type{border-top:0}
+.ayuda-preg summary{font:700 15.5px/1.35 var(--texto);padding:11px 0;gap:12px}
+.ayuda-preg summary::after{font-size:18px;color:var(--gris)}
+.ayuda-preg p{font-size:15px;line-height:1.5;color:#2f2d29;margin-bottom:8px}
+.ayuda-preg .btn{margin:0 0 10px}
+.ayuda-buscar{display:block;width:100%;margin:6px 0 10px;font:600 16px/1.2 var(--sans);padding:11px 12px;border-radius:10px;border:1px solid var(--linea);background:#fbfaf6;color:var(--tinta)}
+.ayuda-buscar::placeholder{color:#8a867c;font-weight:500}
+.ayuda-glosario{display:grid;gap:8px}
+.ayuda-termino{padding:12px 14px;border-radius:12px;background:#f8f6f0;border:1px solid var(--linea2)}
+.ayuda-termino dt{font:800 16px/1.25 var(--sans);margin-bottom:4px}
+.ayuda-termino dd p{font-size:15px;line-height:1.5;color:#2f2d29}
+.ayuda-termino .ayuda-ej{margin-top:6px;color:#45433e}
+.ayuda-termino .btn{margin-top:8px}
+
+/* ---------- celular ---------- */
+@media (max-width:860px){
+  /* en la portada, abajo a la derecha (al alcance del pulgar) */
+  .ayuda-boton{top:auto;right:14px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  /* en las vistas, sobre el panel de respuesta, a la derecha (el reloj no se muestra en el celular) */
+  body.en-vista .ayuda-boton{top:auto;bottom:min(calc(84px + 56vh + 10px),calc(100dvh - 150px));right:10px;width:auto;height:40px;padding:0 14px 0 6px;border-radius:999px;background:var(--papel);box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+  body.en-vista .ayuda-boton b{width:28px;height:28px;border-radius:50%;background:var(--tinta);color:var(--papel);font-size:16px}
+  body.en-vista .ayuda-boton span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .ayuda-panel{top:auto;left:0;width:auto;max-height:88vh;max-height:88dvh;border-radius:18px 18px 0 0;box-shadow:0 -20px 50px -24px rgba(0,0,0,.6);animation-name:ayuda-abajo}
+  @keyframes ayuda-abajo{from{transform:translateY(40px);opacity:0}}
+  .guia-globo{padding:12px 14px}
+  .guia-globo p{font-size:15px}
+}

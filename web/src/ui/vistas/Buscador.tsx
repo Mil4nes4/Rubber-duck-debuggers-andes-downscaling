@@ -65,7 +65,7 @@ export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: str
   };
 
   return (
-    <div className="buscador">
+    <div className="buscador" data-guia="buscador">
       <label className="meta" htmlFor={`${id}-entrada`}>{etiqueta}</label>
       <div className="buscador-fila">
         <input

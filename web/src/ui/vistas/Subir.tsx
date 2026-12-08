@@ -75,14 +75,14 @@ export function Subir() {
           <Buscador etiqueta="Buscar destino" nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} />
         </div>
         <p className="meta">Voy a subir · {miles(L.alt)} m</p>
-        <h1 className="resp-t">{resp}</h1>
+        <h1 className="resp-t" data-guia="titular">{resp}</h1>
         {!w.mejor && <p className="contexto">La hora menos dura sería {tx.cuando(w.menosDura.h)} (sensación de {fmt(w.menosDura.sens, 0)} °C).</p>}
         {w.mejor && largo <= 2 && <p className="contexto">
           Ventana corta: solo {largo === 1 ? "1 hora" : `${largo} horas seguidas`} en verde.
           {w.otra ? ` La siguiente ventana de día es ${tramo(w.otra).replace(/\.$/, "")}.` : " No hay otra ventana verde de día en el pronóstico."}
         </p>}
-        <div className="cifra" style={{ marginTop: 8 }}><b>{fmt(d.sens, 0)}°</b><span>sensación térmica {tx.cuando(hora)}</span></div>
-        <div style={{ marginTop: 12 }}>
+        <div className="cifra" style={{ marginTop: 8 }} data-guia="cifra"><b>{fmt(d.sens, 0)}°</b><span>sensación térmica {tx.cuando(hora)}</span></div>
+        <div style={{ marginTop: 12 }} data-guia="pastilla">
           <span className={`etq ${d.sem}`}><i />{SEM_PALABRA[d.sem]}</span>
           <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{motivo}</span>
         </div>
@@ -100,7 +100,7 @@ export function Subir() {
           <button aria-label="Una hora antes" onClick={() => S.ponerHora(hora - 1)}>−</button>
           <button aria-label="Una hora después" onClick={() => S.ponerHora(hora + 1)}>+</button>
         </span>}>
-        <div className="tira" style={{ gridTemplateColumns: `repeat(${M.H},1fr)` }}>
+        <div className="tira" data-guia="semaforo" style={{ gridTemplateColumns: `repeat(${M.H},1fr)` }}>
           {w.horas.map((q) => {
             const noche = !esDeDia(M.horas[q.h].local);
             const tip = `${tx.etiqueta(q.h)} · ${SEM_LEYENDA[q.sem]}${noche ? " · noche" : ""}`;
@@ -116,7 +116,7 @@ export function Subir() {
         <p className="nota">La celda de 3 km promedia la ladera ({miles(d.z)} m); el destino está a {miles(L.alt)} m. Se corrige con 6,5 °C menos por cada 1 000 m y el viento crece con la altura: es una estimación.</p>
       </Tarjeta>
       <Tarjeta titulo="Antes de salir">
-        <p className="nota">
+        <p className="nota" data-guia="antes">
           Estimación del modelo a partir del pronóstico global GFS; no es una medición. El modelo solo calcula temperatura, humedad y viento: <b>no predice lluvia, nieve, nubosidad ni tormentas</b>, y de noviembre a abril es temporada de lluvias en la cordillera.
         </p>
         <p className="nota">

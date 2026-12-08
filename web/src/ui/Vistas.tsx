@@ -10,6 +10,8 @@ import { Como } from "./vistas/Como";
 import { Distrito } from "./vistas/Distrito";
 import { Subir } from "./vistas/Subir";
 import { Viajar } from "./vistas/Viajar";
+import { BotonAyuda } from "./ayuda/Ayuda";
+import { Guia } from "./guia/Guia";
 
 export const CON_RELOJ: Vista[] = ["subir", "viajar", "como"];
 
@@ -40,7 +42,7 @@ const NOMBRES_MAPA: Record<VistaMapa, { t: string; d: string }> = {
 export function SelectorMapa() {
   const mapa = useEstado((e) => e.mapa);
   return (
-    <div className="ver-mapa" role="group" aria-label="Vista del mapa">
+    <div className="ver-mapa" data-guia="ver-mapa" role="group" aria-label="Vista del mapa">
       {VISTAS_MAPA.map((m) => (
         <button key={m} className={mapa === m ? "on" : ""} aria-pressed={mapa === m} title={NOMBRES_MAPA[m].d} onClick={() => tienda.set({ mapa: m })}>{NOMBRES_MAPA[m].t}</button>
       ))}
@@ -56,7 +58,7 @@ function Reloj() {
   const hora = useEstado((e) => e.hora), rep = useEstado((e) => e.reproduciendo);
   const marcas = [0, 0.25, 0.5, 0.75, 1].map((u) => horaAPde(M.horas[Math.round(u * (M.H - 1))].local));
   return (
-    <div className="reloj">
+    <div className="reloj" data-guia="reloj">
       <button className="play" aria-label={rep ? "Pausar" : "Reproducir"} onClick={() => S.alternarReproduccion()}>{rep ? "❚❚" : "▶"}</button>
       <div className="pista">
         <div className="cielo">{M.horas.map((h, i) => <i key={i} style={{ background: cieloDe(h.local) }} />)}</div>
@@ -85,11 +87,12 @@ export function Vistas() {
       </nav>
       <div className="panel" ref={panel}>{vista && PANELES[vista]()}</div>
       <Reloj />
-      <div className="mapa-ctrl">
+      <div className="mapa-ctrl" data-guia="mapa-ctrl">
         <button title="Girar" aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>
         <button title="Volver al lugar" onClick={() => S.centrar()}>◎</button>
       </div>
-      <div className="leyenda">{vista && <Leyenda vista={vista} />}</div>
+      <div className="leyenda" data-guia="leyenda">{vista && <Leyenda vista={vista} />}</div>
+      <Guia /><BotonAyuda />
     </section>
   );
 }

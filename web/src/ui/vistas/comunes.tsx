@@ -5,9 +5,9 @@ import { useEscena } from "../contexto";
 /** Botones para elegir la noche (si el pronóstico cubre más de una). */
 export function ChipsNoche() {
   const S = useEscena(), noche = useEstado((e) => e.noche);
-  if (S.M.noches.length < 2) return <span className="meta">{S.M.noches[0]?.etiqueta ?? ""}</span>;
+  if (S.M.noches.length < 2) return <span className="meta" data-guia="noche">{S.M.noches[0]?.etiqueta ?? ""}</span>;
   return (
-    <div className="chips" role="group" aria-label="Noche">
+    <div className="chips" role="group" aria-label="Noche" data-guia="noche">
       {S.M.noches.map((n, i) => (
         <button key={n.clave} className={noche === i ? "on" : ""} aria-pressed={noche === i} onClick={() => S.ponerNoche(i)}>{n.corta}</button>
       ))}

@@ -32,13 +32,13 @@ export function Distrito() {
       <Tarjeta>
         <div className="fila-sel"><ChipsNoche /></div>
         <p className="meta">Mi distrito · {sc.length} distritos</p>
-        <h1 className="resp-t">{al.length ? `${al.length} ${al.length === 1 ? "distrito" : "distritos"} con prioridad alta` : "Sin distritos en prioridad alta"} <em>{nombreNoche}</em></h1>
-        {top && <div className="cifra"><b>{Math.round(top.pct * 100)} %</b><span>de la zona agrícola de {top.n} helaría (mín. {fmt(top.tmin, 0)} °C)</span></div>}
+        <h1 className="resp-t" data-guia="titular">{al.length ? `${al.length} ${al.length === 1 ? "distrito" : "distritos"} con prioridad alta` : "Sin distritos en prioridad alta"} <em>{nombreNoche}</em></h1>
+        {top && <div className="cifra" data-guia="cifra"><b>{Math.round(top.pct * 100)} %</b><span>de la zona agrícola de {top.n} helaría (mín. {fmt(top.tmin, 0)} °C)</span></div>}
         <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
       </Tarjeta>
       <Tarjeta titulo="Distritos" extra="clic para ir">
-        <table>
+        <table data-guia="tabla">
           <thead>
             <tr>{COLUMNAS.map(([o, t]) => (
               <th key={t} className={o && orden === o ? "ord" : ""} aria-sort={o && orden === o ? "descending" : undefined} onClick={() => o && tienda.set({ orden: o })}>{t}</th>
@@ -59,7 +59,7 @@ export function Distrito() {
       </Tarjeta>
       <Tarjeta titulo="Comunicado listo">
         <div className="aviso">{com}</div>
-        <button className="btn" onClick={() => S.copiar(com, "Comunicado copiado.")}>Copiar comunicado</button>
+        <button className="btn" data-guia="copiar" onClick={() => S.copiar(com, "Comunicado copiado.")}>Copiar comunicado</button>
       </Tarjeta>
     </>
   );

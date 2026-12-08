@@ -55,7 +55,7 @@ export function BotonEscuchar({ texto }: { texto: string }) {
   };
 
   return (
-    <button className={`btn claro escuchar${hablando ? " on" : ""}`} aria-pressed={hablando} onClick={hablando ? detener : hablar}>
+    <button data-guia="escuchar" className={`btn claro escuchar${hablando ? " on" : ""}`} aria-pressed={hablando} onClick={hablando ? detener : hablar}>
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />
         {hablando
