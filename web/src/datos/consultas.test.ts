@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import type { PronosticoCrudo } from "./cargar";
+import {
+  casoDistrito, comunicadoDistrito, fechaLargaDeUtc, masFrios, nochesConFecha, periodoPronostico, sinHeladaEnTodas,
+  textoMasFrios, textosNoHiela,
+} from "./consultas";
+import type { Campo, MetaPronostico } from "./formato";
+import { Modelo, type Sector } from "./modelo";
+
+const sector = (n: string, tmin: number, helada = 0, celdas = 25): Sector => {
+  const pct = helada / celdas;
+  return { n, f: 0, c: 0, alt: 3000, celdas, helada, pct, tmin, prioridad: pct >= 0.7 && tmin <= -3.5 ? "Alta" : pct >= 0.3 || tmin <= -3 ? "Media" : "Baja", area: helada * 9 };
+};
+
+/** Modelo mínimo de 2 x 2 celdas con la temperatura `T(h)` en todas las celdas. */
+function modeloPlano(desdeUtc: string, n: number, T: (h: number) => number): Modelo {
+  const t0 = Date.UTC(+desdeUtc.slice(0, 4), +desdeUtc.slice(4, 6) - 1, +desdeUtc.slice(6, 8), +desdeUtc.slice(8, 10));
+  const horas = Array.from({ length: n }, (_, k) => {
+    const d = new Date(t0 + k * 3600e3);
+    return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}`;
+  });
+  const campo = (t: number): Campo => ({ T: new Float32Array(4).fill(t), RH: new Float32Array(4).fill(50), U: new Float32Array(4), V: new Float32Array(4) });
+  const grilla = { filas: 2, cols: 2, lats: [-10.3, -8.8], lons: [-78, -77], fila0: "sur" as const };
+  const meta = { esquema: 1, horas_utc: horas, grilla, gfs_grilla: { ...grilla, fila0: "norte" as const }, ejemplo: false } as unknown as MetaPronostico;
+  const p: PronosticoCrudo = { meta, fino: horas.map((_, h) => campo(T(h))), gfs: horas.map((_, h) => campo(T(h))), origen: "prueba" };
+  return new Modelo(p, { filas: 2, cols: 2, dem: [3000, 3000, 3000, 3000] });
+}
+
+describe("«no hiela» en Mi chacra", () => {
+  const base = { lugar: "Recuay", noche: "Esta noche", hora: "las 5 a. m.", H: 48 };
+  it("titular, dato y consejo cuando hace frío pero no hiela", () => {
+    const t = textosNoHiela({ ...base, T: 6.94, ningunaNoche: false });
+    expect(t.titulo).toBe("Esta noche no hiela en Recuay");
+    expect(t.dato).toBe("La mínima será de 6,9 °C hacia las 5 a. m.");
+    expect(t.consejo).toBe("No hace falta proteger los cultivos esta noche.");
+    expect(t.resumen).toBeNull();
+  });
+  it("cerca de 0 °C pide vigilar los almácigos", () => {
+    expect(textosNoHiela({ ...base, T: 2.4, ningunaNoche: false }).consejo).toBe("Estará cerca de 0 °C: vigile los almácigos.");
+  });
+  it("si no hiela en ninguna noche lo dice con prudencia", () => {
+    const t = textosNoHiela({ ...base, T: 5, ningunaNoche: true });
+    expect(t.resumen).toBe("Según el pronóstico, en los próximos dos días no se espera helada en Recuay.");
+    expect(textosNoHiela({ ...base, T: 5, ningunaNoche: true, H: 24 }).resumen).toContain("las próximas 24 horas");
+  });
+  it("avisa si la otra noche sí hiela", () => {
+    const t = textosNoHiela({ ...base, T: 1, ningunaNoche: false, otra: { noche: "Mañana en la noche", T: -1.26 } });
+    expect(t.resumen).toBe("Ojo: mañana en la noche sí se espera helada en Recuay (−1,3 °C).");
+  });
+  it("periodo del pronóstico", () => {
+    expect(periodoPronostico(48)).toBe("los próximos dos días");
+    expect(periodoPronostico(30)).toBe("las próximas 30 horas");
+  });
+});
+
+describe("noches sin helada en el modelo", () => {
+  it("detecta si ninguna noche llega a 0 °C", () => {
+    const tibio = modeloPlano("2026120817", 48, () => 4);
+    expect(tibio.noches).toHaveLength(2);
+    expect(sinHeladaEnTodas(tibio, tibio.lugares[0])).toBe(true);
+    const frio = modeloPlano("2026120817", 48, (h) => (h === 40 ? -0.5 : 4)); // madrugada de la segunda noche
+    expect(sinHeladaEnTodas(frio, frio.lugares[0])).toBe(false);
+  });
+  it("nombra las noches de un caso pasado con su fecha", () => {
+    const M = modeloPlano("2025071117", 48, () => 3); // 12 m. del 11 de julio en Perú
+    expect(nochesConFecha(M).map((n) => n.etiqueta)).toEqual(["La noche del 11 de julio", "La noche del 12 de julio"]);
+    expect(nochesConFecha(M)[0].corta).toBe("11 jul.");
+  });
+  it("fecha del caso en hora de Perú", () => {
+    expect(fechaLargaDeUtc("2025071117")).toBe("11 de julio de 2025");
+    expect(fechaLargaDeUtc("2026010103")).toBe("31 de diciembre de 2025");
+  });
+});
+
+describe("Mi distrito sin helada", () => {
+  const sc = [sector("Caraz", 4.2), sector("Cátac", 1.2), sector("Recuay", 1.4), sector("Huari", 2.6)];
+  it("elige los dos más fríos", () => {
+    expect(masFrios(sc).map((s) => s.n)).toEqual(["Cátac", "Recuay"]);
+    expect(masFrios(sc, 3).map((s) => s.n)).toEqual(["Cátac", "Recuay", "Huari"]);
+    // a igual mínima, primero el que tiene más helada
+    expect(masFrios([sector("A", -1, 2), sector("B", -1, 5)], 1)[0].n).toBe("B");
+  });
+  it("texto de los más fríos", () => {
+    expect(textoMasFrios(masFrios(sc))).toBe("Los más fríos: Cátac y Recuay, cerca de 1 °C.");
+    expect(textoMasFrios([sector("Cátac", 0.6), sector("Huari", 2.6)])).toBe("Los más fríos: Cátac (1 °C) y Huari (3 °C).");
+    expect(textoMasFrios([sector("Cátac", 0.6)])).toBe("El más frío: Cátac, cerca de 1 °C.");
+    expect(textoMasFrios([])).toBe("");
+  });
+  it("clasifica la noche", () => {
+    expect(casoDistrito(sc)).toBe("ninguno");
+    expect(casoDistrito([...sc, sector("Huari", -0.4, 7)])).toBe("parcial");
+    expect(casoDistrito([sector("Chiquián", -4, 20)])).toBe("alta");
+  });
+  it("comunicado coherente sin helada", () => {
+    const c = comunicadoDistrito(sc, "esta noche", "Pronóstico afinado a 3 km");
+    expect(c).toContain("COMUNICADO · Pronóstico de helada esta noche");
+    expect(c).toContain("Según el pronóstico, esta noche no se espera helada en la zona agrícola de ningún distrito.");
+    expect(c).toContain("Los más fríos: Cátac y Recuay, cerca de 1 °C.");
+    expect(c).not.toContain("Se recomienda avisar");
+    expect(c.endsWith("Pronóstico afinado a 3 km")).toBe(true);
+  });
+  it("comunicado con helada parcial y con prioridad alta", () => {
+    const p = comunicadoDistrito([sector("Huari", -0.4, 7), ...sc], "esta noche", "pie");
+    expect(p).toContain("Prioridad alta: ninguno.");
+    expect(p).toContain("Helada en parte de la zona agrícola: Huari (28 % de la zona agrícola, mín. −0,4 °C).");
+    expect(p).toContain("Se recomienda avisar a los productores de esas zonas antes de las 6 p. m.");
+    const a = comunicadoDistrito([sector("Chiquián", -4, 20)], "esta noche", "pie");
+    expect(a).toContain("Prioridad alta: Chiquián (80 % de la zona agrícola, mín. −4,0 °C).");
+    expect(a).toContain("Se recomienda avisar a los productores antes de las 6 p. m.");
+  });
+});

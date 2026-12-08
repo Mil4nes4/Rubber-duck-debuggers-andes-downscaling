@@ -2,14 +2,14 @@ import type { PointerEvent as RPointerEvent, ReactNode } from "react";
 import { useEstado } from "../../estado";
 import { useEscena } from "../contexto";
 
-/** Botones para elegir la noche (si el pronóstico cubre más de una). */
-export function ChipsNoche() {
-  const S = useEscena(), noche = useEstado((e) => e.noche);
-  if (S.M.noches.length < 2) return <span className="meta" data-guia="noche">{S.M.noches[0]?.etiqueta ?? ""}</span>;
+/** Botones para elegir la noche (si el pronóstico cubre más de una). `noches` cambia los nombres (caso pasado). */
+export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: string }[] } = {}) {
+  const S = useEscena(), noche = useEstado((e) => e.noche), lista = noches ?? S.M.noches;
+  if (lista.length < 2) return <span className="meta" data-guia="noche">{lista[0]?.etiqueta ?? ""}</span>;
   return (
     <div className="chips" role="group" aria-label="Noche" data-guia="noche">
-      {S.M.noches.map((n, i) => (
-        <button key={n.clave} className={noche === i ? "on" : ""} aria-pressed={noche === i} onClick={() => S.ponerNoche(i)}>{n.corta}</button>
+      {lista.map((n, i) => (
+        <button key={i} className={noche === i ? "on" : ""} aria-pressed={noche === i} onClick={() => S.ponerNoche(i)}>{n.corta}</button>
       ))}
     </div>
   );

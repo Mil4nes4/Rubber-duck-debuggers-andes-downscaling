@@ -8,6 +8,8 @@ Uso (desde la raíz del repo):
     python app/generar_pronostico.py --ejemplo
     python app/generar_pronostico.py --modelo models/modelo_final.pt
     python app/generar_pronostico.py --estricto      # falla en vez de caer a datos de ejemplo
+    python app/generar_pronostico.py --modelo models/modelo_provisional.pt --desde AAAAMMDDHH --salida web/public/ejemplo-helada
+        # caso pasado: el GFS de archivo de Open-Meteo de esa fecha (ver web/public/ejemplo-helada/LEAME.md)
 
 Si el modelo o el GFS fallan y no se pidió ``--estricto``, se conserva el último pronóstico
 real que haya en la carpeta de salida; si no hay ninguno, se escriben datos de ejemplo.
@@ -18,7 +20,7 @@ import argparse
 import json
 import sys
 import traceback
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -46,12 +48,26 @@ def ejemplo(horas: int, celdas: Path = CELDAS) -> fmt.Pronostico:
     return datos_ejemplo.generar(dem, lats, lons, horas=horas)
 
 
-def real(ruta_modelo: Path, horas: int) -> fmt.Pronostico:
+def _gfs_pasado(desde: datetime, horas: int):
+    """GFS de una fecha pasada (archivo histórico de Open-Meteo), desde ``desde`` - HORAS_PASADAS."""
+    from gfs_forecast import get_gfs_forecast
+
+    ini = desde - timedelta(hours=HORAS_PASADAS)
+    fin = desde + timedelta(hours=horas - 1)
+    X, t = get_gfs_forecast(start_date=ini.strftime("%Y-%m-%d"), end_date=fin.strftime("%Y-%m-%d"))
+    ok = (t >= ini.strftime("%Y%m%d%H")) & (t <= fin.strftime("%Y%m%d%H"))
+    return X[ok], t[ok]
+
+
+def real(ruta_modelo: Path, horas: int, desde: datetime | None = None) -> fmt.Pronostico:
     from gfs_forecast import LATS, LONS, get_gfs_forecast
     from modelo_ensamble import ModeloEnsamble
 
     modelo = ModeloEnsamble(ruta_modelo)
-    X, t = get_gfs_forecast(forecast_hours=horas, past_hours=HORAS_PASADAS)
+    if desde is None:
+        X, t = get_gfs_forecast(forecast_hours=horas, past_hours=HORAS_PASADAS)
+    else:
+        X, t = _gfs_pasado(desde, horas)
     if len(t) <= HORAS_PASADAS:
         raise RuntimeError(f"el GFS devolvió solo {len(t)} horas")
     y = modelo.predecir(X, t)
@@ -69,7 +85,13 @@ def real(ruta_modelo: Path, horas: int) -> fmt.Pronostico:
         wrf_lats=modelo.wrf_lats, wrf_lons=modelo.wrf_lons, gfs_lats=LATS, gfs_lons=LONS,
         ejemplo=False, modelo={"nombre": modelo.nombre, "descripcion": modelo.descripcion,
                                "archivo": Path(ruta_modelo).name},
-        origen_gfs="open-meteo (GFS 0,25°)", avisos=avisos)
+        origen_gfs="open-meteo (GFS 0,25°)" if desde is None else
+        "open-meteo, archivo histórico del pronóstico (GFS 0,25°)", avisos=avisos,
+        pasado=None if desde is None else {
+            "desde_utc": desde.strftime("%Y%m%d%H"),
+            "fuente": "historical-forecast-api.open-meteo.com (models=gfs_global)",
+            "nota": "Caso pasado para mostrar un día con helada: mismo modelo y mismo GFS de "
+                    "Open-Meteo, pero de esa fecha. No es el pronóstico de hoy."})
 
 
 def hay_real_vigente(carpeta: Path) -> bool:
@@ -91,9 +113,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--horas", type=int, default=48, help="horas hacia adelante (máx. ~120)")
     ap.add_argument("--salida", type=Path, default=SALIDA)
     ap.add_argument("--celdas", type=Path, default=CELDAS, help="relieve por celda (modo ejemplo)")
+    ap.add_argument("--desde", help="fecha pasada 'YYYYMMDDHH' (UTC): corre el modelo con el GFS de "
+                    "archivo de esa fecha en vez del pronóstico actual")
     ap.add_argument("--estricto", action="store_true",
                     help="terminar con error si falla el modo real (para la publicación automática)")
     a = ap.parse_args(argv)
+    if a.desde:
+        a.estricto = True  # un caso pasado nunca se reemplaza por datos simulados
 
     if a.ejemplo:
         p = ejemplo(a.horas, a.celdas)
@@ -101,7 +127,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if not a.modelo.exists():
                 raise FileNotFoundError(f"no existe el modelo {a.modelo}")
-            p = real(a.modelo, a.horas)
+            desde = (datetime.strptime(a.desde, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+                     if a.desde else None)
+            p = real(a.modelo, a.horas, desde)
         except Exception as e:  # noqa: BLE001 - se informa y se decide qué publicar
             traceback.print_exc()
             if a.estricto:

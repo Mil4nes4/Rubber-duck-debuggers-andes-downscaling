@@ -53,3 +53,25 @@ export async function cargarPronostico(): Promise<PronosticoCrudo> {
     return await intentar("ejemplo");
   }
 }
+
+/** Carpeta del caso pasado con helada (salida real del modelo con el GFS de archivo de esa fecha). */
+export const CARPETA_CASO_HELADA = "ejemplo-helada";
+
+/** Solo los metadatos del caso pasado (para rotular el botón); null si no está o no es un caso pasado. */
+export async function leerMetaCasoHelada(): Promise<MetaPronostico | null> {
+  try {
+    const r = await fetch(`${CARPETA_CASO_HELADA}/pronostico.json`, { cache: "no-cache" });
+    if (!r.ok) return null;
+    const meta = (await r.json()) as MetaPronostico;
+    return meta.pasado && !meta.ejemplo ? meta : null;
+  } catch {
+    return null;
+  }
+}
+
+/** El caso pasado completo. Falla si no está o si no trae los metadatos de fecha. */
+export async function cargarCasoHelada(): Promise<PronosticoCrudo> {
+  const p = await intentar(CARPETA_CASO_HELADA);
+  if (!p.meta.pasado || p.meta.ejemplo) throw new Error("el caso de helada no trae su fecha");
+  return p;
+}

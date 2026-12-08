@@ -190,7 +190,7 @@ export class Modelo {
   private cacheIso = new Map<number, number>();
   private cacheMin = new Map<string, Punto & { h: number }>();
 
-  constructor(p: PronosticoCrudo, celdas: Celdas) {
+  constructor(p: PronosticoCrudo, celdas: Pick<Celdas, "filas" | "cols" | "dem">) {
     const g = p.meta.grilla;
     if (g.filas !== celdas.filas || g.cols !== celdas.cols) throw new Error("la grilla del pronóstico no coincide con la del relieve");
     this.meta = p.meta;

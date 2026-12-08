@@ -37,6 +37,9 @@ class Pronostico:
     modelo: dict = field(default_factory=dict)
     origen_gfs: str = "open-meteo"
     avisos: list[str] = field(default_factory=list)
+    # Solo para un caso pasado (``--desde``): {'desde_utc', 'fuente', 'nota'}. La página lo usa
+    # para rotular que no es el pronóstico de hoy.
+    pasado: dict | None = None
 
 
 def _a_int16(x: np.ndarray) -> np.ndarray:
@@ -65,6 +68,7 @@ def escribir(p: Pronostico, carpeta: str | Path) -> Path:
         "modelo": p.modelo,
         "origen_gfs": p.origen_gfs,
         "avisos": p.avisos,
+        **({"pasado": p.pasado} if p.pasado else {}),
         "horas_utc": list(p.horas_utc),
         "variables": list(VARIABLES),
         "unidades": {"RH": "%", "T": "°C", "U": "m/s", "V": "m/s"},

@@ -1,0 +1,92 @@
+/* Caso pasado con helada para «Mi chacra» y «Mi distrito»: la salida real del mismo modelo con el
+   GFS de archivo de una fecha pasada (web/public/ejemplo-helada). Se carga solo si se pide, se rotula
+   siempre con la fecha que traen sus metadatos y no cambia el mapa 3D, que sigue con el pronóstico de hoy. */
+import { useEffect, useSyncExternalStore } from "react";
+import { cargarCasoHelada, leerMetaCasoHelada } from "../../datos/cargar";
+import { fechaLargaDeUtc, nochesConFecha } from "../../datos/consultas";
+import type { MetaPronostico } from "../../datos/formato";
+import { Modelo } from "../../datos/modelo";
+import { useEscena } from "../contexto";
+import { textosHora } from "../texto";
+
+interface EstadoCaso {
+  /** null: aún no se consultó; false: no hay caso publicado. */
+  meta: MetaPronostico | null | false;
+  fase: "apagado" | "cargando" | "activo" | "error";
+  M: Modelo | null;
+}
+
+let est: EstadoCaso = { meta: null, fase: "apagado", M: null };
+const oyentes = new Set<() => void>();
+const poner = (c: Partial<EstadoCaso>) => { est = { ...est, ...c }; oyentes.forEach((o) => o()); };
+const suscribir = (o: () => void) => { oyentes.add(o); return () => { oyentes.delete(o); }; };
+const useCaso = () => useSyncExternalStore(suscribir, () => est, () => est);
+
+let consultando = false;
+function consultarMeta() {
+  if (est.meta !== null || consultando) return;
+  consultando = true;
+  leerMetaCasoHelada().then((m) => poner({ meta: m ?? false })).finally(() => { consultando = false; });
+}
+
+async function activar(base: Modelo) {
+  if (est.fase === "cargando") return;
+  if (est.M) { poner({ fase: "activo" }); return; }
+  poner({ fase: "cargando" });
+  try {
+    const p = await cargarCasoHelada();
+    poner({ M: new Modelo(p, { filas: base.F, cols: base.C, dem: Array.from(base.dem) }), meta: p.meta, fase: "activo" });
+  } catch {
+    poner({ fase: "error" });
+  }
+}
+
+/** Fecha del caso para los textos: «10 de agosto de 2026». */
+const fechaCaso = (m: MetaPronostico) => fechaLargaDeUtc(m.pasado!.desde_utc);
+
+export interface ModeloVista {
+  M: Modelo;
+  tx: ReturnType<typeof textosHora>;
+  /** Nombre de cada noche: «Esta noche»… o, en el caso pasado, «La noche del 10 de agosto». */
+  noches: { etiqueta: string; corta: string }[];
+  /** Fecha del caso pasado si está activo. */
+  caso: string | null;
+}
+
+/** Modelo que deben usar «Mi chacra» y «Mi distrito»: el de hoy o el del caso pasado si está activo. */
+export function useModeloVista(): ModeloVista {
+  const S = useEscena(), c = useCaso();
+  useEffect(consultarMeta, []);
+  if (c.fase === "activo" && c.M && c.meta) {
+    return { M: c.M, tx: textosHora(c.M), noches: nochesConFecha(c.M), caso: fechaCaso(c.meta) };
+  }
+  return { M: S.M, tx: S.tx, noches: S.M.noches, caso: null };
+}
+
+const ROTULO = { marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "rgba(227,160,50,.18)", border: "1px solid rgba(180,120,20,.35)", color: "#5a3a08" };
+
+/**
+ * Botón para ver el caso pasado y, mientras está activo, el rótulo que lo identifica.
+ * `boton={false}`: solo el rótulo (en «Mi chacra», porque en el caso elegido ningún pueblo llega a 0 °C).
+ */
+export function CasoHelada({ boton = true }: { boton?: boolean }) {
+  const S = useEscena(), c = useCaso();
+  if (c.fase === "activo" && c.meta) {
+    return (
+      <div className="caso-helada" role="status" style={ROTULO}>
+        <p style={{ margin: 0 }}><b>Ejemplo: {fechaCaso(c.meta)}. No es el pronóstico de hoy.</b></p>
+        <p className="nota" style={{ margin: "4px 0 0" }}>Mismo modelo, con el pronóstico GFS que hubo ese día. El mapa 3D sigue mostrando el pronóstico de hoy.</p>
+        <button className="btn" onClick={() => poner({ fase: "apagado" })}>Volver al pronóstico de hoy</button>
+      </div>
+    );
+  }
+  if (!c.meta || !boton) return null; // sin caso publicado (o sin botón aquí): no se ofrece
+  return (
+    <div className="caso-helada-boton">
+      <button className="btn sec" disabled={c.fase === "cargando"} onClick={() => activar(S.M)}>
+        {c.fase === "cargando" ? "Cargando el ejemplo…" : `Ver un día con helada (ejemplo del ${fechaCaso(c.meta)})`}
+      </button>
+      {c.fase === "error" && <p className="nota">No se pudo cargar el ejemplo. Inténtelo de nuevo.</p>}
+    </div>
+  );
+}

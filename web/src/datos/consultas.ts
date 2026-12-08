@@ -1,5 +1,6 @@
 /* Respuestas que muestran las vistas, calculadas a partir del modelo. Sin DOM ni WebGL. */
-import type { Lugar, Modelo, Punto, PuntoRutaH, Semaforo, TipoHelada } from "./modelo";
+import { fmt } from "../ui/texto";
+import type { Lugar, Modelo, Punto, PuntoRutaH, Sector, Semaforo, TipoHelada } from "./modelo";
 
 export type Sentido = "ida" | "vuelta";
 
@@ -23,6 +24,110 @@ export function calcChacra(M: Modelo, pueblo: string, noche: number): Chacra {
   const otraN = M.noches.length > 1 ? 1 - Math.min(1, noche) : -1;
   const otra = otraN >= 0 ? M.minimaNoche(L.f, L.c, otraN) : null;
   return { L, m, otra, cat: m.T <= -3 ? "fuerte" : m.T <= 0 ? "helada" : "no", tipo: m.helada };
+}
+
+/* ---------------- «No hiela» como respuesta útil ---------------- */
+
+/** Por encima de 0 °C y hasta este valor la mínima está «cerca de 0 °C» (mismo corte que palabraTemp). */
+export const CERCA_CERO = 3;
+
+/** True si en ninguna noche del pronóstico la celda del lugar llega a 0 °C. */
+export function sinHeladaEnTodas(M: Modelo, L: Lugar): boolean {
+  return M.noches.every((_, n) => M.minimaNoche(L.f, L.c, n).T > 0);
+}
+
+/** «los próximos dos días» si el pronóstico cubre unas 48 h; si no, las horas que cubre. */
+export const periodoPronostico = (H: number) => (H >= 40 && H <= 56 ? "los próximos dos días" : `las próximas ${H} horas`);
+
+export interface TextosNoHiela {
+  titulo: string;
+  dato: string;
+  consejo: string;
+  /** Frase sobre todo el pronóstico (ninguna noche hiela) o aviso de la otra noche; puede faltar. */
+  resumen: string | null;
+}
+
+/**
+ * Textos de «Mi chacra» cuando la noche elegida no hiela. `noche` es la etiqueta («Esta noche»),
+ * `hora` la hora ya escrita («las 5 a. m.»). Prudente: habla de lo que «se espera», no lo garantiza.
+ */
+export function textosNoHiela(p: {
+  lugar: string; noche: string; T: number; hora: string; ningunaNoche: boolean; H: number;
+  otra?: { noche: string; T: number } | null;
+}): TextosNoHiela {
+  const nocheMin = p.noche.charAt(0).toLowerCase() + p.noche.slice(1);
+  const resumen = p.ningunaNoche
+    ? `Según el pronóstico, en ${periodoPronostico(p.H)} no se espera helada en ${p.lugar}.`
+    : p.otra && p.otra.T <= 0
+      ? `Ojo: ${p.otra.noche.charAt(0).toLowerCase() + p.otra.noche.slice(1)} sí se espera helada en ${p.lugar} (${fmt(p.otra.T)} °C).`
+      : null;
+  return {
+    titulo: `${p.noche} no hiela en ${p.lugar}`,
+    dato: `La mínima será de ${fmt(p.T)} °C hacia ${p.hora}${p.hora.endsWith(".") ? "" : "."}`, // «a. m.» ya trae punto
+    consejo: p.T <= CERCA_CERO ? "Estará cerca de 0 °C: vigile los almácigos." : `No hace falta proteger los cultivos ${nocheMin}.`,
+    resumen,
+  };
+}
+
+/** Los `n` distritos con la mínima más baja en su zona agrícola (a igual mínima, el de más helada). */
+export function masFrios(sc: Sector[], n = 2): Sector[] {
+  return sc.slice().sort((a, b) => a.tmin - b.tmin || b.pct - a.pct).slice(0, n);
+}
+
+/** «Los más fríos: Cátac y Aija, cerca de 1 °C.» (o con la mínima de cada uno si no coinciden). */
+export function textoMasFrios(fr: Sector[]): string {
+  if (!fr.length) return "";
+  const g = (s: Sector) => fmt(s.tmin, 0);
+  if (fr.length === 1) return `El más frío: ${fr[0].n}, cerca de ${g(fr[0])} °C.`;
+  const nombres = `${fr.slice(0, -1).map((s) => s.n).join(", ")} y ${fr[fr.length - 1].n}`;
+  if (fr.every((s) => g(s) === g(fr[0]))) return `Los más fríos: ${nombres}, cerca de ${g(fr[0])} °C.`;
+  return `Los más fríos: ${fr.slice(0, -1).map((s) => `${s.n} (${g(s)} °C)`).join(", ")} y ${fr[fr.length - 1].n} (${g(fr[fr.length - 1])} °C).`;
+}
+
+/** Situación de la noche en «Mi distrito»: con prioridad alta, con algo de helada o sin helada. */
+export type CasoDistrito = "alta" | "parcial" | "ninguno";
+export function casoDistrito(sc: Sector[]): CasoDistrito {
+  return sc.some((s) => s.prioridad === "Alta") ? "alta" : sc.some((s) => s.helada > 0) ? "parcial" : "ninguno";
+}
+
+/** Comunicado copiable para la municipalidad, coherente con los tres casos. `noche` en minúsculas. */
+export function comunicadoDistrito(sc: Sector[], noche: string, pie: string): string {
+  const caso = casoDistrito(sc);
+  const pct = (s: Sector) => `${Math.round(s.pct * 100)} % de la zona agrícola, mín. ${fmt(s.tmin)} °C`;
+  if (caso === "ninguno") {
+    return `COMUNICADO · Pronóstico de helada ${noche}\n` +
+      `Según el pronóstico, ${noche} no se espera helada en la zona agrícola de ningún distrito.\n` +
+      `${textoMasFrios(masFrios(sc))}\n` +
+      `Por ahora no hace falta un aviso de helada a los productores.\n${pie}`;
+  }
+  const al = sc.filter((s) => s.prioridad === "Alta"), con = sc.filter((s) => s.helada > 0 && s.prioridad !== "Alta");
+  return `COMUNICADO · Helada ${noche}\n` +
+    `Prioridad alta: ${al.length ? al.map((s) => `${s.n} (${pct(s)})`).join("; ") : "ninguno"}.\n` +
+    (con.length ? `Helada en parte de la zona agrícola: ${con.map((s) => `${s.n} (${pct(s)})`).join("; ")}.\n` : "") +
+    `Se recomienda avisar a los productores ${al.length ? "" : "de esas zonas "}antes de las 6 p. m.\n${pie}`;
+}
+
+/* ---------------- caso pasado (ejemplo de un día con helada) ---------------- */
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** Fecha local de Perú (UTC−5) de una hora 'YYYYMMDDHH' UTC: «10 de agosto de 2026». */
+export function fechaLargaDeUtc(hUtc: string): string {
+  const t = Date.UTC(+hUtc.slice(0, 4), +hUtc.slice(4, 6) - 1, +hUtc.slice(6, 8), +hUtc.slice(8, 10)) - 5 * 3600e3;
+  const d = new Date(t);
+  return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
+}
+
+/** Nombre de cada noche con su fecha («Noche del 10 de agosto»), para un caso pasado. */
+export function nochesConFecha(M: Modelo): { etiqueta: string; corta: string }[] {
+  if (!M.H) return [];
+  const h0 = M.meta.horas_utc[0];
+  const base = Date.UTC(+h0.slice(0, 4), +h0.slice(4, 6) - 1, +h0.slice(6, 8), +h0.slice(8, 10)) - 5 * 3600e3;
+  const d0 = Date.UTC(new Date(base).getUTCFullYear(), new Date(base).getUTCMonth(), new Date(base).getUTCDate());
+  return M.noches.map((n) => {
+    const d = new Date(d0 + n.clave * 86400e3), dia = d.getUTCDate(), mes = MESES[d.getUTCMonth()];
+    return { etiqueta: `La noche del ${dia} de ${mes}`, corta: `${dia} ${mes.slice(0, 3)}.` };
+  });
 }
 
 export interface HoraDestino { h: number; T: number; kmh: number; sens: number; sem: Semaforo; z: number }

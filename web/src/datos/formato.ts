@@ -14,6 +14,8 @@ export interface MetaPronostico {
   modelo: { nombre?: string; descripcion?: string; archivo?: string };
   origen_gfs: string;
   avisos: string[];
+  /** Solo en un caso pasado (generar_pronostico.py --desde): de cuándo es y de dónde salió el GFS. */
+  pasado?: { desde_utc: string; fuente: string; nota: string };
   horas_utc: string[]; // 'YYYYMMDDHH'
   variables: ["RH", "T", "U", "V"];
   unidades: Record<string, string>;
