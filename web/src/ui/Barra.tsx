@@ -32,8 +32,8 @@ export function Barra() {
   return (
     <header id="barra">
       <a className="marca" href="#elegir" title={t("barra.marca.title")} onClick={(e) => { e.preventDefault(); ir("elegir"); }}><i /><span>{t("barra.marca")}</span></a>
+      <button type="button" className="btn-inicio" onClick={() => ir("elegir")} title={t("barra.inicio.title")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h5V14h3v5.5h5V10" /></svg><span>{t("barra.inicio")}</span></button>
       <nav className="pestanas" ref={nav} aria-label={t("barra.nav.aria")}>
-        <button onClick={() => ir("elegir")} title={t("barra.inicio.title")}>{t("barra.inicio")}</button>
         <button className={actual === "inicio" ? "on" : ""} aria-current={actual === "inicio" ? "page" : undefined} onClick={() => S.irA("inicio")}>{t("barra.cordillera3d")}</button>
         {VISTAS.map((v) => (
           <button key={v} className={actual === v ? "on" : ""} aria-current={actual === v ? "page" : undefined} onClick={() => S.irA(v)}>{nombreVista(v, idioma).t}</button>

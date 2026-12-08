@@ -382,3 +382,10 @@ body.ligero .tarjeta,body.ligero .riel,body.ligero .reloj{background:rgba(248,24
   .cifra b{font-size:46px}
   .resp-t{font-size:25px}
 }
+
+/* Botón «Inicio»: siempre visible junto a la marca, lleva a los cuatro paneles */
+.btn-inicio{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-left:10px;padding:0 14px;border-radius:999px;font:600 13px/1 var(--texto);color:var(--tinta-o);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:background-color .2s,border-color .2s}
+.btn-inicio svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){ .btn-inicio:hover{background:rgba(255,255,255,.16)} body.en-vista .btn-inicio:hover{background:rgba(29,31,36,.1)} }
+body.en-vista .btn-inicio{color:var(--tinta);background:rgba(29,31,36,.05);border-color:rgba(29,31,36,.14)}
+@media (max-width:860px){ .btn-inicio{min-height:44px;padding:0 14px;margin-left:6px} .marca span{display:none} }

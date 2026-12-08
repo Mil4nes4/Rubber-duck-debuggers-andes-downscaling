@@ -51,23 +51,24 @@ function traerALaVista(el: HTMLElement) {
  */
 export function Guia() {
   const vista = useEstado((e) => e.vista), lista = useEstado((e) => e.vistaLista), cargando = useEstado((e) => e.cargando);
+  const enPagina = useEstado((e) => e.pantalla) === "pagina";
   const guia = useGuia((e) => e.guia), ayuda = useGuia((e) => e.ayuda);
 
   // arranque automático: primera vez en la vista, cuando ya terminó el vuelo y entraron las tarjetas
   useEffect(() => {
-    if (cargando || !lista || !esVistaGuia(vista) || guia || ayuda) return;
+    if (!enPagina || cargando || !lista || !esVistaGuia(vista) || guia || ayuda) return;
     if (guiaVista(vista, almacenNavegador())) return;
     const t = setTimeout(() => {
       const e = tienda.get(), g = tiendaGuia.get();
       if (e.vista === vista && e.vistaLista && !g.guia && !g.ayuda) abrirGuia(vista, false);
     }, REDUCIDO ? 350 : 900);
     return () => clearTimeout(t);
-  }, [cargando, lista, vista, guia, ayuda]);
+  }, [enPagina, cargando, lista, vista, guia, ayuda]);
 
-  // si la persona cambia de vista, la guía de la anterior se cierra
-  useEffect(() => { if (guia && guia.vista !== vista) cerrarGuia(); }, [vista, guia]);
+  // si la persona cambia de vista o vuelve a la entrada (idioma o paneles), la guía se cierra
+  useEffect(() => { if (guia && (guia.vista !== vista || !enPagina)) cerrarGuia(); }, [vista, guia, enPagina]);
 
-  if (!guia || guia.vista !== vista) return null;
+  if (!guia || guia.vista !== vista || !enPagina) return null;
   return createPortal(<Recorrido key={guia.n} vista={guia.vista} completa={guia.completa} />, document.body);
 }
 
