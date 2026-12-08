@@ -1,0 +1,18 @@
+Predicciones de validacion de la mezcla final de Wilson (final_r6d12)
+Validacion local: 0,50715 (may16 0,5213 / jun01 0,5068 / jun16 0,4934). Kaggle publico: 0,51147.
+
+Archivos: may16.pt, jun01.pt, jun16.pt (un corte de 2 semanas cada uno).
+Cada modelo se ajusto solo con fechas anteriores al corte, y los pesos de la mezcla
+salen de los tramos anteriores (origen movil). No hay fuga del corte.
+
+Como leerlos:
+    import torch
+    r = torch.load("jun16.pt", weights_only=True)
+    r["indices"]   # filas de train.npz que cubre el corte (tensor de enteros)
+    r["pred"]      # prediccion, forma (horas, 70, 35, 4); canales RH, T, U, V; RH recortada a 0-100
+
+Para comparar con el WRF:
+    import numpy as np
+    y = np.load("data/train.npz")["Y"][r["indices"].numpy()]
+
+Incluye todas las horas del corte. La metrica de la competencia solo usa las horas UTC multiplo de 3.
