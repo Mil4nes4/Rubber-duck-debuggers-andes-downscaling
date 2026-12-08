@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { useEstado, VISTAS, type Vista } from "../estado";
+import { tienda, useEstado, VISTAS, VISTAS_MAPA, type Vista, type VistaMapa } from "../estado";
 import { useEscena } from "./contexto";
 import { Icono, NOMBRES } from "./Iconos";
 import { LeyendaVariable } from "./Portada";
@@ -27,6 +27,24 @@ function Leyenda({ vista }: { vista: Vista }) {
     case "distrito": return <><div className="meta">Prioridad por distrito</div>{items([["#d2483c", "Alta"], ["#e3a032", "Media"], ["#3f9d6b", "Baja"]])}<div className="nota" style={{ marginTop: 6 }}>Altura de la columna: parte de la zona agrícola que hiela.</div></>;
     case "como": return <LeyendaVariable modo={1} clase="leyenda-int" />;
   }
+}
+
+const NOMBRES_MAPA: Record<VistaMapa, { t: string; d: string }> = {
+  satelital: { t: "Satelital", d: "Solo la imagen satelital, sin la capa de datos" },
+  mixta: { t: "Mixta", d: "Imagen satelital con la capa de datos encima" },
+  datos: { t: "Datos", d: "Solo la capa de datos sobre el relieve en gris" },
+};
+
+/** Selector de la vista del mapa (satelital, mixta o datos): se ve en la portada y en las vistas. */
+export function SelectorMapa() {
+  const mapa = useEstado((e) => e.mapa);
+  return (
+    <div className="ver-mapa" role="group" aria-label="Vista del mapa">
+      {VISTAS_MAPA.map((m) => (
+        <button key={m} className={mapa === m ? "on" : ""} aria-pressed={mapa === m} title={NOMBRES_MAPA[m].d} onClick={() => tienda.set({ mapa: m })}>{NOMBRES_MAPA[m].t}</button>
+      ))}
+    </div>
+  );
 }
 
 /** Colores del cielo por hora local, para la pista del reloj. */

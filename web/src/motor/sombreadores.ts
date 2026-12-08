@@ -38,6 +38,7 @@ uniform sampler2D uSat, uNor, uDat, uDatG, uNoc;
 uniform vec2 uXM; uniform vec4 uMap; uniform vec2 uTex; uniform vec4 uGfs;
 uniform vec3 uLuzD, uLuz, uAmb, uNiebla, uOjo; uniform float uDia, uDens;
 uniform float uModoA, uModoB, uFr, uOp, uIso, uYm, uCurvas, uMalla27, uRev, uT, uMarco, uAgri, uHover;
+uniform float uVer; // vista del mapa: 0 satelital, 1 mixta, 2 datos (se interpola entre modos)
 uniform vec2 uCen, uHua, uCur;
 varying vec3 vP; varying float vG; varying float vHm;
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -88,13 +89,27 @@ void main(){
   float dc = length(vP.xz-uCen);
   float m = (uFr > 0.0 && dc > uFr) ? uModoA : uModoB;
   vec4 L = capa(m, D, N, hm) * dentro;
-  float op = uOp * L.a;
+  // vista del mapa: kCap apaga la capa (satelital), kDat cambia la imagen por relieve gris (datos)
+  float kCap = clamp(uVer, 0.0, 1.0), kDat = clamp(uVer-1.0, 0.0, 1.0);
+  float op = uOp * L.a * kCap;
   vec3 sobre = mix(L.rgb*(0.30+0.7*(0.35+0.65*ndl)), L.rgb*(0.55+0.45*ndl)*vec3(1.0), uDia);
   vec3 tinte = mix(col*0.45 + sobre*0.7, col*(0.30+L.rgb*0.9) + sobre*0.32, 0.5);
-  col = mix(col, mix(col*0.35 + L.rgb*0.9, tinte, uDia), op);
-  if (uFr > 0.0) { float e = exp(-pow((dc-uFr)/0.12,2.0)); col += mix(vec3(0.35,0.95,1.0), vec3(0.15,0.45,0.9), uDia) * e * 0.9; }
-  float wi = max(fwidth(hm)*1.2, 8.0); float iso = (1.0 - smoothstep(0.0, wi, abs(hm-uIso))) * dentro * uCurvas;
-  col = mix(col, mix(vec3(0.55,0.97,1.0), vec3(0.98,0.98,1.0), uDia), iso * step(4.5, max(uModoB, 0.0)) * mix(0.9, 0.75, uDia));
+  vec3 mixta = mix(col, mix(col*0.35 + L.rgb*0.9, tinte, uDia), op);
+  if (kDat > 0.0) {
+    // relieve neutro con sombreado por la normal (de día cálido claro, de noche gris azulado de luna)
+    float hs = 0.18 + 0.80*ndl;
+    vec3 grisD = vec3(0.70,0.69,0.66) * (uAmb + uLuz*hs);
+    vec3 grisN = vec3(0.50,0.56,0.68) * (0.12 + 0.60*ndl) * uLuz*1.4;
+    vec3 gris = mix(grisN, grisD, uDia);
+    // capa con color pleno, sombreada lo justo para que se lea la forma del cerro
+    vec3 pleno = L.rgb * mix(0.45+0.65*ndl, 0.40+0.72*ndl, uDia);
+    vec3 datos = mix(gris, pleno, clamp(L.a*0.95, 0.0, 1.0));
+    col = mix(mixta, datos, kDat);
+  } else col = mixta;
+  if (uFr > 0.0) { float e = exp(-pow((dc-uFr)/0.12,2.0)); col += mix(vec3(0.35,0.95,1.0), vec3(0.15,0.45,0.9), uDia) * e * 0.9 * kCap; }
+  float wi = max(fwidth(hm)*1.2, 8.0); float iso = (1.0 - smoothstep(0.0, wi, abs(hm-uIso))) * dentro * uCurvas * kCap;
+  vec3 isoC = mix(mix(vec3(0.55,0.97,1.0), vec3(0.98,0.98,1.0), uDia), vec3(0.08,0.30,0.62), kDat*uDia);
+  col = mix(col, isoC, iso * step(4.5, max(uModoB, 0.0)) * mix(0.9, 0.75, uDia));
   float cl = abs(fract(hm/250.0 + 0.5) - 0.5) * 250.0; float w = fwidth(hm)*1.1;
   float curva = 1.0 - smoothstep(0.0, w+1.0, cl);
   col = mix(col, mix(col+vec3(0.10,0.22,0.30), col*0.82, uDia), curva * 0.30 * uCurvas * (1.0-vG));

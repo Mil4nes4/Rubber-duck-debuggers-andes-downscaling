@@ -4,7 +4,7 @@
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
 import { DESTINOS, calcChacra, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana } from "./datos/consultas";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
-import { tienda, VISTAS, type Vista } from "./estado";
+import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
 import { clamp, facil, mix, suave } from "./motor/matematica";
 import type { Camara, Motor } from "./motor/motor";
 import { sonido as S } from "./sonido";
@@ -23,6 +23,8 @@ const hex = (c: string, a: number) => [parseInt(c.slice(1, 3), 16) / 255, parseI
 const $ = (id: string) => document.getElementById(id);
 const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ESCRITORIO = () => innerWidth > 860;
+/** Valor de uVer en el sombreador del relieve para cada vista del mapa. */
+const VER: Record<VistaMapa, number> = { satelital: 0, mixta: 1, datos: 2 };
 
 /** Texto que se «descifra» letra por letra. */
 export function revolver(el: HTMLElement, final: string, dur = 600) {
@@ -74,6 +76,7 @@ export class Escena {
     this.ponerCamposHora(hInicial);
     E.ponerNoche(M.nocheCampo(0));
     E.rev = 0; E.dia = 0; E.diaObj = 0; E.diaVel = 30; E.vientoObj = 1;
+    E.ver = E.verObj = VER[tienda.get().mapa];
     this.resumen = this.resumenes();
     this.limpiar.push(
       E.cadaCuadro(() => this.pasoTweens()),
@@ -82,6 +85,7 @@ export class Escena {
       E.cadaCuadro(() => { if (this.rec) this.rec(); }),
       E.cadaCuadro((dt) => { const e = tienda.get(); if (e.girar && e.vista && !E.vuelo) E.apuntar({ a: E.camObj.a + dt * 0.12 }); }),
       E.cadaCuadro((dt) => this.calidadAutomatica(dt)),
+      E.cadaCuadro(() => { E.verObj = VER[tienda.get().mapa]; if (REDUCIDO) E.ver = E.verObj; }),
       E.trasDibujar(() => this.pasoMarcas()),
     );
     this.escucharEventos();

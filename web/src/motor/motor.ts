@@ -29,6 +29,7 @@ export interface Motor {
   listo: boolean; W: number; H: number; dpr: number; t: number; fps: number;
   dia: number; diaObj: number; diaVel: number;
   modoA: number; modoB: number; fr: number; cen: [number, number]; op: number; opObj: number;
+  ver: number; verObj: number; // vista del mapa: 0 satelital, 1 mixta, 2 datos
   res: number; rev: number; curvas: number; malla27: number; malla27Obj: number; marco: number; hover: number; cur: [number, number];
   iso: number; viento: number; vientoObj: number; luces: number; lucesObj: number;
   cam: Camara; camObj: Camara; vuelo: unknown; parallax: [number, number];
@@ -140,7 +141,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
   };
   const PC = prog(SH.VS_CIELO, SH.FS_CIELO, ["aP", "uTop", "uMid", "uHor", "uEst", "uT", "uAsp", "uLuna", "uLunaA", "uSolC", "uSol", "uSolA"]);
   const PR = prog(SH.VS_REL, SH.FS_REL, ["aXZ", "aH", "aHg", "uMVP", "uRes", "uHua", "uFr", "uCen", "uT", "uSat", "uNor", "uDat", "uDatG", "uNoc", "uXM", "uMap", "uTex", "uGfs",
-    "uLuzD", "uLuz", "uAmb", "uNiebla", "uOjo", "uDia", "uDens", "uModoA", "uModoB", "uOp", "uIso", "uYm", "uCurvas", "uMalla27", "uRev", "uMarco", "uAgri", "uHover", "uCur"]);
+    "uLuzD", "uLuz", "uAmb", "uNiebla", "uOjo", "uDia", "uDens", "uModoA", "uModoB", "uOp", "uVer", "uIso", "uYm", "uCurvas", "uMalla27", "uRev", "uMarco", "uAgri", "uHover", "uCur"]);
   const PL = prog(SH.VS_LIN, SH.FS_LIN, ["aP", "aC", "uMVP"]);
   const PP = prog(SH.VS_PUN, SH.FS_PUN, ["aP", "aC", "aS", "uMVP", "uPx"]);
   const PS = prog(SH.VS_SOL, SH.FS_SOL, ["aP", "aN", "aC", "uMVP", "uLuzD", "uLuz", "uAmb"]);
@@ -162,7 +163,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
   const E = {
     listo: false, W: 1, H: 1, dpr: 1, t: 0, fps: 60,
     dia: 0, diaObj: 0, diaVel: 2.0,
-    modoA: 0, modoB: 0, fr: -1, cen: [0, 0], op: 0.75, opObj: 0.75,
+    modoA: 0, modoB: 0, fr: -1, cen: [0, 0], op: 0.75, opObj: 0.75, ver: 1, verObj: 1,
     res: 99, rev: 99, curvas: 1, malla27: 0, malla27Obj: 0, marco: 1, hover: 0, cur: [99, 99],
     iso: 4500, viento: 0, vientoObj: 0, luces: 1, lucesObj: 1,
     cam: { t: [0, 0, 0], d: 14, a: 0, p: 0.6 }, camObj: { t: [0, 0, 0], d: 14, a: 0, p: 0.6 }, vuelo: null, parallax: [0, 0],
@@ -448,6 +449,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
     const kd = 1 - Math.exp(-dt * E.diaVel); E.dia += (E.diaObj - E.dia) * kd;
     const k3 = 1 - Math.exp(-dt * 3);
     E.op += (E.opObj - E.op) * k3; E.viento += (E.vientoObj - E.viento) * k3; E.malla27 += (E.malla27Obj - E.malla27) * k3;
+    E.ver += (E.verObj - E.ver) * (1 - Math.exp(-dt * 11));
     E.luces += (E.lucesObj - E.luces) * k3; E.corrX += (E.corrXObj - E.corrX) * (1 - Math.exp(-dt * 2.2));
     pasoCam(dt);
     if (!E.listo) { raf = requestAnimationFrame(cuadro); return; }
@@ -482,7 +484,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
     gl.uniform4f(U(PR, "uGfs"), gm.ax, gm.bx, gm.ay, gm.by);
     gl.uniform3fv(U(PR, "uLuzD"), S.luzD); gl.uniform3fv(U(PR, "uLuz"), S.luz); gl.uniform3fv(U(PR, "uAmb"), S.amb); gl.uniform3fv(U(PR, "uNiebla"), S.niebla); gl.uniform3fv(U(PR, "uOjo"), OJO);
     gl.uniform1f(U(PR, "uDia"), E.dia); gl.uniform1f(U(PR, "uDens"), S.dens);
-    gl.uniform1f(U(PR, "uModoA"), E.modoA); gl.uniform1f(U(PR, "uModoB"), E.modoB); gl.uniform1f(U(PR, "uOp"), E.op); gl.uniform1f(U(PR, "uIso"), E.iso); gl.uniform1f(U(PR, "uYm"), yDeM(1));
+    gl.uniform1f(U(PR, "uModoA"), E.modoA); gl.uniform1f(U(PR, "uModoB"), E.modoB); gl.uniform1f(U(PR, "uOp"), E.op); gl.uniform1f(U(PR, "uVer"), E.ver); gl.uniform1f(U(PR, "uIso"), E.iso); gl.uniform1f(U(PR, "uYm"), yDeM(1));
     gl.uniform1f(U(PR, "uCurvas"), E.curvas); gl.uniform1f(U(PR, "uMalla27"), E.malla27); gl.uniform1f(U(PR, "uRev"), E.rev); gl.uniform1f(U(PR, "uMarco"), E.marco);
     gl.uniform1f(U(PR, "uHover"), E.hover); gl.uniform2fv(U(PR, "uCur"), E.cur);
     gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);

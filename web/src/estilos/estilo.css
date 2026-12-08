@@ -308,20 +308,31 @@ body:not(.con-reloj) .reloj{pointer-events:none}
 body.vista-lista .mapa-ctrl{opacity:1}
 .mapa-ctrl button.on{background:var(--tinta);color:var(--papel)}
 .mapa-ctrl button{width:38px;height:38px;border-radius:11px;background:var(--papel-v);border:1px solid rgba(29,31,36,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:17px;color:var(--tinta)}
-.leyenda{position:absolute;right:72px;top:88px;width:230px;padding:10px 12px;border-radius:12px;background:var(--papel-v);border:1px solid rgba(29,31,36,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;opacity:0;transition:opacity .4s .3s}
+.leyenda{position:absolute;right:72px;top:132px;width:230px;padding:10px 12px;border-radius:12px;background:var(--papel-v);border:1px solid rgba(29,31,36,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;opacity:0;transition:opacity .4s .3s}
 body.vista-lista .leyenda:not(:empty){opacity:1}
 .leyenda .barra{height:8px;border-radius:4px;margin:6px 0 4px}
 .leyenda .ext{display:flex;justify-content:space-between;font:500 10px/1 var(--mono);color:var(--gris)}
 .leyenda .items{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12px}
 .leyenda .items span{display:flex;align-items:center;gap:6px}
 .leyenda .items i{width:10px;height:10px;border-radius:3px}
+/* selector de la vista del mapa: oscuro abajo a la derecha en la portada, claro sobre la leyenda en las vistas */
+.ver-mapa{position:fixed;z-index:12;right:22px;bottom:22px;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(5,7,13,.55);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.ver-mapa button{flex:1;padding:8px 12px;border-radius:999px;font:600 12px/1 var(--texto);letter-spacing:.01em;color:var(--tinta-o2);white-space:nowrap;transition:background-color .2s,color .2s}
+.ver-mapa button.on{background:var(--tinta-o);color:var(--noche)}
+.ver-mapa button:active{transform:scale(.96)}
+@media (hover:hover){ .ver-mapa button:not(.on):hover{color:var(--tinta-o)} }
+body.en-portada:not(.cargando):not(.saliendo) .ver-mapa,body.vista-lista .ver-mapa{opacity:1;visibility:visible;transition:opacity .4s .3s,visibility 0s}
+body.en-vista .ver-mapa{top:88px;right:72px;bottom:auto;width:230px;background:var(--papel-v);border-color:rgba(29,31,36,.08)}
+body.en-vista .ver-mapa button{color:#5b5850}
+body.en-vista .ver-mapa button.on{background:var(--tinta);color:var(--papel)}
+@media (hover:hover){ body.en-vista .ver-mapa button:not(.on):hover{color:var(--tinta);background:rgba(29,31,36,.06)} }
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--tinta);color:var(--papel);font-size:12px;line-height:1.4;padding:7px 9px;border-radius:8px;transform:translate(-50%,calc(-100% - 10px));display:none;white-space:nowrap}
 #aviso-copia{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:70;background:var(--tinta);color:var(--papel);font:600 13px/1 var(--texto);padding:12px 16px;border-radius:12px;opacity:0;transition:opacity .25s,transform .35s var(--ease-out);pointer-events:none}
 #aviso-copia.si{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- modo ligero y movimiento reducido ---------- */
 body.ligero .grano{display:none}
-body.ligero .op,body.ligero .tarjeta,body.ligero .riel,body.ligero #barra,body.ligero .reloj{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.ligero .op,body.ligero .tarjeta,body.ligero .riel,body.ligero #barra,body.ligero .reloj,body.ligero .ver-mapa{-webkit-backdrop-filter:none;backdrop-filter:none}
 body.ligero .tarjeta,body.ligero .riel,body.ligero .reloj{background:rgba(248,246,241,.96)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.2s !important}
@@ -343,6 +354,8 @@ body.ligero .tarjeta,body.ligero .riel,body.ligero .reloj{background:rgba(248,24
   .panel{left:10px;right:10px;width:auto;top:auto;bottom:84px;max-height:56vh}
   .reloj{left:10px;right:10px;width:auto;bottom:calc(84px + 56vh + 8px);display:none}
   .leyenda,.mapa-ctrl{display:none}
+  .ver-mapa,body.en-vista .ver-mapa{top:62px;right:10px;bottom:auto;width:auto}
+  .ver-mapa button{padding:7px 10px;font-size:11.5px}
   .cifra b{font-size:46px}
   .resp-t{font-size:25px}
 }

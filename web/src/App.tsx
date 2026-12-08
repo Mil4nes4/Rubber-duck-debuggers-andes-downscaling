@@ -10,7 +10,7 @@ import { Carga } from "./ui/Carga";
 import { EscenaCtx } from "./ui/contexto";
 import { instalarEfectos } from "./ui/efectos";
 import { Portada } from "./ui/Portada";
-import { CON_RELOJ, Vistas } from "./ui/Vistas";
+import { CON_RELOJ, SelectorMapa, Vistas } from "./ui/Vistas";
 
 async function leerCeldas(): Promise<Celdas> {
   const r = await fetch("terreno/celdas.json");
@@ -94,6 +94,7 @@ export function App() {
           <Barra />
           <Portada />
           <Vistas />
+          <SelectorMapa />
         </EscenaCtx.Provider>
       )}
       <div id="tip" />

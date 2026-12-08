@@ -5,6 +5,9 @@ import type { Sentido } from "./datos/consultas";
 export type Vista = "chacra" | "subir" | "viajar" | "distrito" | "como";
 export const VISTAS: Vista[] = ["chacra", "subir", "viajar", "distrito", "como"];
 export type Orden = "pct" | "tmin" | "n" | "area";
+/** Cómo se pinta el relieve: solo la imagen satelital, la imagen con la capa encima, o solo la capa. */
+export type VistaMapa = "satelital" | "mixta" | "datos";
+export const VISTAS_MAPA: VistaMapa[] = ["satelital", "mixta", "datos"];
 
 export interface Estado {
   cargando: boolean;
@@ -32,6 +35,7 @@ export interface Estado {
   mantener27: boolean;
   sonido: boolean;
   ligero: boolean;
+  mapa: VistaMapa; // vista del mapa (satelital, mixta o datos)
   aviso: string | null; // mensaje breve (copiado)
 }
 
@@ -45,7 +49,8 @@ function inicial(): Estado {
     vista: null, vistaLista: false, saliendo: false, enVista: false, seccion: "",
     pueblo: g.pueblo ?? "Recuay", destino: g.destino ?? "Laguna 69", noche: 0, hora: 0, sentido: g.sentido ?? "ida",
     sector: null, orden: "pct", modoOsc: 1, hOsc: 0, reproduciendo: false, reproduciendoOsc: false,
-    recorrido: false, girar: false, mantener27: false, sonido: false, ligero: false, aviso: null,
+    recorrido: false, girar: false, mantener27: false, sonido: false, ligero: false,
+    mapa: g.mapa && VISTAS_MAPA.includes(g.mapa) ? g.mapa : "mixta", aviso: null,
   };
 }
 
@@ -60,8 +65,8 @@ export const tienda = {
     for (const k in cambio) if (cambio[k as keyof Estado] !== estado[k as keyof Estado]) { distinto = true; break; }
     if (!distinto) return;
     estado = { ...estado, ...cambio };
-    if ("pueblo" in cambio || "destino" in cambio || "sentido" in cambio) {
-      try { sessionStorage.setItem(GUARDADO, JSON.stringify({ pueblo: estado.pueblo, destino: estado.destino, sentido: estado.sentido })); } catch { /* sin almacenamiento */ }
+    if ("pueblo" in cambio || "destino" in cambio || "sentido" in cambio || "mapa" in cambio) {
+      try { sessionStorage.setItem(GUARDADO, JSON.stringify({ pueblo: estado.pueblo, destino: estado.destino, sentido: estado.sentido, mapa: estado.mapa })); } catch { /* sin almacenamiento */ }
     }
     oyentes.forEach((o) => o());
   },
