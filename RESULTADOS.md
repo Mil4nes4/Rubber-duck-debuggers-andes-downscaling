@@ -5,6 +5,7 @@ Cada experimento relevante se anota aquí. Validación: corte temporal (últimas
 | Fecha | Responsable | Rama / notebook | Descripción del cambio | RMSE RH | RMSE T | RMSE U | RMSE V | Score validación | Score Kaggle (público) | Pesos | Conclusión |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | | | `train/starter_notebook.ipynb` | Baseline oficial (CNN pequeña con relieve) | | | | | | ≈ 0.40 | `models/modelo.pt` | Línea base |
+| 2026-12-05 | Wilson | `modelo/wilson-mezcla-final`, `train/gpu_estudio/MODELO_FINAL.md` | Mezcla: 2 U-Net residuales (45 épocas, 5 y 12 semillas) + 3 CNN previas + ridge con GFS t+1/2/3/6, pesos por variable con origen móvil | 8.80 | 0.827 | 1.532 | 1.476 | 0.4934 (corte 16 jun; media de 3 cortes 0.5072) | sin enviar | locales (no versionados) | Mejor validación del equipo; CSV `submission_final_r6d12.csv` |
 
 ## Decisiones del equipo
 
