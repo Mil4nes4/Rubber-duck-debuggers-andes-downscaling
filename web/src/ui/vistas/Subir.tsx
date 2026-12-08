@@ -1,9 +1,9 @@
-import { DESTINOS, ventana } from "../../datos/consultas";
+import { DESTINOS, LUZ_FIN, LUZ_INI, ventana } from "../../datos/consultas";
 import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
 import { SEMC } from "../../escena";
 import { useEstado } from "../../estado";
 import { useEscena } from "../contexto";
-import { corto, fmt, miles } from "../texto";
+import { corto, fmt, horaAPde, miles } from "../texto";
 import { AvisoEjemplo, Tarjeta } from "./comunes";
 
 const MONO = "Cascadia Mono,Consolas,monospace";
@@ -36,9 +36,9 @@ export function Subir() {
   const destino = useEstado((e) => e.destino), hora = useEstado((e) => e.hora);
   const w = ventana(M, destino), L = w.L, d = M.enDestino(L, hora);
   const fin = w.mejor ? Math.min(M.H - 1, w.mejor.fin + 1) : 0;
-  const resp = !w.mejor ? `Sin ventana verde en ${M.H} h`
-    : tx.dia(w.mejor.ini) === tx.dia(fin) ? `Mejor ventana: ${tx.diaTxt(w.mejor.ini)} de ${tx.horaAP(w.mejor.ini)} a ${tx.horaAP(fin)}`
-      : `Mejor ventana: de ${tx.diaTxt(w.mejor.ini)} ${tx.horaAP(w.mejor.ini)} a ${tx.diaTxt(fin)} ${tx.horaAP(fin)}`;
+  const resp = !w.mejor ? `Sin ventana verde de día en ${M.H} h`
+    : tx.dia(w.mejor.ini) === tx.dia(fin) ? `Mejor ventana de día: ${tx.diaTxt(w.mejor.ini)} de ${tx.horaAP(w.mejor.ini)} a ${tx.horaAP(fin)}`
+      : `Mejor ventana de día: de ${tx.diaTxt(w.mejor.ini)} ${tx.horaAP(w.mejor.ini)} a ${tx.diaTxt(fin)} ${tx.horaAP(fin)}`;
   const motivo = d.sem === "rojo" ? (d.kmh >= 43 ? "viento desde 43 km/h" : "sensación bajo −10 °C") : d.sem === "ambar" ? (d.kmh >= 29 ? "viento desde 29 km/h" : "sensación bajo −5 °C") : "frío y viento manejables";
   const ejes = [0, Math.round(M.H / 2), M.H - 1].map((h) => tx.etiqueta(h));
   return (
@@ -62,6 +62,7 @@ export function Subir() {
           <div><span className="meta">Viento</span><b>{Math.round(d.kmh)} km/h</b></div>
           <div><span className="meta">0 °C a</span><b>{miles(M.isocero(hora))} m</b></div>
         </div>
+        <p className="nota">Solo se consideran las horas de luz ({horaAPde(LUZ_INI)} a {horaAPde(LUZ_FIN + 1)}).</p>
         <AvisoEjemplo />
       </Tarjeta>
       <Tarjeta titulo={`Semáforo de ${M.H} h`} extra={
@@ -77,6 +78,17 @@ export function Subir() {
       <Tarjeta titulo="Temperatura con la altura" extra={tx.horaAP(hora)}>
         <PerfilAltura M={M} L={L} h={hora} />
         <p className="nota">La celda de 3 km promedia la ladera ({miles(d.z)} m); el destino está a {miles(L.alt)} m. Se corrige con 6,5 °C menos por cada 1 000 m y el viento crece con la altura: es una estimación.</p>
+      </Tarjeta>
+      <Tarjeta titulo="Antes de salir">
+        <p className="nota">
+          Estimación del modelo a partir del pronóstico global GFS; no es una medición. El modelo solo calcula temperatura, humedad y viento: <b>no predice lluvia, nieve, nubosidad ni tormentas</b>, y diciembre es temporada de lluvias en la cordillera.
+        </p>
+        <p className="nota">
+          Es un apoyo para decidir, no reemplaza los avisos oficiales (SENAMHI), a un guía de montaña ni las normas del Parque Nacional Huascarán.
+        </p>
+        <p className="nota">
+          Los umbrales del semáforo (sensación bajo −5 °C o viento desde 29 km/h para ámbar; bajo −10 °C o desde 43 km/h para rojo) son criterios del equipo para esta demostración, no un estándar oficial.
+        </p>
       </Tarjeta>
     </>
   );

@@ -33,14 +33,21 @@ export interface Ventana {
   menosDura: HoraDestino;
 }
 
-/** Semáforo hora por hora en un destino y el tramo verde más largo. */
+/** Horas locales en que se considera subir: 5 a. m. a 5 p. m. (hay luz y no se camina de noche). */
+export const LUZ_INI = 5, LUZ_FIN = 16;
+const esDeDia = (local: number) => local >= LUZ_INI && local <= LUZ_FIN;
+
+/**
+ * Semáforo hora por hora en un destino y el tramo verde más largo.
+ * La mejor ventana solo cuenta horas de luz: una ventana que cruza la noche no sirve para subir.
+ */
 export function ventana(M: Modelo, destino: string): Ventana {
   const L = M.lugar(destino), horas: HoraDestino[] = [];
   let mejor: Ventana["mejor"] = null, act: Ventana["mejor"] = null;
   for (let h = 0; h < M.H; h++) {
     const d = { ...M.enDestino(L, h), h };
     horas.push(d);
-    if (d.sem === "verde") {
+    if (d.sem === "verde" && esDeDia(M.horas[h].local)) {
       if (!act) act = { ini: h, fin: h }; else act.fin = h;
       if (!mejor || act.fin - act.ini > mejor.fin - mejor.ini) mejor = { ...act };
     } else act = null;
