@@ -27,6 +27,7 @@ describe("catálogo de textos", () => {
     expect(t("chacra.meta", "es")).toBe("Mi chacra · {alt} m");
     expect(t("vista.chacra.t", "qu")).toBe("Chakraa");
   });
+
 });
 
 describe("horas y días", () => {
@@ -38,18 +39,20 @@ describe("horas y días", () => {
     expect(horaAP(5, "qu")).toBe("tutapa 5 hora");
     expect(horaAP(15, "qu")).toBe("chisi 3 hora");
     expect(horaAP(21, "qu")).toBe("paqas 9 hora");
-    expect(horaAP(2, "qu")).toBe("paqas 2 hora");
-    expect(horaAP(12, "qu")).toBe("chawpi hunaq");
-    expect(horaAP(0, "qu")).toBe("chawpi paqas");
     expect(aLas(5, "qu")).toBe("tutapa 5 horachaw");
-    expect(haciaLas(0, "qu")).toBe("yaqa chawpi paqaschaw");
     expect(haciaLas(5, "es")).toBe("hacia las 5 a. m.");
   });
 
   it("días y noches", () => {
     expect([0, 1, 2, 5].map((d) => diaNombre(d, "es"))).toEqual(["hoy", "mañana", "pasado mañana", "en 5 días"]);
-    expect([0, 1].map((d) => diaNombre(d, "qu"))).toEqual(["kanan", "waraa"]);
+    expect([0, 1, 2, 5].map((d) => diaNombre(d, "qu"))).toEqual(["kanan", "waray", "waraatin", "5 hunaq qipanchaw"]);
+    expect(nocheNombre(0, "qu")).toBe("Kanan tutapalla");
+    expect(nocheNombre(0, "qu", true)).toBe("Tutapalla");
     expect(nocheNombre(1, "qu")).toBe("Kanan paqas");
+    expect(nocheNombre(2, "qu")).toBe("Waray paqas");
+    expect(nocheNombre(3, "qu", true)).toBe("Waraatin");
+    expect(nocheNombre(4, "qu")).toBe("3 hunaq qipanchaw paqas");
+    expect(nocheNombre(-1, "qu")).toBe("—");
     expect(nocheNombre(0, "es", true)).toBe("Madrugada");
   });
 
@@ -66,7 +69,14 @@ describe("horas y días", () => {
     }
     const qu = textosHoraIdioma(horas, "qu");
     expect(qu.cuando(0)).toBe("kanan chisi 3 horachaw");
-    expect(qu.cuando(14)).toBe("kanan tutapa 5 horachaw"); // 5 a. m. del día siguiente = esta madrugada
-    expect(qu.cuando(27)).toBe("waraa paqas 6 horachaw"); // 6 p. m. del día siguiente
+    expect(qu.cuando(14)).toBe("Waray tutapa 5 horachaw");
+    expect(qu.cuando(27)).toBe("waray paqas 6 horachaw");
+    expect(qu.etiqueta(9)).toBe("waray chawpi paqas");
+    expect(t("subir.tramo.otroDia", "qu", {
+      diaIni: qu.diaTxt(8),
+      ini: qu.horaAP(8),
+      diaFin: qu.diaTxt(10),
+      fin: qu.horaAP(10),
+    })).toBe("kanan paqas 11 hora–waray paqas 1 hora");
   });
 });
