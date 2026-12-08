@@ -111,6 +111,7 @@ body.en-entrada .ent-pantalla button{cursor:pointer}
   .ent-paneles:hover .ent-panel:not(:hover):not(:focus-within) .fondo{filter:brightness(.35) saturate(.6)}
 }
 .ent-pie{position:absolute;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:12px;font-size:13px;color:rgba(241,238,231,.72);pointer-events:none}
+.ent-creditos{flex-basis:100%;text-align:center;font-size:10.5px;color:rgba(241,238,231,.5)}
 .ent-pie button{pointer-events:auto;text-decoration:underline;text-underline-offset:3px;color:rgba(241,238,231,.72)}
 @media (hover:hover){ .ent-pie button:hover{color:var(--papel)} }
 

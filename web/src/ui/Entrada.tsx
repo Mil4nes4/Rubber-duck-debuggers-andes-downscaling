@@ -134,6 +134,7 @@ function Paneles({ activa, escena, error }: { activa: boolean; escena: Escena | 
 
       <div className="ent-pie">
         <span>¿Curioso?</span> <button onClick={() => ir("como")}>Cómo funciona el pronóstico</button> <span aria-hidden="true">·</span> <button onClick={() => ir("idioma")}>Volver al idioma</button>
+        <span className="ent-creditos">Fotos vía Wikimedia Commons: chacras, Fronsvir (CC BY-SA 4.0); Laguna 69, Christian Cruzado (CC BY 2.0); Plaza de Armas de Huaraz, Andy.pm (CC BY-SA 4.0).</span>
       </div>
     </section>
   );
