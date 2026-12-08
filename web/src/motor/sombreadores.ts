@@ -64,6 +64,13 @@ vec4 capa(float m, vec4 D, vec4 N, float hm){
     float s = D.a; vec3 c = s < 0.25 ? vec3(0.20,0.75,0.42) : (s < 0.75 ? vec3(0.98,0.70,0.15) : vec3(0.92,0.22,0.22));
     return vec4(c, smoothstep(uIso-60.0, uIso+60.0, hm));
   }
+  if (m < 6.5) {
+    // altura del terreno (m): valle verde, ladera amarilla, puna ocre, roca marrón, nevado violeta
+    vec3 a = vec3(0.12,0.42,0.23), b = vec3(0.56,0.75,0.29), c = vec3(0.88,0.72,0.35), d = vec3(0.66,0.39,0.23), e = vec3(0.48,0.25,0.63);
+    float x = hm;
+    vec3 k = x < 2800.0 ? mix(a, b, clamp((x-2000.0)/800.0,0.0,1.0)) : x < 3800.0 ? mix(b, c, (x-2800.0)/1000.0) : x < 4500.0 ? mix(c, d, (x-3800.0)/700.0) : mix(d, e, clamp((x-4500.0)/700.0,0.0,1.0));
+    return vec4(k, 0.95);
+  }
   return vec4(0.0);
 }
 void main(){
@@ -93,8 +100,13 @@ void main(){
   float kCap = clamp(uVer, 0.0, 1.0), kDat = clamp(uVer-1.0, 0.0, 1.0);
   float op = uOp * L.a * kCap;
   vec3 sobre = mix(L.rgb*(0.30+0.7*(0.35+0.65*ndl)), L.rgb*(0.55+0.45*ndl)*vec3(1.0), uDia);
-  vec3 tinte = mix(col*0.45 + sobre*0.7, col*(0.30+L.rgb*0.9) + sobre*0.32, 0.5);
-  vec3 mixta = mix(col, mix(col*0.35 + L.rgb*0.9, tinte, uDia), op);
+  // donde la imagen es muy clara (nieve), se oscurece la base bajo la capa y la capa pesa más,
+  // para que los colores de los datos no se pierdan en el blanco (no cambia la vista satelital: op = 0)
+  float claro = smoothstep(0.45, 0.85, dot(col, vec3(0.3,0.59,0.11)));
+  vec3 base = col * mix(1.0, 0.4, claro * min(op*1.6, 1.0));
+  float opM = clamp(op * (1.0 + 0.7*claro), 0.0, 1.0);
+  vec3 tinte = mix(base*0.45 + sobre*0.7, base*(0.30+L.rgb*0.9) + sobre*0.32, 0.5);
+  vec3 mixta = mix(col, mix(base*0.35 + L.rgb*0.9, tinte, uDia), opM);
   if (kDat > 0.0) {
     // relieve neutro con sombreado por la normal (de día cálido claro, de noche gris azulado de luna)
     float hs = 0.18 + 0.80*ndl;
@@ -109,7 +121,7 @@ void main(){
   if (uFr > 0.0) { float e = exp(-pow((dc-uFr)/0.12,2.0)); col += mix(vec3(0.35,0.95,1.0), vec3(0.15,0.45,0.9), uDia) * e * 0.9 * kCap; }
   float wi = max(fwidth(hm)*1.2, 8.0); float iso = (1.0 - smoothstep(0.0, wi, abs(hm-uIso))) * dentro * uCurvas * kCap;
   vec3 isoC = mix(mix(vec3(0.55,0.97,1.0), vec3(0.98,0.98,1.0), uDia), vec3(0.08,0.30,0.62), kDat*uDia);
-  col = mix(col, isoC, iso * step(4.5, max(uModoB, 0.0)) * mix(0.9, 0.75, uDia));
+  col = mix(col, isoC, iso * step(4.5, max(uModoB, 0.0)) * step(uModoB, 5.5) * mix(0.9, 0.75, uDia));
   float cl = abs(fract(hm/250.0 + 0.5) - 0.5) * 250.0; float w = fwidth(hm)*1.1;
   float curva = 1.0 - smoothstep(0.0, w+1.0, cl);
   col = mix(col, mix(col+vec3(0.10,0.22,0.30), col*0.82, uDia), curva * 0.30 * uCurvas * (1.0-vG));

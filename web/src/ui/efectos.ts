@@ -1,7 +1,7 @@
 /* Efectos del puntero de la portada: botones magnéticos con brillo que sigue al cursor,
-   texto que se descifra al entrar, onda al hacer clic, tarjetas que se inclinan y chispas.
+   onda al hacer clic, tarjetas que se inclinan y chispas. (El texto de los botones queda
+   siempre escrito: nada de letras al azar.)
    Se instalan una vez, por delegación, así sirven para cualquier elemento que pinte React. */
-import { revolver } from "../escena";
 import { tienda } from "../estado";
 import { sonido } from "../sonido";
 
@@ -24,8 +24,6 @@ export function instalarEfectos(chispas: HTMLCanvasElement): () => void {
       soltarMag();
       if (b) {
         actualMag = b;
-        const s = b.querySelector<HTMLElement>("[data-scr]");
-        if (s) { s.dataset.txt ??= s.textContent ?? ""; revolver(s, s.dataset.txt, 380); }
         sonido.toque(true);
       }
     }

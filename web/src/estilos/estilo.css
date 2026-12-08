@@ -109,6 +109,10 @@ body.saliendo #portada{opacity:0;filter:blur(6px);pointer-events:none}
 .sec{position:relative;min-height:100vh;min-height:100svh;padding:120px 6vw 80px;display:flex;align-items:center}
 .sec.alta{min-height:260vh;align-items:flex-start;padding-top:0;padding-bottom:0}
 .ceja{font:500 11px/1.4 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cian);margin-bottom:22px}
+/* rótulos de la portada: aparecen ya escritos, con un fundido suave */
+#portada .ceja{opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+#portada .ceja.visto{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){ #portada .ceja{transform:none} }
 .hero{max-width:760px}
 h1{font:200 clamp(52px,7.4vw,118px)/.92 var(--sans);letter-spacing:-.045em;color:#fff;text-shadow:0 0 60px rgba(5,7,13,.7)}
 h1 em{font-style:normal;color:var(--cian);white-space:nowrap}
@@ -121,15 +125,18 @@ h1 .l,.t2 .l{display:inline-block;opacity:0;transform:translateY(.4em) rotate(4d
 .baja{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--tinta-o3)}
 .baja i{width:1px;height:46px;background:linear-gradient(var(--cian),transparent);animation:baja 2.2s var(--ease-io) infinite;transform-origin:top}
 @keyframes baja{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-.cinta-mov{position:relative;z-index:5;overflow:hidden;padding:18px 0;border-top:1px solid rgba(94,230,255,.12);border-bottom:1px solid rgba(94,230,255,.12);background:rgba(5,7,13,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.cinta-mov div{display:inline-block;white-space:nowrap;font:200 44px/1 var(--sans);letter-spacing:-.02em;color:rgba(232,238,247,.55);will-change:transform}
-.cinta-mov.inv div{color:rgba(94,230,255,.5)}
+/* cinta de palabras: chica y sin fondo, para no tapar el mapa */
+.cinta-mov{position:relative;z-index:5;overflow:hidden;padding:6px 0;pointer-events:none}
+.cinta-mov div{display:inline-block;white-space:nowrap;font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(232,238,247,.42);text-shadow:0 1px 6px rgba(5,7,13,.9);will-change:transform}
+.cinta-mov.inv div{color:rgba(94,230,255,.45)}
 .pegado{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
 .res-txt{max-width:440px}
 .cifra-res{display:flex;align-items:baseline;gap:10px;font:100 clamp(110px,15vw,220px)/.85 var(--sans);letter-spacing:-.06em;color:#fff;font-variant-numeric:tabular-nums}
 .cifra-res span{font-size:.28em;font-weight:300;color:var(--ambar-o);letter-spacing:0;transition:color .4s}
 .cifra-res.fino span{color:var(--cian)}
-.res-frase{margin-top:22px;font-size:16px;line-height:1.6;color:var(--tinta-o2)}
+.res-frases{display:grid;margin-top:22px}
+.res-frase{grid-area:1/1;font-size:16px;line-height:1.6;color:var(--tinta-o2);text-shadow:0 1px 18px rgba(5,7,13,.9);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .45s var(--ease-out),transform .45s var(--ease-out),visibility 0s .45s}
+.res-frases[data-act="27"] [data-fase="27"],.res-frases[data-act="medio"] [data-fase="medio"],.res-frases[data-act="3"] [data-fase="3"]{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .res-barra{margin-top:26px;height:2px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
 .res-barra i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--ambar-o),var(--cian))}
 .res-nota{margin-top:12px;font:500 10.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-o3)}
@@ -140,6 +147,10 @@ h1 .l,.t2 .l{display:inline-block;opacity:0;transform:translateY(.4em) rotate(4d
 .leyenda-osc{margin-top:18px;font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--tinta-o3)}
 .leyenda-osc .barra{height:6px;margin:8px 0 6px;border-radius:1px}
 .leyenda-osc .ext{display:flex;justify-content:space-between}
+.leyenda-osc .pal{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;font:400 12px/1.35 var(--sans);letter-spacing:0;color:var(--tinta-o2)}
+.leyenda-osc .pal li{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.leyenda-osc .pal i{flex:none;width:10px;height:10px;border-radius:2px;border:1px solid rgba(255,255,255,.35);transform:translateY(1px)}
+.leyenda-osc .pal b{font-weight:600;color:var(--tinta-o)}
 .reloj-osc{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:26px;padding:10px 14px;border:1px solid rgba(94,230,255,.16);background:rgba(5,7,13,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .reloj-osc b{font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--tinta-o);min-width:118px;text-align:right}
 .reloj-osc .play{width:32px;height:32px;border-radius:50%;border:1px solid rgba(94,230,255,.4);color:var(--cian);font-size:11px;display:grid;place-items:center}
@@ -167,6 +178,19 @@ h1 .l,.t2 .l{display:inline-block;opacity:0;transform:translateY(.4em) rotate(4d
 .op.principal .dato b{color:#9fe3ff}
 .op .dato span{font-size:12.5px;line-height:1.3;color:var(--tinta-o3)}
 .creditos{margin-top:34px;max-width:760px;font-size:11.5px;line-height:1.5;color:var(--tinta-o3)}
+/* recorrido por el Callejón: una parada por tramo de desplazamiento */
+#s-callejon{min-height:600vh}
+.cj-txt{max-width:420px;padding:18px 20px;background:rgba(5,9,18,.62);border-left:2px solid var(--cian);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cj-txt .ceja{margin-bottom:12px}
+.cj-paradas{display:grid}
+.cj-parada{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .45s var(--ease-out),transform .45s var(--ease-out),visibility 0s .45s}
+#s-callejon[data-act="0"] [data-i="0"],#s-callejon[data-act="1"] [data-i="1"],#s-callejon[data-act="2"] [data-i="2"],#s-callejon[data-act="3"] [data-i="3"],#s-callejon[data-act="4"] [data-i="4"]{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.cj-num{font:500 10.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-o3)}
+.cj-parada h3{margin-top:6px;font:200 clamp(40px,4.4vw,64px)/1 var(--sans);letter-spacing:-.04em;color:#fff}
+.cj-alt{margin-top:6px;font:500 12px/1.4 var(--mono);letter-spacing:.08em;color:var(--cian)}
+.cj-pron{margin:14px 0 16px;font-size:16px;line-height:1.55;color:var(--tinta-o2)}
+.cj-pron b{color:#fff;font-weight:600}
+.cj-pill{display:inline-block;padding:2px 8px;border-radius:999px;font:600 12px/1.4 var(--sans);color:#10131a;margin-right:4px}
 
 /* ---------- etiquetas proyectadas ---------- */
 .et{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;transition:opacity .35s}
@@ -176,6 +200,11 @@ h1 .l,.t2 .l{display:inline-block;opacity:0;transform:translateY(.4em) rotate(4d
 .et-o .caja b{display:block;font:300 16px/1 var(--sans);letter-spacing:-.01em;color:#fff}
 .et-o .tallo{width:1px;height:26px;background:linear-gradient(rgba(94,230,255,.8),rgba(94,230,255,0))}
 .et-o .rombo{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--cian);margin-top:-4px}
+/* etiqueta chica: pueblos y nevados para ubicarse */
+.et-o.chica .caja{font-size:9.5px;padding:3px 6px;background:rgba(5,9,18,.55);border-left-color:rgba(94,230,255,.6)}
+.et-o.chica .caja small{font-size:9px;color:var(--tinta-o3);letter-spacing:.04em}
+.et-o.chica .tallo{height:14px}
+.et-o.chica .rombo{width:5px;height:5px;margin-top:-3px}
 /* pin claro (vistas) */
 .pin{display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer}
 .pin .rot{font:500 12px/1.2 var(--texto);color:var(--tinta);background:rgba(250,249,245,.94);padding:7px 11px 8px;border-radius:10px;box-shadow:0 10px 30px -10px rgba(20,20,10,.45);text-align:center}
@@ -384,6 +413,14 @@ body.ligero .tarjeta,body.ligero .riel,body.ligero .reloj{background:rgba(248,24
   .sec{padding:96px 20px 60px}
   .opciones{grid-template-columns:1fr}
   .op{min-height:0}
+  #s-callejon .pegado{align-items:flex-end;padding-bottom:76px}
+  .cj-txt{max-width:none;width:100%;padding:14px 16px}
+  .cj-parada h3{font-size:36px}
+  .cj-pron{font-size:15px;margin:10px 0 12px}
+  #s-res .pegado{align-items:flex-end;padding-bottom:76px}
+  .cifra-res{font-size:96px}
+  .res-frase{font-size:15px}
+  .leyenda-osc .pal{grid-template-columns:1fr}
   .riel{left:0;right:0;top:auto;bottom:0;flex-direction:row;justify-content:space-around;border-radius:16px 16px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .riel button{width:auto;flex:1;padding:8px 2px}
   .riel small{display:none}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { revolver, type Escena } from "../escena";
+import type { Escena } from "../escena";
 import { tienda, useEstado, VISTAS, type Vista } from "../estado";
 import { ta } from "../i18n/usar";
 
@@ -45,7 +45,7 @@ export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | nu
       if (numRef.current) numRef.current.textContent = `${Math.round(v * 100)}`;
       dibujar(v);
       const fi = v >= 1 ? 4 : Math.min(3, Math.floor(v * 4));
-      if (fi !== fraseAct && fraseRef.current) { fraseAct = fi; revolver(fraseRef.current, ta(FRASES[fi]), 500); }
+      if (fi !== fraseAct && fraseRef.current) { fraseAct = fi; fraseRef.current.textContent = ta(FRASES[fi]); }
       if (escena) {
         const vista = location.hash.replace("#", "");
         if ((VISTAS as string[]).includes(vista)) { tienda.set({ listoParaEntrar: true }); escena.entrar(false, vista as Vista); return; }

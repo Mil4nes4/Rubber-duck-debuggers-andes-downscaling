@@ -204,3 +204,54 @@ export function horaMadrugada(M: Modelo): number {
   const i = M.horas.findIndex((x) => x.local === 5);
   return i >= 0 ? i : 0;
 }
+
+/* ---------------- Caso real del afinado (portada) ---------------- */
+
+/** Dos pueblos dentro del mismo cuadro de 27 km del pronóstico mundial (GFS), con su valor
+ *  afinado a 3 km y el valor único del cuadro grueso. `cuando` dice si los valores son de la
+ *  hora `h` o la mínima de la noche `noche`. */
+export interface CasoCuadro {
+  frio: { n: string; T: number };
+  tibio: { n: string; T: number };
+  gfs: number;
+  cuando: "hora" | "noche";
+  h: number;
+  noche: number;
+}
+
+/** Cuadro de 27 km (fila·columna GFS) en que cae una celda fina. */
+export function bloqueGfs(M: Modelo, f: number, c: number): string {
+  const g = M.gfsMapa;
+  const r = Math.max(0, Math.min(g.filas - 1, Math.floor(f * g.ay + g.by)));
+  const k = Math.max(0, Math.min(g.cols - 1, Math.floor(c * g.ax + g.bx)));
+  return `${r},${k}`;
+}
+
+/** Busca el cuadro de 27 km cuyos pueblos tienen más diferencia entre sí al afinar. Primero
+ *  con la hora `h`; si ahí la diferencia es menor de 2 °C, prueba con la mínima de la noche y
+ *  se queda con la que más contraste. Null si ningún cuadro tiene dos pueblos. */
+export function casoCuadro(M: Modelo, nombres: string[], h: number, noche = 0): CasoCuadro | null {
+  const grupos = new Map<string, Lugar[]>();
+  for (const n of nombres) {
+    const L = M.lugar(n), b = bloqueGfs(M, L.f, L.c), g = grupos.get(b);
+    if (g) g.push(L); else grupos.set(b, [L]);
+  }
+  const horasNoche = M.noches[Math.max(0, Math.min(M.noches.length - 1, noche))]?.horas ?? [h];
+  const buscar = (cuando: "hora" | "noche"): CasoCuadro | null => {
+    let mejor: CasoCuadro | null = null;
+    for (const g of grupos.values()) {
+      if (g.length < 2) continue;
+      const v = g.map((L) => ({ n: L.n, T: cuando === "hora" ? M.punto(L.f, L.c, h).T : M.minimaNoche(L.f, L.c, noche).T })).sort((a, b) => a.T - b.T);
+      const L0 = g[0];
+      const gfs = cuando === "hora" ? M.punto(L0.f, L0.c, h, true).T : Math.min(...horasNoche.map((k) => M.punto(L0.f, L0.c, k, true).T));
+      const caso: CasoCuadro = { frio: v[0], tibio: v[v.length - 1], gfs, cuando, h, noche };
+      if (!mejor || caso.tibio.T - caso.frio.T > mejor.tibio.T - mejor.frio.T) mejor = caso;
+    }
+    return mejor;
+  };
+  const a = buscar("hora");
+  if (a && a.tibio.T - a.frio.T >= 2) return a;
+  const b = buscar("noche");
+  if (!a) return b;
+  return b && b.tibio.T - b.frio.T > a.tibio.T - a.frio.T ? b : a;
+}

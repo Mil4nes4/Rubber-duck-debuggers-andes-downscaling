@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PronosticoCrudo } from "./cargar";
 import {
-  casoDistrito, comunicadoDistrito, fechaLargaDeUtc, masFrios, nochesConFecha, periodoPronostico, sinHeladaEnTodas,
+  casoCuadro, casoDistrito, comunicadoDistrito, fechaLargaDeUtc, masFrios, nochesConFecha, periodoPronostico, sinHeladaEnTodas,
   textoMasFrios, textosNoHiela,
 } from "./consultas";
 import type { Campo, MetaPronostico } from "./formato";
@@ -128,5 +128,20 @@ describe("textos en quechua", () => {
     expect(fechaLargaDeUtc("2025071117", "qu")).toBe("11/7/2025");
     const M = modeloPlano("2025071117", 48, () => 3);
     expect(nochesConFecha(M, "qu").map((n) => n.etiqueta)).toEqual(["11/7 paqas", "12/7 paqas"]);
+  });
+});
+
+describe("caso real del afinado (portada)", () => {
+  it("toma el valor del cuadro grueso y los de los pueblos del mismo cuadro, sin inventar", () => {
+    const M = modeloPlano("2026120800", 48, (h) => 5 - h * 0.1);
+    const k = casoCuadro(M, ["Recuay", "Cátac", "Huaraz"], 6);
+    expect(k).not.toBeNull();
+    expect(k!.cuando).toBe("hora");
+    expect(k!.gfs).toBeCloseTo(4.4, 4);
+    expect(k!.frio.T).toBeCloseTo(4.4, 4);
+    expect(k!.frio.n).not.toBe(k!.tibio.n);
+  });
+  it("sin dos pueblos en un mismo cuadro no hay caso", () => {
+    expect(casoCuadro(modeloPlano("2026120800", 48, () => 1), ["Recuay"], 0)).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
    27 a 3 km, reconfiguración del mapa), vuelo con amanecer hacia las vistas, etiquetas
    proyectadas sobre el relieve y efectos del puntero. React pinta los paneles; aquí vive todo
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
-import { DESTINOS, calcChacra, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana } from "./datos/consultas";
+import { DESTINOS, calcChacra, casoCuadro, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
 import type { Idioma } from "./i18n/textos";
@@ -15,7 +15,8 @@ import { corto, fmt, miles, textosHora } from "./ui/texto";
 
 type V3 = [number, number, number];
 interface Toma { t: V3; d: number; a: number; p: number; cx: number }
-interface Marca { p: V3; el: HTMLElement; n?: string }
+/** pr: etiqueta de la portada que no debe tapar el texto ni a otra etiqueta (w, h: tamaño medido). */
+interface Marca { p: V3; el: HTMLElement; n?: string; pr?: boolean; w?: number; h?: number }
 interface ConfigVista { cam: Camara; modo: number; op: number; viento: number }
 /** Categoría de un resumen: palabra, color y marca (0 liso, 1 punteado, 2 rayado); claro = color de fondo claro. */
 export interface CatResumen { t: string; c: string; nivel: 0 | 1 | 2; claro: boolean }
@@ -35,19 +36,10 @@ const ESCRITORIO = () => innerWidth > 860;
 /** Valor de uVer en el sombreador del relieve para cada vista del mapa. */
 const VER: Record<VistaMapa, number> = { satelital: 0, mixta: 1, datos: 2 };
 
-/** Texto que se «descifra» letra por letra. */
-export function revolver(el: HTMLElement, final: string, dur = 600) {
-  const chars = "!<>-_\\/[]{}=+*^?#ABCDEFGHJKLMNPRSTUVXYZ0123456789", t0 = performance.now();
-  if (REDUCIDO) { el.textContent = final; return; }
-  const paso = () => {
-    const u = (performance.now() - t0) / dur, n = Math.floor(final.length * u);
-    let s = final.slice(0, n);
-    for (let i = n; i < final.length; i++) s += final[i] === " " ? " " : chars[(Math.random() * chars.length) | 0];
-    el.textContent = s;
-    if (u < 1) requestAnimationFrame(paso); else el.textContent = final;
-  };
-  paso();
-}
+/** Paradas del recorrido por el Callejón de Huaylas (norte a sur). */
+export const PARADAS = ["Caraz", "Yungay", "Carhuaz", "Huaraz", "Recuay"];
+/** Fase del texto de «27 km → 3 km» según el número que se muestra. */
+export const faseRes = (km: number) => (km >= 24 ? "27" : km <= 4 ? "3" : "medio");
 
 export class Escena {
   readonly M: Modelo;
@@ -84,6 +76,13 @@ export class Escena {
     if (this.resCache?.idioma !== i) this.resCache = { idioma: i, R: this.resumenes(i) };
     return this.resCache.R;
   }
+  private casos = new Map<number, CasoCuadro | null>();
+
+  /** Caso real del paso «27 km → 3 km» para la hora h (el cuadro con más contraste). */
+  caso(h: number): CasoCuadro | null {
+    if (!this.casos.has(h)) this.casos.set(h, casoCuadro(this.M, this.PUEBLOS, h, 0));
+    return this.casos.get(h) ?? null;
+  }
 
   constructor(M: Modelo, E: Motor) {
     this.M = M; this.E = E; this.PUEBLOS = pueblos(M);
@@ -101,6 +100,8 @@ export class Escena {
       idiomaVisto = i;
       const e = tienda.get();
       if (e.vista) this.refrescar(); else if (e.seccion) this.marcasPortada(e.seccion);
+      // la nota del paso «27 km → 3 km» la escribe pasoPortada: se rehace en el cuadro siguiente
+      const fr = $("resFrases"); if (fr) delete fr.dataset.act;
     }));
     this.limpiar.push(
       E.cadaCuadro(() => this.pasoTweens()),
@@ -148,7 +149,7 @@ export class Escena {
     if (conSonido) { S.poner(true); tienda.set({ sonido: true }); }
     tienda.set({ cargando: false });
     const E = this.E;
-    if (vista) { E.rev = 99; E.dia = 1; E.diaObj = 1; this.aplicarToma(3, true); this.irAVista(vista, true); return; }
+    if (vista) { E.rev = 99; E.dia = 1; E.diaObj = 1; this.aplicarToma(this.tomaElige(), true); this.irAVista(vista, true); return; }
     this.aplicarToma(0, true); E.cam.d += 8; E.cam.p += 0.15;
     this.tween(REDUCIDO ? 0.01 : 2.4, (u) => { E.rev = mix(0, 32, facil(u)); }, () => { E.rev = 99; });
     S.toque();
@@ -157,16 +158,22 @@ export class Escena {
 
   /* ================= portada ================= */
   private lugarXZ(n: string) { return this.E.lugar(this.M.lugar(n)); }
+  /** Índice de la toma de las tarjetas «¿Para qué lo va a usar?» (la última). */
+  private tomaElige() { return 3 + PARADAS.length; }
   private definirTomas(): Toma[] {
     const E = this.E, hu = this.lugarXZ("Huascarán"), hz = this.lugarXZ("Huaraz");
+    // paso «27 km → 3 km»: la cámara mira el cuadro del caso real (entre sus dos pueblos)
+    const k = this.caso(tienda.get().hOsc), a = k ? this.lugarXZ(k.frio.n) : hu, b = k ? this.lugarXZ(k.tibio.n) : hu;
     const T: Toma[] = [
       { t: [mix(hu[0], hz[0], 0.4), 0, mix(hu[2], hz[2], 0.4)], d: 12.5, a: -0.62, p: 0.42, cx: 0.0 },
-      { t: [hu[0], 0, hu[2] + 0.3], d: 7.8, a: -0.38, p: 0.66, cx: 0.32 },
+      { t: [mix(a[0], b[0], 0.5), 0, mix(a[2], b[2], 0.5) + 0.3], d: 7.8, a: -0.38, p: 0.66, cx: 0.32 },
       { t: [0.4, 0, -0.6], d: 15.5, a: -0.18, p: 0.98, cx: 0.34 },
+      // recorrido por el Callejón: una toma por pueblo, de norte a sur
+      ...PARADAS.map((n): Toma => { const q = this.lugarXZ(n); return { t: [q[0], 0, q[2]], d: 4.6, a: -0.5, p: 0.6, cx: 0.3 }; }),
       { t: [hz[0], 0, hz[2] - 1.6], d: 11.5, a: -0.78, p: 0.44, cx: 0.0 },
     ];
     T.forEach((q) => (q.t[1] = E.yEn(q.t[0], q.t[2]) * 0.6));
-    if (!ESCRITORIO()) T.forEach((q) => { q.cx = 0; q.d *= 1.25; });
+    if (!ESCRITORIO()) T.forEach((q, i) => { q.cx = 0; q.d *= 1.25; if (i === 1) q.t[2] += 1.2; else if (i >= 3 && i < 3 + PARADAS.length) q.t[2] += 0.5; }); // en celular, el lugar queda arriba del texto
     return T;
   }
   aplicarToma(s: number, inmediato = false) {
@@ -176,9 +183,15 @@ export class Escena {
     this.E.corrXObj = mix(A.cx, B.cx, u);
   }
   medir() {
-    const vh = innerHeight, r = $("s-res"), ve = $("s-ve"), el = $("s-elige");
+    const vh = innerHeight, r = $("s-res"), ve = $("s-ve"), cj = $("s-callejon"), el = $("s-elige");
     if (!r || !ve || !el) return;
-    this.anclas = [[0, 0], [r.offsetTop - vh * 0.1, 1], [r.offsetTop + r.offsetHeight - vh * 1.05, 1], [ve.offsetTop, 2], [el.offsetTop - vh * 0.05, 3]];
+    this.anclas = [[0, 0], [r.offsetTop - vh * 0.1, 1], [r.offsetTop + r.offsetHeight - vh * 1.05, 1], [ve.offsetTop, 2]];
+    if (cj) {
+      // una parada por pueblo: la cámara se queda quieta en la primera mitad del tramo y vuela en la segunda
+      const seg = (cj.offsetHeight - vh) / PARADAS.length;
+      PARADAS.forEach((_, i) => { const y0 = cj.offsetTop + i * seg; this.anclas.push([y0, 3 + i], [y0 + seg * 0.55, 3 + i]); });
+    }
+    this.anclas.push([el.offsetTop - vh * 0.05, this.tomaElige()]);
     this.tomas = null;
   }
   private sDeScroll(y: number) {
@@ -195,10 +208,12 @@ export class Escena {
     const y = scrollY, v = Math.abs(y - this.ultY) / Math.max(dt, 0.001);
     this.ultY = y; this.velScroll += (v - this.velScroll) * 0.1;
     if (this.previa) return;
-    this.aplicarToma(this.sDeScroll(y));
+    const sT = this.sDeScroll(y);
+    // con movimiento reducido, la cámara salta de toma en toma (sin vuelo)
+    this.aplicarToma(REDUCIDO ? Math.round(sT) : sT, REDUCIDO);
     const vh = innerHeight;
     let act = "s-inicio";
-    ["s-inicio", "s-res", "s-ve", "s-elige"].forEach((id) => { const el = $(id); if (el && y + vh * 0.5 >= el.offsetTop) act = id; });
+    ["s-inicio", "s-res", "s-ve", "s-callejon", "s-elige"].forEach((id) => { const el = $(id); if (el && y + vh * 0.5 >= el.offsetTop) act = id; });
     if (act !== e.seccion) { tienda.set({ seccion: act }); this.alCambiarSeccion(act); }
     // afinado de 27 a 3 km
     const r = $("s-res");
@@ -210,8 +225,20 @@ export class Escena {
       const u = suave((pr - 0.12) / 0.7), km = Math.round(mix(27, 3, u)), elKm = $("resKm");
       if (elKm && elKm.textContent !== `${km}`) { elKm.textContent = `${km}`; elKm.parentElement?.classList.toggle("fino", km <= 4); }
       const bar = $("resBar"); if (bar) bar.style.transform = `scaleX(${u})`;
-      const nota = $("resNota");
-      if (nota) nota.textContent = ta(km >= 26 ? "portada.res.nota.gfs" : km <= 3 ? "res.nota.afinado" : "res.nota.afinando");
+      // cada número con su propio texto: la frase, la nota y las etiquetas cambian con el mapa
+      const fase = faseRes(km), fr = $("resFrases");
+      if (fr && fr.dataset.act !== fase) {
+        fr.dataset.act = fase;
+        const nota = $("resNota");
+        if (nota) nota.textContent = fase === "27" ? ta("portada.res.nota.gfs") : fase === "3" ? ta("res.nota.afinado", { n: miles(this.M.C * this.M.F) }) : ta("res.nota.afinando");
+        this.marcas.forEach((m) => { const b = m.el.querySelector<HTMLElement>("[data-27]"); if (b) b.textContent = (fase === "3" ? b.dataset.f3 : b.dataset[27]) ?? ""; });
+      }
+    }
+    // recorrido por el Callejón: la parada que muestra el texto es la misma que mira la cámara
+    const cj = $("s-callejon");
+    if (cj) {
+      const seg = (cj.offsetHeight - vh) / PARADAS.length, i = clamp(Math.floor((y - cj.offsetTop) / Math.max(1, seg) + 0.225), 0, PARADAS.length - 1);
+      if (cj.dataset.act !== `${i}`) { cj.dataset.act = `${i}`; if (tienda.get().seccion === "s-callejon") this.resaltar(PARADAS[i]); }
     }
     // cintas que aceleran e inclinan con la velocidad
     const k = clamp(this.velScroll / 2500, 0, 1);
@@ -228,7 +255,7 @@ export class Escena {
     const e = tienda.get(), modo = id === "s-res" ? 1 : id === "s-ve" ? e.modoOsc : 0;
     this.reconfigurar(modo, this.E.HUA);
     this.E.opObj = id === "s-res" ? 0.45 : 0.78;
-    this.E.vientoObj = id === "s-res" ? 0.35 : id === "s-ve" ? (e.modoOsc === 3 ? 1 : 0.45) : 1;
+    this.E.vientoObj = id === "s-res" ? 0.35 : id === "s-ve" ? (e.modoOsc === 3 ? 1 : 0.45) : id === "s-callejon" ? 0.3 : 1;
     this.marcasPortada(id);
     if (id !== "s-ve") $("lectura")?.classList.remove("si");
   }
@@ -282,7 +309,7 @@ export class Escena {
     if (c < 0 || f < 0 || c >= M.C || f >= M.F) el.innerHTML = `<h4>${ta("lectura.fuera.t")}</h4><span>${ta("lectura.fuera.d")}</span>`;
     else {
       const d = M.punto(f, c, e.hOsc), cer = this.cercano(p), m = M.minimaNoche(f, c, 0);
-      el.innerHTML = `<h4>${cer.d < 0.5 ? ta("lectura.cerca", { lugar: corto(cer.L.n) }) : ta("lectura.celda", { f, c })}</h4>` +
+      el.innerHTML = `<h4>${cer.d < 0.5 ? ta("lectura.cerca", { lugar: corto(cer.L.n) }) : ta("lectura.aqui")}</h4>` +
         `<span>${ta("lectura.altura")}</span> ${miles(E.altM(p[0], p[2]))} m<br><span>${ta("lectura.temp")}</span> ${fmt(d.T)} °C<br><span>${ta("lectura.humedad")}</span> ${Math.round(d.RH)} %<br>` +
         `<span>${ta("lectura.viento")}</span> ${Math.round(d.kmh)} km/h<br><span>${ta("lectura.minNoche")}</span> ${fmt(m.T)} °C`;
     }
@@ -348,22 +375,68 @@ export class Escena {
     const e = tienda.get(), sol = e.seccion === "s-elige" && !e.vista;
     this.marcas.forEach((m) => { if (m.n) m.el.style.opacity = sol ? (m.n === n ? "1" : "0") : !n || m.n === n ? "1" : "0.25"; });
   }
+  /** Etiqueta chica (solo nombre y altura) para ubicar pueblos y nevados. */
+  private etChica(n: string) {
+    return `<div class="et-o chica"><div class="caja">${corto(n).toUpperCase()} <small>${miles(this.M.lugar(n).alt)} m</small></div><div class="tallo"></div><div class="rombo"></div></div>`;
+  }
+  /** Pueblos y nevados con nombre en cada paso de la portada (en orden de importancia). */
+  private static GEO: Record<string, string[]> = {
+    "s-inicio": ["Caraz", "Yungay", "Carhuaz", "Recuay", "Alpamayo (cumbre)", "Chacas", "Marcará", "Mancos", "Cátac"],
+    "s-res": ["Huascarán", "Huaraz", "Caraz", "Yungay", "Carhuaz", "Mancos", "Marcará", "Chacas", "Yanama", "Recuay", "Cátac", "Laguna 69"],
+    "s-ve": ["Huascarán", "Huaraz", "Caraz", "Yungay", "Carhuaz", "Recuay", "Chiquián", "Huari", "Chacas", "Cátac", "Piscobamba", "Chavín de Huántar", "Alpamayo (cumbre)", "Aija"],
+  };
   private marcasPortada(id: string) {
     this.limpiarMarcas();
-    let lista: [string, string][] = [];
-    if (id === "s-inicio") lista = [["Huascarán", `${miles(this.M.lugar("Huascarán").alt)} m`], ["Huaraz", ta("marca.huaraz")], ["Caraz", `${miles(this.M.lugar("Caraz").alt)} m`]];
-    if (id === "s-elige") lista = (["chacra", "subir", "viajar", "distrito"] as const).map((v) => [this.resumen[v].lugar, this.resumen[v].b]);
-    lista.forEach(([n, linea]) => { const L = this.M.lugar(n), m = this.marca(this.E.lugar(L, 0.02), this.etOsc(n, linea)); m.n = n; });
+    const M = this.M, movil = !ESCRITORIO(), grandes: [string, string][] = [];
+    if (id === "s-inicio") grandes.push(["Huascarán", `${miles(M.lugar("Huascarán").alt)} m`], ["Huaraz", ta("marca.huaraz")]);
+    if (id === "s-elige") grandes.push(...(["chacra", "subir", "viajar", "distrito"] as const).map((v): [string, string] => [this.resumen[v].lugar, this.resumen[v].b]));
+    if (id === "s-callejon") grandes.push(...PARADAS.map((n): [string, string] => { const k = calcChacra(M, n, 0); return [n, `${palabraTempI(k.m.T, idiomaActual())} · ${fmt(k.m.T)} °C`]; }));
+    const k = id === "s-res" ? this.caso(tienda.get().hOsc) : null;
+    if (k) {
+      // los dos pueblos del caso real: con 27 km muestran el mismo valor; con 3 km, cada uno el suyo
+      const tres = $("resFrases")?.dataset.act === "3";
+      for (const q of [k.frio, k.tibio]) {
+        const v27 = `27 km: ${fmt(k.gfs)} °C`, v3 = `3 km: ${fmt(q.T)} °C`;
+        const m = this.marca(this.E.lugar(M.lugar(q.n), 0.02), this.etOsc(q.n, `<span data-27="${v27}" data-f3="${v3}">${tres ? v3 : v27}</span>`));
+        m.n = q.n; m.pr = true;
+      }
+    }
+    grandes.forEach(([n, linea]) => { const m = this.marca(this.E.lugar(M.lugar(n), 0.02), this.etOsc(n, linea)); m.n = n; m.pr = id !== "s-elige"; });
+    const usados = new Set(this.marcas.map((m) => m.n));
+    // en celular, pocas etiquetas: solo las más importantes
+    (Escena.GEO[id] ?? []).filter((n) => !usados.has(n)).slice(0, movil ? 3 : 99).forEach((n) => {
+      const m = this.marca(this.E.lugar(M.lugar(n), 0.02), this.etChica(n)); m.pr = true;
+    });
     if (id === "s-elige") this.resaltar(null);
+    if (id === "s-callejon") this.resaltar(PARADAS[Number($("s-callejon")?.dataset.act ?? 0)]);
   }
   private pasoMarcas() {
     const e = tienda.get(), E = this.E;
+    // zonas ocupadas: el texto del paso actual y las etiquetas ya puestas (no se tapan entre sí)
+    const ocup: number[][] = [];
+    if (!e.vista && e.seccion && e.seccion !== "s-elige") {
+      const rango = document.createRange();
+      document.querySelectorAll<HTMLElement>(`#${e.seccion} [data-obst] > *`).forEach((el) => {
+        // lo que ocupa el texto (no el ancho entero del bloque)
+        rango.selectNodeContents(el);
+        const r = rango.getBoundingClientRect();
+        if (r.width && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).opacity !== "0") ocup.push([r.left - 10, r.top - 10, r.right + 10, r.bottom + 10]);
+      });
+      const barra = $("barra")?.getBoundingClientRect();
+      if (barra) ocup.push([barra.left, -1e4, barra.right, barra.bottom + 4]);
+    }
     for (const m of this.marcas) {
       let p = m.p;
       if (E.res < 40) { const g = E.resG(p[0], p[2]); p = [p[0], mix(p[1], E.yGrueso(p[0], p[2]) + 0.02, g), p[2]]; }
-      const s = E.proyectar(p), izq = !ESCRITORIO() ? -60 : e.vista ? 575 : e.seccion === "s-inicio" ? 660 : -60;
+      const s = E.proyectar(p), izq = !ESCRITORIO() ? -60 : e.vista ? 575 : -60;
       const fuera = s[2] <= 0 || s[0] < izq || s[0] > E.W + 60 || s[1] < 70 || s[1] > E.H + 80;
-      m.el.classList.toggle("oculta", fuera || E.rev < 30);
+      let tapada = false;
+      if (!fuera && m.pr && !e.vista) {
+        if (!m.w) { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }
+        const R = [s[0] - m.w / 2 - 4, s[1] - (m.h ?? 0) - 4, s[0] + m.w / 2 + 4, s[1] + 4];
+        if (ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1])) tapada = true; else ocup.push(R);
+      }
+      m.el.classList.toggle("oculta", fuera || tapada || E.rev < 30);
       if (!fuera) m.el.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
@@ -438,9 +511,9 @@ export class Escena {
       const r = el.getBoundingClientRect();
       if (r.top < innerHeight * 0.92 && r.bottom > 0) el.classList.add("visto");
     });
-    document.querySelectorAll<HTMLElement>(".ceja").forEach((el) => {
+    document.querySelectorAll<HTMLElement>("#portada .ceja").forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (!el.dataset.v && r.top < innerHeight * 0.9 && r.bottom > 0) { el.dataset.v = "1"; revolver(el, el.textContent ?? "", 700); }
+      if (r.top < innerHeight * 0.95 && r.bottom > 0) el.classList.add("visto");
     });
   }
 
@@ -516,7 +589,7 @@ export class Escena {
       if (y !== undefined) { scrollTo(0, y); this.ultY = y; }
     });
     if (!this.tomas) this.tomas = this.definirTomas();
-    const T = this.tomas[arriba ? 0 : 3];
+    const T = this.tomas[arriba ? 0 : this.tomaElige()];
     E.corrXObj = 0;
     E.volar({ t: T.t, d: T.d, a: T.a, p: T.p }, dur, () => {
       this.volviendo = false;
