@@ -80,8 +80,11 @@ body.en-entrada .ent-pantalla button{cursor:pointer}
 .ent-panel{position:relative;flex:1 1 0;min-width:0;overflow:hidden;overflow:clip;display:flex;flex-direction:column;justify-content:flex-end;padding:0 2.4vw 6vh;text-align:left;
   cursor:pointer;transition:flex-grow .65s var(--ease-out)}
 .ent-panel+.ent-panel{border-left:1px solid rgba(241,238,231,.14)}
-.ent-panel .fondo{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.55) saturate(.85);transform:scale(1.02);transition:transform 1.4s ease,filter .6s}
-.ent-panel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,0) 35%,rgba(5,7,11,.92) 100%)}
+.ent-panel .fondo{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.84) saturate(1.08);transform:scale(1.02);transition:transform 1.4s ease,filter .6s}
+.ent-panel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.5) 0%,rgba(5,7,11,0) 28%,rgba(5,7,11,0) 46%,rgba(5,7,11,.5) 66%,rgba(5,7,11,.94) 100%)}
+/* panel abierto: el texto sube y la foto se aclara; una capa extra (solo en ese estado) protege la lectura */
+.ent-panel::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;
+  background:linear-gradient(180deg,rgba(5,7,11,0) 18%,rgba(5,7,11,.55) 40%,rgba(5,7,11,.45) 100%)}
 .ent-panel>*:not(.fondo){position:relative;z-index:1}
 .ent-panel>svg{width:40px;height:40px;margin-bottom:14px;opacity:.95;stroke-width:1.5}
 .ent-panel .quien{font:600 12px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(241,238,231,.72);margin-bottom:10px}
@@ -102,13 +105,15 @@ body.en-entrada .ent-pantalla button{cursor:pointer}
 .ent-panel.con-alerta{box-shadow:inset 0 3px 0 var(--ambar-o)}
 
 .ent-panel.abierto,.ent-panel:focus-within{flex-grow:2.3}
-.ent-panel.abierto .fondo,.ent-panel:focus-within .fondo{transform:scale(1.08);filter:brightness(.78) saturate(1.05)}
+.ent-panel.abierto .fondo,.ent-panel:focus-within .fondo{transform:scale(1.08);filter:brightness(1) saturate(1.15)}
 .ent-panel.abierto .mas,.ent-panel:focus-within .mas{max-height:380px;opacity:1}
+.ent-panel.abierto::before,.ent-panel:focus-within::before{opacity:1}
 @media (hover:hover){
   .ent-panel:hover{flex-grow:2.3}
-  .ent-panel:hover .fondo{transform:scale(1.08);filter:brightness(.78) saturate(1.05)}
+  .ent-panel:hover .fondo{transform:scale(1.08);filter:brightness(1) saturate(1.15)}
   .ent-panel:hover .mas{max-height:380px;opacity:1}
-  .ent-paneles:hover .ent-panel:not(:hover):not(:focus-within) .fondo{filter:brightness(.35) saturate(.6)}
+  .ent-panel:hover::before{opacity:1}
+  .ent-paneles:hover .ent-panel:not(:hover):not(:focus-within) .fondo{filter:brightness(.58) saturate(.75)}
 }
 .ent-pie{position:absolute;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:12px;font-size:13px;color:rgba(241,238,231,.72);pointer-events:none}
 .ent-creditos{flex-basis:100%;text-align:center;font-size:10.5px;color:rgba(241,238,231,.5)}
@@ -145,6 +150,7 @@ body.en-vista .aviso-qu{color:#8a5a10;border-color:rgba(138,90,16,.35)}
   .ent-paneles{flex-direction:column;overflow-y:auto}
   .ent-recorrer{margin-bottom:8px;font-size:14px}
   .ent-panel{padding:0 20px 18px}
+  .ent-panel::after{background:linear-gradient(180deg,rgba(5,7,11,.3) 0%,rgba(5,7,11,.55) 40%,rgba(5,7,11,.88) 100%)}
   .ent-panel+.ent-panel{border-left:0;border-top:1px solid rgba(241,238,231,.14)}
   .ent-panel>svg{width:28px;height:28px;margin-bottom:6px}
   .ent-panel h2{font-size:22px}
