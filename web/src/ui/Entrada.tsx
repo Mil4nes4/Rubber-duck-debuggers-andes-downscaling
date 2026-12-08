@@ -13,7 +13,7 @@ import { Icono } from "./Iconos";
 const BASE = import.meta.env.BASE_URL;
 /* Ruta completa del fondo: dentro de una variable CSS, una ruta relativa se resuelve desde la hoja
    de estilos (assets/) y no desde la página, y en GitHub Pages la imagen no se encontraba. */
-const FONDO_IDIOMA = `url("${new URL(`${BASE}entrada/sat.jpg`, document.baseURI).href}")`;
+const fondoIdioma = (f: string) => `url("${new URL(`${BASE}entrada/${f}`, document.baseURI).href}")`;
 const conHover = () => matchMedia("(hover: hover)").matches;
 
 const SVG = (hijos: JSX.Element, extra?: string) => <svg viewBox="0 0 24 24" aria-hidden="true" className={extra}>{hijos}</svg>;
@@ -41,7 +41,7 @@ function Idioma({ activa }: { activa: boolean }) {
   return (
     <section ref={ref} tabIndex={-1} className={`ent-pantalla ent-idioma${activa ? "" : " oculta"}`} aria-label="Elegir idioma" aria-hidden={!activa} inert={!activa}>
       <div className="ent-marca"><span className="marca"><i />Cordillera a 3 km</span></div>
-      <div className="ent-mitad es" style={{ "--fondo": FONDO_IDIOMA } as React.CSSProperties}>
+      <div className="ent-mitad es" style={{ "--fondo": fondoIdioma("idioma-es.jpg") } as React.CSSProperties}>
         <div className="ent-etiq">Español</div>
         <h2 className="ent-saludo">Bienvenido</h2>
         <p className="ent-bajada">El pronóstico de su chacra, su camino y su montaña, afinado quebrada por quebrada en el Callejón de Huaylas.</p>
@@ -50,7 +50,7 @@ function Idioma({ activa }: { activa: boolean }) {
           <button className="ent-btn" onClick={() => elegirIdioma("es", false)}>{I_MUDO} Entrar sin sonido</button>
         </div>
       </div>
-      <div className="ent-mitad qu" lang="qu" style={{ "--fondo": FONDO_IDIOMA } as React.CSSProperties}>
+      <div className="ent-mitad qu" lang="qu" style={{ "--fondo": fondoIdioma("idioma-qu.jpg") } as React.CSSProperties}>
         <div className="ent-etiq">Runa simi · Quechua</div>
         <h2 className="ent-saludo">Allillanchu</h2>
         <p className="ent-bajada" lang="es">[Texto en quechua de Áncash en preparación: aquí irá la misma bienvenida traducida.]</p>
@@ -60,6 +60,7 @@ function Idioma({ activa }: { activa: boolean }) {
         </div>
         <span className="ent-provisional" lang="es">Traducción provisional: debe revisarla un hablante de quechua de Áncash.</span>
       </div>
+      <p className="ent-creditos-idioma">Fotos vía Wikimedia Commons: Huascarán, ZiaLater (dominio público); Cordillera Negra desde Caraz, James W. Sykes (CC BY-SA 4.0).</p>
     </section>
   );
 }

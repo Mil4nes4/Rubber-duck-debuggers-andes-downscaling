@@ -27,14 +27,14 @@ body.en-entrada .ent-pantalla button{cursor:pointer}
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--papel)}
 .ent-mitad{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;padding:7vh 6vw;overflow:hidden;overflow:clip;
   transition:flex-grow .6s var(--ease-out)}
-.ent-mitad::before{content:"";position:absolute;inset:0;background:var(--fondo) center/cover;filter:saturate(.9) brightness(.55);transition:transform 1.2s ease,filter .6s}
+.ent-mitad::before{content:"";position:absolute;inset:0;background:var(--fondo) center/cover;filter:saturate(1.12) brightness(.8);transition:transform 1.2s ease,filter .6s}
 .ent-mitad.es::before{background-position:30% 40%}
 .ent-mitad.qu::before{background-position:75% 55%}
-.ent-mitad::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.15) 0%,rgba(5,7,11,.88) 85%)}
+.ent-mitad::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.05) 0%,rgba(5,7,11,0) 35%,rgba(5,7,11,.6) 62%,rgba(5,7,11,.9) 92%)}
 .ent-mitad>*{position:relative;z-index:1}
 .ent-mitad:focus-within{flex-grow:1.35}
-.ent-mitad:focus-within::before{transform:scale(1.06);filter:saturate(1.05) brightness(.7)}
-@media (hover:hover){ .ent-mitad:hover{flex-grow:1.35} .ent-mitad:hover::before{transform:scale(1.06);filter:saturate(1.05) brightness(.7)} }
+.ent-mitad:focus-within::before{transform:scale(1.06);filter:saturate(1.2) brightness(.95)}
+@media (hover:hover){ .ent-mitad:hover{flex-grow:1.35} .ent-mitad:hover::before{transform:scale(1.06);filter:saturate(1.2) brightness(.95)} }
 .ent-mitad+.ent-mitad{border-left:1px solid rgba(241,238,231,.15)}
 .ent-etiq{font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(241,238,231,.72);margin-bottom:18px}
 .ent-saludo{font:400 clamp(40px,6vw,84px)/1 var(--serif);margin-bottom:14px;color:var(--papel)}
@@ -170,3 +170,4 @@ body.en-vista .aviso-qu{color:#8a5a10;border-color:rgba(138,90,16,.35)}
 @media (prefers-reduced-motion:reduce){
   .ent-pantalla,.ent-pantalla *,.ent-pantalla *::before,.ent-pantalla *::after{transition:none !important;animation:none !important}
 }
+.ent-creditos-idioma{position:absolute;bottom:6px;left:0;right:0;z-index:10;text-align:center;font-size:10.5px;color:rgba(241,238,231,.55);margin:0;pointer-events:none}
