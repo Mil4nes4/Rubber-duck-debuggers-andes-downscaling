@@ -1,0 +1,67 @@
+# Modelo final: mezcla U-Net residual + CNN + ridge con GFS futuro
+
+**Score de validación: 0,50715** (media de los cortes 16 may, 1 jun y 16 jun de 2024; horas 00, 03, …, 21 UTC; referencias oficiales). El starter oficial da 0,4422 con la misma validación y la mezcla anterior del equipo, 0,486357.
+
+| Corte | Score | RMSE RH (%) | RMSE T (K) | RMSE U (m/s) | RMSE V (m/s) |
+|---|---:|---:|---:|---:|---:|
+| 16 may – 31 may | 0,5213 | 8,677 | 0,772 | 1,500 | 1,333 |
+| 1 jun – 15 jun | 0,5068 | 8,564 | 0,837 | 1,524 | 1,379 |
+| 16 jun – 30 jun | 0,4934 | 8,802 | 0,827 | 1,532 | 1,476 |
+
+Cada corte se evalúa con modelos ajustados solo con fechas anteriores. Los pesos de la mezcla de cada corte salen de las predicciones fuera de muestra de los tramos anteriores (origen móvil, desde el tramo 30 abr – 15 may). No se usan datos externos.
+
+## Componentes
+
+| Fuente | Qué es | Semillas | Peso RH / T / U / V |
+|---|---|---|---|
+| `ures_e45` | U-Net con FiLM por hora; predice la anomalía WRF menos la anomalía del GFS interpolado; GFS en t−2, t−1, t; 45 épocas | 0, 37, 73, 11, 23 | 0,15 / 0,19 / 0,32 / 0,30 |
+| `ures_e45_dia` | Igual, con GFS desde las 00 UTC del día (−9, −6, −3, −2, −1, 0) sin cruzar el reinicio diario del WRF | 12 semillas | 0,46 / 0,39 / 0,34 / 0,30 |
+| `residuo_gfs_hora_peso` | CNN previa del equipo (residuo sobre GFS, hora one-hot, peso ×2 desde mayo) | 0, 37, 73 | 0,20 / 0,10 / 0,16 / 0,20 |
+| `hora_peso`, `peso_mayjun` | CNN previas del equipo | 0, 37, 73 | pequeños |
+| ridge `f1_2_3_6` | Ridge por celda (λ=0,05) con GFS en t, t−1, t−2 **y t+1, t+2, t+3, t+6** | — | 0,15 / 0,18 / 0,14 / 0,13 |
+| `ures_w48` | U-Net angosta | 0, 37, 73, 11 | ~0 |
+
+Sobre el GFS futuro: el GFS es un pronóstico. En `test.npz` y en el producto (Open-Meteo) las horas siguientes a la hora objetivo ya están disponibles. Solo se usan entradas GFS, nunca WRF, así que no hay fuga del objetivo.
+
+## Cómo reproducir el CSV de Kaggle
+
+Desde `train/gpu_estudio/`, con `data/` completo (train.npz, test.npz, static.npz, sample_submission.csv):
+
+```bash
+# 1) Predicciones de validación (tramo interno + 3 cortes) de cada miembro
+python unet_variantes2.py ures_e45 --semillas 0 37 73 11 23
+python unet_variantes2.py ures_e45_dia --semillas 0 37 73 11 23 5 61 97 3 17 29 41
+python unet_residual.py ures_w48 --semillas 0 37 73 11
+python cnn_semillas_extra.py --semillas 0 37 73   # las 3 CNN previas (25 épocas)
+python ridge_lambda.py                 # ridge λ=0,05 (base)
+python ridge_futuro.py --futuros 1 2 3 6
+
+# 2) Pesos, validación y ajuste final con todo train -> CSV
+python ajustar_final.py --nombre final_r6d12 --ridge f1_2_3_6 \
+  --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11
+python ../../tools/verificar_submission.py results/ajuste_exploracion/final_r6d12/submission_final_r6d12.csv
+```
+
+`ajustar_final.py --solo_pesos` calcula solo los pesos y el score de validación, sin entrenar. Con una RTX 4070 de laptop cada U-Net tarda unos 2–3 minutos por ajuste. Hay que correr un entrenamiento a la vez: con 16 GB de RAM, tres en paralelo se quedan sin memoria.
+
+Los pesos `.pt`, las predicciones y los CSV no se versionan (`.gitignore`). Quedan en la laptop de Wilson, en `results/ajuste_exploracion/` y `results/ablaciones/`.
+
+## Qué se probó y no sirvió
+
+El detalle de los 67 experimentos, con la métrica antes y después, está en [`results/registro_experimentos.md`](results/registro_experimentos.md). En resumen, no mejoraron:
+- canales extra en la U-Net (GFS futuro, GFS de las 00 UTC, quitar el residuo);
+- stacking con LightGBM, o LightGBM como miembro;
+- pesos por hora o por banda de altitud y correcciones de sesgo;
+- MC-dropout, suavizado espacial o temporal;
+- 60 épocas, ancho 112, lr 2e-3;
+- más semillas de las CNN previas.
+
+Un oráculo que elimina todo el error de escala ≥30 km queda en ~0,58–0,59, así que el margen restante sin datos externos es pequeño.
+
+## Archivos principales
+
+- `ajustar_final.py`: pesos, validación, ajuste final y CSV.
+- `unet_residual.py`, `unet_variantes2.py`: U-Net residual y sus variantes.
+- `ridge_futuro.py`: ridge con GFS de horas posteriores.
+- `mezcla_unet.py`, `prueba_mas_semillas.py`, `prueba_stacking.py`: carga de fuentes y pesos por variable (simplex).
+- `resumen_pilotos.py`: compara variantes por semilla en un tramo.
