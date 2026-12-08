@@ -2,14 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { revolver, type Escena } from "../escena";
 import { tienda, useEstado, VISTAS, type Vista } from "../estado";
 
-const FRASES = ["Leyendo el relieve real…", "Pegando la imagen satelital…", "Abriendo el pronóstico global de 27 km…", "Afinando a 3 km, quebrada por quebrada…", "Listo. Elija cómo entrar."];
+const FRASES = ["Leyendo el relieve real…", "Pegando la imagen satelital…", "Abriendo el pronóstico global de 27 km…", "Afinando a 3 km, quebrada por quebrada…", "Listo."];
 const RAMPA = " .·:-=+*#%@";
 
-/** Pantalla de carga: relieve en ASCII que se ilumina desde el Huascarán, contador y entrada. */
+/** Transición de carga: relieve en ASCII que se ilumina desde el Huascarán y contador. Ya no es la
+    primera pantalla (lo es la de idioma) ni pide elegir sonido: aparece solo cuando la persona va a
+    la página antes de que esté lista y entra sola. A una vista (#chacra…) entra en cuanto llegan los
+    datos del pronóstico, aunque el mapa 3D siga cargando; a la portada (#inicio), cuando el mapa
+    está completo, porque la portada es el mapa. */
 export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | null; dem: number[] | null; filas: number; cols: number; error: string | null }) {
   const asciiRef = useRef<HTMLPreElement>(null), numRef = useRef<HTMLElement>(null), fraseRef = useRef<HTMLParagraphElement>(null);
-  const listo = useEstado((e) => e.listoParaEntrar), cargando = useEstado((e) => e.cargando);
-  const [saliendo, setSaliendo] = useState(false), [oculta, setOculta] = useState(false);
+  const cargando = useEstado((e) => e.cargando);
+  // si se monta cuando la página ya entró, no hay nada que mostrar
+  const [saliendo, setSaliendo] = useState(!cargando), [oculta, setOculta] = useState(!cargando);
 
   useEffect(() => {
     if (!dem || error) return;
@@ -33,17 +38,16 @@ export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | nu
       if (asciiRef.current) asciiRef.current.innerHTML = out.join("\n");
     };
     const paso = () => {
-      const v = escena ? escena.pasoCarga() : 0;
+      if (!tienda.get().cargando) return;
+      const v = escena ? escena.pasoCarga() : tienda.get().carga;
       if (numRef.current) numRef.current.textContent = `${Math.round(v * 100)}`;
       dibujar(v);
       const fi = v >= 1 ? 4 : Math.min(3, Math.floor(v * 4));
       if (fi !== fraseAct && fraseRef.current) { fraseAct = fi; revolver(fraseRef.current, FRASES[fi], 500); }
-      if (v >= 1 && escena) {
-        tienda.set({ listoParaEntrar: true });
+      if (escena) {
         const vista = location.hash.replace("#", "");
-        if ((VISTAS as string[]).includes(vista)) { escena.entrar(false, vista as Vista); return; }
-        if (new URLSearchParams(location.search).has("rapido")) { escena.entrar(false); return; }
-        return;
+        if ((VISTAS as string[]).includes(vista)) { tienda.set({ listoParaEntrar: true }); escena.entrar(false, vista as Vista); return; }
+        if (v >= 1) { tienda.set({ listoParaEntrar: true }); escena.entrar(false); return; }
       }
       raf = requestAnimationFrame(paso);
     };
@@ -60,15 +64,11 @@ export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | nu
 
   if (oculta) return null;
   return (
-    <div id="carga" role="dialog" aria-label="Cargando" className={saliendo ? "sale" : ""}>
+    <div id="carga" role="status" aria-label="Cargando" className={saliendo ? "sale" : ""}>
       <pre id="ascii" ref={asciiRef} aria-hidden="true" />
       <div className="carga-pie">
         <div className="carga-num"><b ref={numRef}>0</b><span>%</span></div>
         <p className="carga-frase" ref={fraseRef}>{error ?? FRASES[0]}</p>
-        <div className={`entrar${listo && !error ? " si" : ""}`}>
-          <button className="btn-corte" data-magnet onClick={() => escena?.entrar(true)}><span data-scr>Entrar con sonido</span></button>
-          <button className="btn-corte fant" data-magnet onClick={() => escena?.entrar(false)}><span data-scr>Entrar en silencio</span></button>
-        </div>
       </div>
     </div>
   );

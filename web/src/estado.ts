@@ -1,6 +1,8 @@
 /* Estado de la interfaz: un almacén mínimo con useSyncExternalStore (sin librerías). */
 import { useSyncExternalStore } from "react";
 import type { Sentido } from "./datos/consultas";
+import { CLAVE_IDIOMA, destinoDeHash, leerIdioma, pantallaDe, type Pantalla } from "./destino";
+import type { Idioma } from "./i18n/textos";
 
 export type Vista = "chacra" | "subir" | "viajar" | "distrito" | "como";
 export const VISTAS: Vista[] = ["chacra", "subir", "viajar", "distrito", "como"];
@@ -37,6 +39,10 @@ export interface Estado {
   ligero: boolean;
   mapa: VistaMapa; // vista del mapa (satelital, mixta o datos)
   aviso: string | null; // mensaje breve (copiado)
+  pantalla: Pantalla; // idioma, paneles (los cuatro usuarios) o la página (portada 3D y vistas)
+  /** Idioma elegido. La página aún se muestra en español: el quechua espera la revisión de un hablante. */
+  idioma: Idioma;
+  mapaListo: boolean; // el relieve y la imagen satelital ya están cargados
 }
 
 const GUARDADO = "cordillera3km";
@@ -44,6 +50,9 @@ const GUARDADO = "cordillera3km";
 function inicial(): Estado {
   let g: Partial<Estado> = {};
   try { g = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "{}"); } catch { /* sin almacenamiento */ }
+  let idioma: Idioma | null = null, hash = "", rapido = false;
+  try { idioma = leerIdioma(localStorage.getItem(CLAVE_IDIOMA)); } catch { /* sin almacenamiento */ }
+  try { hash = location.hash; rapido = new URLSearchParams(location.search).has("rapido"); } catch { /* fuera del navegador (pruebas) */ }
   return {
     cargando: true, carga: 0, listoParaEntrar: false, error: null,
     vista: null, vistaLista: false, saliendo: false, enVista: false, seccion: "",
@@ -51,6 +60,7 @@ function inicial(): Estado {
     sector: null, orden: "pct", modoOsc: 1, hOsc: 0, reproduciendo: false, reproduciendoOsc: false,
     recorrido: false, girar: false, mantener27: false, sonido: false, ligero: false,
     mapa: g.mapa && VISTAS_MAPA.includes(g.mapa) ? g.mapa : "mixta", aviso: null,
+    pantalla: pantallaDe(destinoDeHash(hash, idioma, rapido)), idioma: idioma ?? "es", mapaListo: false,
   };
 }
 

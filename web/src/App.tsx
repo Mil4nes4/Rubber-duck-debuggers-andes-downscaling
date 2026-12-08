@@ -5,10 +5,12 @@ import { Modelo } from "./datos/modelo";
 import { Escena } from "./escena";
 import { tienda, useEstado } from "./estado";
 import { iniciarMotor, type Terreno } from "./motor/motor";
+import { aplicar, destinoActual, registrarEscena } from "./navegacion";
 import { Barra } from "./ui/Barra";
 import { Carga } from "./ui/Carga";
 import { EscenaCtx } from "./ui/contexto";
 import { instalarEfectos } from "./ui/efectos";
+import { Entrada } from "./ui/Entrada";
 import { Portada } from "./ui/Portada";
 import { CON_RELOJ, SelectorMapa, Vistas } from "./ui/Vistas";
 
@@ -40,7 +42,16 @@ function useClasesBody() {
     b.toggle("vista-lista", e.vistaLista);
     b.toggle("con-reloj", !!e.vista && CON_RELOJ.includes(e.vista));
     b.toggle("ligero", e.ligero);
-  }, [e.cargando, e.enVista, e.saliendo, e.vistaLista, e.vista, e.ligero]);
+    b.toggle("en-entrada", e.pantalla !== "pagina");
+    b.toggle("mapa-listo", e.mapaListo);
+  }, [e.cargando, e.enVista, e.saliendo, e.vistaLista, e.vista, e.ligero, e.pantalla, e.mapaListo]);
+}
+
+/** Mientras la entrada tapa la página, el motor no dibuja (ahorra batería); la carga sigue. */
+function AvisoMapa() {
+  const enVista = useEstado((e) => e.enVista), listo = useEstado((e) => e.mapaListo), carga = useEstado((e) => e.carga);
+  if (!enVista || listo) return null;
+  return <div className="aviso-mapa" role="status">Cargando el mapa 3D… {Math.round(carga * 100)} %</div>;
 }
 
 export function App() {
@@ -48,27 +59,45 @@ export function App() {
   const [escena, setEscena] = useState<Escena | null>(null);
   const [celdas, setCeldas] = useState<Celdas | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const aviso = useEstado((e) => e.aviso);
+  const aviso = useEstado((e) => e.aviso), pantalla = useEstado((e) => e.pantalla);
   useClasesBody();
 
   useEffect(() => (chispas.current ? instalarEfectos(chispas.current) : undefined), []);
+
+  // dirección explícita desde el inicio (#idioma, #elegir…) para que Atrás vuelva paso a paso
+  useEffect(() => {
+    const d = destinoActual();
+    if (location.hash !== `#${d}`) history.replaceState(null, "", `#${d}`);
+    const alCambiar = () => aplicar(destinoActual());
+    addEventListener("hashchange", alCambiar);
+    return () => removeEventListener("hashchange", alCambiar);
+  }, []);
+
+  useEffect(() => { if (escena) escena.E.pausado = pantalla !== "pagina"; }, [escena, pantalla]);
 
   useEffect(() => {
     let vivo = true, sc: Escena | null = null, progreso = 0;
     (async () => {
       try {
+        tienda.set({ carga: 0.02 });
         const [c, p] = await Promise.all([leerCeldas(), cargarPronostico()]);
         if (!vivo) return;
         setCeldas(c);
         const M = new Modelo(p, c);
         const E = iniciarMotor(lienzo.current!, terrenoDe(c, M), {
-          progreso: (x) => { progreso = x; sc?.progresoReal(x); },
+          // avance total para la entrada: los datos son el primer 10 %, el relieve y la imagen el resto
+          progreso: (x) => { progreso = x; sc?.progresoReal(x); tienda.set({ carga: 0.1 + 0.9 * x }); },
           interp: (a, col, fila) => M.interp(a, col, fila),
         });
         sc = new Escena(M, E);
         sc.progresoReal(progreso);
+        E.pausado = tienda.get().pantalla !== "pagina";
+        registrarEscena(sc);
         setEscena(sc);
         await E.cargar();
+        if (!vivo) return;
+        tienda.set({ mapaListo: true });
+        sc.mapaListo();
       } catch (err) {
         if (!vivo) return;
         const msg = err instanceof Error ? err.message : String(err);
@@ -76,7 +105,7 @@ export function App() {
         tienda.set({ error: msg });
       }
     })();
-    return () => { vivo = false; sc?.destruir(); };
+    return () => { vivo = false; registrarEscena(null); sc?.destruir(); };
   }, []);
 
   return (
@@ -88,15 +117,19 @@ export function App() {
       <div className="vineta" aria-hidden="true" />
       <div id="alba" aria-hidden="true" />
       <div id="cursor" aria-hidden="true"><i /><span /></div>
-      <Carga escena={escena} dem={celdas?.dem ?? null} filas={celdas?.filas ?? 70} cols={celdas?.cols ?? 35} error={error} />
-      {escena && (
-        <EscenaCtx.Provider value={escena}>
-          <Barra />
-          <Portada />
-          <Vistas />
-          <SelectorMapa />
-        </EscenaCtx.Provider>
-      )}
+      {pantalla === "pagina" && <Carga escena={escena} dem={celdas?.dem ?? null} filas={celdas?.filas ?? 70} cols={celdas?.cols ?? 35} error={error} />}
+      <div id="pagina" inert={pantalla !== "pagina"}>
+        {escena && (
+          <EscenaCtx.Provider value={escena}>
+            <Barra />
+            <Portada />
+            <Vistas />
+            <SelectorMapa />
+          </EscenaCtx.Provider>
+        )}
+        <AvisoMapa />
+      </div>
+      <Entrada escena={escena} error={error} />
       <div id="tip" />
       <div id="aviso-copia" role="status" className={aviso ? "si" : ""}>{aviso}</div>
     </>

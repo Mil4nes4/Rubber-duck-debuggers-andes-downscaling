@@ -1,0 +1,165 @@
+/* Entrada: pantalla de idioma (español | quechua) y cuatro paneles de usuario, sobre la página.
+   Adaptado del prototipo aprobado (prototipo-entrada/index.html) con las variables de estilo.css.
+   El <body> lleva «en-entrada» mientras alguna de estas pantallas está visible. */
+body.en-entrada{overflow:hidden}
+body.en-entrada #cursor{opacity:0 !important}
+body.en-entrada .ent,body.en-entrada .ent-pantalla{cursor:auto}
+body.en-entrada .ent-pantalla button{cursor:pointer}
+
+.ent-pantalla{position:fixed;inset:0;z-index:75;display:flex;background:var(--noche);color:var(--papel);font-family:var(--texto);
+  transition:opacity .5s ease,transform .6s var(--ease-out),visibility 0s 0s}
+.ent-pantalla.oculta{opacity:0;pointer-events:none;transform:scale(1.03);visibility:hidden;transition:opacity .5s ease,transform .6s var(--ease-out),visibility 0s .6s}
+.ent-pantalla:focus{outline:none}
+.ent-pantalla svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* botones redondos de la entrada */
+.ent-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font:600 16px/1.1 var(--texto);color:var(--papel);
+  border:1px solid rgba(241,238,231,.45);transition:background-color .2s,color .2s,transform .15s var(--ease-out)}
+.ent-btn:focus-visible{background:var(--papel);color:var(--noche);outline:2px solid var(--cian);outline-offset:3px}
+.ent-btn.lleno{background:var(--papel);color:var(--noche)}
+.ent-btn:active{transform:scale(.97)}
+.ent-btn svg{width:18px;height:18px;flex:none}
+@media (hover:hover){ .ent-btn:hover{background:var(--papel);color:var(--noche)} .ent-btn.lleno:hover{background:#fff} }
+
+/* ---------- 1. idioma ---------- */
+.ent-idioma{background:#05070b}
+.ent-marca{position:absolute;top:24px;left:50%;transform:translateX(-50%);z-index:5;padding:9px 16px;border-radius:999px;background:rgba(5,7,11,.55);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--papel)}
+.ent-mitad{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;padding:7vh 6vw;overflow:hidden;overflow:clip;
+  transition:flex-grow .6s var(--ease-out)}
+.ent-mitad::before{content:"";position:absolute;inset:0;background:var(--fondo) center/cover;filter:saturate(.9) brightness(.55);transition:transform 1.2s ease,filter .6s}
+.ent-mitad.es::before{background-position:30% 40%}
+.ent-mitad.qu::before{background-position:75% 55%}
+.ent-mitad::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.15) 0%,rgba(5,7,11,.88) 85%)}
+.ent-mitad>*{position:relative;z-index:1}
+.ent-mitad:focus-within{flex-grow:1.35}
+.ent-mitad:focus-within::before{transform:scale(1.06);filter:saturate(1.05) brightness(.7)}
+@media (hover:hover){ .ent-mitad:hover{flex-grow:1.35} .ent-mitad:hover::before{transform:scale(1.06);filter:saturate(1.05) brightness(.7)} }
+.ent-mitad+.ent-mitad{border-left:1px solid rgba(241,238,231,.15)}
+.ent-etiq{font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(241,238,231,.72);margin-bottom:18px}
+.ent-saludo{font:400 clamp(40px,6vw,84px)/1 var(--serif);margin-bottom:14px;color:var(--papel)}
+.ent-bajada{font-size:clamp(16px,1.5vw,20px);line-height:1.45;color:rgba(241,238,231,.72);max-width:30em;margin-bottom:30px}
+.ent-entradas{display:flex;flex-wrap:wrap;gap:12px}
+.ent-provisional{display:inline-block;margin-top:18px;font:12px/1.4 var(--mono);color:#e9c46a;opacity:.85}
+
+/* ---------- 2. cuatro usuarios ---------- */
+.ent-usuarios{flex-direction:column}
+.ent-barra{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:12px;padding:16px 22px;background:linear-gradient(180deg,rgba(5,7,11,.75),rgba(5,7,11,0))}
+.ent-barra .marca{margin-right:auto}
+.ent-chip{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;font:600 13px/1 var(--texto);background:rgba(5,7,11,.55);border:1px solid rgba(241,238,231,.25);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .2s}
+@media (hover:hover){ .ent-chip:hover{border-color:var(--papel)} }
+.ent-barra .sonido{background:rgba(5,7,11,.55)}
+.ent-pregunta{position:absolute;top:74px;left:0;right:0;z-index:9;text-align:center;pointer-events:none;padding:0 16px}
+.ent-pregunta h1{font:400 clamp(26px,3.2vw,44px)/1.1 var(--serif);letter-spacing:0;color:var(--papel);text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.ent-pregunta h1:focus{outline:none}
+.ent-pregunta p{margin-top:8px;color:rgba(241,238,231,.72);font-size:15px;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.ent-pregunta .ent-aviso-qu{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;font:12px/1.4 var(--mono);color:#e9c46a;background:rgba(5,7,11,.6);border:1px solid rgba(233,196,106,.35)}
+
+/* invitación a la portada: una pregunta en texto, sin caja, con el enlace en cian; la línea bajo el
+   enlace es el avance real de carga del mapa 3D */
+.ent-recorrer{pointer-events:auto;display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 10px;margin-bottom:14px;padding:6px 10px;
+  font:400 16px/1.3 var(--texto);text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.ent-recorrer .preg{color:rgba(241,238,231,.72);transition:color .2s}
+.ent-recorrer .accion{position:relative;display:inline-flex;align-items:center;gap:7px;color:var(--cian);font-weight:600;padding-bottom:4px;transition:color .2s}
+.ent-recorrer .accion svg{width:16px;height:16px;flex:none;transition:transform .35s var(--ease-out)}
+.ent-recorrer .accion .fl{width:15px;height:15px}
+.ent-recorrer .linea{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(94,230,255,.25)}
+.ent-recorrer .barrita{position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--cian);box-shadow:0 0 6px var(--cian);transition:width .3s}
+.ent-recorrer:focus-visible{outline:1px dashed var(--cian);outline-offset:4px}
+.ent-recorrer:focus-visible .preg{color:var(--papel)}
+.ent-recorrer:focus-visible .accion{color:#fff}
+.ent-recorrer:focus-visible .accion .fl{transform:translateX(5px)}
+.ent-recorrer:focus-visible .accion .cubo{transform:rotate(-25deg)}
+@media (hover:hover){
+  .ent-recorrer:hover .preg{color:var(--papel)} .ent-recorrer:hover .accion{color:#fff}
+  .ent-recorrer:hover .accion .fl{transform:translateX(5px)} .ent-recorrer:hover .accion .cubo{transform:rotate(-25deg)}
+}
+
+.ent-paneles{flex:1;display:flex;min-height:0}
+.ent-panel{position:relative;flex:1 1 0;min-width:0;overflow:hidden;overflow:clip;display:flex;flex-direction:column;justify-content:flex-end;padding:0 2.4vw 6vh;text-align:left;
+  cursor:pointer;transition:flex-grow .65s var(--ease-out)}
+.ent-panel+.ent-panel{border-left:1px solid rgba(241,238,231,.14)}
+.ent-panel .fondo{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.55) saturate(.85);transform:scale(1.02);transition:transform 1.4s ease,filter .6s}
+.ent-panel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,0) 35%,rgba(5,7,11,.92) 100%)}
+.ent-panel>*:not(.fondo){position:relative;z-index:1}
+.ent-panel>svg{width:40px;height:40px;margin-bottom:14px;opacity:.95;stroke-width:1.5}
+.ent-panel .quien{font:600 12px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(241,238,231,.72);margin-bottom:10px}
+.ent-panel h2{font:400 clamp(24px,2.3vw,38px)/1.08 var(--serif);max-width:12em;color:var(--papel)}
+.ent-panel .mas{max-height:0;opacity:0;overflow:hidden;transition:max-height .6s ease,opacity .4s ease .1s}
+.ent-panel .mas p{margin-top:14px;font-size:17px;line-height:1.45;color:var(--papel);max-width:26em}
+.ent-panel .ir{margin-top:20px;padding:4px}
+.ent-dato{margin-top:18px;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:30em;padding:10px 14px;border-radius:12px;
+  background:rgba(241,238,231,.12);border:1px solid rgba(241,238,231,.2);font-size:15px;line-height:1.35}
+.ent-dato b{font:600 20px/1.1 var(--sans);white-space:nowrap}
+.ent-dato.espera{color:rgba(241,238,231,.72);font-style:italic}
+.ent-pill{display:inline-block;padding:3px 9px;border-radius:999px;font:700 12px/1.3 var(--texto);white-space:nowrap}
+/* alerta del día: marca discreta arriba del contenido del panel */
+.ent-alerta{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:6px 12px;border-radius:999px;
+  font:600 12.5px/1.2 var(--texto);color:#1a1205;background:var(--ambar-o);box-shadow:0 6px 20px -8px rgba(255,180,74,.6)}
+.ent-alerta i{width:7px;height:7px;border-radius:50%;background:#1a1205;flex:none;animation:ent-latido 2s ease-in-out infinite}
+@keyframes ent-latido{50%{opacity:.25}}
+.ent-panel.con-alerta{box-shadow:inset 0 3px 0 var(--ambar-o)}
+
+.ent-panel.abierto,.ent-panel:focus-within{flex-grow:2.3}
+.ent-panel.abierto .fondo,.ent-panel:focus-within .fondo{transform:scale(1.08);filter:brightness(.78) saturate(1.05)}
+.ent-panel.abierto .mas,.ent-panel:focus-within .mas{max-height:380px;opacity:1}
+@media (hover:hover){
+  .ent-panel:hover{flex-grow:2.3}
+  .ent-panel:hover .fondo{transform:scale(1.08);filter:brightness(.78) saturate(1.05)}
+  .ent-panel:hover .mas{max-height:380px;opacity:1}
+  .ent-paneles:hover .ent-panel:not(:hover):not(:focus-within) .fondo{filter:brightness(.35) saturate(.6)}
+}
+.ent-pie{position:absolute;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:12px;font-size:13px;color:rgba(241,238,231,.72);pointer-events:none}
+.ent-pie button{pointer-events:auto;text-decoration:underline;text-underline-offset:3px;color:rgba(241,238,231,.72)}
+@media (hover:hover){ .ent-pie button:hover{color:var(--papel)} }
+
+/* ---------- página: mapa que aún carga y aviso de quechua ---------- */
+#lienzo{transition:opacity .8s}
+body:not(.mapa-listo) #lienzo{opacity:0}
+body.en-vista:not(.mapa-listo){background:linear-gradient(180deg,#c9d9ec,#ebe6da)}
+.aviso-mapa{position:fixed;z-index:11;top:50%;left:calc(560px + (100vw - 560px) / 2);transform:translate(-50%,-50%);padding:10px 16px;border-radius:999px;
+  font:600 13px/1 var(--texto);color:var(--tinta);background:var(--papel-v);border:1px solid rgba(29,31,36,.1);pointer-events:none;white-space:nowrap}
+#carga{animation:carga-entra .35s ease both}
+@keyframes carga-entra{from{opacity:0}}
+#carga.sale{animation:none}
+.aviso-qu{padding:7px 10px;border-radius:999px;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#e9c46a;border:1px solid rgba(233,196,106,.4);white-space:nowrap}
+body.en-vista .aviso-qu{color:#8a5a10;border-color:rgba(138,90,16,.35)}
+#aviso-copia{max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
+
+/* ---------- celular ---------- */
+@media (max-width:820px){
+  .ent-idioma{flex-direction:column;overflow-y:auto}
+  .ent-mitad{padding:28px 22px}
+  .ent-mitad.es{padding-top:64px}
+  .ent-mitad+.ent-mitad{border-left:0;border-top:1px solid rgba(241,238,231,.15)}
+  .ent-mitad:focus-within{flex-grow:1.15}
+  .ent-saludo{font-size:40px}
+  .ent-bajada{margin-bottom:20px}
+  .ent-btn{padding:12px 18px;font-size:15px}
+  .ent-marca{top:12px}
+  .ent-pregunta{position:static;padding:56px 12px 10px}
+  .ent-pregunta h1{font-size:24px}
+  .ent-pregunta>p:not(.ent-aviso-qu){display:none}
+  .ent-paneles{flex-direction:column;overflow-y:auto}
+  .ent-recorrer{margin-bottom:8px;font-size:14px}
+  .ent-panel{padding:0 20px 18px}
+  .ent-panel+.ent-panel{border-left:0;border-top:1px solid rgba(241,238,231,.14)}
+  .ent-panel>svg{width:28px;height:28px;margin-bottom:6px}
+  .ent-panel h2{font-size:22px}
+  .ent-panel.abierto,.ent-panel:focus-within{flex-grow:3}
+  .ent-panel .mas p{font-size:15px;margin-top:10px}
+  .ent-dato{margin-top:12px;font-size:14px}
+  .ent-panel .ir{margin-top:12px}
+  .ent-alerta{margin:10px 0 8px}
+  .ent-barra{padding:10px 12px}
+  .ent-barra .marca>span{display:none}
+  .ent-chip{padding:7px 10px}
+  .ent-pie{position:static;background:var(--noche);padding:10px}
+  .aviso-mapa{left:50%;top:38%}
+  #barra:has(.aviso-qu) .marca span{display:none}
+}
+@media (max-width:820px) and (hover:hover){ .ent-mitad:hover{flex-grow:1.15} .ent-panel:hover{flex-grow:3} }
+@media (prefers-reduced-motion:reduce){
+  .ent-pantalla,.ent-pantalla *,.ent-pantalla *::before,.ent-pantalla *::after{transition:none !important;animation:none !important}
+}

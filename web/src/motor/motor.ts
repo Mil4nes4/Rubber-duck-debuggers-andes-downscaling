@@ -27,6 +27,8 @@ type AlCuadro = (dt: number, E: Motor) => void;
 
 export interface Motor {
   listo: boolean; W: number; H: number; dpr: number; t: number; fps: number;
+  /** En pausa no se dibuja (el lienzo está tapado por la entrada); la animación sigue. */
+  pausado: boolean;
   dia: number; diaObj: number; diaVel: number;
   modoA: number; modoB: number; fr: number; cen: [number, number]; op: number; opObj: number;
   ver: number; verObj: number; // vista del mapa: 0 satelital, 1 mixta, 2 datos
@@ -161,7 +163,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
 
   const hua = geoXZ(T.centro.lat, T.centro.lon);
   const E = {
-    listo: false, W: 1, H: 1, dpr: 1, t: 0, fps: 60,
+    listo: false, pausado: false, W: 1, H: 1, dpr: 1, t: 0, fps: 60,
     dia: 0, diaObj: 0, diaVel: 2.0,
     modoA: 0, modoB: 0, fr: -1, cen: [0, 0], op: 0.75, opObj: 0.75, ver: 1, verObj: 1,
     res: 99, rev: 99, curvas: 1, malla27: 0, malla27Obj: 0, marco: 1, hover: 0, cur: [99, 99],
@@ -452,7 +454,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
     E.ver += (E.verObj - E.ver) * (1 - Math.exp(-dt * 11));
     E.luces += (E.lucesObj - E.luces) * k3; E.corrX += (E.corrXObj - E.corrX) * (1 - Math.exp(-dt * 2.2));
     pasoCam(dt);
-    if (!E.listo) { raf = requestAnimationFrame(cuadro); return; }
+    if (!E.listo || E.pausado) { raf = requestAnimationFrame(cuadro); return; }
     const S = fase(E.dia);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);

@@ -13,6 +13,7 @@ export const RIESGO_DETALLE: Record<Riesgo, string> = { bajo: "hielo poco probab
 export const RIESGO_LEYENDA: Record<Riesgo, string> = { bajo: "Verde · Bien", medio: "Ámbar · Cuidado", alto: "Violeta · Peligro" };
 
 /** Prioridad de los distritos. */
+export const PRIORIDAD_PALABRA = { Alta: "Prioridad alta", Media: "Prioridad media", Baja: "Prioridad baja" } as const;
 export const PRIORIDAD_LEYENDA = { Alta: "Rojo · Prioridad alta", Media: "Ámbar · Prioridad media", Baja: "Verde · Prioridad baja" } as const;
 
 /** Temperatura de las barras de la noche (mismos cortes que colorT). */

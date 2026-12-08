@@ -8,16 +8,22 @@ import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
 import { clamp, facil, mix, suave } from "./motor/matematica";
 import type { Camara, Motor } from "./motor/motor";
 import { sonido as S } from "./sonido";
-import { RIESGO_PALABRA, SEM_PALABRA } from "./ui/categorias";
+import { NIVEL_RIESGO, NIVEL_SEM, palabraTemp, PRIORIDAD_PALABRA, RIESGO_PALABRA, SEM_PALABRA } from "./ui/categorias";
 import { corto, fmt, miles, textosHora } from "./ui/texto";
 
 type V3 = [number, number, number];
 interface Toma { t: V3; d: number; a: number; p: number; cx: number }
 interface Marca { p: V3; el: HTMLElement; n?: string }
 interface ConfigVista { cam: Camara; modo: number; op: number; viento: number }
+/** Categoría de un resumen: palabra, color y marca (0 liso, 1 punteado, 2 rayado); claro = color de fondo claro. */
+export interface CatResumen { t: string; c: string; nivel: 0 | 1 | 2; claro: boolean }
+/** Respuesta corta de cada vista (tarjetas de la portada y paneles de la entrada). */
+export interface Resumen { lugar: string; b: string; s: string; cat?: CatResumen; /** «Hoy: …» si el pronóstico trae algo que atender (paneles de la entrada). */ alerta?: string }
 
 export const SEMC = { verde: "#3f9d6b", ambar: "#e3a032", rojo: "#d2483c" } as const;
 export const PRIC = { Alta: "#d2483c", Media: "#e3a032", Baja: "#3f9d6b" } as const;
+/** Colores del hielo en la vía (los de la leyenda de «Voy a viajar»). */
+export const RIESGO_HEX = { bajo: "#40a06b", medio: "#e3a032", alto: "#8c33bf" } as const;
 export const RIESGOC = { bajo: [0.25, 0.62, 0.42, 0.9], medio: [0.89, 0.63, 0.2, 0.95], alto: [0.55, 0.2, 0.75, 1] } as const;
 export const colorT = (t: number) => (t <= -3 ? "#5b2d8a" : t <= 0 ? "#3d74d4" : t <= 3 ? "#8fb7ea" : "#d9cfb8");
 const hex = (c: string, a: number) => [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255, a];
@@ -68,7 +74,7 @@ export class Escena {
   private cargaT0 = performance.now();
   private cargaReal = 0;
   private cargaVista = 0;
-  resumen: Record<string, { lugar: string; b: string; s: string }> = {};
+  resumen: Record<string, Resumen> = {};
 
   constructor(M: Modelo, E: Motor) {
     this.M = M; this.E = E; this.tx = textosHora(M); this.PUEBLOS = pueblos(M);
@@ -270,13 +276,30 @@ export class Escena {
   private resumenes() {
     const M = this.M, tx = this.tx, R: Escena["resumen"] = {};
     const L = M.lugar("Recuay"), m = M.minimaNoche(L.f, L.c, 0);
-    R.chacra = { lugar: "Recuay", b: `${fmt(m.T)}°`, s: `mínima en Recuay ${(M.noches[0]?.etiqueta ?? "esta noche").toLowerCase()}, ${tx.horaAP(m.h)}` };
+    const nivT: 0 | 1 | 2 = m.T <= -3 ? 2 : m.T <= 0 ? 1 : 0, noche0 = (M.noches[0]?.etiqueta ?? "esta noche").toLowerCase();
+    // pueblo más frío de los que hielan esta noche (mismos cortes que calcChacra)
+    const hielan = this.PUEBLOS.map((n) => calcChacra(M, n, 0)).filter((k) => k.cat !== "no").sort((a, b) => a.m.T - b.m.T);
+    R.chacra = m.T <= 0
+      ? { lugar: "Recuay", b: `${fmt(m.T)}°`, s: `mínima en Recuay ${noche0}, ${tx.horaAP(m.h)}`, cat: { t: palabraTemp(m.T), c: colorT(m.T), nivel: nivT, claro: false } }
+      : { lugar: "Recuay", b: "No hiela", s: `${noche0} en Recuay · mínima ${fmt(m.T)} °C`, cat: { t: palabraTemp(m.T), c: colorT(m.T), nivel: 0, claro: true } };
+    if (hielan.length) R.chacra.alerta = `Hoy: helada en ${corto(hielan[0].L.n)}`;
     const v = ventana(M, "Laguna 69");
-    R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? `empieza la mejor ventana de día para subir a la Laguna 69, ${tx.diaTxt(v.mejor.ini)}` : `sin ventana verde de día en ${M.H} h en la Laguna 69` };
-    const hm = horaMadrugada(M), n = tramosRiesgo(rutaH(M, hm, "ida")).length;
-    R.viajar = { lugar: "Túnel Punta Olímpica", b: `${n} ${n === 1 ? "tramo" : "tramos"}`, s: `con hielo probable ${tx.cuando(hm)} por Punta Olímpica` };
-    const al = M.sectores(0).filter((s) => s.prioridad === "Alta").length;
-    R.distrito = { lugar: "Carhuaz", b: `${al}`, s: al === 1 ? "distrito con prioridad alta en la próxima noche" : "distritos con prioridad alta en la próxima noche" };
+    const semV = v.mejor ? "verde" : v.horas.some((d) => d.sem === "ambar") ? "ambar" : "rojo";
+    R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? `empieza la mejor ventana de día para subir a la Laguna 69, ${tx.diaTxt(v.mejor.ini)}` : `sin ventana verde de día en ${M.H} h en la Laguna 69`, cat: { t: SEM_PALABRA[semV], c: SEMC[semV], nivel: NIVEL_SEM[semV], claro: semV === "ambar" } };
+    if (!v.mejor) R.subir.alerta = `Hoy: sin hora segura para subir a la Laguna 69`;
+    const hm = horaMadrugada(M), tr = tramosRiesgo(rutaH(M, hm, "ida")), n = tr.length;
+    const rV = tr.some((p) => p.riesgo === "alto") ? "alto" : n ? "medio" : "bajo";
+    R.viajar = { lugar: "Túnel Punta Olímpica", b: `${n} ${n === 1 ? "tramo" : "tramos"}`, s: `con hielo probable ${tx.cuando(hm)} por Punta Olímpica`, cat: { t: RIESGO_PALABRA[rV], c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
+    if (n) R.viajar.alerta = "Hoy: atención en Punta Olímpica";
+    const sc = M.sectores(0), al = sc.filter((s) => s.prioridad === "Alta").length;
+    const pD = al ? "Alta" : sc.some((s) => s.prioridad === "Media") ? "Media" : "Baja";
+    const conHelada = sc.filter((s) => s.helada > 0).length;
+    const catD: CatResumen = { t: PRIORIDAD_PALABRA[pD], c: PRIC[pD], nivel: pD === "Alta" ? 2 : pD === "Media" ? 1 : 0, claro: pD === "Media" };
+    R.distrito = al
+      ? { lugar: "Carhuaz", b: `${al}`, s: al === 1 ? "distrito con prioridad alta en la próxima noche" : "distritos con prioridad alta en la próxima noche", cat: catD, alerta: `Hoy: ${al} ${al === 1 ? "distrito" : "distritos"} con prioridad alta` }
+      : conHelada
+        ? { lugar: "Carhuaz", b: `${conHelada}`, s: `${conHelada === 1 ? "distrito con helada" : "distritos con helada"} en la próxima noche, ninguno con prioridad alta`, cat: catD }
+        : { lugar: "Carhuaz", b: "Sin helada", s: "ningún distrito con helada en la próxima noche", cat: catD };
     R.como = { lugar: "Huaraz", b: "27→3", s: "km: del pronóstico global al afinado" };
     return R;
   }
@@ -353,7 +376,6 @@ export class Escena {
     this.limpiar.push(() => document.removeEventListener("pointerleave", alSalir));
     on("scroll", () => { if (!tienda.get().cargando) this.revelarVisibles(); }, { passive: true });
     on("resize", () => { this.medir(); if (tienda.get().vista) E.corrXObj = this.corrVista(); });
-    on("hashchange", () => { const v = location.hash.replace("#", "") || "inicio"; if ((tienda.get().vista ?? "inicio") !== v) this.irA(v, true); });
     on("keydown", (ev) => {
       const t = ev.target as HTMLElement;
       if (ev.code === "Space" && tienda.get().vista === "como" && !ev.repeat && t.tagName !== "SELECT" && t.tagName !== "BUTTON") { ev.preventDefault(); this.ver27(true); }
@@ -409,7 +431,7 @@ export class Escena {
   irA(v: string, desdeHash = false) {
     if (tienda.get().cargando) return;
     if (!desdeHash) history.replaceState(null, "", `#${v}`);
-    if (v === "inicio") { if (tienda.get().vista) this.aPortada(); else scrollTo({ top: 0, behavior: REDUCIDO ? "auto" : "smooth" }); return; }
+    if (v === "inicio") { if (tienda.get().vista) this.aPortada(true); else scrollTo({ top: 0, behavior: REDUCIDO ? "auto" : "smooth" }); return; }
     if (!(VISTAS as string[]).includes(v)) return;
     this.irAVista(v as Vista);
   }
@@ -457,7 +479,8 @@ export class Escena {
     const alba = $("alba"); if (alba) alba.style.opacity = "0";
     this.marcasVista(v, true);
   }
-  aPortada() {
+  /** Vuelve de una vista a la portada: al final de la portada (tarjetas) o, con `arriba`, al título. */
+  aPortada(arriba = false) {
     if (this.volviendo) return;
     this.volviendo = true;
     const E = this.E;
@@ -468,21 +491,33 @@ export class Escena {
     S.modo(true); S.soplo(2.6); setTimeout(() => S.amanecer(false), 900);
     const dur = REDUCIDO ? 0.01 : 2.6;
     this.tween(dur, (u) => { E.diaObj = 1 - suave(u * 1.05); E.dia = E.diaObj; E.lucesObj = u; });
-    setTimeout(() => tienda.set({ enVista: false, saliendo: true }), dur * 380);
+    setTimeout(() => { tienda.set({ enVista: false, saliendo: true }); this.revelarVisibles(); }, dur * 380);
     this.ponerCamposHora(tienda.get().hOsc);
     requestAnimationFrame(() => {
       this.medir();
-      const el = $("s-elige");
-      if (el) { scrollTo(0, el.offsetTop); this.ultY = el.offsetTop; }
+      const el = $("s-elige"), y = arriba ? 0 : el?.offsetTop;
+      if (y !== undefined) { scrollTo(0, y); this.ultY = y; }
     });
     if (!this.tomas) this.tomas = this.definirTomas();
-    const T = this.tomas[3];
+    const T = this.tomas[arriba ? 0 : 3];
     E.corrXObj = 0;
     E.volar({ t: T.t, d: T.d, a: T.a, p: T.p }, dur, () => {
       this.volviendo = false;
       tienda.set({ saliendo: false, seccion: "" });
       this.reconfigurar(0, E.cam.t); E.vientoObj = 1; E.opObj = 0.78;
+      this.revelarVisibles();
     });
+  }
+
+  /** El relieve terminó de cargar (las alturas ya son reales). Si la persona entró a una vista
+      antes, la cámara y las marcas se calcularon sobre un relieve plano: se rehacen. */
+  mapaListo() {
+    this.tomas = null;
+    const e = tienda.get();
+    if (e.cargando || !e.vista) return;
+    if (this.E.vuelo) this.E.terminarVuelo(); // termina el vuelo en curso (llama a llegar)
+    this.E.apuntar(this.mapa(e.vista).cam, true);
+    if (tienda.get().vistaLista) this.refrescar();
   }
 
   /* ================= vistas: cámara, capa y marcas ================= */
