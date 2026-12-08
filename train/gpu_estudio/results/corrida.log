@@ -1,0 +1,10 @@
+2026-11-28 20:50:50 may16 Ajuste de lineal externa. Entrenamiento=1880, validación=359
+2026-11-28 20:50:57 lineal todas score=0.440799 desfase=0.212901
+2026-11-28 20:50:57 lineal cada3h score=0.458298 desfase=0.230012
+2026-11-28 20:50:57 jun01 Ajuste de lineal externa. Entrenamiento=2239, validación=360
+2026-11-28 20:51:05 lineal todas score=0.411418 desfase=0.143469
+2026-11-28 20:51:05 lineal cada3h score=0.427105 desfase=0.158751
+2026-11-28 20:51:05 jun16 Ajuste de lineal externa. Entrenamiento=2599, validación=336
+2026-11-28 20:51:14 lineal todas score=0.423439 desfase=0.225194
+2026-11-28 20:51:14 lineal cada3h score=0.433039 desfase=0.230464
+2026-11-29 19:28:09 abr30_calibracion Ajuste de lineal externa. Entrenamiento=1496, validación=384

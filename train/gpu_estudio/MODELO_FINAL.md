@@ -65,3 +65,30 @@ Un oráculo que elimina todo el error de escala ≥30 km queda en ~0,58–0,59, 
 - `ridge_futuro.py`: ridge con GFS de horas posteriores.
 - `mezcla_unet.py`, `prueba_mas_semillas.py`, `prueba_stacking.py`: carga de fuentes y pesos por variable (simplex).
 - `resumen_pilotos.py`: compara variantes por semilla en un tramo.
+
+## Actualización del 8 de diciembre: secuencia diaria y corrección de sesgo reciente
+
+**Validación: 0,50981** (0,5236 / 0,5085 / 0,4973). En Kaggle, `final_r6d12` dio 0,51147 y la versión con la corrección simple (`sesgo04`) dio 0,51253.
+
+Qué se añadió sobre la mezcla anterior:
+
+| Paso | Validación | Archivo |
+|---|---:|---|
+| Mezcla anterior (`final_r6d12`) | 0,50715 | — |
+| + `useq_e45_d3`: U-Net que predice el día WRF completo, con pesos compartidos entre horas, convolución temporal y 3 h de GFS posterior; 5 semillas | 0,50781 | `unet_secuencia.py` |
+| + corrección de sesgo reciente, dentro de muestra (factor 0,4) | 0,50879 | `sesgo_reciente.py`, `corregir_sesgo_final.py` |
+| + corrección de sesgo reciente por ajuste cruzado (factor 0,3) | 0,50981 | `sesgo_cruzado.py`, `corregir_sesgo_cruzado_final.py` |
+
+Hallazgo que motiva la corrección: los modelos pierden ~0,04 de score por cada 2 semanas que se alejan de su fecha de ajuste, y esa caída es un sesgo lento por celda y hora, común a todas las fuentes y persistente durante semanas. El test llega a 5 semanas después del ajuste y la validación solo cubre 2. Ese sesgo no se predice con el GFS ni con la tendencia previa (registro #79–#88); lo único que ayuda es medirlo en las últimas 2 semanas de ajuste y restarlo.
+
+Cómo reproducir, después de los pasos de arriba:
+
+```bash
+python unet_secuencia.py useq_e45_d3 --semillas 0 37 73 11 23
+python ajustar_final_fable.py --nombre final_fable_s5 --ridge f1_2_3_6   --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11 useq_e45_d3=0,37,73,11,23
+python sesgo_cruzado.py --generar --corte todo
+python corregir_sesgo_cruzado_final.py --nombre final_fable_s5 --factor 0.3
+```
+
+No mejoraron: pseudo-etiquetas, búsqueda de hiperparámetros de la secuencia, código de régimen por quincena, pesos de mezcla según el alejamiento y amortiguar la corrección. El detalle está en el registro, #68–#90.
+

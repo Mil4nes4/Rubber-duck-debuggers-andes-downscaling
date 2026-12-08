@@ -1,0 +1,13 @@
+ures_exp30 abr30_calibracion_0 score=0.4729 desfase=0.2816 RH=8.74 T=0.896 U=1.644 V=1.495 171s
+ures_exp30 abr30_calibracion_37 score=0.4717 desfase=0.2892 RH=8.70 T=0.894 U=1.662 V=1.496 195s
+ures_exp30 abr30_calibracion_73 score=0.4716 desfase=0.2828 RH=8.73 T=0.897 U=1.665 V=1.489 185s
+ures_esc4 abr30_calibracion_0 score=0.4710 desfase=0.2941 RH=8.75 T=0.903 U=1.661 V=1.490 175s
+ures_esc4 abr30_calibracion_37 score=0.4699 desfase=0.2970 RH=8.83 T=0.907 U=1.657 V=1.491 171s
+ures_esc4 abr30_calibracion_73 score=0.4759 desfase=0.2990 RH=8.69 T=0.901 U=1.636 V=1.475 177s
+ures_e45 abr30_calibracion_0 score=0.4737 desfase=0.2939 RH=8.62 T=0.896 U=1.649 V=1.494 246s
+ures_e45 abr30_calibracion_37 score=0.4752 desfase=0.3007 RH=8.71 T=0.889 U=1.645 V=1.484 294s
+ures_e45 abr30_calibracion_73 score=0.4744 desfase=0.2964 RH=8.70 T=0.901 U=1.648 V=1.478 293s
+ures_3h abr30_calibracion_0 score=0.4743 desfase=0.2934 RH=8.67 T=0.905 U=1.640 V=1.483 196s
+ures_3h abr30_calibracion_37 score=0.4695 desfase=0.2886 RH=8.78 T=0.908 U=1.668 V=1.489 196s
+ures_3h abr30_calibracion_73 score=0.4742 desfase=0.2932 RH=8.70 T=0.903 U=1.647 V=1.478 197s
+ures_huber abr30_calibracion_0 score=0.4718 desfase=0.2876 RH=8.79 T=0.914 U=1.638 V=1.486 197s

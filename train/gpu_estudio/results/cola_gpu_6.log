@@ -1,0 +1,12 @@
++ ../../../andes-gpu-venv/Scripts/python.exe -u unet_futuro.py ures_e45_fut3 ures_e45_fut6 ures_e45_dia_fut3 --cortes abr30_calibracion
+ures_e45_fut3 abr30_calibracion_0 score=0.4632 desfase=0.2641 RH=8.76 T=0.917 U=1.682 V=1.524 94s
+ures_e45_fut3 abr30_calibracion_37 score=0.4686 desfase=0.2654 RH=8.70 T=0.913 U=1.659 V=1.505 91s
+ures_e45_fut3 abr30_calibracion_73 score=0.4694 desfase=0.2894 RH=8.73 T=0.926 U=1.641 V=1.497 91s
+ures_e45_fut6 abr30_calibracion_0 score=0.4599 desfase=0.2400 RH=8.76 T=0.921 U=1.703 V=1.530 91s
+ures_e45_fut6 abr30_calibracion_37 score=0.4620 desfase=0.2364 RH=8.66 T=0.923 U=1.695 V=1.524 91s
+ures_e45_fut6 abr30_calibracion_73 score=0.4653 desfase=0.2517 RH=8.74 T=0.927 U=1.667 V=1.509 91s
+ures_e45_dia_fut3 abr30_calibracion_0 score=0.4608 desfase=0.2456 RH=8.83 T=0.922 U=1.705 V=1.513 91s
+ures_e45_dia_fut3 abr30_calibracion_37 score=0.4595 desfase=0.2389 RH=8.70 T=0.926 U=1.714 V=1.526 91s
+ures_e45_dia_fut3 abr30_calibracion_73 score=0.4611 desfase=0.2402 RH=8.79 T=0.914 U=1.714 V=1.516 92s
++ echo COLA6_FIN
+COLA6_FIN

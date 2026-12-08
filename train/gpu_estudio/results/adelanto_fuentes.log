@@ -1,0 +1,6 @@
+abr30_calibracion -> may16: ures_e45=0.4002 ures_e45_dia=0.4081 useq_e45_d3=0.3936 hora_peso=0.3766 peso_mayjun=0.3703 residuo_gfs_hora_peso=0.3895 ridge05=0.3520
+abr30_calibracion -> jun01: ures_e45=0.3528 ures_e45_dia=0.3450 useq_e45_d3=0.3467 hora_peso=0.2699 peso_mayjun=0.2471 residuo_gfs_hora_peso=0.3586 ridge05=0.2521
+abr30_calibracion -> jun16: ures_e45=0.3028 ures_e45_dia=0.3067 useq_e45_d3=0.2983 hora_peso=0.2377 peso_mayjun=0.2348 residuo_gfs_hora_peso=0.2999 ridge05=0.2405
+may16 -> jun01: ures_e45=0.4496 ures_e45_dia=0.4480 useq_e45_d3=0.4489 hora_peso=0.3329 peso_mayjun=0.3396 residuo_gfs_hora_peso=0.4191 ridge05=0.3644
+may16 -> jun16: ures_e45=0.4076 ures_e45_dia=0.4180 useq_e45_d3=0.4131 hora_peso=0.3299 peso_mayjun=0.3268 residuo_gfs_hora_peso=0.3795 ridge05=0.3483
+jun01 -> jun16: ures_e45=0.4557 ures_e45_dia=0.4543 useq_e45_d3=0.4550 hora_peso=0.4071 peso_mayjun=0.4026 residuo_gfs_hora_peso=0.4262 ridge05=0.4061

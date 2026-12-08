@@ -1,0 +1,9 @@
++ ../../../andes-gpu-venv/Scripts/python.exe -u unet_variantes2.py ures_e45_init ures_e45_sinres --cortes abr30_calibracion
+ures_e45_init abr30_calibracion_0 score=0.4658 desfase=0.2519 RH=8.66 T=0.903 U=1.692 V=1.516 95s
+ures_e45_init abr30_calibracion_37 score=0.4612 desfase=0.2474 RH=8.92 T=0.913 U=1.704 V=1.515 92s
+ures_e45_init abr30_calibracion_73 score=0.4636 desfase=0.2622 RH=8.80 T=0.898 U=1.709 V=1.515 92s
+ures_e45_sinres abr30_calibracion_0 score=0.4650 desfase=0.3336 RH=8.89 T=0.924 U=1.673 V=1.497 92s
+ures_e45_sinres abr30_calibracion_37 score=0.4628 desfase=0.3339 RH=8.95 T=0.924 U=1.679 V=1.506 92s
+ures_e45_sinres abr30_calibracion_73 score=0.4645 desfase=0.3386 RH=8.86 T=0.928 U=1.663 V=1.508 92s
++ echo COLA5_FIN
+COLA5_FIN

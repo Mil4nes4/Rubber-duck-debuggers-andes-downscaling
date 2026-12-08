@@ -1,0 +1,37 @@
+base useq_e45_d3 prom=0.4736
+hp_useq_e45_d3_0 abr30_calibracion_0 score=0.4609 desfase=0.2843 RH=8.97 T=0.943 U=1.675 V=1.504 82s
+hp_useq_e45_d3_0 abr30_calibracion_37 score=0.4596 desfase=0.2772 RH=8.92 T=0.943 U=1.677 V=1.517 79s
+prueba 0 prom=0.4638 (-0.0098) {'ancho': 64, 'dropout': 0.3, 'epocas': 35, 'wd': 0.001, 'dias_lote': 2}
+hp_useq_e45_d3_1 abr30_calibracion_0 score=0.4630 desfase=0.2735 RH=8.85 T=0.947 U=1.667 V=1.499 113s
+hp_useq_e45_d3_1 abr30_calibracion_37 score=0.4612 desfase=0.2865 RH=9.12 T=0.948 U=1.648 V=1.506 113s
+prueba 1 prom=0.4660 (-0.0076) {'despues': 4, 'epocas': 35, 'mixup': 0.8, 'lr': 0.0007, 'ema': 0.02, 'dias_lote': 2, 'kt': 5}
+hp_useq_e45_d3_2 abr30_calibracion_0 score=0.4625 desfase=0.2803 RH=8.99 T=0.953 U=1.651 V=1.497 113s
+hp_useq_e45_d3_2 abr30_calibracion_37 score=0.4606 desfase=0.2931 RH=9.08 T=0.956 U=1.652 V=1.502 113s
+prueba 2 prom=0.4647 (-0.0089) {'despues': 4, 'dropout': 0.3, 'epocas': 35, 'mixup': 0.2, 'lr': 0.0007, 'wd': 0.001, 'ema': 0.005, 'dias_lote': 2, 'kt': 5}
+hp_useq_e45_d3_3 abr30_calibracion_0 score=0.4671 desfase=0.2732 RH=8.75 T=0.918 U=1.682 V=1.490 163s
+hp_useq_e45_d3_3 abr30_calibracion_37 score=0.4691 desfase=0.2800 RH=8.66 T=0.912 U=1.664 V=1.502 163s
+prueba 3 prom=0.4746 (+0.0010) {'despues': 2, 'epocas': 55, 'mixup': 0.2, 'lr': 0.0014, 'ema': 0.005, 'dias_lote': 2}
+hp_useq_e45_d3_4 abr30_calibracion_0 score=0.4605 desfase=0.2582 RH=8.79 T=0.921 U=1.707 V=1.520 205s
+hp_useq_e45_d3_4 abr30_calibracion_37 score=0.4642 desfase=0.2657 RH=8.78 T=0.920 U=1.687 V=1.506 204s
+prueba 4 prom=0.4720 (-0.0015) {'ancho': 96, 'epocas': 55, 'mixup': 0.2, 'wd': 0.05}
+hp_useq_e45_d3_5 abr30_calibracion_0 score=0.4693 desfase=0.2719 RH=8.65 T=0.913 U=1.659 V=1.503 171s
+hp_useq_e45_d3_5 abr30_calibracion_37 score=0.4658 desfase=0.2792 RH=8.76 T=0.926 U=1.669 V=1.503 187s
+prueba 5 prom=0.4746 (+0.0010) {'dropout': 0.1, 'epocas': 55, 'mixup': 0.8, 'wd': 0.001, 'dias_lote': 2, 'kt': 5}
+hp_useq_e45_d3_6 abr30_calibracion_0 score=0.4656 desfase=0.2679 RH=8.77 T=0.929 U=1.668 V=1.501 138s
+hp_useq_e45_d3_6 abr30_calibracion_37 score=0.4667 desfase=0.2787 RH=8.77 T=0.920 U=1.673 V=1.496 137s
+prueba 6 prom=0.4732 (-0.0004) {'despues': 2, 'ancho': 64, 'epocas': 55, 'lr': 0.0014, 'wd': 0.05, 'ema': 0.02, 'dias_lote': 2, 'kt': 5}
+hp_useq_e45_d3_7 abr30_calibracion_0 score=0.4663 desfase=0.2707 RH=8.71 T=0.919 U=1.671 V=1.508 246s
+hp_useq_e45_d3_7 abr30_calibracion_37 score=0.4663 desfase=0.2710 RH=8.77 T=0.918 U=1.667 V=1.507 244s
+prueba 7 prom=0.4732 (-0.0004) {'despues': 4, 'ancho': 96, 'dropout': 0.3, 'epocas': 55, 'lr': 0.0014, 'ema': 0.005}
+hp_useq_e45_d3_8 abr30_calibracion_0 score=0.4608 desfase=0.2927 RH=9.00 T=0.953 U=1.664 V=1.501 77s
+hp_useq_e45_d3_8 abr30_calibracion_37 score=0.4593 desfase=0.2928 RH=9.03 T=0.965 U=1.672 V=1.493 76s
+prueba 8 prom=0.4632 (-0.0103) {'despues': 2, 'ancho': 64, 'epocas': 35, 'mixup': 0.2, 'lr': 0.0014, 'ema': 0.005, 'dias_lote': 2}
+hp_useq_e45_d3_9 abr30_calibracion_0 score=0.4637 desfase=0.2802 RH=8.96 T=0.940 U=1.661 V=1.496 110s
+hp_useq_e45_d3_9 abr30_calibracion_37 score=0.4656 desfase=0.2946 RH=8.84 T=0.934 U=1.661 V=1.496 201s
+prueba 9 prom=0.4697 (-0.0039) {'despues': 2, 'ancho': 64, 'mixup': 0.8, 'lr': 0.0014, 'wd': 0.05}
+hp_useq_e45_d3_10 abr30_calibracion_0 score=0.4606 desfase=0.2687 RH=8.81 T=0.925 U=1.689 V=1.527 276s
+hp_useq_e45_d3_10 abr30_calibracion_37 score=0.4646 desfase=0.2766 RH=8.79 T=0.935 U=1.664 V=1.504 236s
+prueba 10 prom=0.4707 (-0.0029) {'despues': 4, 'ancho': 64, 'dropout': 0.1, 'epocas': 55, 'mixup': 0.8, 'lr': 0.0014, 'wd': 0.05}
+hp_useq_e45_d3_11 abr30_calibracion_0 score=0.4613 desfase=0.2723 RH=8.85 T=0.936 U=1.688 V=1.507 148s
+hp_useq_e45_d3_11 abr30_calibracion_37 score=0.4675 desfase=0.2732 RH=8.74 T=0.917 U=1.661 V=1.506 147s
+prueba 11 prom=0.4692 (-0.0044) {'ancho': 96, 'dropout': 0.1, 'epocas': 35, 'lr': 0.0007, 'ema': 0.02, 'dias_lote': 2, 'kt': 5}
