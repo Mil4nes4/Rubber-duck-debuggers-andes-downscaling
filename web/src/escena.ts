@@ -8,6 +8,7 @@ import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
 import { clamp, facil, mix, suave } from "./motor/matematica";
 import type { Camara, Motor } from "./motor/motor";
 import { sonido as S } from "./sonido";
+import { RIESGO_PALABRA, SEM_PALABRA } from "./ui/categorias";
 import { corto, fmt, miles, textosHora } from "./ui/texto";
 
 type V3 = [number, number, number];
@@ -524,18 +525,18 @@ export class Escena {
     } else if (v === "subir") {
       const L = M.lugar(e.destino), d = M.enDestino(L, e.hora);
       pin(e.destino, corto(L.n), `${miles(L.alt)} m · ${fmt(d.sens, 0)}° sens.`, true, 0.02);
-      DESTINOS.forEach((n) => { if (n === e.destino) return; const q = M.enDestino(M.lugar(n), e.hora); chip(n, corto(n), SEMC[q.sem], () => this.elegirDestino(n)); });
+      DESTINOS.forEach((n) => { if (n === e.destino) return; const q = M.enDestino(M.lugar(n), e.hora); chip(n, `${corto(n)} · ${SEM_PALABRA[q.sem]}`, SEMC[q.sem], () => this.elegirDestino(n)); });
     } else if (v === "viajar") {
       this.dibujarRuta();
       rutaH(M, e.hora, e.sentido).filter((p) => p.hito).forEach((p) => {
         const n = p.hito!;
         if (n === "Túnel Punta Olímpica") pin(n, `${fmt(p.T, 0)} °C`, "Túnel · 4 735 m", false, 0.02);
-        else if (M.lugares.some((l) => l.n === n)) chip(n, `${corto(n)} ${fmt(p.T, 0)}°`, p.riesgo === "alto" ? "#8c33bf" : p.riesgo === "medio" ? "#e3a032" : "#40a06b");
+        else if (M.lugares.some((l) => l.n === n)) chip(n, `${corto(n)} ${fmt(p.T, 0)}° · ${RIESGO_PALABRA[p.riesgo]}`, p.riesgo === "alto" ? "#8c33bf" : p.riesgo === "medio" ? "#e3a032" : "#40a06b");
       });
     } else if (v === "distrito") {
       const sc = M.sectores(e.noche);
       E.columnas(sc.map((s: Sector) => { const p = E.lugar(M.lugar(s.n)); return { x: p[0], z: p[2], y0: p[1] - 0.05, alto: 0.06 + s.pct * 0.75, radio: e.sector === s.n ? 0.12 : 0.085, c: hex(PRIC[s.prioridad], 0.92) }; }));
-      sc.forEach((s) => { const m = this.marca(E.lugar(M.lugar(s.n), 0.12 + s.pct * 0.75), `<div class="chip-m"><i style="background:${PRIC[s.prioridad]}"></i>${s.n} ${Math.round(s.pct * 100)} %</div>`, () => this.irSector(s.n)); m.n = s.n; });
+      sc.forEach((s) => { const m = this.marca(E.lugar(M.lugar(s.n), 0.12 + s.pct * 0.75), `<div class="chip-m"><i style="background:${PRIC[s.prioridad]}"></i>${s.n} ${Math.round(s.pct * 100)} % · ${s.prioridad}</div>`, () => this.irSector(s.n)); m.n = s.n; });
     } else if (v === "como") {
       ["Huascarán", "Huaraz", "Caraz", "Chacas"].forEach((n) => { const L = M.lugar(n), p = M.punto(L.f, L.c, e.hora); chip(n, `${corto(n)} ${fmt(p.T, 0)}°`, colorT(p.T)); });
     }

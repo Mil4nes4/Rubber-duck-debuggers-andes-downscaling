@@ -3,8 +3,14 @@ import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
 import { SEMC } from "../../escena";
 import { useEstado } from "../../estado";
 import { useEscena } from "../contexto";
+import { fondoCategoria, NIVEL_SEM, SEM_LEYENDA, SEM_PALABRA } from "../categorias";
+import { cuandoHablado, gradosHablados, horaHablada, kmhHablados, limpiarParaVoz, metrosHablados } from "../hablar";
 import { corto, fmt, horaAPde, miles } from "../texto";
+import { Buscador } from "./Buscador";
 import { AvisoEjemplo, Tarjeta } from "./comunes";
+import { BotonEscuchar } from "./Escuchar";
+
+const SEMAFOROS = ["verde", "ambar", "rojo"] as const;
 
 const MONO = "Cascadia Mono,Consolas,monospace";
 
@@ -45,13 +51,28 @@ export function Subir() {
   const largo = w.mejor ? w.mejor.fin - w.mejor.ini + 1 : 0;
   const motivo = d.sem === "rojo" ? (d.kmh >= 43 ? "viento desde 43 km/h" : "sensación bajo −10 °C") : d.sem === "ambar" ? (d.kmh >= 29 ? "viento desde 29 km/h" : "sensación bajo −5 °C") : "frío y viento manejables";
   const ejes = [0, Math.round(M.H / 2), M.H - 1].map((h) => tx.etiqueta(h));
+  // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
+  const cuandoH = (h: number) => cuandoHablado(tx.dia(h), tx.hl(h), tx.hl(0));
+  const tramoH = (t: { ini: number; fin: number }) => {
+    const fin = Math.min(M.H - 1, t.fin + 1);
+    return tx.dia(t.ini) === tx.dia(fin) ? `${tx.diaTxt(t.ini)}, de ${horaHablada(tx.hl(t.ini))} a ${horaHablada(tx.hl(fin))}`
+      : `desde ${cuandoH(t.ini)} hasta ${cuandoH(fin)}`;
+  };
+  const motivoH = d.sem === "rojo" ? (d.kmh >= 43 ? "por viento fuerte" : "por frío muy intenso")
+    : d.sem === "ambar" ? (d.kmh >= 29 ? "por viento" : "por frío intenso") : "el frío y el viento son manejables";
+  const hablado = [
+    `${limpiarParaVoz(corto(L.n))}, a ${metrosHablados(L.alt)} de altura.`,
+    w.mejor ? `La mejor hora para subir es ${tramoH(w.mejor)}.` : "No hay una ventana buena de día en todo el pronóstico.",
+    !w.mejor ? `La hora menos dura sería ${cuandoH(w.menosDura.h)}.` : "",
+    `Para ${cuandoH(hora)}, el semáforo dice ${SEM_PALABRA[d.sem].toLowerCase()}, ${motivoH}.`,
+    `Sensación térmica de ${gradosHablados(d.sens)}, con viento de ${kmhHablados(d.kmh)}.`,
+    "Este pronóstico no predice lluvia, nieve ni tormentas. No reemplaza los avisos del SENAMHI ni a un guía de montaña.",
+  ].filter(Boolean).join(" ");
   return (
     <>
       <Tarjeta>
         <div className="fila-sel">
-          <select aria-label="Destino" value={destino} onChange={(e) => S.elegirDestino(e.target.value)}>
-            {DESTINOS.map((n) => <option key={n} value={n}>{corto(n)}</option>)}
-          </select>
+          <Buscador etiqueta="Buscar destino" nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} />
         </div>
         <p className="meta">Voy a subir · {miles(L.alt)} m</p>
         <h1 className="resp-t">{resp}</h1>
@@ -62,7 +83,7 @@ export function Subir() {
         </p>}
         <div className="cifra" style={{ marginTop: 8 }}><b>{fmt(d.sens, 0)}°</b><span>sensación térmica {tx.cuando(hora)}</span></div>
         <div style={{ marginTop: 12 }}>
-          <span className={`etq ${d.sem}`}><i />{{ verde: "Verde", ambar: "Ámbar", rojo: "Rojo" }[d.sem]}</span>
+          <span className={`etq ${d.sem}`}><i />{SEM_PALABRA[d.sem]}</span>
           <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{motivo}</span>
         </div>
         <div className="datos">
@@ -71,6 +92,7 @@ export function Subir() {
           <div><span className="meta">0 °C a</span><b>{miles(M.isocero(hora))} m</b></div>
         </div>
         <p className="nota">Solo se consideran las horas de luz ({horaAPde(LUZ_INI)} a {horaAPde(LUZ_FIN + 1)}).</p>
+        <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
       </Tarjeta>
       <Tarjeta titulo={`Semáforo de ${M.H} h`} extra={
@@ -81,11 +103,13 @@ export function Subir() {
         <div className="tira" style={{ gridTemplateColumns: `repeat(${M.H},1fr)` }}>
           {w.horas.map((q) => {
             const noche = !esDeDia(M.horas[q.h].local);
-            return <i key={q.h} title={tx.etiqueta(q.h) + (noche ? " · noche" : "")} className={[q.h === hora ? "ah" : "", noche ? "noche" : ""].join(" ").trim()} style={{ background: SEMC[q.sem] }} onClick={() => S.ponerHora(q.h)} />;
+            const tip = `${tx.etiqueta(q.h)} · ${SEM_LEYENDA[q.sem]}${noche ? " · noche" : ""}`;
+            return <i key={q.h} title={tip} aria-label={tip} className={[q.h === hora ? "ah" : "", noche ? "noche" : ""].join(" ").trim()} style={{ background: fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]) }} onClick={() => S.ponerHora(q.h)} />;
           })}
         </div>
         <div className="eje">{ejes.map((t, i) => <span key={i}>{t}</span>)}</div>
-        <p className="nota">Las horas de noche se muestran atenuadas: no cuentan para la ventana.</p>
+        <div className="ley-cat">{SEMAFOROS.map((s) => <span key={s}><i style={{ background: fondoCategoria(SEMC[s], NIVEL_SEM[s]) }} />{SEM_LEYENDA[s]}</span>)}</div>
+        <p className="nota">Rojo va rayado y ámbar punteado, para distinguirlos sin ver el color. Las horas de noche se muestran atenuadas: no cuentan para la ventana.</p>
       </Tarjeta>
       <Tarjeta titulo="Temperatura con la altura" extra={tx.horaAP(hora)}>
         <PerfilAltura M={M} L={L} h={hora} />

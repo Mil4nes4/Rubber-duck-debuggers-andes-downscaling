@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useEstado, VISTAS } from "../estado";
 import { useEscena } from "./contexto";
 import { NOMBRES } from "./Iconos";
+import { fechaHoraPeru } from "./texto";
 
 /** Barra superior: oscura en la portada, clara en las vistas. */
 export function Barra() {
@@ -20,10 +21,9 @@ export function Barra() {
     return () => removeEventListener("resize", medir);
   }, [actual]);
 
-  const generado = new Date(M.meta.generado_utc);
   const sello = M.ejemplo
     ? "Datos de ejemplo"
-    : `Pronóstico · ${generado.toLocaleString("es-PE", { timeZone: "America/Lima", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+    : `Pronóstico · ${fechaHoraPeru(M.meta.generado_utc)}`;
 
   return (
     <header id="barra">

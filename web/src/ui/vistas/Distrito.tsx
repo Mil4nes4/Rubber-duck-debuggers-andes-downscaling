@@ -1,7 +1,12 @@
 import { useEstado, tienda, type Orden } from "../../estado";
 import { useEscena } from "../contexto";
+import { gradosHablados, horaHablada, numeroEnPalabras, porcientoHablado } from "../hablar";
 import { fmt } from "../texto";
 import { AvisoEjemplo, ChipsNoche, Tarjeta } from "./comunes";
+import { BotonEscuchar } from "./Escuchar";
+
+/** «A, B y C». */
+const listaY = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
 
 const COLUMNAS: [Orden | null, string][] = [["n", "Distrito"], ["pct", "Hiela"], ["tmin", "Mín."], ["area", "km²"], [null, "Prioridad"]];
 
@@ -13,6 +18,15 @@ export function Distrito() {
   const top = sc[0], nombreNoche = (M.noches[noche]?.etiqueta ?? "esta noche").toLowerCase();
   const com = `COMUNICADO · Helada ${nombreNoche}\nPrioridad alta: ${al.length ? al.map((s) => `${s.n} (${Math.round(s.pct * 100)} % de la zona agrícola, mín. ${fmt(s.tmin, 0)} °C)`).join("; ") : "ninguno"}.\n` +
     `Se recomienda avisar a los productores antes de las 6 p. m.\nPronóstico afinado a 3 km${M.ejemplo ? " · datos de ejemplo" : ""}`;
+  // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
+  const Noche = nombreNoche.charAt(0).toUpperCase() + nombreNoche.slice(1);
+  const hablado = [
+    al.length
+      ? `${Noche} hay ${numeroEnPalabras(al.length, true)} ${al.length === 1 ? "distrito" : "distritos"} con prioridad alta por helada: ${listaY(al.map((s) => s.n))}.`
+      : `${Noche} ningún distrito tiene prioridad alta por helada.`,
+    top ? `En ${top.n} helaría el ${porcientoHablado(top.pct * 100)} de la zona agrícola, con una mínima de ${gradosHablados(top.tmin)}.` : "",
+    al.length ? `Se recomienda avisar a los productores antes de ${horaHablada(18)}.` : "",
+  ].filter(Boolean).join(" ");
   return (
     <>
       <Tarjeta>
@@ -20,6 +34,7 @@ export function Distrito() {
         <p className="meta">Mi distrito · {sc.length} distritos</p>
         <h1 className="resp-t">{al.length ? `${al.length} ${al.length === 1 ? "distrito" : "distritos"} con prioridad alta` : "Sin distritos en prioridad alta"} <em>{nombreNoche}</em></h1>
         {top && <div className="cifra"><b>{Math.round(top.pct * 100)} %</b><span>de la zona agrícola de {top.n} helaría (mín. {fmt(top.tmin, 0)} °C)</span></div>}
+        <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
       </Tarjeta>
       <Tarjeta titulo="Distritos" extra="clic para ir">

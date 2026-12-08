@@ -1,0 +1,57 @@
+/* Búsqueda de lugares por nombre y por ubicación. Funciones puras, sin DOM. */
+
+/** Texto sin tildes, en minúsculas y con espacios simples («Cátac» → «catac»). */
+export function normalizar(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Nombres que contienen lo escrito, sin distinguir tildes ni mayúsculas.
+ * Primero los que empiezan igual (o tienen una palabra que empieza igual); el resto después.
+ * Con la consulta vacía devuelve la lista completa.
+ */
+export function filtrarLugares(nombres: string[], consulta: string): string[] {
+  const q = normalizar(consulta);
+  if (!q) return nombres.slice();
+  const inicio: string[] = [], palabra: string[] = [], dentro: string[] = [];
+  for (const n of nombres) {
+    const t = normalizar(n);
+    if (t.startsWith(q)) inicio.push(n);
+    else if (t.split(" ").some((p) => p.startsWith(q))) palabra.push(n);
+    else if (t.includes(q)) dentro.push(n);
+  }
+  return [...inicio, ...palabra, ...dentro];
+}
+
+/** Distancia en km entre dos puntos (fórmula del semiverseno). */
+export function distanciaKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+export interface Zona { latMin: number; latMax: number; lonMin: number; lonMax: number }
+
+/** Rectángulo que cubre una grilla de latitudes y longitudes. */
+export function zonaDe(lats: number[], lons: number[]): Zona {
+  return { latMin: Math.min(...lats), latMax: Math.max(...lats), lonMin: Math.min(...lons), lonMax: Math.max(...lons) };
+}
+
+export const dentroDeZona = (z: Zona, lat: number, lon: number) => lat >= z.latMin && lat <= z.latMax && lon >= z.lonMin && lon <= z.lonMax;
+
+export interface ConCoordenadas { n: string; lat: number; lon: number }
+
+/**
+ * Lugar más cercano a una posición, o null si la posición está fuera de la zona del pronóstico
+ * (o no hay lugares).
+ */
+export function lugarMasCercano<T extends ConCoordenadas>(lugares: T[], lat: number, lon: number, zona: Zona): { L: T; km: number } | null {
+  if (!dentroDeZona(zona, lat, lon) || !lugares.length) return null;
+  let mejor: { L: T; km: number } | null = null;
+  for (const L of lugares) {
+    const km = distanciaKm(lat, lon, L.lat, L.lon);
+    if (!mejor || km < mejor.km) mejor = { L, km };
+  }
+  return mejor;
+}

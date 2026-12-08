@@ -1,5 +1,6 @@
 import { useEstado } from "../../estado";
 import { useEscena } from "../contexto";
+import { fechaHoraPeru } from "../texto";
 import { Tarjeta } from "./comunes";
 
 export function Como() {
@@ -30,7 +31,7 @@ export function Como() {
         <ul className="consejo">
           <li>Modelo: {meta.modelo.descripcion ?? meta.modelo.nombre ?? "—"}.</li>
           <li>Entrada: {meta.origen_gfs}.</li>
-          <li>Generado: {new Date(meta.generado_utc).toLocaleString("es-PE", { timeZone: "America/Lima" })} (hora de Perú).</li>
+          <li>Generado: {fechaHoraPeru(meta.generado_utc, true)} (hora de Perú).</li>
           {meta.avisos.map((a) => <li key={a}>{a}</li>)}
         </ul>
       </Tarjeta>

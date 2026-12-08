@@ -2,8 +2,11 @@ import { mejorSalida, rutaH, tramosRiesgo } from "../../datos/consultas";
 import type { PuntoRutaH } from "../../datos/modelo";
 import { useEstado } from "../../estado";
 import { useEscena } from "../contexto";
+import { RAYADO, RIESGO_DETALLE, RIESGO_PALABRA } from "../categorias";
+import { cuandoHablado, gradosHablados, limpiarParaVoz, numeroEnPalabras } from "../hablar";
 import { fmt, miles } from "../texto";
 import { AvisoEjemplo, Tarjeta } from "./comunes";
+import { BotonEscuchar } from "./Escuchar";
 
 const MONO = "Cascadia Mono,Consolas,monospace";
 
@@ -13,11 +16,20 @@ function PerfilRuta({ r }: { r: PuntoRutaH[] }) {
   const area = `M${X(0)},${H - 20}${r.map((p) => ` L${X(p.km).toFixed(1)},${Y(p.z).toFixed(1)}`).join("")} L${X(kmMax)},${H - 20}Z`;
   return (
     <svg className="perfil" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Perfil de altura de la ruta con los tramos de hielo probable">
+      <defs>
+        <pattern id="rayas-hielo" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="2.4" height="6" fill="rgba(255,255,255,.6)" />
+        </pattern>
+      </defs>
       <path d={area} fill="#e9e4d8" />
       {r.slice(0, -1).map((a, i) => {
         const b = r[i + 1];
         if (a.riesgo === "bajo") return null;
-        return <path key={i} d={`M${X(a.km)},${H - 20} L${X(a.km)},${Y(a.z)} L${X(b.km)},${Y(b.z)} L${X(b.km)},${H - 20}Z`} fill={a.riesgo === "alto" ? "rgba(91,45,138,.55)" : "rgba(227,160,50,.5)"} />;
+        const d = `M${X(a.km)},${H - 20} L${X(a.km)},${Y(a.z)} L${X(b.km)},${Y(b.z)} L${X(b.km)},${H - 20}Z`;
+        return <g key={i}>
+          <path d={d} fill={a.riesgo === "alto" ? "rgba(91,45,138,.55)" : "rgba(227,160,50,.5)"} />
+          {a.riesgo === "alto" && <path d={d} fill="url(#rayas-hielo)" />}
+        </g>;
       })}
       <polyline fill="none" stroke="#1d1f24" strokeWidth={1.6} points={r.map((p) => `${X(p.km).toFixed(1)},${Y(p.z).toFixed(1)}`).join(" ")} />
       {r.filter((p) => p.hito && /Carhuaz|Túnel|Chacas/.test(p.hito)).map((p) => (
@@ -39,6 +51,21 @@ export function Viajar() {
   const titulo = tr.length ? `Hielo probable en ${tr.length} ${tr.length === 1 ? "tramo" : "tramos"}` : "Ruta sin hielo probable";
   const salida = mejorSalida(M, hora, sentido);
   const orden = sentido === "ida" ? "Carhuaz → Shilla → túnel → Chacas" : "Chacas → túnel → Shilla → Carhuaz";
+  // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
+  const cuandoH = (h: number) => cuandoHablado(tx.dia(h), tx.hl(h), tx.hl(0));
+  const peligro = tr.filter((p) => p.riesgo === "alto").map((p) => limpiarParaVoz(p.tramo));
+  const cuidado = tr.filter((p) => p.riesgo === "medio").map((p) => limpiarParaVoz(p.tramo));
+  const hablado = [
+    sentido === "ida" ? "Viaje de Carhuaz a Chacas por el túnel Punta Olímpica." : "Viaje de Chacas a Carhuaz por el túnel Punta Olímpica.",
+    tr.length
+      ? `Saliendo ${cuandoH(hora)}, hay hielo probable en ${numeroEnPalabras(tr.length, true)} ${tr.length === 1 ? "tramo" : "tramos"}.`
+      : `Saliendo ${cuandoH(hora)}, la ruta no tiene hielo probable.`,
+    `En el túnel habrá ${gradosHablados(tunel.T)}.`,
+    peligro.length ? `Peligro en: ${peligro.join("; ")}.` : "",
+    cuidado.length ? `Cuidado en: ${cuidado.join("; ")}.` : "",
+    salida != null ? `Si puede, salga ${cuandoH(salida)}: ya no habría hielo probable alto.`
+      : tr.length ? "Maneje despacio en esos tramos." : "",
+  ].filter(Boolean).join(" ");
   return (
     <>
       <Tarjeta>
@@ -53,16 +80,21 @@ export function Viajar() {
         <div className="cifra"><b>{fmt(tunel.T, 0)}°</b><span>en el túnel Punta Olímpica (4 735 m)</span></div>
         {tr.length
           ? <p className="contexto">
-              {tr.slice(0, 3).map((p) => <span key={p.tramo} className={`etq ${p.riesgo === "alto" ? "fuerte" : "ambar"}`} style={{ margin: "2px 4px 2px 0" }}><i />{p.tramo.replace(" → ", " – ")}</span>)}
+              {tr.slice(0, 3).map((p) => <span key={p.tramo} className={`etq ${p.riesgo === "alto" ? "fuerte" : "ambar"}`} style={{ margin: "2px 4px 2px 0" }}><i />{RIESGO_PALABRA[p.riesgo]} · {p.tramo.replace(" → ", " – ")}</span>)}
               {tr.length > 3 && <span className="meta" style={{ textTransform: "none", letterSpacing: 0 }}>y {tr.length - 3} más (ver el perfil)</span>}
             </p>
           : <p className="contexto">Temperatura sobre el punto de hielo en toda la ruta a esa hora.</p>}
         {salida != null && <p className="contexto"><b>Si puede, salga {tx.cuando(salida)}: ya no habría hielo probable alto.</b></p>}
+        <BotonEscuchar texto={hablado} />{" "}
         <button className="btn" onClick={() => (recorrido ? S.pararRecorrido() : S.recorrer())}>{recorrido ? "Detener el recorrido" : "Recorrer la ruta en 3D"}</button>
         <AvisoEjemplo />
       </Tarjeta>
       <Tarjeta titulo="Perfil de la ruta" extra={`${Math.round(r[r.length - 1].km)} km`}>
         <PerfilRuta r={r} />
+        <div className="ley-cat">
+          <span><i style={{ background: "rgba(227,160,50,.5)" }} />Ámbar · Cuidado</span>
+          <span><i style={{ background: `${RAYADO},rgba(91,45,138,.75)` }} />Violeta rayado · Peligro</span>
+        </div>
         <p className="nota">{orden}. Sombreado: tramos con hielo probable. La temperatura se corrige a la altura de la vía.</p>
       </Tarjeta>
       <Tarjeta>
@@ -71,7 +103,7 @@ export function Viajar() {
           {r.filter((p) => p.hito).map((p) => (
             <div className="tramo" key={p.hito}>
               <span>{p.hito} · {miles(p.z)} m</span>
-              <b style={{ color: p.riesgo === "alto" ? "#5b2d8a" : p.riesgo === "medio" ? "#a86d0c" : "#2f6b45" }}>{fmt(p.T, 0)} °C · {p.riesgo}</b>
+              <b style={{ color: p.riesgo === "alto" ? "#5b2d8a" : p.riesgo === "medio" ? "#a86d0c" : "#2f6b45" }}>{fmt(p.T, 0)} °C · {RIESGO_PALABRA[p.riesgo]} ({RIESGO_DETALLE[p.riesgo]})</b>
             </div>
           ))}
         </details>

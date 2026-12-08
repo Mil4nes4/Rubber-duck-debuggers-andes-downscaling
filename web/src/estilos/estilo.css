@@ -330,6 +330,29 @@ body.en-vista .ver-mapa button.on{background:var(--tinta);color:var(--papel)}
 #aviso-copia{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:70;background:var(--tinta);color:var(--papel);font:600 13px/1 var(--texto);padding:12px 16px;border-radius:12px;opacity:0;transition:opacity .25s,transform .35s var(--ease-out);pointer-events:none}
 #aviso-copia.si{opacity:1;transform:translate(-50%,0)}
 
+/* buscador de lugar (combobox) y «Usar mi ubicación» */
+.buscador{flex:1 1 100%;min-width:0}
+.buscador label{display:block;margin-bottom:6px}
+.buscador-fila{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.buscador input{flex:1 1 170px;min-width:0;font:600 16px/1.2 var(--sans);padding:10px 36px 10px 12px;border-radius:10px;border:1px solid var(--linea);background:#fbfaf6 url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27><circle cx=%276.5%27 cy=%276.5%27 r=%275%27 stroke=%27%236d6a62%27 stroke-width=%271.6%27 fill=%27none%27/><path d=%27M10.5 10.5l4 4%27 stroke=%27%236d6a62%27 stroke-width=%271.6%27/></svg>") no-repeat right 12px center;color:var(--tinta)}
+.buscador input::placeholder{color:#8a867c;font-weight:500}
+.buscador .ubicar{margin-top:0;white-space:nowrap}
+.sugerencias{list-style:none;margin-top:6px;max-height:228px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--linea);border-radius:10px;background:#fbfaf6;padding:4px}
+.sugerencias[hidden]{display:none}
+.sugerencias li{padding:11px 12px;border-radius:8px;font:600 15px/1.2 var(--sans);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.sugerencias li.activa{background:rgba(29,31,36,.08)}
+.sugerencias li.actual::after{content:"✓";color:var(--verde)}
+.buscador-msg:empty{margin:0}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn.claro{background:transparent;border:1px solid var(--linea);color:var(--tinta)}
+@media (hover:hover){ .btn.claro:hover{background:rgba(29,31,36,.05)} }
+.btn.claro.escuchar{gap:6px;margin-right:6px}
+.btn.claro.escuchar.on,.btn.claro.escuchar.on:hover{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+/* leyenda dentro de las tarjetas: color + palabra (+ marca) */
+.ley-cat{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:#3c3a35}
+.ley-cat span{display:flex;align-items:center;gap:6px}
+.ley-cat i{width:16px;height:11px;border-radius:2px;flex:none}
+
 /* ---------- modo ligero y movimiento reducido ---------- */
 body.ligero .grano{display:none}
 body.ligero .op,body.ligero .tarjeta,body.ligero .riel,body.ligero #barra,body.ligero .reloj,body.ligero .ver-mapa{-webkit-backdrop-filter:none;backdrop-filter:none}

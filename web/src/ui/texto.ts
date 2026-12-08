@@ -17,6 +17,28 @@ export function horaAPde(hl: number): string {
   return hl === 0 ? "12 a. m." : hl < 12 ? `${hl} a. m.` : hl === 12 ? "12 m." : `${hl - 12} p. m.`;
 }
 
+/** Hora con minutos en el mismo formato (2:30 p. m.); si los minutos son 0, igual que horaAPde. */
+export function horaMinAPde(hl: number, min: number): string {
+  if (!min) return horaAPde(hl);
+  const h12 = hl % 12 === 0 ? 12 : hl % 12;
+  return `${h12}:${String(min).padStart(2, "0")} ${hl < 12 ? "a. m." : "p. m."}`;
+}
+
+/** Artículo de la hora: «las 5 a. m.», pero «la 1 p. m.». */
+export const las = (hl: number) => (hl % 12 === 1 ? "la" : "las");
+export const aLas = (hl: number) => `a ${las(hl)}`;
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** Fecha y hora de Perú de un instante ISO: «8 dic., 2:30 p. m.» (corta) o «8 de diciembre de 2026, 2:30 p. m.». */
+export function fechaHoraPeru(iso: string, largo = false): string {
+  const t = new Date(iso);
+  if (isNaN(t.getTime())) return iso;
+  const p = new Date(t.getTime() - 5 * 3600e3); // Perú: UTC−5, sin horario de verano
+  const dia = p.getUTCDate(), mes = MESES[p.getUTCMonth()], hora = horaMinAPde(p.getUTCHours(), p.getUTCMinutes());
+  return largo ? `${dia} de ${mes} de ${p.getUTCFullYear()}, ${hora}` : `${dia} ${mes.slice(0, 3)}., ${hora}`;
+}
+
 const DIAS = ["hoy", "mañana", "pasado mañana"];
 export const diaNombre = (d: number) => DIAS[d] ?? `en ${d} días`;
 
@@ -28,11 +50,12 @@ export function textosHora(M: Modelo) {
   const diaTxt = (h: number) => diaNombre(dia(h));
   const cuando = (h: number) => {
     const d = dia(h), l = hl(h), hl0 = hl(0);
-    if (d === 0) return `hoy a las ${horaAP(h)}`;
-    if (d === 1 && l <= 6 && hl0 >= 12) return `esta madrugada a las ${horaAP(h)}`;
-    return `${diaTxt(h)} a las ${horaAP(h)}`;
+    if (d === 0) return `hoy ${aLas(l)} ${horaAP(h)}`;
+    if (d === 1 && l <= 6 && hl0 >= 12) return `esta madrugada ${aLas(l)} ${horaAP(h)}`;
+    return `${diaTxt(h)} ${aLas(l)} ${horaAP(h)}`;
   };
-  const etiqueta = (h: number) => `${diaTxt(h)} ${String(hl(h)).padStart(2, "0")}:00`;
+  /** Día y hora cortos para ejes y globos: «hoy 2 a. m.». */
+  const etiqueta = (h: number) => `${diaTxt(h)} ${horaAP(h)}`;
   return { hl, dia, horaAP, diaTxt, cuando, etiqueta };
 }
 
