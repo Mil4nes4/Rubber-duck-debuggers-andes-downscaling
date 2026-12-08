@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Modelo } from "../datos/modelo";
 import { horaAPde, textosHora } from "../ui/texto";
-import { aLas, diaNombre, haciaLas, horaAP, marcadores, nocheNombre, T, t, textosHoraIdioma, type Clave } from "./textos";
+import { aLas, diaNombre, haciaLas, horaAP, marcadores, nocheNombre, PARTES, T, t, textoDe, textosHoraIdioma, type Clave, type Entrada } from "./textos";
 
 const claves = Object.keys(T) as Clave[];
 
@@ -26,6 +26,42 @@ describe("catálogo de textos", () => {
     expect(t("chacra.meta", "qu", { alt: "3 422" })).toBe("Chakraa · 3 422 m");
     expect(t("chacra.meta", "es")).toBe("Mi chacra · {alt} m");
     expect(t("vista.chacra.t", "qu")).toBe("Chakraa");
+  });
+
+  it("las partes del catálogo no repiten claves", () => {
+    const vistas = new Map<string, string>();
+    for (const [parte, obj] of Object.entries(PARTES)) {
+      for (const k of Object.keys(obj)) {
+        expect(vistas.get(k), `${k} está en ${vistas.get(k)} y en ${parte}`).toBeUndefined();
+        vistas.set(k, parte);
+      }
+    }
+    expect(vistas.size).toBe(claves.length);
+  });
+
+  it("las claves nuevas están marcadas como traducción sin revisar", () => {
+    const nuevas = { ...PARTES.TEXTOS_UI, ...PARTES.TEXTOS_VISTAS, ...PARTES.TEXTOS_GUIA, ...PARTES.TEXTOS_AYUDA } as Record<string, Entrada>;
+    for (const [k, e] of Object.entries(nuevas)) expect(e.fuente, k).toBe("traducción nueva, sin revisar");
+  });
+
+  it("el quechua de las claves nuevas no trae palabras españolas típicas", () => {
+    // palabras gramaticales del castellano que no existen en quechua (los préstamos de contenido sí se admiten)
+    const ESP = /(^|[\s(¿¡«"·:,;])(el|la|los|las|del|que|para|con|por|una|es|se|su|sus|pero|también|está|hay|cuando|donde|muy|no|en|al)(?=[\s,.;:!?)»"]|$)/i;
+    const nuevas = { ...PARTES.TEXTOS_UI, ...PARTES.TEXTOS_VISTAS, ...PARTES.TEXTOS_GUIA, ...PARTES.TEXTOS_AYUDA } as Record<string, Entrada>;
+    for (const [k, e] of Object.entries(nuevas)) {
+      if (e.qu === e.es) continue; // nombres propios o rótulos que se dejan iguales
+      expect(e.qu.replace(/\{\w+\}/g, ""), k).not.toMatch(ESP);
+    }
+  });
+
+  it("t() cae al español si el quechua falta o está vacío, y nunca devuelve vacío", () => {
+    expect(textoDe({ es: "Hola {x}", qu: "" }, "qu", { x: 1 })).toBe("Hola 1");
+    expect(textoDe({ es: "Hola", qu: "   " }, "qu")).toBe("Hola");
+    expect(textoDe({ es: "Hola" }, "qu")).toBe("Hola");
+    expect(textoDe({ es: "Hola", qu: "Allillanchu" }, "qu")).toBe("Allillanchu");
+    expect(textoDe({ es: "Hola", qu: "Allillanchu" }, "es")).toBe("Hola");
+    expect(textoDe(undefined, "qu", {}, "respaldo")).toBe("respaldo");
+    expect(t("no.existe" as Clave, "qu")).toBe("no.existe");
   });
 
 });

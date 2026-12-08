@@ -1,6 +1,7 @@
 /* Palabras que acompañan a los colores de categoría, para no depender solo del color
    (daltonismo, pantallas con poco brillo, impresión en blanco y negro). */
 import type { Riesgo, Semaforo } from "../datos/modelo";
+import { t, type Idioma } from "../i18n/textos";
 
 /** Semáforo de montaña: palabra de acción y nombre del color. */
 export const SEM_PALABRA: Record<Semaforo, string> = { verde: "Bien", ambar: "Cuidado", rojo: "Peligro" };
@@ -18,6 +19,24 @@ export const PRIORIDAD_LEYENDA = { Alta: "Rojo · Prioridad alta", Media: "Ámba
 
 /** Temperatura de las barras de la noche (mismos cortes que colorT). */
 export const palabraTemp = (t: number) => (t <= -3 ? "Helada fuerte" : t <= 0 ? "Helada" : t <= 3 ? "Cerca de 0 °C" : "Sin helada");
+
+/* Las mismas palabras según el idioma (en español, idénticas a las constantes de arriba). */
+const PALABRA_NIVEL = ["cat.bien", "cat.cuidado", "cat.peligro"] as const;
+const COLOR_SEM = { verde: "sem.verde", ambar: "sem.ambar", rojo: "sem.rojo" } as const;
+const NIVEL_DE_RIESGO = { bajo: 0, medio: 1, alto: 2 } as const;
+const NIVEL_DE_SEM = { verde: 0, ambar: 1, rojo: 2 } as const;
+export const semPalabra = (s: Semaforo, i: Idioma) => t(PALABRA_NIVEL[NIVEL_DE_SEM[s]], i);
+export const semColor = (s: Semaforo, i: Idioma) => t(COLOR_SEM[s], i);
+export const semLeyenda = (s: Semaforo, i: Idioma) => `${semColor(s, i)} · ${semPalabra(s, i)}`;
+export const riesgoPalabra = (r: Riesgo, i: Idioma) => t(PALABRA_NIVEL[NIVEL_DE_RIESGO[r]], i);
+export const riesgoDetalle = (r: Riesgo, i: Idioma) => t(`cat.riesgo.detalle.${r}`, i);
+export const riesgoLeyenda = (r: Riesgo, i: Idioma) =>
+  `${r === "alto" ? t("cat.violeta", i) : semColor(r === "bajo" ? "verde" : "ambar", i)} · ${riesgoPalabra(r, i)}`;
+export const prioridadPalabra = (p: "Alta" | "Media" | "Baja", i: Idioma) => t(`cat.prioridad.${p}`, i);
+export const prioridadLeyenda = (p: "Alta" | "Media" | "Baja", i: Idioma) =>
+  `${semColor(p === "Alta" ? "rojo" : p === "Media" ? "ambar" : "verde", i)} · ${prioridadPalabra(p, i)}`;
+export const palabraTempI = (x: number, i: Idioma) =>
+  t(x <= -3 ? "etq.fuerte" : x <= 0 ? "etq.helada" : x <= 3 ? "leyenda.chacra.cerca0" : "etq.no", i);
 
 /** Rayado blanco que se superpone al color de «peligro» (se distingue sin ver el color). */
 export const RAYADO = "repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,transparent 2px 5px)";

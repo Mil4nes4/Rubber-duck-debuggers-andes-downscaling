@@ -4,6 +4,7 @@ import type { Celdas } from "./datos/formato";
 import { Modelo } from "./datos/modelo";
 import { Escena } from "./escena";
 import { tienda, useEstado } from "./estado";
+import { useT } from "./i18n/usar";
 import { iniciarMotor, type Terreno } from "./motor/motor";
 import { aplicar, destinoActual, registrarEscena } from "./navegacion";
 import { Barra } from "./ui/Barra";
@@ -49,18 +50,22 @@ function useClasesBody() {
 
 /** Mientras la entrada tapa la página, el motor no dibuja (ahorra batería); la carga sigue. */
 function AvisoMapa() {
-  const enVista = useEstado((e) => e.enVista), listo = useEstado((e) => e.mapaListo), carga = useEstado((e) => e.carga);
+  const enVista = useEstado((e) => e.enVista), listo = useEstado((e) => e.mapaListo), carga = useEstado((e) => e.carga), { t } = useT();
   if (!enVista || listo) return null;
-  return <div className="aviso-mapa" role="status">Cargando el mapa 3D… {Math.round(carga * 100)} %</div>;
+  return <div className="aviso-mapa" role="status">{t("app.aviso.mapa", { pct: Math.round(carga * 100) })}</div>;
 }
 
 export function App() {
   const lienzo = useRef<HTMLCanvasElement>(null), chispas = useRef<HTMLCanvasElement>(null);
   const [escena, setEscena] = useState<Escena | null>(null);
   const [celdas, setCeldas] = useState<Celdas | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const aviso = useEstado((e) => e.aviso), pantalla = useEstado((e) => e.pantalla);
+  const [falla, setFalla] = useState<{ webgl: boolean; msg: string } | null>(null);
+  const aviso = useEstado((e) => e.aviso), pantalla = useEstado((e) => e.pantalla), { t, idioma } = useT();
+  const error = falla ? (falla.webgl ? t("app.error.webgl") : t("app.error.carga", { msg: falla.msg })) : null;
   useClasesBody();
+
+  // idioma del documento (lectores de pantalla, separación silábica, traductores del navegador)
+  useEffect(() => { document.documentElement.lang = idioma; }, [idioma]);
 
   useEffect(() => (chispas.current ? instalarEfectos(chispas.current) : undefined), []);
 
@@ -101,7 +106,7 @@ export function App() {
       } catch (err) {
         if (!vivo) return;
         const msg = err instanceof Error ? err.message : String(err);
-        setError(/WebGL/.test(msg) ? "Este navegador no puede mostrar el relieve 3D (WebGL)." : `No se pudo cargar la página: ${msg}`);
+        setFalla({ webgl: /WebGL/.test(msg), msg });
         tienda.set({ error: msg });
       }
     })();
@@ -110,7 +115,7 @@ export function App() {
 
   return (
     <>
-      <canvas id="lienzo" ref={lienzo} aria-label="Relieve 3D de la Cordillera Blanca con imagen satelital y capas del pronóstico" />
+      <canvas id="lienzo" ref={lienzo} aria-label={t("app.lienzo.aria")} />
       <div id="anot" aria-hidden="true" />
       <canvas id="chispas" ref={chispas} aria-hidden="true" />
       <div className="grano" aria-hidden="true" />

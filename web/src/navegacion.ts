@@ -37,10 +37,15 @@ export function aplicar(d: Destino) {
   escena.irA(d, true);
 }
 
-/** Pantalla de idioma: guarda el idioma y aprovecha el clic (gesto del usuario) para encender el audio. */
-export function elegirIdioma(idioma: Idioma, conSonido: boolean) {
+/** Cambia el idioma al momento (sin recargar ni moverse de pantalla) y lo guarda. */
+export function cambiarIdioma(idioma: Idioma) {
   tienda.set({ idioma });
   try { localStorage.setItem(CLAVE_IDIOMA, idioma); } catch { /* sin almacenamiento */ }
+}
+
+/** Pantalla de idioma: guarda el idioma y aprovecha el clic (gesto del usuario) para encender el audio. */
+export function elegirIdioma(idioma: Idioma, conSonido: boolean) {
+  cambiarIdioma(idioma);
   sonido.poner(conSonido);
   tienda.set({ sonido: conSonido });
   if (conSonido) sonido.toque(true);

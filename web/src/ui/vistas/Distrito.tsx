@@ -1,5 +1,7 @@
 import { casoDistrito, comunicadoDistrito, masFrios, textoMasFrios } from "../../datos/consultas";
 import { useEstado, tienda, type Orden } from "../../estado";
+import { horaAP, type Clave } from "../../i18n/textos";
+import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { gradosHablados, horaHablada, numeroEnPalabras, porcientoHablado } from "../hablar";
 import { fmt } from "../texto";
@@ -10,52 +12,54 @@ import { BotonEscuchar } from "./Escuchar";
 /** «A, B y C». */
 const listaY = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
 
-const COLUMNAS: [Orden | null, string][] = [["n", "Distrito"], ["pct", "Hiela"], ["tmin", "Mín."], ["area", "km²"], [null, "Prioridad"]];
+const COLUMNAS: [Orden | null, Clave][] = [["n", "distrito.col.n"], ["pct", "distrito.col.pct"], ["tmin", "distrito.col.tmin"], ["area", "distrito.col.area"], [null, "distrito.col.prio"]];
 
 export function Distrito() {
-  const S = useEscena(), { M, noches, caso } = useModeloVista();
+  const S = useEscena(), { M, noches, caso } = useModeloVista(), { t, idioma } = useT(), es = idioma === "es";
   const noche = useEstado((e) => e.noche), orden = useEstado((e) => e.orden), sector = useEstado((e) => e.sector);
   const sc = M.sectores(noche), al = sc.filter((s) => s.prioridad === "Alta"), situacion = casoDistrito(sc);
   const ord = sc.slice().sort((a, b) => orden === "tmin" ? a.tmin - b.tmin : orden === "n" ? a.n.localeCompare(b.n, "es") : orden === "area" ? b.area - a.area : b.pct - a.pct);
-  const top = sc[0], nombreNoche = (noches[noche]?.etiqueta ?? "esta noche").toLowerCase();
-  const frios = masFrios(sc), txtFrios = textoMasFrios(frios);
-  const pie = `Pronóstico afinado a 3 km${M.ejemplo ? " · datos de ejemplo" : caso ? ` · ejemplo del ${caso}, no es el pronóstico de hoy` : ""}`;
-  const com = comunicadoDistrito(sc, nombreNoche, pie);
+  const top = sc[0], nombreNoche = nocheDe(noches[noche], idioma, false, t("noche.1")).toLowerCase();
+  const frios = masFrios(sc), txtFrios = textoMasFrios(frios, idioma);
+  const pie = t("aviso.pie", { ejemplo: M.ejemplo ? t("aviso.pie.ejemplo") : caso ? t("v.caso.pie", { caso }) : "" });
+  const com = comunicadoDistrito(sc, nombreNoche, pie, idioma);
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
   const Noche = nombreNoche.charAt(0).toUpperCase() + nombreNoche.slice(1);
+  // en quechua: horas del catálogo («paqas 6 hora»); las cifras, en palabras castellanas
+  const hora18 = es ? horaHablada(18) : horaAP(18, idioma);
   const hablado = [
-    caso ? `Ejemplo del ${caso}. No es el pronóstico de hoy.` : "",
+    caso ? t("v.caso.voz", { caso }) : "",
     situacion === "ninguno"
-      ? `${Noche} no se espera helada en la zona agrícola de ningún distrito.`
+      ? t("v.distrito.voz.ninguno", { noche: Noche })
       : al.length
-        ? `${Noche} hay ${numeroEnPalabras(al.length, true)} ${al.length === 1 ? "distrito" : "distritos"} con prioridad alta por helada: ${listaY(al.map((s) => s.n))}.`
-        : `${Noche} ningún distrito tiene prioridad alta por helada.`,
+        ? t(al.length === 1 ? "v.distrito.voz.alta.uno" : "v.distrito.voz.alta.varios", { noche: Noche, n: numeroEnPalabras(al.length, true), lista: listaY(al.map((s) => s.n)) })
+        : t("v.distrito.voz.sinAlta", { noche: Noche }),
     situacion === "ninguno"
-      ? (frios.length ? `${frios.length === 1 ? "El más frío es" : "Los más fríos son"} ${listaY(frios.map((s) => s.n))}, con una mínima de ${gradosHablados(frios[0].tmin)}.` : "")
-      : top ? `En ${top.n} helaría el ${porcientoHablado(top.pct * 100)} de la zona agrícola, con una mínima de ${gradosHablados(top.tmin)}.` : "",
-    situacion === "alta" ? `Se recomienda avisar a los productores antes de ${horaHablada(18)}.`
-      : situacion === "parcial" ? `Se recomienda avisar a los productores de esas zonas antes de ${horaHablada(18)}.` : "",
+      ? (frios.length ? t(frios.length === 1 ? "v.distrito.voz.frio.uno" : "v.distrito.voz.frio.varios", { lista: listaY(frios.map((s) => s.n)), grados: gradosHablados(frios[0].tmin) }) : "")
+      : top ? t("v.distrito.voz.top", { lugar: top.n, pct: porcientoHablado(top.pct * 100), grados: gradosHablados(top.tmin) }) : "",
+    situacion === "alta" ? t("v.distrito.voz.avisar", { hora: hora18 })
+      : situacion === "parcial" ? t("v.distrito.voz.avisarZonas", { hora: hora18 }) : "",
   ].filter(Boolean).join(" ");
-  const titular = situacion === "ninguno" ? "Ningún distrito con helada"
-    : al.length ? `${al.length} ${al.length === 1 ? "distrito" : "distritos"} con prioridad alta` : "Sin distritos en prioridad alta";
+  const titular = situacion === "ninguno" ? t("v.distrito.titulo.sinHelada")
+    : al.length ? t(al.length === 1 ? "distrito.titulo.uno" : "distrito.titulo.varios", { n: al.length }) : t("v.distrito.titulo.ninguno");
   return (
     <>
       <Tarjeta>
         <div className="fila-sel"><ChipsNoche noches={noches} /></div>
-        <p className="meta">Mi distrito · {sc.length} distritos</p>
+        <p className="meta">{t("distrito.meta", { n: sc.length })}</p>
         <h1 className="resp-t" data-guia="titular">{titular} <em>{nombreNoche}</em>{situacion === "ninguno" ? "." : ""}</h1>
         {situacion === "ninguno"
-          ? txtFrios && <p className="contexto" data-guia="cifra"><b>{txtFrios}</b> Mínima en la zona agrícola de cada distrito, según el pronóstico.</p>
-          : top && <div className="cifra" data-guia="cifra"><b>{Math.round(top.pct * 100)} %</b><span>de la zona agrícola de {top.n} helaría (mín. {fmt(top.tmin)} °C)</span></div>}
+          ? txtFrios && <p className="contexto" data-guia="cifra"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
+          : top && <div className="cifra" data-guia="cifra"><b>{Math.round(top.pct * 100)} %</b><span>{t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</span></div>}
         <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
         <CasoHelada />
       </Tarjeta>
-      <Tarjeta titulo="Distritos" extra="clic para ir">
+      <Tarjeta titulo={t("distrito.tabla.titulo")} extra={t("distrito.tabla.extra")}>
         <table data-guia="tabla">
           <thead>
-            <tr>{COLUMNAS.map(([o, t]) => (
-              <th key={t} className={o && orden === o ? "ord" : ""} aria-sort={o && orden === o ? "descending" : undefined} onClick={() => o && tienda.set({ orden: o })}>{t}</th>
+            <tr>{COLUMNAS.map(([o, c]) => (
+              <th key={c} className={o && orden === o ? "ord" : ""} aria-sort={o && orden === o ? "descending" : undefined} onClick={() => o && tienda.set({ orden: o })}>{t(c)}</th>
             ))}</tr>
           </thead>
           <tbody>
@@ -65,15 +69,15 @@ export function Distrito() {
                 <td className="num"><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)} %</td>
                 <td className="num">{fmt(s.tmin, 0)}°</td>
                 <td className="num">{s.area}</td>
-                <td className={`p-${s.prioridad}`}>{s.prioridad}</td>
+                <td className={`p-${s.prioridad}`}>{t(`prioridad.${s.prioridad}`)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </Tarjeta>
-      <Tarjeta titulo="Comunicado listo">
+      <Tarjeta titulo={t("distrito.com.tarjeta")}>
         <div className="aviso">{com}</div>
-        <button className="btn" data-guia="copiar" onClick={() => S.copiar(com, "Comunicado copiado.")}>Copiar comunicado</button>
+        <button className="btn" data-guia="copiar" onClick={() => S.copiar(com, t("distrito.copiado"))}>{t("distrito.btn.copiar")}</button>
       </Tarjeta>
     </>
   );

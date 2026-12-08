@@ -22,7 +22,15 @@ export interface Entrada {
   nota?: string;
 }
 
-export const T = {
+/* Las claves nuevas (pantallas agregadas después de la primera revisión) viven en archivos
+   aparte por zona de la interfaz y se juntan aquí abajo en T. */
+import { TEXTOS_AYUDA } from "./textos-ayuda";
+import { TEXTOS_GUIA } from "./textos-guia";
+import { TEXTOS_UI } from "./textos-ui";
+import { TEXTOS_VISTAS } from "./textos-vistas";
+
+/** Catálogo revisado (primera tanda, ver REVISION_QUECHUA.md). */
+export const BASE = {
   /* ---------- index.html ---------- */
   // index.html:8 · certeza: alta — Nombre de la página: se deja igual.
   "html.titulo": { es: "Cordillera a 3 km", qu: "Cordillera a 3 km", certeza: "alta", fuente: "index.html:8", nota: "Nombre de la página: se deja igual." },
@@ -249,7 +257,7 @@ export const T = {
   "chacra.consejo.negra": { es: "con aire seco hiela sin escarcha visible; el daño se nota recién al día siguiente.", qu: "chaki wayrawanqa escarcha mana rikakuptinpis qasanmi; chakra malograkushqanqa waraantinllam rikakun.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:27", nota: "Consejo: crítico. «waraantin» = al día siguiente. Pendiente de hablante nativo (Codex): Carranza: tsaki, seco. Validar la explicación completa, la escarcha no visible y el anclaje al día siguiente de la helada." },
   "chacra.consejo.blanca": { es: "Al amanecer habrá escarcha visible sobre las hojas.", qu: "Patsa waraptinqa rapikunapa hananchaw escarcha rikakunqa.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:28", nota: "Carranza: patsa waraptin, al amanecer. Validar escarcha y la ubicación del depósito sobre las hojas." },
   "chacra.consejo.riegue": { es: "Riegue en la tarde: el suelo húmedo guarda más calor.", qu: "Chisichaw parquy: uqu allpaqa mas rupayta waqaychan.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:29", nota: "Carranza: parquy y uqu. Validar que chisi indique la tarde y que rupay comunique el calor retenido por el suelo." },
-  "chacra.consejo.cubra": { es: "Cubra almácigos y hortalizas tiernas con paja o plástico antes de las 9 p. m.", qu: "21:00 manaraq chaaptin, almácigokunata y llullu yuyukunata ichuwan o plásticowan qatay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:30", nota: "Carranza: qatay, cubrir. Validar almácigos, hortalizas tiernas, la paja local y la expresión del límite horario." },
+  "chacra.consejo.cubra": { es: "Cubra almácigos y hortalizas tiernas con paja o plástico antes de las 9 p. m.", qu: "Paqas 9 hora manaraq chaaptin, almácigokunata y llullu yuyukunata ichuwan o plásticowan qatay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:30", nota: "Carranza: qatay, cubrir. Validar almácigos, hortalizas tiernas, la paja local y la expresión del límite horario." },
   "chacra.consejo.animales": { es: "Abrigue a los animales tiernos.", qu: "Uña uywakunata qasapita waqaychay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:31", nota: "Carranza: ashquy, abrigar con manto. Validar cómo pedir que se abrigue o resguarde a los animales tiernos sin imponer una técnica." },
   "chacra.detalle.fuerte": { es: " (helada fuerte)", qu: " (hinchi qasa)", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:34", nota: "Carranza: hinchi. Validar la intensidad en el aviso reenviado." },
   "chacra.detalle.fuerteTipo": { es: " (helada fuerte, {tipo})", qu: " (hinchi qasa, {tipo})", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:34", nota: "Carranza: hinchi. Validar la intensidad y el orden con el tipo insertado." },
@@ -265,7 +273,7 @@ export const T = {
   "chacra.aviso.titulo": { es: "AVISO DE HELADA · {lugar}", qu: "QASA WILLAKUY · {lugar}", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:35", nota: "Validar que qasa willakuy se entienda como aviso de helada basado en un pronóstico." },
   "chacra.aviso.linea": { es: "{noche}: mínima de {temp} °C {haciaLas}{detalle}.", qu: "{noche}: mas chiri {temp} °C, {haciaLas}{detalle}.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:35", nota: "Mensaje de WhatsApp: crítico. Pendiente de hablante nativo (Codex): Validar el rótulo de mínima prevista con hora aproximada y detalle de helada insertados." },
   "chacra.aviso.no": { es: "No hace falta proteger los cultivos.", qu: "Manam precisotsu chakrakunata waqaychay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:36", nota: "Mensaje de WhatsApp: crítico. Pendiente de hablante nativo (Codex): Validar la expectativa y su alcance al reenviar. Se evita una instrucción general de dejar cultivos sin protección." },
-  "chacra.aviso.si": { es: "Riegue en la tarde y cubra almácigos antes de las 9 p. m.", qu: "Chisichaw parquy. 21:00 manaraq chaaptin almácigokunata qatay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:36", nota: "Carranza: parquy y qatay. Validar la referencia a la tarde y el término para almácigos." },
+  "chacra.aviso.si": { es: "Riegue en la tarde y cubra almácigos antes de las 9 p. m.", qu: "Chisichaw parquy. Paqas 9 hora manaraq chaaptin almácigokunata qatay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:36", nota: "Carranza: parquy y qatay. Validar la referencia a la tarde y el término para almácigos." },
   "aviso.pie": { es: "Pronóstico afinado a 3 km{ejemplo}", qu: "Pronóstico allichashqa · resolución de celda: 3 km{ejemplo}", certeza: "media", fuente: "ui/vistas/Chacra.tsx:37, ui/vistas/Distrito.tsx:15", nota: "Validar la lectura de resolución de celda y la marca de demostración insertada." },
   "aviso.pie.ejemplo": { es: " · datos de ejemplo", qu: " · Datos de ejemplo", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:37, ui/vistas/Distrito.tsx:15", nota: "Validar el rótulo que distingue los datos de demostración al reenviar el aviso." },
   // ui/vistas/Chacra.tsx:43 · certeza: alta
@@ -339,7 +347,7 @@ export const T = {
   "subir.antes.3": { es: "Los umbrales del semáforo (sensación bajo −5 °C o viento desde 29 km/h para ámbar; bajo −10 °C o desde 43 km/h para rojo) son criterios del equipo para esta demostración, no un estándar oficial.", qu: "Semáforopa límitenkuna (qillupaq: −5 °C-pita mas chiri musyakuptin o wayra 29 km/h o mas kaptin; pukapaq: −10 °C-pita mas chiri o 43 km/h o mas) equipopa churashqanmi kay demostraciónpaq; manam oficialtsu.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:102", nota: "Pendiente de hablante nativo (Codex): Validar la disyunción entre sensación y viento en ambos niveles y el carácter demostrativo de los umbrales." },
 
   /* ---------- ui/vistas/Viajar.tsx ---------- */
-  "viajar.perfil.aria": { es: "Perfil de altura de la ruta con los tramos de hielo probable", qu: "Carreterapa alturan · tramos con hielo probable", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:15", nota: "Validar cómo anunciar el perfil y los tramos con hielo adherido probable." },
+  "viajar.perfil.aria": { es: "Perfil de altura de la ruta con los tramos de hielo probable", qu: "Carreterapa alturan · chullunku kanman tramokuna", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:15", nota: "Validar cómo anunciar el perfil y los tramos con hielo adherido probable." },
   // ui/vistas/Viajar.tsx:26 · certeza: alta
   "viajar.perfil.tunel": { es: "Túnel 4 735 m", qu: "Túnel 4 735 m", certeza: "alta", fuente: "ui/vistas/Viajar.tsx:26" },
   "viajar.titulo.uno": { es: "Hielo probable en {n} tramo", qu: "{n} tramochaw chullunku kanmanchi", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:39", nota: "Titular: crítico. Pendiente de hablante nativo (Codex): Parker: potencial -man. Validar un término local para hielo adherido a la calzada y la categoría de probabilidad." },
@@ -413,7 +421,7 @@ export const T = {
   "como.contexto": { es: "El pronóstico global (GFS) ve la Cordillera Blanca en una cuadrícula gruesa: un valle y un nevado comparten el mismo número. El modelo aprendió de simulaciones de alta resolución (WRF) cómo cambia el tiempo con el relieve y lo reparte en celdas de 3 km.", qu: "Llapan pachapaq pronóstico (GFS) Cordillera Blancata hatun cuadrokunachaw rikan: huk qichwa y huk rahu kaq yupayllata apayan. Modeloqa alta resolución simulacionkunapita (WRF) yachakurqa hirkakunawan tiempo imanaw trukakunqanta, y 3 km celdakunaman rakin.", certeza: "baja", fuente: "ui/vistas/Como.tsx:14", nota: "Minedu: qichwa, valle interandino. Validar la relación entre relieve, entrenamiento y reparto a celdas de 3 km." },
   // ui/vistas/Como.tsx:18 · certeza: media
   "como.btn.viendo": { es: "Viendo 27 km · suelte para afinar", qu: "27 km rikaykanki · allichanapaq kachariy", certeza: "media", fuente: "ui/vistas/Como.tsx:18" },
-  "como.btn.mantenga": { es: "Mantenga presionado para ver 27 km", qu: "27 km rikanaykipaq, mantenga presionado.", certeza: "baja", fuente: "ui/vistas/Como.tsx:18", nota: "Parker: finalidad con -na-yki-paq. Validar una instrucción con ñitiy que distinga mantener presionado de un solo toque." },
+  "como.btn.mantenga": { es: "Mantenga presionado para ver 27 km", qu: "27 km rikanaykipaq, ñitiykur tsaraykay.", certeza: "baja", fuente: "ui/vistas/Como.tsx:18", nota: "Parker: finalidad con -na-yki-paq. Validar una instrucción con ñitiy que distinga mantener presionado de un solo toque." },
   "como.nota": { es: "También con la barra espaciadora. Los cuadros son los puntos reales del GFS de cada hora; al soltar, el relieve se afina desde el Huascarán.", qu: "Barra espaciadorawanpis. Cuadrokunaqa hora horapa GFS-pa kaqlla puntunkunam; kachariptikiqa, hirkakuna Huascaránpita allichakuyan.", certeza: "baja", fuente: "ui/vistas/Como.tsx:20", nota: "Validar la concordancia con los cuadros del GFS y la instrucción que describe qué pasa al soltar la barra." },
   // ui/vistas/Como.tsx:22 · certeza: media — «kima» = 3 (Áncash; sur: kimsa).
   "como.pasos": { es: "Tres pasos", qu: "Kima paso", certeza: "media", fuente: "ui/vistas/Como.tsx:22", nota: "«kima» = 3 (Áncash; sur: kimsa)." },
@@ -488,6 +496,10 @@ export const T = {
   "pin.ruta": { es: "en ruta", qu: "carreterachaw", certeza: "media", fuente: "escena.ts:608", nota: "Parker: locativo -chaw. Carretera distingue la vía vehicular." },
 } as const satisfies Record<string, Entrada>;
 
+/** Catálogo completo: el revisado y las tandas nuevas (textos.test.ts comprueba que no se pisan claves). */
+export const T = { ...BASE, ...TEXTOS_UI, ...TEXTOS_VISTAS, ...TEXTOS_GUIA, ...TEXTOS_AYUDA };
+export const PARTES = { BASE, TEXTOS_UI, TEXTOS_VISTAS, TEXTOS_GUIA, TEXTOS_AYUDA } as const;
+
 export type Clave = keyof typeof T;
 export type Params = Record<string, string | number>;
 
@@ -498,10 +510,18 @@ export function marcadores(s: string): string[] {
   return [...s.matchAll(MARCADOR)].map((m) => m[1]).sort();
 }
 
+/** Texto de una entrada en el idioma pedido. Si el quechua falta o está vacío, cae al español;
+ *  si no hay entrada, devuelve el texto de respaldo (nunca una cadena vacía). */
+export function textoDe(e: Partial<Entrada> | undefined, idioma: Idioma, p: Params = {}, respaldo = ""): string {
+  const qu = idioma === "qu" ? e?.qu?.trim() : "";
+  const base = qu ? e!.qu! : e?.es?.trim() ? e.es : respaldo;
+  return base.replace(MARCADOR, (m, k: string) => (k in p ? String(p[k]) : m));
+}
+
 /** Texto de una clave en el idioma pedido, con los marcadores {x} sustituidos.
- *  Un marcador sin valor en `p` se deja tal cual (así se nota en pantalla). */
+ *  Un marcador sin valor en `p` se deja tal cual (así se nota en pantalla). Sin quechua, español. */
 export function t(clave: Clave, idioma: Idioma, p: Params = {}): string {
-  return T[clave][idioma].replace(MARCADOR, (m, k: string) => (k in p ? String(p[k]) : m));
+  return textoDe((T as Record<string, Entrada>)[clave], idioma, p, clave);
 }
 
 /* ---------------- horas y días ----------------

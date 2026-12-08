@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { filtrarLugares, lugarMasCercano, zonaDe } from "../../datos/buscar";
+import type { Clave, Params } from "../../i18n/textos";
+import { useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { corto } from "../texto";
 
@@ -11,9 +13,12 @@ const HAY_GEO = typeof navigator !== "undefined" && "geolocation" in navigator;
  * Al tocarlo sin escribir muestra la lista completa. Incluye «Usar mi ubicación».
  */
 export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: string; nombres: string[]; valor: string; alElegir: (n: string) => void }) {
-  const S = useEscena(), M = S.M, id = useId();
+  const S = useEscena(), M = S.M, id = useId(), { t } = useT();
   const [abierto, setAbierto] = useState(false), [consulta, setConsulta] = useState(""), [activo, setActivo] = useState(0);
-  const [mensaje, setMensaje] = useState(""), [buscando, setBuscando] = useState(false);
+  // el mensaje se guarda como clave del catálogo: si cambia el idioma, cambia con él
+  const [msg, setMsg] = useState<{ k: Clave; p?: Params } | null>(null), [buscando, setBuscando] = useState(false);
+  const mensaje = msg ? t(msg.k, msg.p) : "";
+  const setMensaje = (k: Clave | null, p?: Params) => setMsg(k ? { k, p } : null);
   const entrada = useRef<HTMLInputElement>(null), lista = useRef<HTMLUListElement>(null), vivo = useRef(true);
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
 
@@ -27,7 +32,7 @@ export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: str
 
   const abrir = () => { setAbierto(true); setConsulta(""); setActivo(Math.max(0, nombres.indexOf(valor))); };
   const cerrar = () => { setAbierto(false); setConsulta(""); };
-  const elegir = (n: string) => { cerrar(); setMensaje(""); if (n !== valor) alElegir(n); };
+  const elegir = (n: string) => { cerrar(); setMensaje(null); if (n !== valor) alElegir(n); };
 
   const tecla = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -44,23 +49,21 @@ export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: str
 
   const ubicar = () => {
     setBuscando(true);
-    setMensaje("Buscando su ubicación…");
+    setMensaje("v.buscar.buscando");
     navigator.geolocation.getCurrentPosition((pos) => {
       if (!vivo.current) return;
       setBuscando(false);
       const candidatos = M.lugares.filter((L) => nombres.includes(L.n));
       const r = lugarMasCercano(candidatos, pos.coords.latitude, pos.coords.longitude, zonaDe(M.lats, M.lons));
-      if (!r) { setMensaje("Su ubicación está fuera de la zona del pronóstico; elija un lugar de la lista."); return; }
+      if (!r) { setMensaje("v.buscar.fuera"); return; }
       const km = Math.round(r.km);
-      setMensaje(km < 2 ? `Lugar más cercano a usted: ${corto(r.L.n)}, a menos de 2 km.` : `Lugar más cercano a usted: ${corto(r.L.n)}, a unos ${km} km.`);
+      setMensaje(km < 2 ? "v.buscar.cerca2" : "v.buscar.cercaKm", { lugar: corto(r.L.n), km });
       cerrar();
       if (r.L.n !== valor) alElegir(r.L.n);
     }, (err) => {
       if (!vivo.current) return;
       setBuscando(false);
-      setMensaje(err.code === err.PERMISSION_DENIED
-        ? "No se dio permiso para usar su ubicación. Puede buscar el lugar por su nombre."
-        : "No se pudo saber su ubicación. Inténtelo otra vez o busque el lugar por su nombre.");
+      setMensaje(err.code === err.PERMISSION_DENIED ? "v.buscar.sinPermiso" : "v.buscar.error");
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
   };
 
@@ -72,7 +75,7 @@ export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: str
           ref={entrada} id={`${id}-entrada`} type="text" role="combobox" autoComplete="off" spellCheck={false} enterKeyHint="search"
           aria-autocomplete="list" aria-expanded={abierto} aria-controls={idLista}
           aria-activedescendant={abierto && opciones.length ? idOpcion(Math.min(activo, opciones.length - 1)) : undefined}
-          placeholder={abierto ? "Escriba el nombre" : corto(valor)}
+          placeholder={abierto ? t("v.buscar.escriba") : corto(valor)}
           value={abierto ? consulta : corto(valor)}
           onFocus={abrir} onClick={() => { if (!abierto) abrir(); }} onBlur={cerrar}
           onChange={(e) => { setConsulta(e.target.value); setActivo(0); if (!abierto) setAbierto(true); }}
@@ -81,7 +84,7 @@ export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: str
         {HAY_GEO && (
           <button type="button" className="btn claro ubicar" onClick={ubicar} disabled={buscando}>
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="8" cy="8" r="1.8" fill="currentColor" /><path d="M8 0v3M8 13v3M0 8h3M13 8h3" stroke="currentColor" strokeWidth="1.5" /></svg>
-            Usar mi ubicación
+            {t("v.buscar.ubicar")}
           </button>
         )}
       </div>
@@ -94,7 +97,7 @@ export function Buscador({ etiqueta, nombres, valor, alElegir }: { etiqueta: str
           </li>
         ))}
       </ul>
-      {abierto && !opciones.length && <p className="nota">Ningún lugar coincide con ese nombre. Borre el texto para ver la lista completa.</p>}
+      {abierto && !opciones.length && <p className="nota">{t("v.buscar.ninguno")}</p>}
       <p className="nota buscador-msg" role="status">{mensaje}</p>
     </div>
   );

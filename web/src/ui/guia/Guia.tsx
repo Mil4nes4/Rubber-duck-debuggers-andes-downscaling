@@ -8,7 +8,8 @@ import {
   almacenNavegador, colocarGlobo, comunesVistos, contarMostrables, guiaVista, habladoDe, marcarComunVisto, marcarGuiaVista,
   pasosDeGuia, recortar, rellenar, siguienteMostrable, unirCajas, type Caja, type Lado,
 } from "./logica";
-import { esVistaGuia, PASOS, TEXTOS_GUIA, type PasoGuia, type VistaGuia } from "./pasos";
+import { useIdioma } from "../../i18n/usar";
+import { esVistaGuia, PASOS, pasoEn, textosGuiaEn, type PasoGuia, type VistaGuia } from "./pasos";
 
 const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOLGURA = 6; // px alrededor del elemento resaltado
@@ -74,6 +75,8 @@ interface Lugar { caja: Caja | null; x: number; y: number; lado: Lado }
 
 function Recorrido({ vista, completa }: { vista: VistaGuia; completa: boolean }) {
   const pasos = useMemo(() => pasosDeGuia(PASOS[vista], completa, comunesVistos(almacenNavegador())), [vista, completa]);
+  // el idioma solo cambia los textos que se muestran (los pasos y su orden son los mismos)
+  const idioma = useIdioma(), TEXTOS_GUIA = textosGuiaEn(idioma);
   const [i, setI] = useState(-1);
   const [lugar, setLugar] = useState<Lugar | null>(null);
   const globo = useRef<HTMLDivElement>(null), siguienteBtn = useRef<HTMLButtonElement>(null);
@@ -147,7 +150,8 @@ function Recorrido({ vista, completa }: { vista: VistaGuia; completa: boolean })
   const { n, total } = contarMostrables(pasos, i, pasoVisible);
   const ultimo = siguienteMostrable(pasos, i + 1, 1, pasoVisible) < 0;
   const primero = siguienteMostrable(pasos, i - 1, -1, pasoVisible) < 0;
-  const texto = centrado && p.textoCentro ? p.textoCentro : p.texto;
+  const pt = pasoEn(p, idioma);
+  const texto = centrado && pt.textoCentro ? pt.textoCentro : pt.texto;
   const caja = lugar?.caja;
 
   return (
@@ -159,10 +163,10 @@ function Recorrido({ vista, completa }: { vista: VistaGuia; completa: boolean })
           <span className="guia-cont" aria-live="polite">{rellenar(TEXTOS_GUIA.contador, { n, total })}</span>
           <button type="button" className="guia-saltar" onClick={() => cerrarGuia()}>{TEXTOS_GUIA.saltar}</button>
         </div>
-        <h2 id="guia-titulo">{p.titulo}</h2>
+        <h2 id="guia-titulo">{pt.titulo}</h2>
         <p id="guia-texto">{texto}</p>
         <div className="guia-acc">
-          <BotonEscuchar texto={habladoDe(p, centrado)} />
+          <BotonEscuchar texto={habladoDe(pt, centrado)} />
           <span className="guia-esp" />
           {!primero && <button type="button" className="btn claro" onClick={() => ir(-1)}>{TEXTOS_GUIA.atras}</button>}
           <button type="button" ref={siguienteBtn} className="btn" onClick={() => ir(1)}>{ultimo ? TEXTOS_GUIA.terminar : TEXTOS_GUIA.siguiente}</button>

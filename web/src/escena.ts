@@ -5,10 +5,12 @@
 import { DESTINOS, calcChacra, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana } from "./datos/consultas";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
+import type { Idioma } from "./i18n/textos";
+import { fnT, horasDe, idiomaActual, nocheDe, ta } from "./i18n/usar";
 import { clamp, facil, mix, suave } from "./motor/matematica";
 import type { Camara, Motor } from "./motor/motor";
 import { sonido as S } from "./sonido";
-import { NIVEL_RIESGO, NIVEL_SEM, palabraTemp, PRIORIDAD_PALABRA, RIESGO_PALABRA, SEM_PALABRA } from "./ui/categorias";
+import { NIVEL_RIESGO, NIVEL_SEM, palabraTempI, prioridadPalabra, riesgoPalabra, semPalabra } from "./ui/categorias";
 import { corto, fmt, miles, textosHora } from "./ui/texto";
 
 type V3 = [number, number, number];
@@ -50,7 +52,8 @@ export function revolver(el: HTMLElement, final: string, dur = 600) {
 export class Escena {
   readonly M: Modelo;
   readonly E: Motor;
-  readonly tx: ReturnType<typeof textosHora>;
+  /** Ayudas de hora en el idioma elegido (en español, las de ui/texto.ts). */
+  get tx(): ReturnType<typeof textosHora> { return horasDe(this.M, idiomaActual()); }
   readonly PUEBLOS: string[];
   private tweens: { t0: number; dur: number; fn: (u: number) => void; fin?: () => void }[] = [];
   private tomas: Toma[] | null = null;
@@ -74,17 +77,31 @@ export class Escena {
   private cargaT0 = performance.now();
   private cargaReal = 0;
   private cargaVista = 0;
-  resumen: Record<string, Resumen> = {};
+  private resCache: { idioma: Idioma; R: Record<string, Resumen> } | null = null;
+  /** Resúmenes de las tarjetas y paneles, en el idioma elegido (se recalculan al cambiarlo). */
+  get resumen(): Record<string, Resumen> {
+    const i = idiomaActual();
+    if (this.resCache?.idioma !== i) this.resCache = { idioma: i, R: this.resumenes(i) };
+    return this.resCache.R;
+  }
 
   constructor(M: Modelo, E: Motor) {
-    this.M = M; this.E = E; this.tx = textosHora(M); this.PUEBLOS = pueblos(M);
+    this.M = M; this.E = E; this.PUEBLOS = pueblos(M);
     const hInicial = Math.min(M.H - 1, Math.max(0, M.horas.findIndex((h) => h.local === 5)));
     tienda.set({ hora: hInicial, hOsc: hInicial });
     this.ponerCamposHora(hInicial);
     E.ponerNoche(M.nocheCampo(0));
     E.rev = 0; E.dia = 0; E.diaObj = 0; E.diaVel = 30; E.vientoObj = 1;
     E.ver = E.verObj = VER[tienda.get().mapa];
-    this.resumen = this.resumenes();
+    // al cambiar de idioma se rehacen las etiquetas del mapa (están fuera de React)
+    let idiomaVisto = idiomaActual();
+    this.limpiar.push(tienda.suscribir(() => {
+      const i = idiomaActual();
+      if (i === idiomaVisto) return;
+      idiomaVisto = i;
+      const e = tienda.get();
+      if (e.vista) this.refrescar(); else if (e.seccion) this.marcasPortada(e.seccion);
+    }));
     this.limpiar.push(
       E.cadaCuadro(() => this.pasoTweens()),
       E.cadaCuadro((dt) => this.pasoPortada(dt)),
@@ -194,7 +211,7 @@ export class Escena {
       if (elKm && elKm.textContent !== `${km}`) { elKm.textContent = `${km}`; elKm.parentElement?.classList.toggle("fino", km <= 4); }
       const bar = $("resBar"); if (bar) bar.style.transform = `scaleX(${u})`;
       const nota = $("resNota");
-      if (nota) nota.textContent = km >= 26 ? "Pronóstico global (GFS) · cada cuadro ≈ 85 celdas finas" : km <= 3 ? "Afinado · 2 450 celdas de 3 km" : "Afinando… onda desde el Huascarán";
+      if (nota) nota.textContent = ta(km >= 26 ? "portada.res.nota.gfs" : km <= 3 ? "res.nota.afinado" : "res.nota.afinando");
     }
     // cintas que aceleran e inclinan con la velocidad
     const k = clamp(this.velScroll / 2500, 0, 1);
@@ -262,45 +279,45 @@ export class Escena {
     E.hover = 1; E.cur = [p[0], p[2]];
     if (e.seccion !== "s-ve" || !el) return;
     const cf = E.aCelda(p[0], p[2]), c = Math.round(cf[0]), f = Math.round(cf[1]), M = this.M;
-    if (c < 0 || f < 0 || c >= M.C || f >= M.F) el.innerHTML = "<h4>Fuera del dominio</h4><span>El modelo cubre unos 100 × 210 km</span>";
+    if (c < 0 || f < 0 || c >= M.C || f >= M.F) el.innerHTML = `<h4>${ta("lectura.fuera.t")}</h4><span>${ta("lectura.fuera.d")}</span>`;
     else {
       const d = M.punto(f, c, e.hOsc), cer = this.cercano(p), m = M.minimaNoche(f, c, 0);
-      el.innerHTML = `<h4>${cer.d < 0.5 ? "Cerca de " + corto(cer.L.n) : `Celda ${f} · ${c}`}</h4>` +
-        `<span>ALTURA</span> ${miles(E.altM(p[0], p[2]))} m<br><span>TEMP.</span> ${fmt(d.T)} °C<br><span>HUMEDAD</span> ${Math.round(d.RH)} %<br>` +
-        `<span>VIENTO</span> ${Math.round(d.kmh)} km/h<br><span>MÍN. NOCHE</span> ${fmt(m.T)} °C`;
+      el.innerHTML = `<h4>${cer.d < 0.5 ? ta("lectura.cerca", { lugar: corto(cer.L.n) }) : ta("lectura.celda", { f, c })}</h4>` +
+        `<span>${ta("lectura.altura")}</span> ${miles(E.altM(p[0], p[2]))} m<br><span>${ta("lectura.temp")}</span> ${fmt(d.T)} °C<br><span>${ta("lectura.humedad")}</span> ${Math.round(d.RH)} %<br>` +
+        `<span>${ta("lectura.viento")}</span> ${Math.round(d.kmh)} km/h<br><span>${ta("lectura.minNoche")}</span> ${fmt(m.T)} °C`;
     }
     el.style.left = `${this.ptr.x}px`; el.style.top = `${this.ptr.y}px`; el.classList.add("si");
   }
 
   /* ---------- tarjetas «¿Para qué lo va a usar?» ---------- */
-  private resumenes() {
-    const M = this.M, tx = this.tx, R: Escena["resumen"] = {};
+  private resumenes(i: Idioma) {
+    const M = this.M, tx = horasDe(M, i), t = fnT(i), R: Record<string, Resumen> = {};
     const L = M.lugar("Recuay"), m = M.minimaNoche(L.f, L.c, 0);
-    const nivT: 0 | 1 | 2 = m.T <= -3 ? 2 : m.T <= 0 ? 1 : 0, noche0 = (M.noches[0]?.etiqueta ?? "esta noche").toLowerCase();
+    const nivT: 0 | 1 | 2 = m.T <= -3 ? 2 : m.T <= 0 ? 1 : 0, noche0 = nocheDe(M.noches[0], i, false, t("noche.1")).toLowerCase();
     // pueblo más frío de los que hielan esta noche (mismos cortes que calcChacra)
     const hielan = this.PUEBLOS.map((n) => calcChacra(M, n, 0)).filter((k) => k.cat !== "no").sort((a, b) => a.m.T - b.m.T);
     R.chacra = m.T <= 0
-      ? { lugar: "Recuay", b: `${fmt(m.T)}°`, s: `mínima en Recuay ${noche0}, ${tx.horaAP(m.h)}`, cat: { t: palabraTemp(m.T), c: colorT(m.T), nivel: nivT, claro: false } }
-      : { lugar: "Recuay", b: "No hiela", s: `${noche0} en Recuay · mínima ${fmt(m.T)} °C`, cat: { t: palabraTemp(m.T), c: colorT(m.T), nivel: 0, claro: true } };
-    if (hielan.length) R.chacra.alerta = `Hoy: helada en ${corto(hielan[0].L.n)}`;
+      ? { lugar: "Recuay", b: `${fmt(m.T)}°`, s: t("resumen.chacra.s", { lugar: "Recuay", noche: noche0, hora: tx.horaAP(m.h) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: nivT, claro: false } }
+      : { lugar: "Recuay", b: t("ui.res.chacra.nohiela.b"), s: t("ui.res.chacra.nohiela.s", { noche: noche0, lugar: "Recuay", temp: fmt(m.T) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: 0, claro: true } };
+    if (hielan.length) R.chacra.alerta = t("ui.res.chacra.alerta", { lugar: corto(hielan[0].L.n) });
     const v = ventana(M, "Laguna 69");
     const semV = v.mejor ? "verde" : v.horas.some((d) => d.sem === "ambar") ? "ambar" : "rojo";
-    R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? `empieza la mejor ventana de día para subir a la Laguna 69, ${tx.diaTxt(v.mejor.ini)}` : `sin ventana verde de día en ${M.H} h en la Laguna 69`, cat: { t: SEM_PALABRA[semV], c: SEMC[semV], nivel: NIVEL_SEM[semV], claro: semV === "ambar" } };
-    if (!v.mejor) R.subir.alerta = `Hoy: sin hora segura para subir a la Laguna 69`;
+    R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? t("resumen.subir.s", { lugar: "Laguna 69", dia: tx.diaTxt(v.mejor.ini) }) : t("resumen.subir.sin", { n: M.H, lugar: "Laguna 69" }), cat: { t: semPalabra(semV, i), c: SEMC[semV], nivel: NIVEL_SEM[semV], claro: semV === "ambar" } };
+    if (!v.mejor) R.subir.alerta = t("ui.res.subir.alerta", { lugar: "Laguna 69" });
     const hm = horaMadrugada(M), tr = tramosRiesgo(rutaH(M, hm, "ida")), n = tr.length;
     const rV = tr.some((p) => p.riesgo === "alto") ? "alto" : n ? "medio" : "bajo";
-    R.viajar = { lugar: "Túnel Punta Olímpica", b: `${n} ${n === 1 ? "tramo" : "tramos"}`, s: `con hielo probable ${tx.cuando(hm)} por Punta Olímpica`, cat: { t: RIESGO_PALABRA[rV], c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
-    if (n) R.viajar.alerta = "Hoy: atención en Punta Olímpica";
+    R.viajar = { lugar: "Túnel Punta Olímpica", b: t(n === 1 ? "resumen.viajar.b.uno" : "resumen.viajar.b.varios", { n }), s: t("resumen.viajar.s", { cuando: tx.cuando(hm) }), cat: { t: riesgoPalabra(rV, i), c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
+    if (n) R.viajar.alerta = t("ui.res.viajar.alerta");
     const sc = M.sectores(0), al = sc.filter((s) => s.prioridad === "Alta").length;
     const pD = al ? "Alta" : sc.some((s) => s.prioridad === "Media") ? "Media" : "Baja";
     const conHelada = sc.filter((s) => s.helada > 0).length;
-    const catD: CatResumen = { t: PRIORIDAD_PALABRA[pD], c: PRIC[pD], nivel: pD === "Alta" ? 2 : pD === "Media" ? 1 : 0, claro: pD === "Media" };
+    const catD: CatResumen = { t: prioridadPalabra(pD, i), c: PRIC[pD], nivel: pD === "Alta" ? 2 : pD === "Media" ? 1 : 0, claro: pD === "Media" };
     R.distrito = al
-      ? { lugar: "Carhuaz", b: `${al}`, s: al === 1 ? "distrito con prioridad alta en la próxima noche" : "distritos con prioridad alta en la próxima noche", cat: catD, alerta: `Hoy: ${al} ${al === 1 ? "distrito" : "distritos"} con prioridad alta` }
+      ? { lugar: "Carhuaz", b: `${al}`, s: t(al === 1 ? "resumen.distrito.s.uno" : "resumen.distrito.s.varios"), cat: catD, alerta: t(al === 1 ? "ui.res.distrito.alerta.uno" : "ui.res.distrito.alerta.varios", { n: al }) }
       : conHelada
-        ? { lugar: "Carhuaz", b: `${conHelada}`, s: `${conHelada === 1 ? "distrito con helada" : "distritos con helada"} en la próxima noche, ninguno con prioridad alta`, cat: catD }
-        : { lugar: "Carhuaz", b: "Sin helada", s: "ningún distrito con helada en la próxima noche", cat: catD };
-    R.como = { lugar: "Huaraz", b: "27→3", s: "km: del pronóstico global al afinado" };
+        ? { lugar: "Carhuaz", b: `${conHelada}`, s: t(conHelada === 1 ? "ui.res.distrito.helada.uno" : "ui.res.distrito.helada.varios"), cat: catD }
+        : { lugar: "Carhuaz", b: t("etq.no"), s: t("ui.res.distrito.ninguno"), cat: catD };
+    R.como = { lugar: "Huaraz", b: "27→3", s: t("resumen.como.s") };
     return R;
   }
   /** Al pasar por una tarjeta, la cámara va al lugar de su respuesta. */
@@ -334,7 +351,7 @@ export class Escena {
   private marcasPortada(id: string) {
     this.limpiarMarcas();
     let lista: [string, string][] = [];
-    if (id === "s-inicio") lista = [["Huascarán", `${miles(this.M.lugar("Huascarán").alt)} m`], ["Huaraz", "luces del valle"], ["Caraz", `${miles(this.M.lugar("Caraz").alt)} m`]];
+    if (id === "s-inicio") lista = [["Huascarán", `${miles(this.M.lugar("Huascarán").alt)} m`], ["Huaraz", ta("marca.huaraz")], ["Caraz", `${miles(this.M.lugar("Caraz").alt)} m`]];
     if (id === "s-elige") lista = (["chacra", "subir", "viajar", "distrito"] as const).map((v) => [this.resumen[v].lugar, this.resumen[v].b]);
     lista.forEach(([n, linea]) => { const L = this.M.lugar(n), m = this.marca(this.E.lugar(L, 0.02), this.etOsc(n, linea)); m.n = n; });
     if (id === "s-elige") this.resaltar(null);
@@ -367,7 +384,7 @@ export class Escena {
         const sob = t.closest("button,a,[data-cursor],.op");
         cursor.classList.toggle("sobre", !!sob || this.ptr.enLienzo);
         const sp = cursor.querySelector("span");
-        if (sp) sp.textContent = sob ? sob.getAttribute("data-cursor") ?? "" : this.ptr.enLienzo ? (tienda.get().seccion === "s-ve" ? "Leer" : "Explorar") : "";
+        if (sp) sp.textContent = sob ? sob.getAttribute("data-cursor") ?? "" : this.ptr.enLienzo ? ta(tienda.get().seccion === "s-ve" ? "cursor.leer" : "cursor.explorar") : "";
       }
       if (!leerPend) { leerPend = true; requestAnimationFrame(() => { leerPend = false; this.leer(); }); }
     }, { passive: true });
@@ -555,23 +572,23 @@ export class Escena {
     };
     if (v === "chacra") {
       const k = calcChacra(M, e.pueblo, e.noche);
-      pin(e.pueblo, `${fmt(k.m.T)} °C`, `${corto(e.pueblo)} · mínima`, false);
+      pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
       this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = M.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T, 0)}°`, colorT(m.T), () => this.elegirPueblo(n)); });
     } else if (v === "subir") {
       const L = M.lugar(e.destino), d = M.enDestino(L, e.hora);
-      pin(e.destino, corto(L.n), `${miles(L.alt)} m · ${fmt(d.sens, 0)}° sens.`, true, 0.02);
-      DESTINOS.forEach((n) => { if (n === e.destino) return; const q = M.enDestino(M.lugar(n), e.hora); chip(n, `${corto(n)} · ${SEM_PALABRA[q.sem]}`, SEMC[q.sem], () => this.elegirDestino(n)); });
+      pin(e.destino, corto(L.n), ta("pin.subir.sub", { alt: miles(L.alt), sens: fmt(d.sens, 0) }), true, 0.02);
+      DESTINOS.forEach((n) => { if (n === e.destino) return; const q = M.enDestino(M.lugar(n), e.hora); chip(n, `${corto(n)} · ${semPalabra(q.sem, idiomaActual())}`, SEMC[q.sem], () => this.elegirDestino(n)); });
     } else if (v === "viajar") {
       this.dibujarRuta();
       rutaH(M, e.hora, e.sentido).filter((p) => p.hito).forEach((p) => {
         const n = p.hito!;
-        if (n === "Túnel Punta Olímpica") pin(n, `${fmt(p.T, 0)} °C`, "Túnel · 4 735 m", false, 0.02);
-        else if (M.lugares.some((l) => l.n === n)) chip(n, `${corto(n)} ${fmt(p.T, 0)}° · ${RIESGO_PALABRA[p.riesgo]}`, p.riesgo === "alto" ? "#8c33bf" : p.riesgo === "medio" ? "#e3a032" : "#40a06b");
+        if (n === "Túnel Punta Olímpica") pin(n, `${fmt(p.T, 0)} °C`, ta("pin.tunel.sub"), false, 0.02);
+        else if (M.lugares.some((l) => l.n === n)) chip(n, `${corto(n)} ${fmt(p.T, 0)}° · ${riesgoPalabra(p.riesgo, idiomaActual())}`, p.riesgo === "alto" ? "#8c33bf" : p.riesgo === "medio" ? "#e3a032" : "#40a06b");
       });
     } else if (v === "distrito") {
       const sc = M.sectores(e.noche);
       E.columnas(sc.map((s: Sector) => { const p = E.lugar(M.lugar(s.n)); return { x: p[0], z: p[2], y0: p[1] - 0.05, alto: 0.06 + s.pct * 0.75, radio: e.sector === s.n ? 0.12 : 0.085, c: hex(PRIC[s.prioridad], 0.92) }; }));
-      sc.forEach((s) => { const m = this.marca(E.lugar(M.lugar(s.n), 0.12 + s.pct * 0.75), `<div class="chip-m"><i style="background:${PRIC[s.prioridad]}"></i>${s.n} ${Math.round(s.pct * 100)} % · ${s.prioridad}</div>`, () => this.irSector(s.n)); m.n = s.n; });
+      sc.forEach((s) => { const m = this.marca(E.lugar(M.lugar(s.n), 0.12 + s.pct * 0.75), `<div class="chip-m"><i style="background:${PRIC[s.prioridad]}"></i>${s.n} ${Math.round(s.pct * 100)} % · ${ta(`prioridad.${s.prioridad}`)}</div>`, () => this.irSector(s.n)); m.n = s.n; });
     } else if (v === "como") {
       ["Huascarán", "Huaraz", "Caraz", "Chacas"].forEach((n) => { const L = M.lugar(n), p = M.punto(L.f, L.c, e.hora); chip(n, `${corto(n)} ${fmt(p.T, 0)}°`, colorT(p.T)); });
     }
@@ -641,7 +658,7 @@ export class Escena {
     for (let i = 1; i < pts.length; i++) largo.push(largo[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
     const tot = largo[largo.length - 1], dur = REDUCIDO ? 2 : 11, t0 = E.t;
     tienda.set({ recorrido: true }); S.soplo(dur);
-    const mv = this.marca([pts[0].x, pts[0].y, pts[0].z], '<div class="pin cae"><div class="rot"><small>en ruta</small><b data-vt>—</b></div><div class="haz" style="height:40px"></div><div class="suelo"></div></div>');
+    const mv = this.marca([pts[0].x, pts[0].y, pts[0].z], `<div class="pin cae"><div class="rot"><small>${ta("pin.ruta")}</small><b data-vt>—</b></div><div class="haz" style="height:40px"></div><div class="suelo"></div></div>`);
     const vt = mv.el.querySelector<HTMLElement>("[data-vt]");
     this.rec = () => {
       const u = clamp((E.t - t0) / dur, 0, 1), s = facil(u) * tot;

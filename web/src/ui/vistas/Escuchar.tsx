@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { useT } from "../../i18n/usar";
 
 const HAY_VOZ = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 // algunos navegadores cargan la lista de voces tarde: se pide una vez al inicio
 if (HAY_VOZ) speechSynthesis.getVoices();
+
+/* Voz: no hay voces quechuas en los navegadores. En quechua se lee el TEXTO QUECHUA con la misma
+   voz española (la ortografía quechua es casi fonética para ella), así quien eligió quechua oye su
+   idioma; las cifras van en palabras castellanas, como suelen decirse en Áncash. */
 
 /** Voz en español: primero de Perú, luego latinoamericana, luego cualquier español. */
 function elegirVoz(): SpeechSynthesisVoice | null {
@@ -22,7 +27,7 @@ const frases = (t: string) => (t.match(/[^.:;!?]+[.:;!?]*/g) ?? []).map((s) => s
  * Cambia a «Detener» mientras habla y se calla al salir de la vista. Sin voz, no aparece.
  */
 export function BotonEscuchar({ texto }: { texto: string }) {
-  const [hablando, setHablando] = useState(false);
+  const [hablando, setHablando] = useState(false), { t } = useT();
   const turno = useRef(0), activo = useRef(false);
 
   const detener = () => {
@@ -62,7 +67,7 @@ export function BotonEscuchar({ texto }: { texto: string }) {
           ? <rect x="11" y="5" width="4" height="6" rx="1" fill="currentColor" />
           : <path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6 6 0 0 1 0 9" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />}
       </svg>
-      {hablando ? "Detener" : "Escuchar"}
+      {hablando ? t("v.escuchar.detener") : t("v.escuchar")}
     </button>
   );
 }

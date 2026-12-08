@@ -1,15 +1,16 @@
 import type { PointerEvent as RPointerEvent, ReactNode } from "react";
 import { useEstado } from "../../estado";
+import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 
 /** Botones para elegir la noche (si el pronóstico cubre más de una). `noches` cambia los nombres (caso pasado). */
-export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: string }[] } = {}) {
-  const S = useEscena(), noche = useEstado((e) => e.noche), lista = noches ?? S.M.noches;
-  if (lista.length < 2) return <span className="meta" data-guia="noche">{lista[0]?.etiqueta ?? ""}</span>;
+export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: string; clave?: number }[] } = {}) {
+  const S = useEscena(), noche = useEstado((e) => e.noche), lista = noches ?? S.M.noches, { t, idioma } = useT();
+  if (lista.length < 2) return <span className="meta" data-guia="noche">{nocheDe(lista[0], idioma)}</span>;
   return (
-    <div className="chips" role="group" aria-label="Noche" data-guia="noche">
+    <div className="chips" role="group" aria-label={t("comunes.noche.aria")} data-guia="noche">
       {lista.map((n, i) => (
-        <button key={i} className={noche === i ? "on" : ""} aria-pressed={noche === i} onClick={() => S.ponerNoche(i)}>{n.corta}</button>
+        <button key={i} className={noche === i ? "on" : ""} aria-pressed={noche === i} onClick={() => S.ponerNoche(i)}>{nocheDe(n, idioma, true)}</button>
       ))}
     </div>
   );
@@ -35,7 +36,7 @@ export function Tarjeta({ children, titulo, extra }: { children: ReactNode; titu
 }
 
 export function AvisoEjemplo() {
-  const S = useEscena();
+  const S = useEscena(), { t } = useT();
   if (!S.M.ejemplo) return null;
-  return <p className="nota aviso-ej">Datos de ejemplo: la página todavía no muestra la salida del modelo.</p>;
+  return <p className="nota aviso-ej">{t("comunes.ejemplo")}</p>;
 }

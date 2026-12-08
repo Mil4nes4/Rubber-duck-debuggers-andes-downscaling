@@ -3,7 +3,8 @@ import {
   claveGuia, colocarGlobo, comunesVistos, contarMostrables, guiaVista, habladoDe, marcarComunVisto, marcarGuiaVista,
   pasosDeGuia, recortar, rellenar, siguienteMostrable, unirCajas, type Almacen,
 } from "./logica";
-import { esVistaGuia, PASOS, VISTAS_GUIA, type PasoGuia } from "./pasos";
+import { T } from "../../i18n/textos";
+import { claveCampo, esVistaGuia, pasoEn, PASOS, TEXTOS_GUIA, textosGuiaEn, VISTAS_GUIA, type PasoGuia } from "./pasos";
 
 /** localStorage de mentira. */
 function almacen(): Almacen & { datos: Map<string, string> } {
@@ -127,5 +128,39 @@ describe("contenido de la guía", () => {
     expect(esVistaGuia("chacra")).toBe(true);
     expect(esVistaGuia("como")).toBe(false);
     expect(esVistaGuia(null)).toBe(false);
+  });
+});
+
+describe("guía en quechua", () => {
+  const todos = VISTAS_GUIA.flatMap((v) => PASOS[v]);
+  const campos = ["titulo", "texto", "hablado", "textoCentro", "habladoCentro"] as const;
+  it("en español los pasos y rótulos son los mismos objetos", () => {
+    for (const p of todos) expect(pasoEn(p, "es")).toBe(p);
+    expect(textosGuiaEn("es")).toBe(TEXTOS_GUIA);
+  });
+  it("el español del catálogo es idéntico al de pasos.ts", () => {
+    for (const p of todos) for (const c of campos) {
+      const k = claveCampo(p.id, c);
+      if (p[c] !== undefined && k) expect(T[k].es, `${p.id}.${c}`).toBe(p[c]);
+    }
+  });
+  it("todo título y texto tiene quechua; toda clave guia.* es de un campo real", () => {
+    for (const p of todos) for (const c of ["titulo", "texto", "textoCentro"] as const) {
+      if (p[c] !== undefined) expect(claveCampo(p.id, c), `${p.id}.${c}`).not.toBeNull();
+    }
+    const reales = new Set(todos.flatMap((p) => campos.filter((c) => p[c] !== undefined).map((c) => `guia.${p.id}.${c}`)));
+    for (const k of Object.keys(T).filter((k) => k.startsWith("guia.") && !k.startsWith("guia.btn."))) expect(reales.has(k), k).toBe(true);
+  });
+  it("en quechua lo que lee la voz no tiene símbolos", () => {
+    for (const p of todos) for (const c of [false, true]) {
+      const q = pasoEn(p, "qu");
+      expect(q.titulo.length, p.id).toBeGreaterThan(0);
+      expect(habladoDe(q, c), p.id).not.toMatch(/[°→⟲◎▶%]|km\/h/);
+    }
+  });
+  it("rótulos y contador en quechua", () => {
+    const q = textosGuiaEn("qu");
+    expect(rellenar(q.contador, { n: 2, total: 5 })).toBe("5 pasopita 2");
+    expect(q.siguiente).not.toBe(TEXTOS_GUIA.siguiente);
   });
 });

@@ -1,10 +1,11 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { tienda, useEstado, VISTAS, VISTAS_MAPA, type Vista, type VistaMapa } from "../estado";
-import { fondoCategoria, PRIORIDAD_LEYENDA, RIESGO_LEYENDA, SEM_LEYENDA } from "./categorias";
+import { horaAP } from "../i18n/textos";
+import { useT } from "../i18n/usar";
+import { fondoCategoria, prioridadLeyenda, riesgoLeyenda, semLeyenda } from "./categorias";
 import { useEscena } from "./contexto";
-import { Icono, NOMBRES } from "./Iconos";
+import { Icono, nombreVista } from "./Iconos";
 import { LeyendaVariable } from "./Portada";
-import { horaAPde } from "./texto";
 import { Chacra } from "./vistas/Chacra";
 import { Como } from "./vistas/Como";
 import { Distrito } from "./vistas/Distrito";
@@ -20,31 +21,32 @@ const PANELES: Record<Vista, () => ReactNode> = {
 };
 
 function Leyenda({ vista }: { vista: Vista }) {
+  const { t, idioma: i } = useT();
   const items = (lista: [string, string, string?][]) => (
     <div className="items">{lista.map(([c, t, borde]) => <span key={t}><i style={{ background: c, border: borde }} />{t}</span>)}</div>
   );
   switch (vista) {
-    case "chacra": return <><div className="meta">Helada · mínima de la noche</div>{items([["#eef6ff", "Helada blanca (escarcha)", "1px solid #9ab"], ["#4a1f73", "Helada negra (aire seco)"], ["#8fb7ea", "Cerca de 0 °C"]])}<div className="nota" style={{ marginTop: 6 }}>Solo zona agrícola y poblada (bajo 4 300 m).</div></>;
-    case "subir": return <><div className="meta">Semáforo sobre el 0 °C</div>{items([[fondoCategoria("#3f9d6b", 0), SEM_LEYENDA.verde], [fondoCategoria("#e3a032", 1), SEM_LEYENDA.ambar], [fondoCategoria("#d2483c", 2), SEM_LEYENDA.rojo]])}<div className="nota" style={{ marginTop: 6 }}>Las líneas finas son el viento del modelo.</div></>;
-    case "viajar": return <><div className="meta">Hielo probable en la vía</div>{items([["#40a06b", RIESGO_LEYENDA.bajo], ["#e3a032", RIESGO_LEYENDA.medio], ["#8c33bf", RIESGO_LEYENDA.alto]])}<div className="nota" style={{ marginTop: 6 }}>Trazo aproximado de la carretera. Fondo: temperatura.</div></>;
-    case "distrito": return <><div className="meta">Prioridad por distrito</div>{items([["#d2483c", PRIORIDAD_LEYENDA.Alta], ["#e3a032", PRIORIDAD_LEYENDA.Media], ["#3f9d6b", PRIORIDAD_LEYENDA.Baja]])}<div className="nota" style={{ marginTop: 6 }}>Altura de la columna: parte de la zona agrícola que hiela.</div></>;
+    case "chacra": return <><div className="meta">{t("leyenda.chacra.meta")}</div>{items([["#eef6ff", t("ui.leyenda.chacra.blanca"), "1px solid #9ab"], ["#4a1f73", t("ui.leyenda.chacra.negra")], ["#8fb7ea", t("leyenda.chacra.cerca0")]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.chacra.nota")}</div></>;
+    case "subir": return <><div className="meta">{t("leyenda.subir.meta")}</div>{items([[fondoCategoria("#3f9d6b", 0), semLeyenda("verde", i)], [fondoCategoria("#e3a032", 1), semLeyenda("ambar", i)], [fondoCategoria("#d2483c", 2), semLeyenda("rojo", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.subir.nota")}</div></>;
+    case "viajar": return <><div className="meta">{t("leyenda.viajar.meta")}</div>{items([["#40a06b", riesgoLeyenda("bajo", i)], ["#e3a032", riesgoLeyenda("medio", i)], ["#8c33bf", riesgoLeyenda("alto", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.viajar.nota")}</div></>;
+    case "distrito": return <><div className="meta">{t("leyenda.distrito.meta")}</div>{items([["#d2483c", prioridadLeyenda("Alta", i)], ["#e3a032", prioridadLeyenda("Media", i)], ["#3f9d6b", prioridadLeyenda("Baja", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.distrito.nota")}</div></>;
     case "como": return <LeyendaVariable modo={1} clase="leyenda-int" />;
   }
 }
 
-const NOMBRES_MAPA: Record<VistaMapa, { t: string; d: string }> = {
-  satelital: { t: "Satelital", d: "Solo la imagen satelital, sin la capa de datos" },
-  mixta: { t: "Mixta", d: "Imagen satelital con la capa de datos encima" },
-  datos: { t: "Datos", d: "Solo la capa de datos sobre el relieve en gris" },
-};
+const NOMBRES_MAPA = {
+  satelital: { t: "mapa.satelital.t", d: "mapa.satelital.d" },
+  mixta: { t: "mapa.mixta.t", d: "mapa.mixta.d" },
+  datos: { t: "mapa.datos.t", d: "mapa.datos.d" },
+} as const satisfies Record<VistaMapa, { t: string; d: string }>;
 
 /** Selector de la vista del mapa (satelital, mixta o datos): se ve en la portada y en las vistas. */
 export function SelectorMapa() {
-  const mapa = useEstado((e) => e.mapa);
+  const mapa = useEstado((e) => e.mapa), { t } = useT();
   return (
-    <div className="ver-mapa" data-guia="ver-mapa" role="group" aria-label="Vista del mapa">
+    <div className="ver-mapa" data-guia="ver-mapa" role="group" aria-label={t("mapa.aria")}>
       {VISTAS_MAPA.map((m) => (
-        <button key={m} className={mapa === m ? "on" : ""} aria-pressed={mapa === m} title={NOMBRES_MAPA[m].d} onClick={() => tienda.set({ mapa: m })}>{NOMBRES_MAPA[m].t}</button>
+        <button key={m} className={mapa === m ? "on" : ""} aria-pressed={mapa === m} title={t(NOMBRES_MAPA[m].d)} onClick={() => tienda.set({ mapa: m })}>{t(NOMBRES_MAPA[m].t)}</button>
       ))}
     </div>
   );
@@ -54,15 +56,15 @@ export function SelectorMapa() {
 const cieloDe = (hl: number) => (hl >= 19 || hl <= 4 ? "#2b3247" : hl <= 6 ? "#8b7aa0" : hl <= 8 ? "#f0c08a" : hl <= 16 ? "#bcd6ee" : "#e9a77e");
 
 function Reloj() {
-  const S = useEscena(), M = S.M;
+  const S = useEscena(), M = S.M, { t, idioma } = useT();
   const hora = useEstado((e) => e.hora), rep = useEstado((e) => e.reproduciendo);
-  const marcas = [0, 0.25, 0.5, 0.75, 1].map((u) => horaAPde(M.horas[Math.round(u * (M.H - 1))].local));
+  const marcas = [0, 0.25, 0.5, 0.75, 1].map((u) => horaAP(M.horas[Math.round(u * (M.H - 1))].local, idioma));
   return (
     <div className="reloj" data-guia="reloj">
-      <button className="play" aria-label={rep ? "Pausar" : "Reproducir"} onClick={() => S.alternarReproduccion()}>{rep ? "❚❚" : "▶"}</button>
+      <button className="play" aria-label={rep ? t("reloj.pausar") : t("reloj.reproducir")} onClick={() => S.alternarReproduccion()}>{rep ? "❚❚" : "▶"}</button>
       <div className="pista">
         <div className="cielo">{M.horas.map((h, i) => <i key={i} style={{ background: cieloDe(h.local) }} />)}</div>
-        <input type="range" min={0} max={M.H - 1} value={hora} aria-label="Hora del pronóstico" aria-valuetext={S.tx.etiqueta(hora)} onChange={(e) => S.ponerHora(+e.target.value)} />
+        <input type="range" min={0} max={M.H - 1} value={hora} aria-label={t("reloj.aria")} aria-valuetext={S.tx.etiqueta(hora)} onChange={(e) => S.ponerHora(+e.target.value)} />
         <div className="marcas-h">{marcas.map((t, i) => <span key={i}>{t}</span>)}</div>
       </div>
       <div className="hora-txt"><small>{S.tx.diaTxt(hora)}</small><b>{S.tx.horaAP(hora)}</b></div>
@@ -72,24 +74,24 @@ function Reloj() {
 
 /** Vistas claras: riel de íconos, panel con la respuesta, reloj, controles del mapa y leyenda. */
 export function Vistas() {
-  const S = useEscena();
+  const S = useEscena(), { t, idioma } = useT();
   const vista = useEstado((e) => e.vista), girar = useEstado((e) => e.girar);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { panel.current?.scrollTo({ top: 0 }); }, [vista]);
   return (
     <section id="vistas" aria-live="polite">
-      <nav className="riel" aria-label="Vistas">
+      <nav className="riel" aria-label={t("vistas.riel.aria")}>
         {VISTAS.map((v) => (
           <button key={v} className={vista === v ? "on" : ""} aria-current={vista === v ? "page" : undefined} onClick={() => S.irA(v)}>
-            <Icono vista={v} /><span>{NOMBRES[v].t}<small>{NOMBRES[v].sub}</small></span>
+            <Icono vista={v} /><span>{nombreVista(v, idioma).t}<small>{nombreVista(v, idioma).sub}</small></span>
           </button>
         ))}
       </nav>
       <div className="panel" ref={panel}>{vista && PANELES[vista]()}</div>
       <Reloj />
       <div className="mapa-ctrl" data-guia="mapa-ctrl">
-        <button title="Girar" aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>
-        <button title="Volver al lugar" onClick={() => S.centrar()}>◎</button>
+        <button title={t("vistas.girar")} aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>
+        <button title={t("vistas.volver")} onClick={() => S.centrar()}>◎</button>
       </div>
       <div className="leyenda" data-guia="leyenda">{vista && <Leyenda vista={vista} />}</div>
       <Guia /><BotonAyuda />

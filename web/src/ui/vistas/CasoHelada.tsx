@@ -6,8 +6,10 @@ import { cargarCasoHelada, leerMetaCasoHelada } from "../../datos/cargar";
 import { fechaLargaDeUtc, nochesConFecha } from "../../datos/consultas";
 import type { MetaPronostico } from "../../datos/formato";
 import { Modelo } from "../../datos/modelo";
+import type { Idioma } from "../../i18n/textos";
+import { horasDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
-import { textosHora } from "../texto";
+import type { textosHora } from "../texto";
 
 interface EstadoCaso {
   /** null: aún no se consultó; false: no hay caso publicado. */
@@ -42,23 +44,23 @@ async function activar(base: Modelo) {
 }
 
 /** Fecha del caso para los textos: «10 de agosto de 2026». */
-const fechaCaso = (m: MetaPronostico) => fechaLargaDeUtc(m.pasado!.desde_utc);
+const fechaCaso = (m: MetaPronostico, idioma: Idioma) => fechaLargaDeUtc(m.pasado!.desde_utc, idioma);
 
 export interface ModeloVista {
   M: Modelo;
   tx: ReturnType<typeof textosHora>;
   /** Nombre de cada noche: «Esta noche»… o, en el caso pasado, «La noche del 10 de agosto». */
-  noches: { etiqueta: string; corta: string }[];
+  noches: { etiqueta: string; corta: string; clave?: number }[];
   /** Fecha del caso pasado si está activo. */
   caso: string | null;
 }
 
 /** Modelo que deben usar «Mi chacra» y «Mi distrito»: el de hoy o el del caso pasado si está activo. */
 export function useModeloVista(): ModeloVista {
-  const S = useEscena(), c = useCaso();
+  const S = useEscena(), c = useCaso(), { idioma } = useT();
   useEffect(consultarMeta, []);
   if (c.fase === "activo" && c.M && c.meta) {
-    return { M: c.M, tx: textosHora(c.M), noches: nochesConFecha(c.M), caso: fechaCaso(c.meta) };
+    return { M: c.M, tx: horasDe(c.M, idioma), noches: nochesConFecha(c.M, idioma), caso: fechaCaso(c.meta, idioma) };
   }
   return { M: S.M, tx: S.tx, noches: S.M.noches, caso: null };
 }
@@ -70,13 +72,13 @@ const ROTULO = { marginTop: 12, padding: "10px 12px", borderRadius: 10, backgrou
  * `boton={false}`: solo el rótulo (en «Mi chacra», porque en el caso elegido ningún pueblo llega a 0 °C).
  */
 export function CasoHelada({ boton = true }: { boton?: boolean }) {
-  const S = useEscena(), c = useCaso();
+  const S = useEscena(), c = useCaso(), { t, idioma } = useT();
   if (c.fase === "activo" && c.meta) {
     return (
       <div className="caso-helada" role="status" style={ROTULO}>
-        <p style={{ margin: 0 }}><b>Ejemplo: {fechaCaso(c.meta)}. No es el pronóstico de hoy.</b></p>
-        <p className="nota" style={{ margin: "4px 0 0" }}>Mismo modelo, con el pronóstico GFS que hubo ese día. El mapa 3D sigue mostrando el pronóstico de hoy.</p>
-        <button className="btn" onClick={() => poner({ fase: "apagado" })}>Volver al pronóstico de hoy</button>
+        <p style={{ margin: 0 }}><b>{t("v.caso.ejemplo", { fecha: fechaCaso(c.meta, idioma) })}</b></p>
+        <p className="nota" style={{ margin: "4px 0 0" }}>{t("v.caso.nota")}</p>
+        <button className="btn" onClick={() => poner({ fase: "apagado" })}>{t("v.caso.volver")}</button>
       </div>
     );
   }
@@ -84,9 +86,9 @@ export function CasoHelada({ boton = true }: { boton?: boolean }) {
   return (
     <div className="caso-helada-boton">
       <button className="btn sec" disabled={c.fase === "cargando"} onClick={() => activar(S.M)}>
-        {c.fase === "cargando" ? "Cargando el ejemplo…" : `Ver un día con helada (ejemplo del ${fechaCaso(c.meta)})`}
+        {c.fase === "cargando" ? t("v.caso.cargando") : t("v.caso.ver", { fecha: fechaCaso(c.meta, idioma) })}
       </button>
-      {c.fase === "error" && <p className="nota">No se pudo cargar el ejemplo. Inténtelo de nuevo.</p>}
+      {c.fase === "error" && <p className="nota">{t("v.caso.error")}</p>}
     </div>
   );
 }

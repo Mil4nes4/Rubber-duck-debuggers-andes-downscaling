@@ -652,3 +652,13 @@ Las tablas anteriores describen todas las correcciones propuestas en la revisió
 | `resumen.viajar.s` | español dentro del quechua | "Punta Olímpicachaw hielo probable en la carretera {cuando}" |
 | `pin.chacra.sub` | español dentro del quechua | "{lugar} · temperatura mínima" |
 | `pin.subir.sub` | español dentro del quechua | "{alt} m · sensación térmica {sens}°" |
+
+## Conexión a la interfaz (8 de diciembre)
+
+El catálogo ya está conectado: al elegir quechua, toda la interfaz sale de `t()` según `idioma` (ver `src/i18n/usar.ts`). Si una clave no tiene quechua, se muestra el español.
+
+- Claves nuevas, en archivos aparte y marcadas `fuente: "traducción nueva, sin revisar"`: `textos-ui.ts` (entrada, barra, carga, portada, leyendas, resúmenes), `textos-vistas.ts` (vistas y textos de `datos/consultas.ts`), `textos-guia.ts` (guía de pantalla) y `textos-ayuda.ts` (preguntas y glosario). Son 368 claves: 3 de certeza alta, 56 media y 309 baja. Todas necesitan lectura con hablantes de Huaylas.
+- Correcciones a esta tanda: `chacra.consejo.cubra` y `chacra.aviso.si` decían «21:00»; ahora dicen «Paqas 9 hora», porque la página no usa el reloj de 24 h. `como.btn.mantenga` («mantenga presionado») y `viajar.perfil.aria` («tramos con hielo probable») tenían español; ahora están en quechua.
+- Algunas claves de esta tanda ya no se usan porque su quechua tenía español o una hora de 24 h. En su lugar se usan claves `v.*`: `distrito.com.recomienda`, `subir.antes.1.negrita` y `distrito.titulo.ninguno`.
+- Siguen con español dentro del quechua, como se decidió en la revisión: «Datos de ejemplo», «Mi distrito», «a 3 km de resolución» y «resolución de celda».
+- Voz («Wiyay»): no hay voces quechuas en los navegadores. En quechua, la voz española lee el texto quechua, cuya ortografía es casi fonética. Las cifras se dicen en castellano.

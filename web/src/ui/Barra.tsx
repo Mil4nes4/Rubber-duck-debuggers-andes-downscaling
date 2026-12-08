@@ -1,16 +1,17 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { tienda, useEstado, VISTAS } from "../estado";
+import { useT } from "../i18n/usar";
 import { ir } from "../navegacion";
 import { AVISO_QUECHUA, BotonSonido } from "./BotonSonido";
 import { useEscena } from "./contexto";
-import { NOMBRES } from "./Iconos";
-import { fechaHoraPeru } from "./texto";
+import { nombreVista } from "./Iconos";
+import { fechaHoraPeruI } from "./texto";
 
 /** Barra superior: oscura en la portada, clara en las vistas. «Inicio» y la marca llevan a los
     cuatro paneles de la entrada; «Cordillera 3D» a la portada con el relieve (#inicio). */
 export function Barra() {
   const S = useEscena(), M = S.M;
-  const vista = useEstado((e) => e.vista), idioma = useEstado((e) => e.idioma);
+  const vista = useEstado((e) => e.vista), { t, idioma } = useT();
   const nav = useRef<HTMLElement>(null), [pildora, setPildora] = useState({ left: 0, width: 0 });
   const actual = vista ?? "inicio";
 
@@ -22,20 +23,20 @@ export function Barra() {
     medir();
     addEventListener("resize", medir);
     return () => removeEventListener("resize", medir);
-  }, [actual]);
+  }, [actual, idioma]);
 
   const sello = M.ejemplo
-    ? "Datos de ejemplo"
-    : `Pronóstico · ${fechaHoraPeru(M.meta.generado_utc)}`;
+    ? t("barra.sello.ejemplo")
+    : t("barra.sello.real", { fecha: fechaHoraPeruI(M.meta.generado_utc, idioma) });
 
   return (
     <header id="barra">
-      <a className="marca" href="#elegir" title="Volver a las cuatro opciones" onClick={(e) => { e.preventDefault(); ir("elegir"); }}><i /><span>Cordillera a 3 km</span></a>
-      <nav className="pestanas" ref={nav} aria-label="Secciones">
-        <button onClick={() => ir("elegir")} title="Las cuatro opciones: chacra, viaje, montaña y distrito">Inicio</button>
-        <button className={actual === "inicio" ? "on" : ""} aria-current={actual === "inicio" ? "page" : undefined} onClick={() => S.irA("inicio")}>Cordillera 3D</button>
+      <a className="marca" href="#elegir" title={t("barra.marca.title")} onClick={(e) => { e.preventDefault(); ir("elegir"); }}><i /><span>{t("barra.marca")}</span></a>
+      <nav className="pestanas" ref={nav} aria-label={t("barra.nav.aria")}>
+        <button onClick={() => ir("elegir")} title={t("barra.inicio.title")}>{t("barra.inicio")}</button>
+        <button className={actual === "inicio" ? "on" : ""} aria-current={actual === "inicio" ? "page" : undefined} onClick={() => S.irA("inicio")}>{t("barra.cordillera3d")}</button>
         {VISTAS.map((v) => (
-          <button key={v} className={actual === v ? "on" : ""} aria-current={actual === v ? "page" : undefined} onClick={() => S.irA(v)}>{NOMBRES[v].t}</button>
+          <button key={v} className={actual === v ? "on" : ""} aria-current={actual === v ? "page" : undefined} onClick={() => S.irA(v)}>{nombreVista(v, idioma).t}</button>
         ))}
         <span className="pildora" style={{ left: pildora.left, width: pildora.width }} />
       </nav>
@@ -43,7 +44,7 @@ export function Barra() {
         {idioma === "qu" && (
           <button className="aviso-qu" title={AVISO_QUECHUA} aria-label={AVISO_QUECHUA}
             onClick={() => { tienda.set({ aviso: AVISO_QUECHUA }); setTimeout(() => tienda.set({ aviso: null }), 4500); }}>
-            Quechua · en revisión
+            {t("aviso.quechua.corto")}
           </button>
         )}
         <BotonSonido />

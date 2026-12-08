@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { revolver, type Escena } from "../escena";
 import { tienda, useEstado, VISTAS, type Vista } from "../estado";
+import { ta } from "../i18n/usar";
 
-const FRASES = ["Leyendo el relieve real…", "Pegando la imagen satelital…", "Abriendo el pronóstico global de 27 km…", "Afinando a 3 km, quebrada por quebrada…", "Listo."];
+/* Claves del catálogo; el texto se pide en el idioma de ese momento. */
+const FRASES = ["carga.frase.relieve", "carga.frase.satelite", "carga.frase.gfs", "carga.frase.afinar", "carga.frase.listoCorto"] as const;
 const RAMPA = " .·:-=+*#%@";
 
 /** Transición de carga: relieve en ASCII que se ilumina desde el Huascarán y contador. Ya no es la
@@ -43,7 +45,7 @@ export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | nu
       if (numRef.current) numRef.current.textContent = `${Math.round(v * 100)}`;
       dibujar(v);
       const fi = v >= 1 ? 4 : Math.min(3, Math.floor(v * 4));
-      if (fi !== fraseAct && fraseRef.current) { fraseAct = fi; revolver(fraseRef.current, FRASES[fi], 500); }
+      if (fi !== fraseAct && fraseRef.current) { fraseAct = fi; revolver(fraseRef.current, ta(FRASES[fi]), 500); }
       if (escena) {
         const vista = location.hash.replace("#", "");
         if ((VISTAS as string[]).includes(vista)) { tienda.set({ listoParaEntrar: true }); escena.entrar(false, vista as Vista); return; }
@@ -64,11 +66,11 @@ export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | nu
 
   if (oculta) return null;
   return (
-    <div id="carga" role="status" aria-label="Cargando" className={saliendo ? "sale" : ""}>
+    <div id="carga" role="status" aria-label={ta("carga.aria")} className={saliendo ? "sale" : ""}>
       <pre id="ascii" ref={asciiRef} aria-hidden="true" />
       <div className="carga-pie">
         <div className="carga-num"><b ref={numRef}>0</b><span>%</span></div>
-        <p className="carga-frase" ref={fraseRef}>{error ?? FRASES[0]}</p>
+        <p className="carga-frase" ref={fraseRef}>{error ?? ta(FRASES[0])}</p>
       </div>
     </div>
   );

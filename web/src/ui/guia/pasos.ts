@@ -9,6 +9,8 @@
    «hablado» es el mismo mensaje para la voz del navegador: números y símbolos en palabras
    (la voz leería «°C» o «km/h» letra por letra). Si falta, se lee el título y el texto. */
 
+import { T, t, type Clave, type Idioma } from "../../i18n/textos";
+
 /** Vistas que tienen guía. */
 export type VistaGuia = "chacra" | "subir" | "viajar" | "distrito";
 export const VISTAS_GUIA: VistaGuia[] = ["chacra", "subir", "viajar", "distrito"];
@@ -214,3 +216,49 @@ export const TEXTOS_GUIA = {
   contador: "Paso {n} de {total}",
   etiqueta: "Guía de la pantalla",
 };
+
+/* ---------------- textos según el idioma ----------------
+   En español se usan tal cual los datos de arriba. En otro idioma, cada campo sale de la clave
+   «guia.<id>.<campo>» de src/i18n/textos-guia.ts (o de una clave ya revisada cuyo español es
+   idéntico); si falta, queda el español. La versión para la voz solo se usa si está traducida:
+   si no, se lee el título y el texto del idioma. */
+
+const CAMPOS = ["titulo", "texto", "hablado", "textoCentro", "habladoCentro"] as const;
+type Campo = (typeof CAMPOS)[number];
+/** Campos cuyo español ya está en el catálogo revisado con otra clave. */
+const REUSO: Record<string, Clave> = {
+  "chacra.barras.titulo": "chacra.horaxhora",
+  "subir.antes.titulo": "subir.antes.titulo",
+  "distrito.copiar.titulo": "distrito.com.tarjeta",
+};
+
+/** Clave del catálogo de un campo de un paso, o null si no está en el catálogo. */
+export function claveCampo(id: string, campo: Campo): Clave | null {
+  const k = REUSO[`${id}.${campo}`] ?? `guia.${id}.${campo}`;
+  return k in T ? (k as Clave) : null;
+}
+
+/** Un paso con sus textos en el idioma pedido. */
+export function pasoEn(p: PasoGuia, idioma: Idioma): PasoGuia {
+  if (idioma === "es") return p;
+  const out: PasoGuia = { ...p };
+  for (const c of CAMPOS) {
+    if (p[c] === undefined) continue;
+    const k = claveCampo(p.id, c);
+    if (c === "hablado" || c === "habladoCentro") out[c] = k ? t(k, idioma) : undefined;
+    else if (k) out[c] = t(k, idioma);
+  }
+  return out;
+}
+
+/** Pasos de la guía de una vista en el idioma pedido. */
+export const pasosEn = (v: VistaGuia, idioma: Idioma): PasoGuia[] => PASOS[v].map((p) => pasoEn(p, idioma));
+
+/** Botones y rótulos de la guía en el idioma pedido. */
+export function textosGuiaEn(idioma: Idioma): typeof TEXTOS_GUIA {
+  if (idioma === "es") return TEXTOS_GUIA;
+  return {
+    siguiente: t("guia.btn.siguiente", idioma), atras: t("guia.btn.atras", idioma), saltar: t("guia.btn.saltar", idioma),
+    terminar: t("guia.btn.terminar", idioma), contador: t("guia.btn.contador", idioma), etiqueta: t("guia.btn.etiqueta", idioma),
+  };
+}

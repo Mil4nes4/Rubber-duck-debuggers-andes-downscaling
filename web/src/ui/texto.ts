@@ -1,5 +1,6 @@
 /* Formatos de texto en español de Perú (coma decimal, espacio de miles, a. m./p. m.). */
 import type { Modelo } from "../datos/modelo";
+import { horaAP as horaAPI, type Idioma } from "../i18n/textos";
 
 /** Número con coma decimal y signo menos tipográfico. */
 export function fmt(x: number, d = 1): string {
@@ -37,6 +38,18 @@ export function fechaHoraPeru(iso: string, largo = false): string {
   const p = new Date(t.getTime() - 5 * 3600e3); // Perú: UTC−5, sin horario de verano
   const dia = p.getUTCDate(), mes = MESES[p.getUTCMonth()], hora = horaMinAPde(p.getUTCHours(), p.getUTCMinutes());
   return largo ? `${dia} de ${mes} de ${p.getUTCFullYear()}, ${hora}` : `${dia} ${mes.slice(0, 3)}., ${hora}`;
+}
+
+/** Igual que fechaHoraPeru en español; en quechua, fecha con números (8/12) y la hora del catálogo
+    («chisi 2:30 hora»), sin nombres de mes en español. */
+export function fechaHoraPeruI(iso: string, idioma: Idioma, largo = false): string {
+  if (idioma === "es") return fechaHoraPeru(iso, largo);
+  const t = new Date(iso);
+  if (isNaN(t.getTime())) return iso;
+  const p = new Date(t.getTime() - 5 * 3600e3), min = p.getUTCMinutes();
+  let hora = horaAPI(p.getUTCHours(), idioma);
+  if (min) hora = hora.replace(/\d+/, (h) => `${h}:${String(min).padStart(2, "0")}`);
+  return `${p.getUTCDate()}/${p.getUTCMonth() + 1}${largo ? `/${p.getUTCFullYear()}` : ""}, ${hora}`;
 }
 
 const DIAS = ["hoy", "mañana", "pasado mañana"];

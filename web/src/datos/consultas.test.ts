@@ -109,3 +109,24 @@ describe("Mi distrito sin helada", () => {
     expect(a).toContain("Se recomienda avisar a los productores antes de las 6 p. m.");
   });
 });
+
+describe("textos en quechua", () => {
+  const sc = [sector("Caraz", 4.2), sector("Cátac", 1.2), sector("Recuay", 1.4)];
+  const espanol = /\b(el|la|los|las|del|que|para|con|por|una|es|se|su|no|en|al|mínima|helada|noche|ninguno)\b/i;
+  it("«no hiela» sale del catálogo, sin español", () => {
+    const t = textosNoHiela({ lugar: "Recuay", noche: "Kanan paqas", hora: "tutapa 5 hora", H: 48, T: 6.94, ningunaNoche: true, idioma: "qu" });
+    expect(t.titulo).toBe("Kanan paqas Recuaychaw manam qasanqatsu");
+    expect(t.dato).toBe("Mas chiri kaqqa 6,9 °C kanqa, yaqa tutapa 5 horachaw.");
+    expect(t.resumen).toBe("Pronósticopa nishqanmanqa, shamuq ishkay hunaqchaw Recuaychaw manam qasanqatsu.");
+    for (const s of [t.titulo, t.dato, t.consejo, t.resumen!]) expect(s).not.toMatch(espanol);
+  });
+  it("comunicado y fechas en quechua", () => {
+    const c = comunicadoDistrito([sector("Huari", -0.4, 7), ...sc], "kanan paqas", "pie", "qu");
+    expect(c).toContain("WILLAKUY · kanan paqas qasa");
+    expect(c).toContain("paqas 6 hora manaraq chaaptin");
+    expect(comunicadoDistrito(sc, "kanan paqas", "pie", "qu")).toContain("Mas chiri kaqkuna: Cátac y Recuay, yaqa 1 °C.");
+    expect(fechaLargaDeUtc("2025071117", "qu")).toBe("11/7/2025");
+    const M = modeloPlano("2025071117", 48, () => 3);
+    expect(nochesConFecha(M, "qu").map((n) => n.etiqueta)).toEqual(["11/7 paqas", "12/7 paqas"]);
+  });
+});

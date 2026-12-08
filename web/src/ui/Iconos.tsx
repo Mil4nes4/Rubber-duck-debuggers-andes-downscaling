@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import type { Vista } from "../estado";
+import { t, type Idioma } from "../i18n/textos";
 
 const RUTAS: Record<Vista, JSX.Element> = {
   chacra: <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" />,
@@ -20,3 +21,8 @@ export const NOMBRES: Record<Vista, { t: string; sub: string; desc: string }> = 
   distrito: { t: "Mi distrito", sub: "municipio", desc: "Qué sectores priorizar esta noche." },
   como: { t: "Cómo funciona", sub: "método", desc: "Del pronóstico global a 3 km, para curiosos y jurado." },
 };
+
+/** Nombre, subtítulo y descripción de una vista en un idioma (en español, los de NOMBRES). */
+export function nombreVista(v: Vista, i: Idioma): { t: string; sub: string; desc: string } {
+  return { t: t(`vista.${v}.t`, i), sub: t(`vista.${v}.sub`, i), desc: t(`vista.${v}.desc`, i) };
+}

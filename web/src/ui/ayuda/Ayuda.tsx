@@ -1,12 +1,13 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "../../estilos/guia.css";
 import { useEstado } from "../../estado";
+import { useIdioma } from "../../i18n/usar";
 import { BotonEscuchar } from "../vistas/Escuchar";
 import { abrirGuia, tiendaGuia, useGuia } from "../guia/estadoGuia";
 import { esVistaGuia } from "../guia/pasos";
-import { filtrarGlosario, GLOSARIO, habladoTermino } from "./glosario";
-import { PREGUNTAS, TEXTOS_AYUDA as T, type Pregunta } from "./preguntas";
+import { filtrarGlosario, glosario, habladoTermino } from "./glosario";
+import { preguntas, rotulosAyuda, type Pregunta } from "./preguntas";
 
 const habladoPregunta = (p: Pregunta) => p.hablado ?? [p.pregunta, ...p.respuesta].join(" ");
 
@@ -17,6 +18,7 @@ const habladoPregunta = (p: Pregunta) => p.hablado ?? [p.pregunta, ...p.respuest
  */
 export function BotonAyuda() {
   const abierta = useGuia((e) => e.ayuda), guia = useGuia((e) => e.guia);
+  const idioma = useIdioma(), T = useMemo(() => rotulosAyuda(idioma), [idioma]);
   const boton = useRef<HTMLButtonElement>(null);
   return createPortal(
     <>
@@ -31,9 +33,10 @@ export function BotonAyuda() {
 }
 
 function PanelAyuda({ alCerrar }: { alCerrar: () => void }) {
-  const vista = useEstado((e) => e.vista);
+  const vista = useEstado((e) => e.vista), idioma = useIdioma();
   const [consulta, setConsulta] = useState("");
   const id = useId(), panel = useRef<HTMLDivElement>(null), cerrar = useRef<HTMLButtonElement>(null);
+  const { T, PREGUNTAS, GLOSARIO } = useMemo(() => ({ T: rotulosAyuda(idioma), PREGUNTAS: preguntas(idioma), GLOSARIO: glosario(idioma) }), [idioma]);
   const terminos = filtrarGlosario(GLOSARIO, consulta);
   const alCerrarRef = useRef(alCerrar);
   alCerrarRef.current = alCerrar;
