@@ -6,29 +6,46 @@ El viento se recombina como velocidad x dirección sin normalizar la dirección.
 Este archivo repite la lógica del piloto como módulo (fit / predict con checkpoint) para poder hacer
 el ajuste con todo train y la predicción sobre test.
 Guarda como unet_residual: results/ablaciones/udv_e45/<corte>_<semilla>/.
-Uso: python unet_dirvel.py --cortes may16 jun01 --semillas 0 37 73
+Uso: python unet_dirvel.py [--variante udv_e45_dia] --cortes may16 jun01 --semillas 0 37 73
 """
 import argparse
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
 
-import ridge
-import starter
-import unet_residual as u
-import unet_variantes2 as v2
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import modelo_orografico_v2 as m2   # noqa: E402
+import ridge                        # noqa: E402
+import starter                      # noqa: E402
+import unet_residual as u            # noqa: E402
+import unet_variantes2 as v2        # noqa: E402
 
 NOMBRE = "udv_e45"
 OPT = {**v2.NUEVAS["ures_e45"], "dirvel": True}
+# udv_e45_dia: la misma salida sobre el miembro diario (rezagos desde las 00 UTC)
+VARIANTES = {NOMBRE: OPT, "udv_e45_dia": {**v2.NUEVAS["ures_e45_dia"], "dirvel": True},
+             # udv_oro: arquitectura orográfica V2 del equipo con esta salida (piloto orografico_dirvel.py)
+             "udv_oro": {**OPT, "oro": True, "epocas": 42, "dropout": 0.22}}
 DEV = u.DEV
 
 
 def build(grid, opt):
-    model = u.UNet(grid, len(opt["lags"]), opt["ancho"], opt["dropout"]).to(DEV)
+    if opt.get("oro"):
+        model = m2.OrographicFiLMUNet(grid, n_lags=9, width=opt["ancho"], drop=opt["dropout"]).to(DEV)
+    else:
+        model = u.UNet(grid, len(opt["lags"]), opt["ancho"], opt["dropout"]).to(DEV)
     model.out = nn.Conv2d(opt["ancho"], 5, 1).to(DEV)
     return model
+
+
+def lag_table(times, opt):
+    if opt.get("oro"):
+        return m2.lag_index_bidireccional(times).to(DEV)
+    return u.lag_index(times, opt["lags"], opt["diario"]).to(DEV)
 
 
 def fit(data, rows, seed, opt, folder, deadline=lambda: None):
@@ -49,7 +66,7 @@ def fit(data, rows, seed, opt, folder, deadline=lambda: None):
     stats["spd_sd"] = (spd[tr] - stats["spd_clim"][hours[tr]]).std()
     unit = y[..., 2:] / spd.clamp_min(0.2)[..., None]
     target = torch.cat([res[..., :2], ((spd - stats["spd_clim"][hours]) / stats["spd_sd"])[..., None], unit], -1)
-    table = u.lag_index(data.times, opt["lags"], opt["diario"]).to(DEV)
+    table = lag_table(data.times, opt)
     model = build(data.grid, opt)
     average = [p.detach().clone() for p in model.parameters()]
     optimizer = torch.optim.AdamW(model.parameters(), lr=opt["lr"], weight_decay=opt["wd"])
@@ -75,7 +92,12 @@ def fit(data, rows, seed, opt, folder, deadline=lambda: None):
             lam = torch.maximum(lam, 1 - lam)[:, None, None, None]
             xb = lam[..., None] * z[table[b]] + (1 - lam[..., None]) * z[table[other]]
             yb = lam * target[b] + (1 - lam) * target[other]
-            sq = (model(xb, hours[b]) - yb).square()
+            if opt.get("oro"):   # el orográfico recibe además el GFS crudo de t y t+1
+                out = model(xb, lam * x[table[b, 5]] + (1 - lam) * x[table[other, 5]],
+                            lam * x[table[b, 6]] + (1 - lam) * x[table[other, 6]], hours[b])
+            else:
+                out = model(xb, hours[b])
+            sq = (out - yb).square()
             # la dirección pesa según la velocidad
             wdir = (lam[..., 0] * spd[b] + (1 - lam[..., 0]) * spd[other]) / mean_speed
             sq = torch.cat([sq[..., :3], sq[..., 3:] * wdir[..., None]], -1)
@@ -106,13 +128,16 @@ def predict(checkpoint, x, times, rows, shifted=False):
     model.eval()
     x = torch.as_tensor(x).float().to(DEV)
     hours = torch.tensor([int(t[-2:]) for t in times], device=DEV)
-    table = u.lag_index(times, opt["lags"], opt["diario"]).to(DEV)
+    table = lag_table(times, opt)
     z = (x - stats["mu_x"]) / stats["sd_x"]
     grid = checkpoint["grilla"]["interpolation"].to(DEV)
     pieces = []
     for s in range(0, len(rows), 64):
         b = torch.as_tensor(rows[s:s + 64], device=DEV)
-        o = model(z[table[b]], hours[b])
+        if opt.get("oro"):
+            o = model(z[table[b]], x[table[b, 5]], x[table[b, 6]], hours[b])
+        else:
+            o = model(z[table[b]], hours[b])
         local = u.interpolated(x[b], grid)
         rt = (stats["clim"][hours[b]] + local - stats["gfs_clim"][hours[b]])[..., :2] + o[..., :2] * stats["anomaly_sd"][:2]
         speed = (stats["spd_clim"][hours[b]] + o[..., 2] * stats["spd_sd"]).clamp_min(0)
@@ -122,8 +147,9 @@ def predict(checkpoint, x, times, rows, shifted=False):
     return p.cpu()
 
 
-def run(data, cut, seed):
-    folder = u.RESULTS / NOMBRE / f"{cut}_{seed}"
+def run(data, cut, seed, name=NOMBRE):
+    opt = VARIANTES[name]
+    folder = u.RESULTS / name / f"{cut}_{seed}"
     metrics = folder / "metricas.json"
     if metrics.exists():
         return
@@ -132,22 +158,23 @@ def run(data, cut, seed):
     path = folder / "modelo.pt"
     begin = time.monotonic()
     if not path.exists():
-        starter.save(fit(data, train, seed, OPT, folder), path)
+        starter.save(fit(data, train, seed, opt, folder), path)
     p = predict(starter.read(path), data.x, data.times, val)
     target, hours = torch.as_tensor(data.y[val]).float(), torch.from_numpy(data.hours[val])
     starter.save({"normal": p, "desfase": p, "indices": torch.from_numpy(val), "horas": hours,
                   "fechas": data.times[val].tolist()}, folder / "predicciones.pt")
     result = starter.measures(p, target, hours)
-    options = {k: list(v) if isinstance(v, tuple) else v for k, v in OPT.items()}
-    starter.write_json({"modelo": NOMBRE, "corte": cut, "semilla": seed, "epocas": OPT["epocas"], "opciones": options,
+    options = {k: list(v) if isinstance(v, tuple) else v for k, v in opt.items()}
+    starter.write_json({"modelo": name, "corte": cut, "semilla": seed, "epocas": opt["epocas"], "opciones": options,
                         "segundos": time.monotonic() - begin, "normal": result, "desfase": result}, metrics)
     r = result["cada3h"]
-    print(f"{NOMBRE} {cut}_{seed} score={r['score']:.4f} RH={r['RH']:.2f} T={r['T']:.3f} U={r['U']:.3f} "
+    print(f"{name} {cut}_{seed} score={r['score']:.4f} RH={r['RH']:.2f} T={r['T']:.3f} U={r['U']:.3f} "
           f"V={r['V']:.3f} {time.monotonic() - begin:.0f}s", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variante", default=NOMBRE, choices=list(VARIANTES))
     parser.add_argument("--cortes", nargs="+", default=[u.INNER, *ridge.CUTS])
     parser.add_argument("--semillas", nargs="+", type=int, default=list(starter.SEEDS))
     args = parser.parse_args()
@@ -157,4 +184,4 @@ if __name__ == "__main__":
     data = starter.Data(starter.DATA)
     for seed in args.semillas:
         for cut in args.cortes:
-            run(data, cut, seed)
+            run(data, cut, seed, args.variante)

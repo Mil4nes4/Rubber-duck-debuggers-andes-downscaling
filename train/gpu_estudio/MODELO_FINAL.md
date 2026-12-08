@@ -92,3 +92,35 @@ python corregir_sesgo_cruzado_final.py --nombre final_fable_s5 --factor 0.3
 
 No mejoraron: pseudo-etiquetas, búsqueda de hiperparámetros de la secuencia, código de régimen por quincena, pesos de mezcla según el alejamiento y amortiguar la corrección. El detalle está en el registro, #68–#90.
 
+
+## Actualización del 8 de diciembre (tarde): miembros del equipo en la mezcla
+
+Validación 0,50977 → **0,51224** (may16 0,5241 / jun01 0,5117 / jun16 0,5009), con la corrección de sesgo aplicada a la mezcla completa.
+
+| Paso | Validación |
+|---|---|
+| Mezcla con secuencia y sesgo cruzado (sección anterior) | 0,50977 |
+| + `udv_e45`: `ures_e45` con el viento como velocidad y dirección (idea y piloto del equipo, `x_dirvel.py`; módulo `unet_dirvel.py`), 5 semillas | 0,51129 |
+| + `oro_v2`: modelo orográfico V2 del equipo (`train/modelo_orografico_v2.py`, vía `orografico_fuente.py`), 3 semillas en validación | **0,51224** |
+
+Pesos finales (RH, T, U, V): `udv_e45` 0,136 / 0,228 / 0,460 / 0,325; `oro_v2` 0,348 / 0,313 / 0,138 / 0,135; `ures_e45_dia` 0,051 / 0,073 / 0,134 / 0,134;
+`useq_e45_d3` 0,205 / 0 / 0,074 / 0,067; `ures_e45` 0 / 0 / 0 / 0,078; `residuo_gfs_hora_peso` 0,145 / 0,076 / 0,073 / 0,127; ridge 0,116 / 0,165 / 0,115 / 0,119;
+`hora_peso` 0 / 0,145 / 0,005 / 0; `peso_mayjun` 0 / 0 / 0 / 0,016.
+
+Cómo reproducirlo (después de los pasos de la sección anterior):
+
+```bash
+python unet_dirvel.py --semillas 0 37 73 11 23        # udv_e45 en los 4 tramos
+python orografico_fuente.py --semillas 0 37 73        # oro_v2 en los 4 tramos
+python sesgo_cruzado_miembros.py --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 \
+  ures_w48=0,37,73,11 useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23 oro_v2=0,37,73          # tabla de validación
+python ajustar_final_apilado.py --nombre final_fable_udv_oro --ridge f1_2_3_6 \
+  --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11 \
+  useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23 oro_v2=0,17,37,73,101
+python corregir_sesgo_cruzado_final.py --nombre final_fable_udv_oro --factor 0.3
+```
+
+Para el test, `oro_v2` usa el modelo que su autor ajustó con todo train (5 semillas: 0, 17, 37, 73, 101; `modelo_orografico_v2_final.pt`), separado en
+`results/ajuste_exploracion/modelos_finales/oro_v2_<semilla>/modelo.pt`. Si esos archivos no existen, `ajustar_final_apilado.py` lo reentrena con `fit_v2`.
+
+Probado y descartado en esta tanda (registro #97–#103): recencia en el ridge, U-Net apilada sobre el ridge, entrenar sin autocast.

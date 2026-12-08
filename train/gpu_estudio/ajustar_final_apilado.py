@@ -1,5 +1,5 @@
 """ajustar_final.py con miembros de secuencia (unet_secuencia), apilados sobre el ridge (unet_apilado)
-y de velocidad + dirección (unet_dirvel).
+de velocidad + dirección (unet_dirvel) y el modelo orográfico del equipo (orografico_fuente).
 
 Para el miembro apilado: en el ajuste final el ridge de entrada es el de fuera de pliegue sobre todo train
 (unet_apilado.ridge_table("todo")); en test es el ridge f1_2_3_6 ajustado con todo train.
@@ -14,12 +14,14 @@ import ridge
 import ridge_futuro as rf
 import starter
 import unet_apilado as ua
+import orografico_fuente as og
 import unet_dirvel as ud
 import unet_residual as u
 import unet_secuencia as us
 
 u.VARIANTES[ua.NOMBRE] = ua.OPT
-u.VARIANTES[ud.NOMBRE] = ud.OPT
+u.VARIANTES.update(ud.VARIANTES)
+u.VARIANTES[og.NOMBRE] = og.OPT
 _test_prior = {}
 
 
@@ -49,6 +51,8 @@ def fit(data, rows, seed, opt, folder, *args, **kwargs):
         return ua.fit(data, rows, seed, opt, folder, ua.ridge_table("todo"))
     if opt.get("dirvel"):
         return ud.fit(data, rows, seed, opt, folder)
+    if opt.get("orografico"):
+        return og.fit(data, rows, seed, opt, folder)
     return us.fit_any(data, rows, seed, opt, folder, *args, **kwargs)
 
 
@@ -57,6 +61,8 @@ def predict(checkpoint, x, times, rows, *args, **kwargs):
         return ua.predict(checkpoint, x, times, rows, test_prior(x, times))
     if checkpoint["opciones"].get("dirvel"):
         return ud.predict(checkpoint, x, times, rows)
+    if checkpoint["opciones"].get("orografico"):
+        return og.predict(checkpoint, x, times, rows)
     return us.predict_any(checkpoint, x, times, rows, *args, **kwargs)
 
 
