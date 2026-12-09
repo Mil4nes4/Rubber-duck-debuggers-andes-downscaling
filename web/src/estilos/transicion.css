@@ -1,0 +1,24 @@
+/* Transición entre la portada oscura y las vistas claras.
+   Solo cambian color, fondo, bordes, sombras y opacidad; nada que mueva el layout.
+   Donde el selector ya tenía transition en estilo.css se repite esa lista y se suman
+   las propiedades nuevas, así no se pierden las transiciones existentes ni los retrasos
+   del escalonado (body.vista-lista). #barra ya tiene su propia transición de .9 s para
+   estas propiedades en estilo.css, así que no se toca. */
+@media (prefers-reduced-motion: no-preference){
+  body{transition:background-color .4s ease,color .4s ease}
+
+  .riel{transition:opacity .45s var(--ease-out),transform .55s var(--ease-out),background-color .4s ease,border-color .4s ease,box-shadow .4s ease}
+
+  .panel{transition:opacity .45s var(--ease-out),transform .6s var(--ease-out),background-color .4s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease}
+
+  .panel .tarjeta{transition:opacity .45s var(--ease-out),transform .5s var(--ease-out),background-color .4s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease}
+
+  /* Entrada del panel de las vistas: sube 14 px mientras aparece, con el mismo retraso
+     que ya usa su transición. fill-mode both mantiene el estado final, así el
+     translateX de la transición existente no vuelve a aparecer al entrar. */
+  body.vista-lista .panel{animation:vista-panel-entra .4s var(--ease-out) .12s both}
+  @keyframes vista-panel-entra{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:none}
+  }
+}
