@@ -13,7 +13,7 @@ export const CODIGO_CAT = { fuera: 0, sin: 1, cerca: 2, riesgo: 3 } as const;
 
 export const LISTA_CULTIVOS = Object.keys(CULTIVOS) as Cultivo[];
 
-/** Umbral que se compara en el mapa (con «No sé», el más sensible); undefined si no hay umbral verificado. */
+/** Umbral que se compara en el mapa (con «Cualquier etapa», el más sensible); undefined si no hay umbral verificado. */
 export function umbralMapa(cultivo: Cultivo, etapa: EtapaCultivo = "desconocida"): number | undefined {
   return riesgoCultivo(0, cultivo, etapa).umbral;
 }

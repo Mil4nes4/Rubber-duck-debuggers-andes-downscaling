@@ -38,7 +38,7 @@ describe("cultivos sobre el mapa: categoría por celda", () => {
 });
 
 describe("umbral que usa el mapa", () => {
-  it("con «No sé» el más sensible; con etapa, el de la etapa (de datos/cultivos.ts)", () => {
+  it("con «Cualquier etapa» el más sensible; con etapa, el de la etapa (de datos/cultivos.ts)", () => {
     expect(umbralMapa("papa")).toBe(-1);
     expect(umbralMapa("papa", "germinacion")).toBe(-2);
     expect(umbralMapa("maiz")).toBe(2);
