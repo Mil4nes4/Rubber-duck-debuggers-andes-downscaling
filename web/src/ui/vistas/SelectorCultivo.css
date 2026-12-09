@@ -1,0 +1,35 @@
+.selector-cultivo {
+  margin-block: 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--linea);
+}
+
+.selector-cultivo-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+
+.selector-cultivo-campos label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.selector-cultivo-campos select {
+  width: 100%;
+  min-height: 44px;
+}
+
+.selector-cultivo-resultado {
+  margin-top: 10px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.selector-cultivo .nota a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

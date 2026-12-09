@@ -12,6 +12,7 @@ import { Buscador } from "./Buscador";
 import { CasoHelada, useModeloVista } from "./CasoHelada";
 import { AvisoEjemplo, ChipsNoche, Tarjeta, tipMover, tipSalir } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
+import { SelectorCultivo } from "./SelectorCultivo";
 
 /** Cortes de color de las barras (los de colorT), con su palabra. */
 const ESCALA_NOCHE: [number, Clave][] = [[-4, "cat.violeta"], [-1, "v.color.azul"], [2, "v.color.celeste"], [6, "v.color.beige"]];
@@ -91,6 +92,7 @@ export function Chacra() {
         </div>
         <p className="meta">{t("chacra.meta", { alt: miles(L.alt) })}</p>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{titulo}</h1>
+        <SelectorCultivo minima={m.T} />
         <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)}°</b><span>{t("chacra.cifra", { haciaLas: haciaMin })}</span></div>
         <p className="nota" style={{ marginTop: 2 }}>{t("v.chacra.zona3km", { lugar: L.n })}</p>
         <div style={{ marginTop: 12 }} data-guia="pastilla">
