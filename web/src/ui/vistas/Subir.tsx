@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, isoceroCelda, ventana } from "../../datos/consultas";
+import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, horaSalidaDestino, isoceroCelda, ventana } from "../../datos/consultas";
 import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
 import { SEMC } from "../../escena";
 import { useEstado } from "../../estado";
-import { horaAP } from "../../i18n/textos";
+import { aLas, haciaLas, horaAP } from "../../i18n/textos";
 import { useT, type FnT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { fondoCategoria, NIVEL_SEM, semLeyenda, semPalabra } from "../categorias";
@@ -53,6 +53,13 @@ export function Subir() {
   const tr = t;
   const resp = w.mejor ? t("subir.resp.mejor", { tramo: tramo(w.mejor) }) : t("subir.resp.sin", { n: M.H });
   const largo = w.mejor ? w.mejor.fin - w.mejor.ini + 1 : 0;
+  // hora de salida desde el punto de partida (tiempo de marcha fijo y aproximado), para llegar al inicio de la mejor ventana
+  const sal = w.mejor ? horaSalidaDestino(destino, tx.hl(w.mejor.ini), idioma) : null;
+  const horaLas = (hl: number) => (idioma === "es" ? aLas(hl, idioma).replace(/^a /, "") : horaAP(hl, idioma));
+  const salida = w.mejor && sal ? t("v.subir.salida", {
+    destino: corto(L.n), ini: horaLas(tx.hl(w.mejor.ini)), fin: horaLas(tx.hl(Math.min(M.H - 1, w.mejor.fin + 1))),
+    desde: sal.desde, salida: haciaLas(sal.salida, idioma), h: sal.horas,
+  }) + (sal.salida < LUZ_INI ? ` ${t("v.subir.salida.oscuro")}` : "") : "";
   const motivo = t(d.sem === "rojo" ? (d.kmh >= 43 ? "subir.motivo.rojoViento" : "subir.motivo.rojoFrio") : d.sem === "ambar" ? (d.kmh >= 29 ? "subir.motivo.ambarViento" : "subir.motivo.ambarFrio") : "subir.motivo.ok");
   // 0 °C en la celda del destino (el mismo que el perfil). Antes: M.isocero(hora), regresión de toda la grilla.
   const iso0 = isoceroCelda(M.punto(L.f, L.c, hora));
@@ -95,6 +102,7 @@ export function Subir() {
         <p className="meta">{t("vista.subir.t")}</p>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{resp}</h1>
         <p className="nota" style={{ marginTop: 4 }}>{t("v.subir.alcance", { destino: L.n })}</p>
+        {salida && <p className="contexto salida-subir">{salida}</p>}
         {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: tx.cuando(w.menosDura.h), sens: fmt(w.menosDura.sens, 0) })}</p>}
         {w.mejor && largo <= 2 && <p className="contexto">
           {t("subir.corta", { largo: largo === 1 ? t("subir.largo.uno") : t("subir.largo.varios", { n: largo }) })}

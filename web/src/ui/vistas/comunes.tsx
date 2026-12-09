@@ -5,6 +5,7 @@ import { useEstado } from "../../estado";
 import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { fechaHoraPeruI } from "../texto";
+import { useModeloVista } from "./CasoHelada";
 
 /** Botones para elegir la noche (si el pronóstico cubre más de una). `noches` cambia los nombres (caso pasado). */
 export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: string; clave?: number }[] } = {}) {
@@ -51,7 +52,10 @@ export function Tarjeta({ children, titulo, extra }: { children: ReactNode; titu
 }
 
 export function AvisoEjemplo() {
-  const S = useEscena(), { t, idioma } = useT();
+  const S = useEscena(), { t, idioma } = useT(), vista = useEstado((e) => e.vista), mv = useModeloVista();
+  // «Mi chacra» y «Mi distrito» con el caso pasado activo: solo el sello del caso («Caso pasado: noche
+  // del 11 al 12 de julio de 2025 · modelo …»), sin la fecha de hoy ni el rótulo de datos de ejemplo
+  if (mv.caso && (vista === "chacra" || vista === "distrito")) return <p className="nota sello-pron">{selloPronostico(mv.M, idioma)}</p>;
   // fecha, vigencia y versión del modelo, siempre a la vista en la primera tarjeta
   const sello = <p className="nota sello-pron">{selloPronostico(S.M, idioma)}</p>;
   if (!S.M.ejemplo) {

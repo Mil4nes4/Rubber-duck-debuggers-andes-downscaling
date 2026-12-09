@@ -2,7 +2,7 @@
 import { t, type Clave, type Idioma } from "../i18n/textos";
 import { fechaHoraPeruI, fmt } from "../ui/texto";
 import type { MetaPronostico } from "./formato";
-import { LAPSO, type Lugar, type Modelo, type Punto, type PuntoRutaH, type Sector, type Semaforo, type TipoHelada } from "./modelo";
+import { calcularNoches, fechaNoche, LAPSO, nocheConFecha, type Lugar, type Modelo, type Punto, type PuntoRutaH, type Sector, type Semaforo, type TipoHelada } from "./modelo";
 
 /**
  * True si el pronóstico real usa un modelo que no es el final (p. ej. `modelo_provisional.pt`).
@@ -27,6 +27,27 @@ export function horaMasCercana(horasUtc: string[], ahora = Date.now()): number {
 }
 
 export const DESTINOS = ["Huascarán", "Alpamayo (cumbre)", "Laguna 69", "Lagunas de Llanganuco", "Laguna Churup", "Refugio Ishinca", "Glaciar Pastoruri"];
+
+/**
+ * Tiempo de marcha aproximado hasta cada destino desde su punto de partida habitual (horas
+ * enteras, redondeadas hacia arriba y prudentes: un paso lento con altura). Solo los destinos con
+ * una caminata de un día; las cumbres (varios días con campamentos) y los sitios a los que se
+ * llega en carro no tienen valor, y para ellos no se sugiere hora de salida.
+ */
+export const MARCHA_DESTINO: Partial<Record<string, { desde: Record<Idioma, string>; horas: number }>> = {
+  "Laguna 69": { desde: { es: "Cebollapampa", qu: "Cebollapampa" }, horas: 3 },
+  "Laguna Churup": { desde: { es: "Pitec", qu: "Pitec" }, horas: 3 },
+  "Refugio Ishinca": { desde: { es: "Collón", qu: "Collón" }, horas: 5 },
+  "Glaciar Pastoruri": { desde: { es: "el estacionamiento del glaciar", qu: "glaciarpa estacionamienton" }, horas: 1 },
+};
+
+/** Hora local (0–23) a la que conviene salir para llegar al destino a la hora local `llegada`;
+    null si el destino no tiene tiempo de marcha conocido. */
+export function horaSalidaDestino(destino: string, llegada: number, idioma: Idioma = "es"): { desde: string; horas: number; salida: number } | null {
+  const m = MARCHA_DESTINO[destino];
+  if (!m) return null;
+  return { desde: m.desde[idioma], horas: m.horas, salida: (((llegada - m.horas) % 24) + 24) % 24 };
+}
 
 /** Pueblos con chacras: capitales y zonas agrícolas por debajo de 4 000 m. */
 export function pueblos(M: Modelo): string[] {
@@ -78,11 +99,13 @@ export function textosNoHiela(p: {
   otra?: { noche: string; T: number } | null;
   /** Idioma de los textos (en quechua, `hora` es la forma del catálogo: «tutapa 5 hora»). */
   idioma?: Idioma;
+  /** Caso pasado: el resumen no habla de «los próximos dos días». */
+  pasado?: boolean;
 }): TextosNoHiela {
   const i = p.idioma ?? "es";
   const nocheMin = p.noche.charAt(0).toLowerCase() + p.noche.slice(1);
   const resumen = p.ningunaNoche
-    ? t("v.nohiela.ninguna", i, { periodo: periodoPronostico(p.H, i), lugar: p.lugar })
+    ? p.pasado ? t("v.nohiela.ninguna.caso", i, { lugar: p.lugar }) : t("v.nohiela.ninguna", i, { periodo: periodoPronostico(p.H, i), lugar: p.lugar })
     : p.otra && p.otra.T <= 0
       ? t("v.nohiela.otra", i, { otra: p.otra.noche.charAt(0).toLowerCase() + p.otra.noche.slice(1), lugar: p.lugar, temp: fmt(p.otra.T, 0) })
       : null;
@@ -97,12 +120,22 @@ export function textosNoHiela(p: {
 }
 
 /** «Pronóstico del 6 dic., 2 a. m. · válido hasta 8 dic., 12 a. m. · modelo provisional»: fecha
-    de generación y última hora del pronóstico (hora de Perú) y qué modelo lo hizo. */
+    de generación y última hora del pronóstico (hora de Perú) y qué modelo lo hizo. En un caso
+    pasado (`meta.pasado`): «Caso pasado: noche del 11 al 12 de julio de 2025 · modelo provisional»
+    (la fecha de generación sería la de hoy y confundiría). */
 export function selloPronostico(M: Modelo, idioma: Idioma = "es"): string {
+  const modelo = t(M.ejemplo ? "v.sello.ejemplo" : modeloProvisional(M.meta) ? "v.sello.provisional" : "v.sello.final", idioma);
+  if (M.meta.pasado) return t("v.sello.caso", idioma, { fecha: fechaCasoPasado(M.meta.horas_utc, idioma), modelo });
   const h = M.meta.horas_utc, u = h[h.length - 1] ?? "";
   const hasta = `${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)}T${u.slice(8, 10)}:00:00Z`;
-  const modelo = t(M.ejemplo ? "v.sello.ejemplo" : modeloProvisional(M.meta) ? "v.sello.provisional" : "v.sello.final", idioma);
   return t("v.sello", idioma, { fecha: fechaHoraPeruI(M.meta.generado_utc, idioma), hasta: fechaHoraPeruI(hasta, idioma), modelo });
+}
+
+/** Fecha de un caso pasado: su primera noche con el año, «11 al 12 de julio de 2025» (qu «11–12/7/2025»).
+    Si las horas no traen ninguna noche completa, el día de la primera hora. */
+export function fechaCasoPasado(horasUtc: string[], idioma: Idioma = "es"): string {
+  const n = calcularNoches(horasUtc, 1)[0];
+  return n ? fechaNoche(horasUtc, n.clave, idioma, "larga", true) : horasUtc.length ? fechaLargaDeUtc(horasUtc[0], idioma) : "";
 }
 
 /** Mínima de la noche en el pueblo según el pronóstico mundial (GFS 27 km) y según el afinado a 3 km. */
@@ -184,17 +217,21 @@ export function fechaLargaDeUtc(hUtc: string, idioma: Idioma = "es"): string {
   return `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 }
 
-/** Nombre de cada noche con su fecha («Noche del 10 de agosto»), para un caso pasado. */
+/** Nombre de cada noche con su fecha («La noche del 11 al 12 de julio»), para un caso pasado.
+    Los mismos nombres que da el modelo a un pronóstico de otro día (modelo.ts nocheConFecha). */
 export function nochesConFecha(M: Modelo, idioma: Idioma = "es"): { etiqueta: string; corta: string }[] {
   if (!M.H) return [];
-  const h0 = M.meta.horas_utc[0];
-  const base = Date.UTC(+h0.slice(0, 4), +h0.slice(4, 6) - 1, +h0.slice(6, 8), +h0.slice(8, 10)) - 5 * 3600e3;
-  const d0 = Date.UTC(new Date(base).getUTCFullYear(), new Date(base).getUTCMonth(), new Date(base).getUTCDate());
-  return M.noches.map((n) => {
-    const d = new Date(d0 + n.clave * 86400e3), dia = d.getUTCDate(), mes = MESES[d.getUTCMonth()];
-    if (idioma === "qu") { const f = `${dia}/${d.getUTCMonth() + 1}`; return { etiqueta: t("v.caso.noche", idioma, { fecha: f }), corta: f }; }
-    return { etiqueta: t("v.caso.noche", idioma, { fecha: `${dia} de ${mes}` }), corta: `${dia} ${mes.slice(0, 3)}.` };
-  });
+  return M.noches.map((n) => nocheConFecha(M.meta.horas_utc, n.clave)[idioma]);
+}
+
+/** Cuántos distritos tienen helada en su zona agrícola la noche `noche`, según el pronóstico
+    mundial (GFS 27 km, celda más cercana, sin interpolar) y según el afinado a 3 km. Mismas celdas
+    agrícolas, mismas horas y mismo umbral (≤ 0 °C) que la tabla; no cuentan los de «pocos datos».
+    Null si el pronóstico no trae la entrada GFS. */
+export function distritosConHeladaGfs(M: Modelo, noche: number): { gfs: number; fino: number } | null {
+  if (!M.H || !M.meta.gfs_grilla?.filas) return null;
+  const n = (sc: Sector[]) => sc.filter((s) => !s.pocos && s.helada > 0).length;
+  return { gfs: n(M.sectoresGfs(noche)), fino: n(M.sectores(noche)) };
 }
 
 export interface HoraDestino { h: number; T: number; kmh: number; sens: number; sem: Semaforo; z: number }

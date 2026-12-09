@@ -144,9 +144,24 @@ export function fechaDiaLocal(horasUtc: string[], d: number, idioma: Idioma, lar
   return largo ? `${dia} de ${MESES[mes]}` : `${dia} ${MESES[mes].slice(0, 3)}.`;
 }
 
-/** Nombre con fecha de una noche (clave = día local en que empieza), en cada idioma. */
+/**
+ * Fecha de una noche que empieza el día local d y termina en la madrugada del siguiente:
+ * es «11 al 12 de julio» (o «31 de julio al 1 de agosto»), corta «11–12 jul.»; qu «11–12/7» (o «31/7–1/8»).
+ * `anio` agrega el año del día en que termina la noche («… de 2025»; qu «…/2025»).
+ */
+export function fechaNoche(horasUtc: string[], d: number, idioma: Idioma, forma: "larga" | "corta" = "larga", anio = false): string {
+  if (!horasUtc.length) return "";
+  const a = new Date((diaLocalDe(horasUtc[0]) + d) * 86400e3), b = new Date(a.getTime() + 86400e3);
+  const da = a.getUTCDate(), db = b.getUTCDate(), ma = a.getUTCMonth(), mb = b.getUTCMonth(), y = b.getUTCFullYear();
+  if (idioma === "qu") return `${ma === mb ? `${da}` : `${da}/${ma + 1}`}–${db}/${mb + 1}${anio ? `/${y}` : ""}`;
+  if (forma === "corta") return `${da}${ma === mb ? "" : ` ${MESES[ma].slice(0, 3)}.`}–${db} ${MESES[mb].slice(0, 3)}.`;
+  return `${da}${ma === mb ? "" : ` de ${MESES[ma]}`} al ${db} de ${MESES[mb]}${anio ? ` de ${y}` : ""}`;
+}
+
+/** Nombre con fecha de una noche (clave = día local en que empieza), en cada idioma:
+    «La noche del 11 al 12 de julio» / «11–12 jul.». */
 export function nocheConFecha(horasUtc: string[], clave: number): Record<Idioma, { etiqueta: string; corta: string }> {
-  const de = (i: Idioma) => ({ etiqueta: tr("v.caso.noche", i, { fecha: fechaDiaLocal(horasUtc, clave, i, true) }), corta: fechaDiaLocal(horasUtc, clave, i) });
+  const de = (i: Idioma) => ({ etiqueta: tr("v.caso.noche", i, { fecha: fechaNoche(horasUtc, clave, i) }), corta: fechaNoche(horasUtc, clave, i, "corta") });
   return { es: de("es"), qu: de("qu") };
 }
 
@@ -478,10 +493,28 @@ export class Modelo {
   sectores(noche: number): Sector[] {
     const enCache = this.cacheSec.get(noche);
     if (enCache) return enCache;
+    const sc = this.sectoresCon((f, c) => this.minimaNoche(f, c, noche).T);
+    this.cacheSec.set(noche, sc);
+    return sc;
+  }
+
+  /** Lo mismo que `sectores`, pero con la entrada GFS de 27 km (celda GFS más cercana, sin interpolar):
+      mínima de las mismas horas de la noche, mismas celdas agrícolas y mismo umbral de 0 °C. */
+  sectoresGfs(noche: number): Sector[] {
+    const horas = this.noches[Math.max(0, Math.min(this.noches.length - 1, noche))]?.horas ?? [0];
+    return this.sectoresCon((f, c) => {
+      const i = f * this.C + c;
+      let m = Infinity;
+      for (const h of horas) m = Math.min(m, this.grueso(h).T[i]);
+      return m;
+    });
+  }
+
+  /** Prioridad por distrito con la mínima de la noche que da `minima(f, c)`. */
+  private sectoresCon(minima: (f: number, c: number) => number): Sector[] {
     if (this.distritos) {
-      const C = this.C, sc = sectoresConLimites(this.distritos, C, this.dem, (i) => this.minimaNoche(Math.floor(i / C), i % C, noche).T, this.lugares);
-      this.cacheSec.set(noche, sc);
-      return sc;
+      const C = this.C;
+      return sectoresConLimites(this.distritos, C, this.dem, (i) => minima(Math.floor(i / C), i % C), this.lugares);
     }
     const out: Sector[] = [];
     for (const nm of SECTORES) {
@@ -493,16 +526,14 @@ export class Modelo {
         if (ff < 0 || cc < 0 || ff >= this.F || cc >= this.C) continue;
         if (this.z(ff, cc) > ZONA_AGRICOLA_M) continue;
         celdas++;
-        const m = this.minimaNoche(ff, cc, noche);
-        if (m.T <= 0) helada++;
-        if (m.T < tmin) tmin = m.T;
+        const T = minima(ff, cc);
+        if (T <= 0) helada++;
+        if (T < tmin) tmin = T;
       }
       const pct = celdas ? helada / celdas : 0;
       out.push({ n: nm, f: L.f, c: L.c, alt: L.alt, celdas, helada, pct, tmin, prioridad: prioridad(pct, tmin), area: helada * 9, limites: false });
     }
-    const sc = ordenarSectores(out);
-    this.cacheSec.set(noche, sc);
-    return sc;
+    return ordenarSectores(out);
   }
 
   /** Interpolación bilineal (x = columna, y = fila, en celdas). */

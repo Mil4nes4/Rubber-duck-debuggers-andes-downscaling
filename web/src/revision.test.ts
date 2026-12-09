@@ -61,8 +61,8 @@ describe("pronóstico de otro día (arreglos 08/12)", () => {
   });
   it("las noches de un pronóstico viejo se nombran con su fecha", () => {
     const n = nocheConFecha(horas, -1);
-    expect(n.es.etiqueta).toBe("La noche del 5 de diciembre");
-    expect(n.es.corta).toBe("5 dic.");
-    expect(n.qu.corta).toBe("5/12");
+    expect(n.es.etiqueta).toBe("La noche del 5 al 6 de diciembre");
+    expect(n.es.corta).toBe("5–6 dic.");
+    expect(n.qu.corta).toBe("5–6/12");
   });
 });

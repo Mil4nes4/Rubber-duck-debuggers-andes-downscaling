@@ -29,6 +29,7 @@ export function Chacra() {
   const nh = k.cat !== "no" ? null : textosNoHiela({
     lugar: L.n, noche: nombreNoche, T: m.T, hora: horaMin, ningunaNoche: sinHeladaEnTodas(M, L), H: M.H,
     otra: k.otra ? { noche: otraNombre, T: k.otra.T } : null, idioma,
+    pasado: !!caso,
   });
   const titulo = nh ? nh.titulo : t("v.chacra.titulo.si", { noche: nombreNoche, lugar: L.n });
   // GFS 27 km frente al afinado de 3 km, misma noche y mismo umbral

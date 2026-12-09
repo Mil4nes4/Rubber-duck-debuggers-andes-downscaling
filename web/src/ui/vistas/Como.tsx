@@ -65,6 +65,10 @@ export function Como() {
         </div>
       </Tarjeta>
       <Tarjeta titulo={t("v.como.seguro.t")}>
+        {/* pronóstico mundial (GFS 27 km) frente a la simulación WRF de 3 km, con los datos oficiales de la competencia */}
+        <p className="cifra"><b>{t("v.como.gfs.cifra")}</b><span>{t("v.como.gfs.cifra.d")}</span></p>
+        <p className="contexto">{t("v.como.gfs.dato")}</p>
+        <p className="nota">{t("v.como.gfs.ojo")}</p>
         {medido ? (
           <>
             <p className="cifra"><b>0,9 °C</b><span>{t("v.como.cifra.d")}</span></p>

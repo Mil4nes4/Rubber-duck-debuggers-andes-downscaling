@@ -8,7 +8,7 @@ import { prioridadLeyenda } from "../categorias";
 import { useEscena } from "../contexto";
 import { gradosHablados, horaHablada, numeroEnPalabras, porcientoHablado } from "../hablar";
 import { fmt } from "../texto";
-import { CasoHelada, useModeloVista } from "./CasoHelada";
+import { CasoGfsDistritos, CasoHelada, useModeloVista } from "./CasoHelada";
 import { AvisoEjemplo, ChipsNoche, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 
@@ -64,6 +64,7 @@ export function Distrito() {
         {situacion === "ninguno"
           ? txtFrios && <p className="contexto" data-guia="cifra"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
           : top && <div className="cifra" data-guia="cifra"><b>{Math.round(top.pct * 100)} %</b><span>{t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</span></div>}
+        <CasoGfsDistritos noche={noche} />
         <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
         <CasoHelada />

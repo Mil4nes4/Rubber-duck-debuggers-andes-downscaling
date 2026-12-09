@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { PronosticoCrudo } from "./cargar";
 import {
+  MARCHA_DESTINO, distritosConHeladaGfs, fechaCasoPasado, horaSalidaDestino, selloPronostico,
   casoCuadro, casoDistrito, comparacionGfs, comunicadoDistrito, fechaLargaDeUtc, fraseHielo, horaInicialSubir, isoceroCelda, masFrios, modeloProvisional,
   nochesConFecha, periodoPronostico, sinHeladaEnTodas, textoMasFrios, textosNoHiela, ventana,
 } from "./consultas";
 import type { Campo, MetaPronostico } from "./formato";
-import { Modelo, type Sector } from "./modelo";
+import { fechaNoche, Modelo, type DistritoCeldas, type Sector } from "./modelo";
 
 const sector = (n: string, tmin: number, helada = 0, celdas = 25): Sector => {
   const pct = helada / celdas;
@@ -89,8 +90,10 @@ describe("noches sin helada en el modelo", () => {
   });
   it("nombra las noches de un caso pasado con su fecha", () => {
     const M = modeloPlano("2025071117", 48, () => 3); // 12 m. del 11 de julio en Perú
-    expect(nochesConFecha(M).map((n) => n.etiqueta)).toEqual(["La noche del 11 de julio", "La noche del 12 de julio"]);
-    expect(nochesConFecha(M)[0].corta).toBe("11 jul.");
+    // la noche del 11 termina en la madrugada del 12: las dos fechas, en todas las etiquetas
+    expect(nochesConFecha(M).map((n) => n.etiqueta)).toEqual(["La noche del 11 al 12 de julio", "La noche del 12 al 13 de julio"]);
+    expect(nochesConFecha(M)[0].corta).toBe("11–12 jul.");
+    expect(nochesConFecha(M)).toEqual(M.noches.map((n) => n.fecha!.es)); // mismos nombres que el modelo
   });
   it("fecha del caso en hora de Perú", () => {
     expect(fechaLargaDeUtc("2025071117")).toBe("11 de julio de 2025");
@@ -153,7 +156,7 @@ describe("textos en quechua", () => {
     expect(comunicadoDistrito(sc, "kanan paqas", "pie", "qu")).toContain("Mas chiri kaqkuna: Cátac y Recuay, yaqa 1 °C.");
     expect(fechaLargaDeUtc("2025071117", "qu")).toBe("11/7/2025");
     const M = modeloPlano("2025071117", 48, () => 3);
-    expect(nochesConFecha(M, "qu").map((n) => n.etiqueta)).toEqual(["11/7 paqas", "12/7 paqas"]);
+    expect(nochesConFecha(M, "qu").map((n) => n.etiqueta)).toEqual(["11–12/7 paqas", "12–13/7 paqas"]);
   });
 });
 
@@ -205,5 +208,88 @@ describe("arreglos de las vistas (08/12)", () => {
     expect(modeloProvisional({ ejemplo: false, modelo: { archivo: "modelo_final.pt" } })).toBe(false);
     expect(modeloProvisional({ ejemplo: true, modelo: { nombre: "datos de ejemplo" } })).toBe(false);
     expect(modeloProvisional({ ejemplo: false, modelo: { nombre: "peso_mayjun" } })).toBe(true);
+  });
+});
+
+describe("caso pasado: fechas, sello y textos (arreglos 08/12)", () => {
+  const horas = (desde: string) => modeloPlano(desde, 48, () => 3).meta.horas_utc;
+  it("fecha de la noche con el día en que termina, también entre meses y años", () => {
+    const h = horas("2025071117");
+    expect(fechaNoche(h, 0, "es")).toBe("11 al 12 de julio");
+    expect(fechaNoche(h, 0, "es", "larga", true)).toBe("11 al 12 de julio de 2025");
+    expect(fechaNoche(h, 0, "qu", "larga", true)).toBe("11–12/7/2025");
+    const fin = horas("2025123117"); // 12 m. del 31 de diciembre en Perú
+    expect(fechaNoche(fin, 0, "es", "larga", true)).toBe("31 de diciembre al 1 de enero de 2026");
+    expect(fechaNoche(fin, 0, "es", "corta")).toBe("31 dic.–1 ene.");
+    expect(fechaNoche(fin, 0, "qu")).toBe("31/12–1/1");
+  });
+  it("fecha del caso: su primera noche", () => {
+    expect(fechaCasoPasado(horas("2025071117"))).toBe("11 al 12 de julio de 2025");
+    expect(fechaCasoPasado(horas("2025071117"), "qu")).toBe("11–12/7/2025");
+  });
+  it("el sello de un caso pasado dice la noche del caso, no la fecha en que se generó", () => {
+    const M = modeloPlano("2025071117", 48, () => 3);
+    Object.assign(M.meta, { generado_utc: "2026-12-08T23:14:44Z", modelo: { archivo: "modelo_provisional.pt" }, pasado: { desde_utc: "2025071117", fuente: "x", nota: "y" } });
+    expect(selloPronostico(M)).toBe("Caso pasado: noche del 11 al 12 de julio de 2025 · modelo provisional");
+    expect(selloPronostico(M)).not.toMatch(/Pronóstico del|dic\./);
+    expect(selloPronostico(M, "qu")).toBe("Ñawpa hunaq: 11–12/7/2025 paqas · modelo provisional");
+  });
+  it("sin «los próximos dos días» en un caso pasado", () => {
+    const base = { lugar: "Huari", noche: "La noche del 11 al 12 de julio", T: 0.5, hora: "las 5 a. m.", ningunaNoche: true, H: 48 };
+    expect(textosNoHiela(base).resumen).toContain("los próximos dos días");
+    const t = textosNoHiela({ ...base, pasado: true });
+    expect(t.resumen).toBe("En ese pronóstico, ninguna de las noches llegó a 0 °C en Huari.");
+    expect(textosNoHiela({ ...base, pasado: true, idioma: "qu" }).resumen).not.toContain("shamuq");
+  });
+});
+
+describe("Mi distrito: pronóstico mundial frente al afinado (caso pasado)", () => {
+  it("sin límites (plan B): todos los distritos hielan con el GFS y ninguno con el afinado", () => {
+    // afinado: 2 °C toda la noche; GFS: −1 °C de madrugada
+    const M = modeloPlano("2025071117", 48, () => 2, (h) => (h === 14 ? -1 : 4));
+    const k = distritosConHeladaGfs(M, 0)!;
+    expect(k.fino).toBe(0);
+    expect(k.gfs).toBe(M.sectores(0).length);
+    expect(k.gfs).toBeGreaterThan(0);
+  });
+  it("con límites: cuenta por celdas agrícolas y deja fuera las de más de 4 300 m y los de pocos datos", () => {
+    const d = (distrito: string, celdas: number[]): DistritoCeldas => ({ ubigeo: distrito, distrito, provincia: "Huaraz", celdas, anillo: [] });
+    // celdas 0–2 a 3 000 m (agrícolas) y la 3 a 4 500 m; GFS −2 °C de madrugada en todas
+    const armar = (finoCelda0: number) => {
+      const M = modeloPlano("2025071117", 48, () => 3, (h) => (h === 14 ? -2 : 4), [3000, 3000, 3000, 4500]);
+      const fino = (M as unknown as { fino: { T: Float32Array }[] }).fino;
+      fino[14].T[3] = -6; // fuera de la zona agrícola: no cuenta
+      fino[14].T[0] = finoCelda0;
+      // «Huaraz»: 3 celdas agrícolas; «Independencia»: 2 (pocos datos, no cuenta aunque hiele con el GFS)
+      M.ponerDistritos([d("Huaraz", [0, 1, 2, 3]), d("Independencia", [0, 1])]);
+      return M;
+    };
+    const M1 = armar(3);
+    expect(M1.sectores(0).find((s) => s.n === "Independencia")!.pocos).toBe(true);
+    expect(distritosConHeladaGfs(M1, 0)).toEqual({ gfs: 1, fino: 0 });
+    expect(distritosConHeladaGfs(armar(-1), 0)).toEqual({ gfs: 1, fino: 1 });
+  });
+  it("la mínima del GFS sale de las mismas horas de la noche elegida", () => {
+    // GFS −5 °C solo en la madrugada de la segunda noche
+    const M = modeloPlano("2025071117", 48, () => 3, (h) => (h === 38 ? -5 : 4));
+    expect(distritosConHeladaGfs(M, 0)!.gfs).toBe(0);
+    expect(distritosConHeladaGfs(M, 1)!.gfs).toBeGreaterThan(0);
+  });
+});
+
+describe("Voy a subir: hora de salida desde el punto de partida", () => {
+  it("resta el tiempo de marcha a la hora de llegada", () => {
+    expect(horaSalidaDestino("Laguna 69", 10)).toEqual({ desde: "Cebollapampa", horas: 3, salida: 7 });
+    expect(horaSalidaDestino("Refugio Ishinca", 9)?.salida).toBe(4);
+    expect(horaSalidaDestino("Glaciar Pastoruri", 10, "qu")?.desde).toBe("glaciarpa estacionamienton");
+    expect(horaSalidaDestino("Laguna 69", 1)?.salida).toBe(22); // cruza la medianoche
+  });
+  it("sin tiempo conocido (cumbres de varios días, sitios con carro), sin hora de salida", () => {
+    expect(horaSalidaDestino("Huascarán", 10)).toBeNull();
+    expect(horaSalidaDestino("Lagunas de Llanganuco", 10)).toBeNull();
+    for (const [n, m] of Object.entries(MARCHA_DESTINO)) {
+      expect(Number.isInteger(m!.horas), n).toBe(true);
+      expect(m!.horas, n).toBeGreaterThan(0);
+    }
   });
 });

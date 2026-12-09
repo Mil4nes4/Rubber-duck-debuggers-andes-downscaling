@@ -4,7 +4,7 @@
    muestra ese día (capa de heladas, columnas y etiquetas), con el rótulo «Mostrando: …» sobre el mapa. */
 import { useEffect, useSyncExternalStore } from "react";
 import { cargarCasoHelada, leerMetaCasoHelada } from "../../datos/cargar";
-import { fechaLargaDeUtc, nochesConFecha } from "../../datos/consultas";
+import { distritosConHeladaGfs, fechaCasoPasado, nochesConFecha } from "../../datos/consultas";
 import type { MetaPronostico } from "../../datos/formato";
 import { Modelo } from "../../datos/modelo";
 import type { Escena } from "../../escena";
@@ -49,15 +49,16 @@ async function activar(S: Escena) {
   }
 }
 
-/** Fecha del caso para los textos: «10 de agosto de 2026». */
-const fechaCaso = (m: MetaPronostico, idioma: Idioma) => fechaLargaDeUtc(m.pasado!.desde_utc, idioma);
+/** Fecha del caso para los textos: su primera noche, «11 al 12 de julio de 2025» (qu «11–12/7/2025»),
+    la misma que el sello y los nombres de las noches. */
+const fechaCaso = (m: MetaPronostico, idioma: Idioma) => fechaCasoPasado(m.horas_utc, idioma);
 
 export interface ModeloVista {
   M: Modelo;
   tx: ReturnType<typeof textosHora>;
-  /** Nombre de cada noche: «Esta noche»… o, en el caso pasado, «La noche del 10 de agosto». */
+  /** Nombre de cada noche: «Esta noche»… o, en el caso pasado, «La noche del 11 al 12 de julio». */
   noches: { etiqueta: string; corta: string; clave?: number }[];
-  /** Fecha del caso pasado si está activo. */
+  /** Fecha del caso pasado si está activo («11 al 12 de julio de 2025»). */
   caso: string | null;
 }
 
@@ -102,6 +103,22 @@ export function CasoHelada({ boton = true }: { boton?: boolean }) {
         {c.fase === "cargando" ? t("v.caso.cargando") : t("v.caso.ver", { fecha: fechaCaso(c.meta, idioma) })}
       </button>
       {c.fase === "error" && <p className="nota">{t("v.caso.error")}</p>}
+    </div>
+  );
+}
+
+/** «Mi distrito» en el caso pasado: cuántos distritos tenían helada según el pronóstico mundial
+    (GFS 27 km) y según el afinado (3 km), la misma noche. Nada si no hay caso activo o si el
+    caso no trae la entrada GFS. */
+export function CasoGfsDistritos({ noche }: { noche: number }) {
+  const c = useCaso(), { t } = useT();
+  if (c.fase !== "activo" || !c.M) return null;
+  const k = distritosConHeladaGfs(c.M, noche);
+  if (!k) return null;
+  return (
+    <div className="caso-gfs" style={{ marginTop: 10 }}>
+      <p className="contexto" style={{ margin: 0 }}><b>{t("v.caso.gfs", { n: k.gfs, m: k.fino })}</b></p>
+      <p className="nota" style={{ margin: "2px 0 0" }}>{t("v.caso.gfs.nota")}</p>
     </div>
   );
 }
