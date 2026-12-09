@@ -11,7 +11,7 @@ import { horasDe, useT, type FnT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { Ico, Icono, type NombreIcono } from "../Iconos";
 import { fmt, horaMinAPde, miles } from "../texto";
-import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, DatoBreve, Detalle, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, DatoBreve, Detalle, esMovil, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import "./viajar.css";
 
@@ -108,6 +108,7 @@ export function Viajar() {
   const [regresar, setRegresar] = useState(false), [horaRegreso, setHoraRegreso] = useState<number | null>(null);
   const [verRegreso, setVerRegreso] = useState(false);
   const [tramo, setTramo] = useState<number | null>(null);
+  const [movil] = useState(esMovil); // en celular, lo secundario arranca plegado
   const rutas = useMemo(() => rutasCubiertas(M), [M]);
   const muestra = useMemo(() => datosPaso(M), [M]);
   const planes = useMemo(() => rutas.map((ruta) => {
@@ -186,7 +187,7 @@ export function Viajar() {
         </> : <p>{t("via.plan.sinReco")}</p>}
       </div>
       <AvisoEjemplo />
-      <Detalle titulo={t("via.plan.rutas")} icono="distancia">
+      <Detalle titulo={t("via.plan.rutas")} icono="distancia" abierto={movil}>
         <div className="via-rutas" role="group" aria-label={t("via.plan.rutas")}>
           {planes.map(({ ruta: r, hielo }) => <button key={r.id} type="button" aria-pressed={r.id === ruta.id}
             onClick={() => cambiarRuta(r.id)}>
@@ -213,7 +214,7 @@ export function Viajar() {
         </label>
         <BotonAhora clase="ahora-reloj" />
       </div>
-      <h3>{t("via.plan.salidas")}</h3>
+      <Detalle titulo={t("via.plan.salidas")} icono="reloj" abierto={!movil}>
       <div className="via-franja" role="group" aria-label={t("via.plan.salidas")}>
         {[...new Set(M.horas.map((h) => h.dia))].map((dia) => {
           const diaSalidas = salidas.filter(({ salida }) => tx.dia(salida) === dia);
@@ -231,7 +232,8 @@ export function Viajar() {
         })}
       </div>
       <div className="via-leyenda">{(Object.keys(COLORES) as RiesgoPaso[]).map((r) => <Riesgo key={r} riesgo={r} t={t} />)}</div>
-      <Detalle><p className="nota">{t("via.plan.franja")} {t("via.plan.aprox")}</p></Detalle>
+      <p className="nota">{t("via.plan.franja")} {t("via.plan.aprox")}</p>
+      </Detalle>
     </Tarjeta>
 
     <Tarjeta>
@@ -259,17 +261,21 @@ export function Viajar() {
     <Tarjeta titulo={t("viajar.perfil.titulo")} icono="altura" extra={`${Math.round(ruta.km)} km`}>
       <Perfil ruta={ruta} viaje={viaje} t={t} actual={tramo} elegir={setTramo} />
       <Detalle><p className="nota">{t("via.plan.altitud")}</p></Detalle>
-      <Recorrido key={`${ruta.id}-${sentido}-${verRegreso}-${viaje.salida}`} viaje={viaje} horaPaso={horaPaso} />
-      <h3>{t("viajar.tramoXtramo")}</h3>
-      <div className="via-tramos">
-        {viaje.tramos.map((p) => <div key={p.grupo}>
-          <button type="button" aria-expanded={tramo === p.grupo} onClick={() => setTramo(tramo === p.grupo ? null : p.grupo)}>
-            <b>{nombreTramo(viaje, p.grupo, t)}</b>
-            <Riesgo riesgo={p.riesgo} t={t} />
-          </button>
-          {tramo === p.grupo && <p aria-live="polite">{detalle} {p.incompleto && evidencia ? t("via.plan.horizonte") : ""}</p>}
-        </div>)}
-      </div>
+      <Detalle titulo={t("via.plan.simular")} icono="marcha" abierto={!movil}>
+        <Recorrido key={`${ruta.id}-${sentido}-${verRegreso}-${viaje.salida}`} viaje={viaje} horaPaso={horaPaso} />
+      </Detalle>
+      {/* al tocar un tramo en el perfil se despliega esta lista, también en celular */}
+      <Detalle titulo={t("viajar.tramoXtramo")} icono="lista" abierto={!movil || tramo !== null}>
+        <div className="via-tramos">
+          {viaje.tramos.map((p) => <div key={p.grupo}>
+            <button type="button" aria-expanded={tramo === p.grupo} onClick={() => setTramo(tramo === p.grupo ? null : p.grupo)}>
+              <b>{nombreTramo(viaje, p.grupo, t)}</b>
+              <Riesgo riesgo={p.riesgo} t={t} />
+            </button>
+            {tramo === p.grupo && <p aria-live="polite">{detalle} {p.incompleto && evidencia ? t("via.plan.horizonte") : ""}</p>}
+          </div>)}
+        </div>
+      </Detalle>
     </Tarjeta>
 
     <Tarjeta titulo={t("via.plan.consejos")} icono="cuidado">

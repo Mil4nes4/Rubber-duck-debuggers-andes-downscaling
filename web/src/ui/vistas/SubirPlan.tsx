@@ -15,7 +15,7 @@ import { useT, type FnT } from "../../i18n/usar";
 import { fondoCategoria, NIVEL_SEM, semPalabra } from "../categorias";
 import { useEscena } from "../contexto";
 import { corto, fmt, horaMinAPde, las, miles } from "../texto";
-import { BotonesAviso, DatoBreve, Detalle, ICONO_SEMAFORO, Tarjeta } from "./comunes";
+import { BotonesAviso, DatoBreve, Detalle, esMovil, ICONO_SEMAFORO, Tarjeta } from "./comunes";
 import { IcoSub, type IconoSubir } from "./IconosSubir";
 import "./SubirPlan.css";
 
@@ -51,6 +51,7 @@ export function CompararDestinos() {
   const destino = useEstado((e) => e.destino), hora = useEstado((e) => e.hora);
   const dias = useMemo(() => diasConLuz(M), [M]);
   const [dia, setDia] = useState<number | null>(null);
+  const [movil] = useState(esMovil); // en celular, la lista de 7 destinos arranca plegada
   const diaAct = dia != null && dias.includes(dia) ? dia : dias.includes(M.horas[hora]?.dia) ? M.horas[hora].dia : dias[0];
   const lista = useMemo(() => (diaAct == null ? [] : compararDestinos(M, diaAct)), [M, diaAct]);
   if (diaAct == null || !lista.length) return null;
@@ -65,6 +66,7 @@ export function CompararDestinos() {
         </div>
       )}
       <p className="nota">{t("sub.comp.nota")}</p>
+      <Detalle abierto={!movil}>
       <ol className="sub-comp" aria-label={t("sub.comp.titulo")}>
         {lista.map((r, i) => {
           const sel = r.destino === destino, sem = semPalabra(r.sem, idioma);
@@ -87,6 +89,7 @@ export function CompararDestinos() {
         })}
       </ol>
       <p className="nota">{t("sub.comp.datosNota")}</p>
+      </Detalle>
     </Tarjeta>
   );
 }
@@ -185,6 +188,7 @@ function leerMarcadas(): Partial<Record<Cosa, boolean>> {
 export function QueLlevar({ plan, w }: { plan: Plan | null; w: Ventana }) {
   const { t } = useT();
   const [marcadas, setMarcadas] = useState<Partial<Record<Cosa, boolean>>>(leerMarcadas);
+  const [movil] = useState(esMovil); // en celular, la lista de equipo arranca plegada
   useEffect(() => { try { localStorage.setItem(CLAVE_LLEVAR, JSON.stringify(marcadas)); } catch { /* sin almacenamiento */ } }, [marcadas]);
   // con plan: sus puntos; sin plan: la mejor ventana del destino (o la hora menos dura)
   const enVentana = w.mejor ? w.horas.filter((x) => x.h >= w.mejor!.ini && x.h <= w.mejor!.fin) : [w.menosDura];
@@ -194,6 +198,7 @@ export function QueLlevar({ plan, w }: { plan: Plan | null; w: Ventana }) {
   const lista = queLlevar(base);
   return (
     <Tarjeta titulo={t("sub.llevar.titulo")} icono="mochila">
+      <Detalle abierto={!movil}>
       <ul className="sub-llevar">
         {lista.map(({ cosa, porque }) => (
           <li key={cosa}>
@@ -206,7 +211,8 @@ export function QueLlevar({ plan, w }: { plan: Plan | null; w: Ventana }) {
         ))}
       </ul>
       <button className="btn claro" onClick={() => setMarcadas({})} disabled={!Object.values(marcadas).some(Boolean)}>{t("sub.llevar.limpiar")}</button>
-      <Detalle><p className="nota">{t("sub.llevar.nota")}</p></Detalle>
+      <p className="nota">{t("sub.llevar.nota")}</p>
+      </Detalle>
     </Tarjeta>
   );
 }

@@ -107,8 +107,8 @@ export function Vistas() {
       <div className="panel" ref={panel} tabIndex={-1}>{vista && PANELES[vista]()}</div>
       <Reloj />
       <div className="mapa-ctrl" data-guia="mapa-ctrl">
-        <button title={t("vistas.girar")} aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>
-        <button title={t("vistas.volver")} onClick={() => S.centrar()}>◎</button>
+        <button title={t("vistas.girar")} aria-label={t("vistas.girar")} aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>
+        <button title={t("vistas.volver")} aria-label={t("vistas.volver")} onClick={() => S.centrar()}>◎</button>
       </div>
       {(vista === "chacra" || vista === "distrito") && <RotuloCasoMapa />}
       {vista === "chacra" && <BarraCultivos />}

@@ -14,8 +14,11 @@ export function BotonVolverGeneral() {
   const visible = useEstado((e) => e.focoMapa || !!e.globo || e.fria || e.recorrido || (e.vista === "distrito" && !!e.sector));
   if (!visible || !vista || vista === "como") return null;
   const clave = vista === "subir" ? "sub.volver.todos" : `${vista}.volver.todos` as const;
-  return <button type="button" className="btn claro volver-todos" onClick={() => S.volverTodos()}><Ico n="volver" />{t(clave)}</button>;
+  return <button type="button" className="btn claro volver-todos" title={t("movil.todo.title")} onClick={() => S.volverTodos()}><Ico n="encuadre" />{t(clave)}</button>;
 }
+
+/** Celular (≤ 860 px) según la ventana al montar: decide qué queda plegado al entrar en la vista. */
+export const esMovil = () => typeof matchMedia !== "undefined" && matchMedia("(max-width: 860px)").matches;
 
 /** Botones para elegir la noche (si el pronóstico cubre más de una). `noches` cambia los nombres (caso pasado). */
 export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: string; clave?: number }[] } = {}) {
@@ -52,9 +55,10 @@ export function tipMover(e: RPointerEvent<HTMLElement>) {
 }
 export function tipSalir() { const tip = document.getElementById("tip"); if (tip) tip.style.display = "none"; }
 
-export function Detalle({ children, titulo, icono = "lista" }: { children: ReactNode; titulo?: string; icono?: NombreIcono }) {
+/** Bloque plegado. `abierto` solo fija el estado inicial (la persona puede plegarlo o abrirlo después). */
+export function Detalle({ children, titulo, icono = "lista", abierto }: { children: ReactNode; titulo?: string; icono?: NombreIcono; abierto?: boolean }) {
   const { t } = useT();
-  return <details className="detalles detalle-vista">
+  return <details className="detalles detalle-vista" open={abierto}>
     <summary><span><Ico n={icono} />{titulo ?? t("v.detalle.mas")}</span></summary>
     {children}
   </details>;
