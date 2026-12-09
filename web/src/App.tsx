@@ -13,6 +13,7 @@ import { Barra } from "./ui/Barra";
 import { Carga } from "./ui/Carga";
 import { EscenaCtx } from "./ui/contexto";
 import { instalarEfectos } from "./ui/efectos";
+import { AvisoRed } from "./ui/AvisoRed";
 import { Entrada } from "./ui/Entrada";
 import { Portada } from "./ui/Portada";
 import { PortadaSimple } from "./ui/PortadaSimple";
@@ -225,6 +226,7 @@ export function App() {
       <Entrada escena={escena} error={error} />
       <div id="tip" />
       <div id="aviso-copia" role="status" className={aviso ? "si" : ""}>{aviso}</div>
+      <AvisoRed />
     </>
   );
 }

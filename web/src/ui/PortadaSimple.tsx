@@ -6,6 +6,7 @@ import { fondoCategoria } from "./categorias";
 import { useEscena } from "./contexto";
 import { Icono, nombreVista } from "./Iconos";
 import { Interruptor3d } from "./Interruptor3d";
+import { AvisoLiviana } from "./AvisoLiviana";
 import { LeyendaVariable } from "./Portada";
 
 /** Portada del modo sin 3D: título, frase, el mapa plano detrás (heladas de la próxima noche) y los
@@ -24,6 +25,7 @@ export function PortadaSimple() {
           <h1>{t("sin3d.portada.titulo")}</h1>
           <p className="ps-frase">{t("sin3d.portada.frase")}</p>
           <p className="ps-motivo">{motivoTxt} <Interruptor3d clase="chico" /></p>
+          <AvisoLiviana motivo={motivo} />
         </div>
       </section>
       <div className="ps-mapa" aria-hidden="true" />

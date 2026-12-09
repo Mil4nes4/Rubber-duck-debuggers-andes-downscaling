@@ -2,7 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "../../estilos/guia.css";
 import { useEstado } from "../../estado";
-import { useIdioma } from "../../i18n/usar";
+import { useIdioma, useT } from "../../i18n/usar";
+import "../../estilos/senal.css";
 import { BotonEscuchar } from "../vistas/Escuchar";
 import { SeccionSin3d } from "../Interruptor3d";
 import { abrirGuia, tiendaGuia, useGuia } from "../guia/estadoGuia";
@@ -11,6 +12,21 @@ import { filtrarGlosario, glosario, habladoTermino } from "./glosario";
 import { preguntas, rotulosAyuda, type Pregunta } from "./preguntas";
 
 const habladoPregunta = (p: Pregunta) => p.hablado ?? [p.pregunta, ...p.respuesta].join(" ");
+
+/** Sección «Si tiene poca señal»: tres consejos cortos y un botón para escucharlos. */
+function SeccionPocaSenal() {
+  const { t } = useT();
+  const puntos = [t("senal.ayuda.liviana"), t("senal.ayuda.wa"), t("senal.ayuda.escuchar")];
+  return (
+    <section className="ayuda-sec ayuda-senal">
+      <h3>{t("senal.ayuda.t")}</h3>
+      <ol className="ayuda-senal-l">
+        {puntos.map((p, i) => <li key={i}>{p}</li>)}
+      </ol>
+      <BotonEscuchar texto={[t("senal.ayuda.t"), ...puntos].join(" ")} />
+    </section>
+  );
+}
 
 /**
  * Botón «?» de ayuda, siempre a mano (flotante: junto a los controles del mapa en la
@@ -73,6 +89,7 @@ function PanelAyuda({ alCerrar }: { alCerrar: () => void }) {
               : <p className="nota">{T.sinGuia}</p>}
           </section>
           <SeccionSin3d />
+          <SeccionPocaSenal />
 
           <section className="ayuda-sec" aria-labelledby={`${id}-p`}>
             <h3 id={`${id}-p`}>{T.preguntas}</h3>

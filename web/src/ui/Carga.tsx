@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { Escena } from "../escena";
 import { tienda, useEstado, VISTAS, type Vista } from "../estado";
-import { ta } from "../i18n/usar";
+import { ta, useT } from "../i18n/usar";
 import { ir } from "../navegacion";
+import { modo3d } from "../sin3d";
+import { useEnLinea } from "./red";
+import "../estilos/senal.css";
 
 /* Claves del catálogo; el texto se pide en el idioma de ese momento. */
 const FRASES = ["carga.frase.relieve", "carga.frase.satelite", "carga.frase.gfs", "carga.frase.afinar", "carga.frase.listoCorto"] as const;
@@ -18,6 +21,19 @@ export function Carga({ escena, dem, filas, cols, error, alSin3d }: { escena: Es
   const cargando = useEstado((e) => e.cargando);
   // si se monta cuando la página ya entró, no hay nada que mostrar
   const [saliendo, setSaliendo] = useState(!cargando), [oculta, setOculta] = useState(!cargando);
+  // carga lenta: a los 8 s, o si el porcentaje no avanza en 5 s, se ofrece la versión liviana
+  const { t } = useT(), enLinea = useEnLinea();
+  const [lenta, setLenta] = useState(false), [cerrada, setCerrada] = useState(false);
+  const nacio = useRef(Date.now()), ultimo = useRef({ v: -1, en: Date.now() });
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!tienda.get().cargando) return;
+      const ahora = Date.now();
+      if (ahora - nacio.current >= 8000 || ahora - ultimo.current.en >= 5000) setLenta(true);
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!dem || error) return;
@@ -43,6 +59,7 @@ export function Carga({ escena, dem, filas, cols, error, alSin3d }: { escena: Es
     const paso = () => {
       if (!tienda.get().cargando) return;
       const v = escena ? escena.pasoCarga() : tienda.get().carga;
+      if (v !== ultimo.current.v) ultimo.current = { v, en: Date.now() };
       if (numRef.current) numRef.current.textContent = `${Math.round(v * 100)}`;
       dibujar(v);
       const fi = v >= 1 ? 4 : Math.min(3, Math.floor(v * 4));
@@ -66,21 +83,35 @@ export function Carga({ escena, dem, filas, cols, error, alSin3d }: { escena: Es
   }, [cargando]);
 
   if (oculta) return null;
+  const sinRed = !!error && !enLinea;
   return (
     <div id="carga" role="status" aria-label={ta("carga.aria")} className={saliendo ? "sale" : ""}>
       <pre id="ascii" ref={asciiRef} aria-hidden="true" />
       <div className="carga-pie">
         <div className="carga-num"><b ref={numRef}>0</b><span>%</span></div>
         <p className="carga-frase" ref={fraseRef}>{error ? "" : ta(FRASES[0])}</p>
+        {/* carga lenta: tarjeta con la versión liviana (2D) o seguir esperando; se oculta una vez */}
+        {lenta && !cerrada && !error && cargando && (
+          <div className="carga-lenta" role="status">
+            <p className="carga-lenta-t">{t("senal.lenta.titulo")}</p>
+            <p>{t("senal.lenta.texto")}</p>
+            <div className="carga-lenta-btns">
+              <button type="button" className="ent-btn lleno" onClick={() => modo3d.elegir(true)}>{t("senal.lenta.usar")}</button>
+              <button type="button" className="ent-btn" onClick={() => setCerrada(true)}>{t("senal.lenta.esperar")}</button>
+            </div>
+          </div>
+        )}
       </div>
       {/* si el relieve 3D no puede mostrarse (sin WebGL) o los datos no llegan: aviso legible con qué
-          hacer y salida a los paneles, en vez de un contador detenido sobre fondo negro */}
+          hacer y salida a los paneles, en vez de un contador detenido sobre fondo negro. Sin conexión,
+          el mensaje dice qué revisar y ofrece reintentar (y la versión liviana, que no necesita red) */}
       {error && (
         <div className="carga-error" role="alert">
-          <p className="carga-error-t">{error}</p>
-          <p>{ta("carga.error.ayuda")}</p>
-          {alSin3d && <button type="button" className="ent-btn lleno" onClick={alSin3d}>{ta("sin3d.carga.btn")}</button>}
-          <button type="button" className={`ent-btn${alSin3d ? "" : " lleno"}`} onClick={() => ir("elegir")}>{ta("barra.inicio")}</button>
+          <p className="carga-error-t">{sinRed ? t("senal.error.sinConexion") : error}</p>
+          {!sinRed && <p>{ta("carga.error.ayuda")}</p>}
+          {sinRed && <button type="button" className="ent-btn lleno" onClick={() => location.reload()}>{t("senal.error.reintentar")}</button>}
+          {(alSin3d || sinRed) && <button type="button" className={`ent-btn${sinRed ? "" : " lleno"}`} onClick={alSin3d ?? (() => modo3d.elegir(true))}>{ta("sin3d.carga.btn")}</button>}
+          <button type="button" className={`ent-btn${alSin3d || sinRed ? "" : " lleno"}`} onClick={() => ir("elegir")}>{ta("barra.inicio")}</button>
         </div>
       )}
     </div>

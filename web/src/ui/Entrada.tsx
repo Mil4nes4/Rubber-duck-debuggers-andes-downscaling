@@ -8,6 +8,7 @@ import { useEstado, type Vista } from "../estado";
 import { t as tr, type Clave } from "../i18n/textos";
 import { useT } from "../i18n/usar";
 import { cambiarIdioma, elegirIdioma, ir } from "../navegacion";
+import { modo3d, useSin3d } from "../sin3d";
 import { AVISO_QUECHUA, BotonSonido } from "./BotonSonido";
 import { fondoCategoria } from "./categorias";
 import { Icono } from "./Iconos";
@@ -33,7 +34,7 @@ const textoPanel = (v: VPanel, campo: "quien" | "preg" | "texto" | "boton", t: (
     apagado; los sonidos de fondo se encienden después con el botón de la barra. */
 function Idioma({ activa }: { activa: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  const { t } = useT();
+  const { t } = useT(), { sin3d } = useSin3d();
   useEffect(() => { if (activa) ref.current?.focus({ preventScroll: true }); }, [activa]);
   // cada mitad va en su idioma, sea cual sea el elegido; solo la etiqueta de la sección sigue al idioma
   return (
@@ -57,6 +58,15 @@ function Idioma({ activa }: { activa: boolean }) {
           <small className="ent-sonido-nota">{tr("v.ent.sonidoDespues", "qu")}</small>
         </div>
         <span className="ent-provisional">{tr("aviso.quechua", "qu")} <span lang="es">{tr("aviso.quechua", "es")}</span></span>
+      </div>
+      {/* poca señal: pasa a la versión 2D a mano (se guarda); luego se elige el idioma como siempre */}
+      <div className="ent-liviana">
+        {sin3d
+          ? <p><span lang="es">{tr("senal.entrada.activa", "es")}</span> <span lang="qu">{tr("senal.entrada.activa", "qu")}</span></p>
+          : <button type="button" onClick={() => modo3d.elegir(true)}>
+              <span lang="es">{tr("senal.entrada.enlace", "es")}</span>
+              <small lang="qu">{tr("senal.entrada.enlace", "qu")}</small>
+            </button>}
       </div>
       <p className="ent-creditos-idioma">Fotos vía Wikimedia Commons: Huascarán, ZiaLater (dominio público); Cordillera Negra desde Caraz, James W. Sykes (CC BY-SA 4.0).</p>
     </section>

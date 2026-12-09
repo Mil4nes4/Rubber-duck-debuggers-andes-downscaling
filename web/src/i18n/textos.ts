@@ -40,6 +40,7 @@ import { TEXTOS_SUBIR } from "./textos-subir";
 import { TEXTOS_IDIOMA } from "./textos-idioma";
 import { TEXTOS_MOVIL } from "./textos-movil";
 import { TEXTOS_DIA } from "./textos-dia";
+import { TEXTOS_SENAL } from "./textos-senal";
 
 /** Catálogo revisado (primera tanda, ver REVISION_QUECHUA.md). */
 export const BASE = {
@@ -498,8 +499,8 @@ export const BASE = {
 } as const satisfies Record<string, Entrada>;
 
 /** Catálogo completo: el revisado y las tandas nuevas (textos.test.ts comprueba que no se pisan claves). */
-export const T = { ...BASE, ...TEXTOS_UI, ...TEXTOS_VISTAS, ...TEXTOS_GUIA, ...TEXTOS_AYUDA, ...TEXTOS_SIN3D, ...TEXTOS_CULTIVOS, ...TEXTOS_ACCIONES, ...TEXTOS_FICHA, ...TEXTOS_CULTIVOS_MAPA, ...TEXTOS_GLOBOS, ...TEXTOS_VIAJAR, ...TEXTOS_SUBIR, ...TEXTOS_PLANO, ...TEXTOS_IDIOMA, ...TEXTOS_MOVIL, ...TEXTOS_DIA };
-export const PARTES = { BASE, TEXTOS_UI, TEXTOS_VISTAS, TEXTOS_GUIA, TEXTOS_AYUDA, TEXTOS_SIN3D, TEXTOS_CULTIVOS, TEXTOS_ACCIONES, TEXTOS_FICHA, TEXTOS_CULTIVOS_MAPA, TEXTOS_GLOBOS, TEXTOS_VIAJAR, TEXTOS_SUBIR, TEXTOS_PLANO, TEXTOS_IDIOMA, TEXTOS_MOVIL, TEXTOS_DIA } as const;
+export const T = { ...BASE, ...TEXTOS_UI, ...TEXTOS_VISTAS, ...TEXTOS_GUIA, ...TEXTOS_AYUDA, ...TEXTOS_SIN3D, ...TEXTOS_CULTIVOS, ...TEXTOS_ACCIONES, ...TEXTOS_FICHA, ...TEXTOS_CULTIVOS_MAPA, ...TEXTOS_GLOBOS, ...TEXTOS_VIAJAR, ...TEXTOS_SUBIR, ...TEXTOS_PLANO, ...TEXTOS_IDIOMA, ...TEXTOS_MOVIL, ...TEXTOS_DIA, ...TEXTOS_SENAL };
+export const PARTES = { BASE, TEXTOS_UI, TEXTOS_VISTAS, TEXTOS_GUIA, TEXTOS_AYUDA, TEXTOS_SIN3D, TEXTOS_CULTIVOS, TEXTOS_ACCIONES, TEXTOS_FICHA, TEXTOS_CULTIVOS_MAPA, TEXTOS_GLOBOS, TEXTOS_VIAJAR, TEXTOS_SUBIR, TEXTOS_PLANO, TEXTOS_IDIOMA, TEXTOS_MOVIL, TEXTOS_DIA, TEXTOS_SENAL } as const;
 
 export type Clave = keyof typeof T;
 export type Params = Record<string, string | number>;
