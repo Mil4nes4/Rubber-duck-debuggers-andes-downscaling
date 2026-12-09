@@ -162,3 +162,30 @@ python especialista_00utc.py --auditoria auditoria.pt --nombre final_equipo_udv_
 ```
 
 CSV: `results/ajuste_exploracion/final_equipo_udv_oro/submission_final_equipo_udv_oro_cruzado03_h00.csv`. Solo cambian las 80 850 filas de las 00 UTC; el resto es idéntico al CSV anterior. Solo usa entradas GFS; no usa WRF de test.
+
+## Receta vigente (8 de diciembre, 21:00): miembro de solo viento y RH a las 00 UTC
+
+Dos cambios más sobre la sección anterior, medidos con `medir_receta_final.py`:
+
+| Paso | may16 | jun01 | jun16 | media |
+|---|---:|---:|---:|---:|
+| Mezcla #107 + sesgo ×0,3 + especialista de las 00 UTC | 0,52615 | 0,51345 | 0,50185 | 0,51381 |
+| + factor 0,8 del sesgo solo para RH a las 00 UTC (`prueba_rh00_factor.py`) | 0,52624 | 0,51363 | 0,50201 | 0,51396 |
+| + `udv_oro_w`: `udv_oro` entrenado solo con la pérdida de viento (`unet_dirvel_especialistas.py`) | 0,52633 | 0,51469 | 0,50225 | **0,51442** |
+
+`udv_oro_w` no tiene peso en RH ni T (`mascara_viento.py`): esas salidas no se entrenan. Pesos finales en U / V: 0,295 / 0,210.
+
+```bash
+S=auditoria_w.pt
+M="ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11 useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23"
+python unet_dirvel_especialistas.py --variante udv_oro_w --semillas 0 37 73          # 4 tramos
+python entrenar_finales.py --variante udv_oro_w --semillas 0 37 73 11 23              # todo train
+python auditoria_especialistas.py --guardar $S --unet $M oro_v2=0,37,73 udv_oro=0,37,73 udv_oro_w=0,37,73
+python medir_receta_final.py $S                                                        # tabla de validación
+python ajustar_final_especialistas.py --nombre final_equipo_w --ridge f1_2_3_6 --unet $M oro_v2=0,17,37,73,101 udv_oro=0,37,73,11,23 udv_oro_w=0,37,73,11,23
+python corregir_sesgo_cruzado_final.py --nombre final_equipo_w --factor 0.3
+python especialista_00utc.py --auditoria $S --nombre final_equipo_w --tope 0 1 1 1
+python prueba_rh00_factor.py $S final_equipo_w 0.8
+```
+
+CSV: `results/ajuste_exploracion/final_equipo_w/submission_final_equipo_w_cruzado03_h00_rh08.csv`.
