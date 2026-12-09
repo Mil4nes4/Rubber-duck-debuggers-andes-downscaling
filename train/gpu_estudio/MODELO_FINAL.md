@@ -230,6 +230,6 @@ CSV definitivo: `results/ajuste_exploracion/final_equipo_wf/submission_final_equ
 
 ```bash
 python receta_predicciones.py $S pred.pt          # predicción de validación de la receta completa
-python calibracion_rh_alta.py pred.pt final_equipo_wf --t_factor 0.5
+python calibracion_rh_alta.py pred.pt final_equipo_wf --t_factor 0.5 --t_hora 0.5   # 0,51584 (#135); sin --t_hora: 0,51545, Kaggle 0,51832
 ```
 `udv_oro_w3` (sección anterior) quedó a medias por decisión (1 de 12 corridas); se puede retomar con el mismo comando.
