@@ -606,10 +606,10 @@ export class Escena {
       if (dedos.size === 2) { const [p, q] = [...dedos.values()]; pinza = { d0: Math.hypot(p[0] - q[0], p[1] - q[1]), cam: E.camObj.d, m0: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], t0: [...E.camObj.t] as [number, number, number] }; mover2 = null; A.movio = true; return; }
       if (libre() && (ev.button === 2 || ev.button === 1 || ev.shiftKey || ev.ctrlKey || plano())) {
         ev.preventDefault(); mover2 = { x: ev.clientX, y: ev.clientY, t0: [...E.camObj.t] as [number, number, number], izq: ev.button === 0 && !ev.shiftKey && !ev.ctrlKey }; tienda.set({ girar: false });
-        cv.setPointerCapture(ev.pointerId); return;
+        try { cv.setPointerCapture(ev.pointerId); } catch { /* puntero ya liberado */ } return;
       }
       if (libre()) { A.a0 = E.camObj.a; A.p0 = E.camObj.p; tienda.set({ girar: false }); } else { A.a0 = A.a; A.p0 = A.p; }
-      cv.setPointerCapture(ev.pointerId);
+      try { cv.setPointerCapture(ev.pointerId); } catch { /* puntero ya liberado */ }
     };
     const mover = (ev: PointerEvent) => {
       if (dedos.has(ev.pointerId)) dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
