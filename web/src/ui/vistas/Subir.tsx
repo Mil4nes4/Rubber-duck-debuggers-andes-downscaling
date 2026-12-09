@@ -12,6 +12,7 @@ import { corto, fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
 import { AvisoEjemplo, BotonAhora, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
+import { SubirPlan } from "./SubirPlan";
 
 const SEMAFOROS = ["verde", "ambar", "rojo"] as const;
 
@@ -150,6 +151,7 @@ export function Subir() {
         <div className="ley-cat">{SEMAFOROS.map((s) => <span key={s}><i style={{ background: fondoCategoria(SEMC[s], NIVEL_SEM[s]) }} />{semLeyenda(s, idioma)}</span>)}</div>
         <p className="nota">{t("v.subir.nota.rayado")} {t("subir.nota.noche")}</p>
       </Tarjeta>
+      <SubirPlan />
       <Tarjeta titulo={t("subir.antes.titulo")}>
         <p className="nota" data-guia="antes">
           {antes1a}<b>{t("v.subir.antes.negrita")}</b>{antes1b}

@@ -5,6 +5,8 @@
 import { modo3d } from "./sin3d";
 import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
 import { posicionVehiculo, type RutaModelo, type Viaje } from "./datos/plan-viajar";
+import { MARCHA_DESTINO } from "./datos/consultas";
+import { salidaElegida, trazoConSemaforo } from "./datos/planSubir";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Globo, type Vista, type VistaMapa } from "./estado";
 import { aLas, type Idioma } from "./i18n/textos";
@@ -41,6 +43,8 @@ const CAPITALES = new Set(["Huaraz", "Carhuaz", "Marcará", "Mancos", "Yungay", 
 /** Peligro en rojo, como en «Voy a subir» (mismo color = mismo nivel). */
 export const RIESGO_HEX = { bajo: "#40a06b", medio: "#e3a032", alto: "#d2483c" } as const;
 export const RIESGOC = { bajo: [0.25, 0.62, 0.42, 0.9], medio: [0.89, 0.63, 0.2, 0.95], alto: [0.82, 0.28, 0.24, 1] } as const;
+/** Colores del semáforo para la cinta de la ruta de «Voy a subir» (los de SEMC, en 0–1). */
+export const SEMCR = { verde: [0.25, 0.62, 0.42, 0.95], ambar: [0.89, 0.63, 0.2, 0.95], rojo: [0.82, 0.28, 0.24, 1] } as const;
 /** Color de las cuatro palabras de la mínima (Helada fuerte, Helada, Cerca de 0 °C, Sin helada): los de la escala
     de temperatura del mapa (BANDAS.temp, la leyenda −8…18) para esos mismos rangos. */
 export const colorT = (t: number) => BANDAS.temp.colores[t <= -3 ? 1 : t <= 0 ? 2 : t <= 3 ? 3 : 4];
@@ -814,6 +818,7 @@ export class Escena {
       pin(e.destino, corto(L.n), ta("pin.subir.sub", { alt: miles(L.alt), sens: fmt(d.sens, 0) }), true, 0.02);
       // sensación térmica (la que decide el semáforo) y el estado, con su color y marca
       DESTINOS.forEach((n) => { if (n === e.destino) return; const q = M.enDestino(M.lugar(n), e.hora); chip(n, `${corto(n)} ${fmt(q.sens, 0)}° · ${semPalabra(q.sem, idiomaActual())}`, fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]), () => this.elegirDestino(n)); });
+      this.dibujarRutaSubir();
     } else if (v === "viajar") {
       if (this.planVial) { this.dibujarPlanVial(this.planVial.viaje); return; }
       this.dibujarRuta();
@@ -935,6 +940,33 @@ export class Escena {
     const c = this.mapa("subir");
     this.limpiarMarcas();
     this.E.volar(c.cam, 2.0, () => this.marcasVista("subir", true)); S.soplo(2);
+    // otro destino: la hora de salida vuelve a la sugerida para ese destino
+    tienda.set({ salidaSubir: null });
+  }
+  /** «Voy a subir»: hora de salida del planificador (índice del pronóstico); repinta la ruta del mapa. */
+  ponerSalidaSubir(h: number | null) { tienda.set({ salidaSubir: h }); if (tienda.get().vista === "subir") this.refrescar(); }
+  /** «Voy a subir»: trazo aproximado de la caminata (rutasMontana.ts), coloreado por tramo según el
+      semáforo a la hora de paso de ida, con una marca en el punto de partida. Usa la misma cinta que la
+      carretera de «Voy a viajar» (3D y plano). Sin trazo o sin tiempo de marcha: no dibuja nada. */
+  private dibujarRutaSubir() {
+    const e = tienda.get(), M = this.M, E = this.E;
+    const w = ventana(M, e.destino), h0 = salidaElegida(M, e.destino, e.salidaSubir, w.mejor ? w.mejor.ini : null);
+    const tr = h0 == null ? [] : trazoConSemaforo(M, e.destino, h0);
+    if (tr.length < 2) { E.cinta([]); E.lineas([]); return; }
+    const base = tr.map((p) => { const g = E.geo(p.lat, p.lon); return { x: g[0], z: g[2], c: SEMCR[p.sem] }; });
+    const den: { x: number; y: number; z: number; c: readonly number[] }[] = [];
+    for (let i = 0; i < base.length - 1; i++) {
+      const a = base[i], b = base[i + 1];
+      for (let k = 0; k < 6; k++) { const t = k / 6, x = mix(a.x, b.x, t), z = mix(a.z, b.z, t); den.push({ x, z, y: E.yEn(x, z) + 0.02, c: a.c }); }
+    }
+    const u = base[base.length - 1];
+    den.push({ x: u.x, z: u.z, y: E.yEn(u.x, u.z) + 0.02, c: u.c });
+    E.cinta(den, 0.024);
+    // línea central oscura (en 3D va encima de la cinta): la ruta se distingue aunque el relieve tenga
+    // el mismo color del semáforo. En el mapa plano queda debajo de la cinta, que ya trae borde oscuro.
+    E.lineas([{ pts: base.map((p) => [p.x, p.z] as [number, number]), c: [0.11, 0.12, 0.14, 0.9], ancho: 0.006 }]);
+    const m = MARCHA_DESTINO[e.destino];
+    if (m) this.marca(E.geo(tr[0].lat, tr[0].lon, 0.01), `<div class="chip-m chica"><i style="background:#1d1f24"></i>${ta("sub.pin.inicio", { desde: m.desde[idiomaActual()] })}</div>`);
   }
   ponerSentido(s: "ida" | "vuelta") { tienda.set({ sentido: s }); this.refrescar(); S.toque(); }
   irSector(n: string) {

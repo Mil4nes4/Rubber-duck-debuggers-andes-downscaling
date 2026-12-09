@@ -49,6 +49,8 @@ export interface Estado {
   fria: boolean; // «Mi chacra» / «Mi distrito»: marcar en el mapa el cuadrito más frío del distrito
   /** Globo abierto sobre el mapa (uno a la vez) o null. */
   globo: Globo | null;
+  /** «Voy a subir»: hora de salida elegida en el planificador (índice del pronóstico); null = la sugerida. */
+  salidaSubir: number | null;
 }
 
 /** Globo sobre el mapa: el de un pueblo («Mi chacra»), el del cuadrito más frío o el de un distrito.
@@ -73,6 +75,7 @@ function inicial(): Estado {
     mapa: g.mapa && VISTAS_MAPA.includes(g.mapa) ? g.mapa : "mixta", aviso: null,
     pantalla: pantallaDe(destinoDeHash(hash, idioma, rapido)), idioma: idioma ?? "es", mapaListo: false,
     limites: true, explorar: false, fria: false, globo: null,
+    salidaSubir: null,
   };
 }
 
