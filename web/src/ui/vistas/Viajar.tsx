@@ -19,6 +19,8 @@ const COLORES = { ...RIESGO_HEX, sinDatos: "#7d8186" } as const;
 const ICONOS_RIESGO: Record<RiesgoPaso, NombreIcono> = { bajo: "bien", medio: "cuidado", alto: "peligro", sinDatos: "termometro" };
 const riesgoTexto = (t: FnT, riesgo: RiesgoPaso) => t(`via.plan.${riesgo}`);
 const nivelDe = (riesgo: RiesgoPaso) => riesgo === "sinDatos" ? null : NIVEL[riesgo];
+/** Los parámetros del enlace (sentido y hora) se leen una sola vez al abrir la página. */
+let urlViajarLeida = false;
 const msUtc = (u: string) => Date.UTC(+u.slice(0, 4), +u.slice(4, 6) - 1, +u.slice(6, 8), +u.slice(8, 10));
 
 function Riesgo({ riesgo, t }: { riesgo: RiesgoPaso; t: FnT }) {
@@ -137,6 +139,16 @@ export function Viajar() {
 
   useEffect(() => () => S.limpiarPlanVial(), [S]);
   useEffect(() => { S.ponerPlanVial(ruta, viaje); }, [S, ruta, viaje]);
+  // enlace compartido: ?sentido=ida|vuelta y ?hora=<hora UTC del pronóstico> (la misma que escribe el enlace)
+  useEffect(() => {
+    if (urlViajarLeida) return;
+    urlViajarLeida = true;
+    const q = new URLSearchParams(location.search);
+    const s = q.get("sentido");
+    if (s === "ida" || s === "vuelta") S.ponerSentido(s);
+    const i = M.meta.horas_utc.indexOf(q.get("hora") ?? "");
+    if (i >= 0) S.ponerHora(i);
+  }, [S, M]);
 
   // La fecha y la hora de llegada pueden rebasar la última hora disponible del modelo.
   const horaPaso = (h: number) => {
@@ -158,6 +170,8 @@ export function Viajar() {
   const enlace = new URL(location.href);
   enlace.hash = "viajar";
   enlace.searchParams.set("ruta", ruta.id);
+  enlace.searchParams.set("sentido", sentido);
+  enlace.searchParams.set("hora", M.meta.horas_utc[hora] ?? "");
   const mensaje = [
     t("via.plan.mensaje", {
       origen, destino, hora: horaPaso(principal.salida), paso: t("via.plan.pasoAlto", { lugar: alta }),
@@ -196,6 +210,7 @@ export function Viajar() {
         </> : recomendado && nivelElegido !== null ? <p>{t("via.plan.similar")}</p>
           : <p>{t("via.plan.sinReco")}</p>}
       </div>
+      <p className="via-nota">{t("via.estimacion")} <a href="https://www.gob.pe/provias" target="_blank" rel="noopener noreferrer">{t("via.estimacion.enlace")}</a></p>
       <AvisoEjemplo />
       <Detalle titulo={t("via.plan.rutas")} icono="distancia" abierto={movil}>
         <div className="via-rutas" role="group" aria-label={t("via.plan.rutas")}>

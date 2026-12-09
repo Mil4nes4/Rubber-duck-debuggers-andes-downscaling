@@ -1,5 +1,5 @@
 import { Ico } from "../Iconos";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, horaSalidaDestino, isoceroCelda, ventana } from "../../datos/consultas";
 import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
 import { SEMC } from "../../escena";
@@ -157,10 +157,21 @@ export function Subir() {
         <div className="tira-desliza" ref={tiraRef}>
         <div className="tira-in" style={{ ["--n" as string]: M.H }}>
         <div className="tira" data-guia="semaforo" style={{ gridTemplateColumns: `repeat(${M.H},1fr)` }}>
-          {w.horas.map((q) => {
+          {w.horas.map((q, k) => {
             const noche = !esDeDia(M.horas[q.h].local);
             const tip = `${tx.etiqueta(q.h)} · ${semLeyenda(q.sem, idioma)}${noche ? t("subir.tira.noche") : ""}`;
-            return <i key={q.h} title={tip} aria-label={tip} className={[q.h === hora ? "ah" : "", noche ? "noche" : ""].join(" ").trim()} style={{ background: fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]) }} onClick={() => S.ponerHora(q.h)} />;
+            // cada marca es un botón enfocable; una a la vez en el orden de tabulación (la de la hora elegida);
+            // flechas, Inicio y Fin mueven la hora y el foco; Intro o espacio la eligen
+            const enfocable = k === Math.max(0, w.horas.findIndex((x) => x.h === hora));
+            const teclado = (e: KeyboardEvent<HTMLElement>) => {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); S.ponerHora(q.h); return; }
+              const nk = e.key === "ArrowRight" ? k + 1 : e.key === "ArrowLeft" ? k - 1 : e.key === "Home" ? 0 : e.key === "End" ? w.horas.length - 1 : -1;
+              if (nk < 0 || nk >= w.horas.length) return;
+              e.preventDefault();
+              S.ponerHora(w.horas[nk].h);
+              e.currentTarget.parentElement?.querySelectorAll<HTMLElement>(":scope > i")[nk]?.focus();
+            };
+            return <i key={q.h} role="button" tabIndex={enfocable ? 0 : -1} aria-pressed={q.h === hora} title={tip} aria-label={tip} className={[q.h === hora ? "ah" : "", noche ? "noche" : ""].join(" ").trim()} style={{ background: fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]) }} onClick={() => S.ponerHora(q.h)} onKeyDown={teclado} />;
           })}
         </div>
         <div className="eje">{ejes.map((t, i) => <span key={i}>{t}</span>)}</div>

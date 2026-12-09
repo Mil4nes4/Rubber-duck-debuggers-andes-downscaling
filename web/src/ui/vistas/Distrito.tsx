@@ -102,6 +102,10 @@ export function Distrito() {
           : top && <span className={"etq " + (al.length ? "rojo" : nMedia ? "ambar" : "verde")} style={{ background: PRIORIDAD_COLORES[al.length ? 0 : nMedia ? 1 : 2][1] }}>
               <Ico n={al.length ? "peligro" : nMedia ? "cuidado" : "copo"} />{t(al.length ? "prioridad.Alta" : nMedia ? "prioridad.Media" : "prioridad.Baja")}
             </span>}
+        {situacion === "ninguno" && <>
+          <p className="respuesta-franja"><Ico n="reloj" />{t("v.distrito.siguiente")}</p>
+          <CasoHelada />
+        </>}
         {avisar && <p className="respuesta-franja"><Ico n="personas" />{t("v.accion.avisar")}</p>}
         <div className="respuesta-accion">
           <BotonesAviso texto={com} copiar={t("distrito.btn.copiar")} copiado={t("distrito.copiado")} />
@@ -116,9 +120,9 @@ export function Distrito() {
             : top && <p className="contexto"><b>{Math.round(top.pct * 100)} %</b> {t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</p>}
           <CasoGfsDistritos noche={noche} />
         </Detalle>
-        <CasoHelada />
+        {situacion !== "ninguno" && <CasoHelada />}
       </Tarjeta>
-      {sel && <FichaDistrito key={sel.n} sector={sel.n} noche={noche} alCerrar={cerrarFicha} />}
+      {sel &&<FichaDistrito key={sel.n} sector={sel.n} noche={noche} alCerrar={cerrarFicha} />}
       <Tarjeta titulo={t("distrito.tabla.titulo")} extra={t("distrito.tabla.extra")} icono="lista">
         <p className="nota">{t("v.distrito.tabla.nota")}</p>
         <div className="distritos-tabla"><table data-guia="tabla" id="tabla-distritos" tabIndex={-1}>

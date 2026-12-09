@@ -18,6 +18,8 @@ export const TEXTOS_SUBIR = {
   "sub.comp.dia.aria": { es: "Día para comparar", qu: "Rikanapaq hunaq", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: grupo de botones de día." },
   "sub.comp.nota": { es: "De mejor a peor en las horas de luz de ese día (6 a. m. a 5 p. m.). Toque un destino para elegirlo.", qu: "Mas allinpita mas millayman, tsay hunaqpa achikyaq horankunachaw (tutapa 6–chisi 5). Akranaykipaq hukta llapiy.", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: nota de la tarjeta." },
   "sub.comp.ventana": { es: "Mejor de {ini} a {fin}", qu: "Mas allin {ini}–{fin}", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: ventana verde del día." },
+  "sub.comp.franja": { es: "Mejor franja: {ini} a {fin}", qu: "Mas allin rato: {ini}–{fin}", certeza: "baja", fuente: NUEVA, nota: "SubirPlan.tsx: franja corta (franjaCorta) dentro de la ventana verde. Revisar con hablante." },
+  "sub.comp.ventanaTodo": { es: "Ventana completa: {ini} a {fin}", qu: "Tukuy ventana: {ini}–{fin}", certeza: "baja", fuente: NUEVA, nota: "SubirPlan.tsx: ventana verde completa, dato secundario. Revisar con hablante." },
   "sub.comp.sinVentana": { es: "Sin horas en verde; lo menos duro, {hora}", qu: "Qumir hora manam kantsu; mas pishi chiri, {hora}", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: día sin ventana verde." },
   "sub.comp.min": { es: "Mínima", qu: "Mas chiri", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: temperatura mínima." },
   "sub.comp.viento": { es: "Viento máx.", qu: "Mas hinchi wayra", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: viento máximo." },

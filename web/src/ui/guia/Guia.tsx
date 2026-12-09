@@ -58,6 +58,8 @@ export function Guia() {
   useEffect(() => {
     if (!enPagina || cargando || !lista || !esVistaGuia(vista) || guia || ayuda) return;
     if (guiaVista(vista, almacenNavegador())) return;
+    // celular (≤ 860 px): no se abre sola, porque tapa la respuesta; el botón «?» sigue abriéndola
+    if (typeof matchMedia !== "undefined" && matchMedia("(max-width: 860px)").matches) return;
     const t = setTimeout(() => {
       const e = tienda.get(), g = tiendaGuia.get();
       if (e.vista === vista && e.vistaLista && !g.guia && !g.ayuda) abrirGuia(vista, false);

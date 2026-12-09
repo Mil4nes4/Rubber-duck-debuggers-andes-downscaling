@@ -9,6 +9,8 @@ export const TEXTOS_VIAJAR = {
   "via.plan.cima": nueva("Punto más alto · {lugar} · {z} m", "Mas hanaq kaq · {lugar} · {z} m"),
   "via.plan.borde": nueva("Límite del modelo", "Modelupa ushakanan"),
   "via.plan.parcial": nueva("La ruta sigue fuera de la zona del modelo. Las horas y los riesgos corresponden al tramo cubierto.", "Ñanqa modelupa markanpita yarqun. Horakuna y manchayqa modelupa rikanan ñanllapaqmi."),
+  "via.estimacion": nueva("Estimación por temperatura y humedad del aire; no incluye estado de la calzada ni cierres.", "Wayrapa temperaturanwan uqunwan yupaymi; ñanpa kaynintaqa manam yaykunchu, ni chakisqankunatapas."),
+  "via.estimacion.enlace": nueva("Estado de la vía (Provías Nacional)", "Ñanpa kaynin (Provías Nacional)"),
   "via.plan.aprox": nueva("Trazado y tiempos aproximados. Se estiman 50 km/h en vía asfaltada, 25 km/h en trocha y 20 km/h en montaña.", "Ñan y horakunaqa yaqa yupayllami. Asfalto ñanchaw 50 km/h, allpa ñanchaw 25 km/h, hirka ñanchaw 20 km/h yupakun."),
   "via.plan.salidas": nueva("Riesgo por hora de salida", "Yarquna horapa ñan manchaynin"),
   "via.plan.franja": nueva("Cada hora muestra el peor riesgo previsto durante el recorrido. Seleccione una para planificar.", "Kada horaqa ñanpa mas hatun manchayninta rikatsin. Viajanaykipaq hukta akray."),

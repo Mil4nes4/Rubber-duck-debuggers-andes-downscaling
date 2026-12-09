@@ -88,6 +88,7 @@ export function Buscador({ etiqueta, nombres, valor, alElegir, conUbicacion = tr
             {t("v.buscar.ubicar")}
           </button>
         )}
+        {HAY_GEO && conUbicacion && <small className="nota" style={{ flexBasis: "100%" }}>{t("v.buscar.ubicar.nota")}</small>}
       </div>
       <ul className="sugerencias" id={idLista} role="listbox" aria-label={etiqueta} ref={lista} hidden={!abierto}>
         {opciones.map((n, i) => (

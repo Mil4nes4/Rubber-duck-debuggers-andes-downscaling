@@ -9,6 +9,7 @@ import { BANDAS, gradienteBandas, HELADA } from "./leyendas";
 import { useEscena } from "./contexto";
 import { Icono, nombreVista } from "./Iconos";
 import { Partido } from "./Partido";
+import { CasoDestacado } from "./vistas/CasoHelada";
 import { fmt, miles } from "./texto";
 
 /** Palabra de la escala con su color y el rango (mismos cortes que usa la página).
@@ -181,6 +182,7 @@ export function Portada() {
         <div className="elige">
           <p className="ceja">{t("portada.elige.ceja")}</p>
           <h2 className="t2 grande" data-split><Partido texto={t("portada.btn.elige")} /></h2>
+          <CasoDestacado alVer={() => S.irA("chacra")} />
           <ul className="opciones">
             {OPCIONES.map((v, i) => {
               const r = S.resumen[v], N = nombreVista(v, idioma);

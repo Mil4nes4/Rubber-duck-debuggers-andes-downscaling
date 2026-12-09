@@ -146,7 +146,7 @@ describe("Mi distrito: mensaje para la radio", () => {
     const m = mensajeRadio(sc, "esta noche", "Pronóstico afinado a 3 km\nPronóstico del 8 dic.");
     expect(m).toBe([
       "AVISO DE HELADA · esta noche",
-      "Avisar primero en: Recuay (90 % de la zona agrícola con helada), Cátac (85 % de la zona agrícola con helada), Aija (40 % de la zona agrícola con helada).",
+      "Avisar primero en: Recuay (90 % de la zona bajo 4 300 m (celdas de 3 km) con helada), Cátac (85 % de la zona bajo 4 300 m (celdas de 3 km) con helada), Aija (40 % de la zona bajo 4 300 m (celdas de 3 km) con helada).",
       "Mínima esperada: −5 °C en Cátac.",
       "Recomendación: avise antes de las 6 p. m. a la agencia agraria y a la defensa civil; que los productores rieguen en la tarde, cubran almácigos y abriguen a los animales.",
       "Pronóstico afinado a 3 km\nPronóstico del 8 dic.",

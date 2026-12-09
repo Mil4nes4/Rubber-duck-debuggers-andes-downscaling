@@ -15,7 +15,7 @@ export const TEXTOS_FICHA = {
   "ficha.provincia": { es: "Provincia de {provincia}", qu: "{provincia} provincia", certeza: "baja", fuente: NUEVA, nota: "Distrito.tsx." },
   "ficha.zona.aprox": { es: "Sin límites oficiales: zona de unos 15 × 15 km alrededor de la capital.", qu: "Mana límitekuna kaptin: capitalpa muyuriynin, yaqa 15 × 15 km.", certeza: "baja", fuente: NUEVA, nota: "Distrito.tsx: plan B sin límites." },
   "ficha.prioridad": { es: "Prioridad {prio}", qu: "Puntaqnin: {prio}", certeza: "baja", fuente: NUEVA, nota: "Distrito.tsx: pastilla con el color del mapa." },
-  "ficha.cifra": { es: "de la zona bajo 4 300 m con helada {noche} (celdas de 3 km) · unos {area} km²",qu: "chakrankunapita qasayuq {noche} · yaqa {area} km²", certeza: "baja", fuente: NUEVA, nota: "Distrito.tsx: junto a la cifra «40 %». {noche} en minúsculas." },
+  "ficha.cifra": { es: "de la zona bajo 4 300 m con helada {noche} (celdas de 3 km) · unos {area} km²",qu: "4 300 m-pi uraypi chakrakunapi qasayuq {noche} (3 km celdakuna) · yaqa {area} km²", certeza: "baja", fuente: NUEVA, nota: "Distrito.tsx: junto a la cifra «40 %». {noche} en minúsculas." },
   "ficha.cifra.sin": { es: "de la zona bajo 4 300 m con helada {noche} (celdas de 3 km)",qu: "chakrankunapita qasayuq {noche}", certeza: "baja", fuente: NUEVA, nota: "Distrito.tsx: sin helada (0 %)." },
   "ficha.dato.minima": { es: "Mínima más fría", qu: "Mas chiri kaq", certeza: "baja", fuente: NUEVA, nota: "Distrito.tsx: dato de la ficha." },
   "ficha.dato.minima.v": { es: "{temp} °C, {hacia}", qu: "{temp} °C, {hacia}", certeza: "baja", fuente: NUEVA, nota: "{hacia} = «hacia las 5 a. m.» / «yaqa tutapa 5 horachaw»." },

@@ -2,9 +2,9 @@
    GFS de archivo de una fecha pasada (web/public/ejemplo-helada). Se carga solo si se pide, se rotula
    siempre con la fecha que traen sus metadatos y, mientras está activo, el mapa 3D de esas dos vistas también
    muestra ese día (capa de heladas, columnas y etiquetas), con el rótulo «Mostrando: …» sobre el mapa. */
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { cargarCasoHelada, leerMetaCasoHelada } from "../../datos/cargar";
-import { distritosConHeladaGfs, fechaCasoPasado, nochesConFecha } from "../../datos/consultas";
+import { comparacionGfs, distritosConHeladaGfs, fechaCasoPasado, nochesConFecha, pueblos } from "../../datos/consultas";
 import type { MetaPronostico } from "../../datos/formato";
 import { Modelo } from "../../datos/modelo";
 import type { Escena } from "../../escena";
@@ -12,7 +12,7 @@ import type { Idioma } from "../../i18n/textos";
 import { horasDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { Ico } from "../Iconos";
-import type { textosHora } from "../texto";
+import { fmt, type textosHora } from "../texto";
 
 interface EstadoCaso {
   /** null: aún no se consultó; false: no hay caso publicado. */
@@ -34,17 +34,31 @@ function consultarMeta() {
   leerMetaCasoHelada().then((m) => poner({ meta: m ?? false })).finally(() => { consultando = false; });
 }
 
-async function activar(S: Escena) {
-  const base = S.M;
+/** Modelo del caso pasado, cargado una sola vez (lo usan el botón y la tarjeta destacada). */
+let cargaCaso: Promise<Modelo> | null = null;
+function modeloDelCaso(S: Escena): Promise<Modelo> {
+  if (est.M) return Promise.resolve(est.M);
+  if (!cargaCaso) {
+    const base = S.M;
+    cargaCaso = cargarCasoHelada().then((p) => {
+      const M = new Modelo(p, { filas: base.F, cols: base.C, dem: Array.from(base.dem) });
+      M.ponerDistritos(base.distritos);
+      return M;
+    });
+    cargaCaso.catch(() => { cargaCaso = null; });
+  }
+  return cargaCaso;
+}
+
+async function activar(S: Escena, alListo?: () => void) {
   if (est.fase === "cargando") return;
-  if (est.M) { poner({ fase: "activo" }); S.ponerCaso(est.M); return; }
+  if (est.M) { poner({ fase: "activo" }); S.ponerCaso(est.M); alListo?.(); return; }
   poner({ fase: "cargando" });
   try {
-    const p = await cargarCasoHelada();
-    const M = new Modelo(p, { filas: base.F, cols: base.C, dem: Array.from(base.dem) });
-    M.ponerDistritos(base.distritos);
-    poner({ M, meta: p.meta, fase: "activo" });
+    const M = await modeloDelCaso(S);
+    poner({ M, meta: M.meta, fase: "activo" });
     S.ponerCaso(M);
+    alListo?.();
   } catch {
     poner({ fase: "error" });
   }
@@ -86,7 +100,7 @@ const ROTULO = { marginTop: 12, padding: "10px 12px", borderRadius: 10, backgrou
  * Botón para ver el caso pasado y, mientras está activo, el rótulo que lo identifica.
  * `boton={false}`: solo el rótulo (en «Mi chacra», porque en el caso elegido ningún pueblo llega a 0 °C).
  */
-export function CasoHelada({ boton = true }: { boton?: boolean }) {
+export function CasoHelada({ boton = true, alVer }: { boton?: boolean; alVer?: () => void }) {
   const S = useEscena(), c = useCaso(), { t, idioma } = useT();
   if (c.fase === "activo" && c.meta) {
     return (
@@ -100,10 +114,46 @@ export function CasoHelada({ boton = true }: { boton?: boolean }) {
   if (!c.meta || !boton) return null; // sin caso publicado (o sin botón aquí): no se ofrece
   return (
     <div className="caso-helada-boton">
-      <button className="btn sec" disabled={c.fase === "cargando"} onClick={() => activar(S)}>
+      <button className="btn sec" disabled={c.fase === "cargando"} onClick={() => activar(S, alVer)}>
         <Ico n="calendario" />{c.fase === "cargando" ? t("v.caso.cargando") : t("v.caso.ver", { fecha: fechaCaso(c.meta, idioma) })}
       </button>
       {c.fase === "error" && <p className="nota">{t("v.caso.error")}</p>}
+    </div>
+  );
+}
+
+/** Un pueblo del caso donde el pronóstico de 27 km daba helada y el afinado a 3 km no (la falsa alarma
+    de la noche del caso), con sus dos mínimas. Null si en el caso no hay ninguno. */
+function falsaAlarma(M: Modelo): { pueblo: string; g: number; f: number } | null {
+  let mejor: { pueblo: string; g: number; f: number } | null = null;
+  for (const n of pueblos(M)) {
+    const cmp = comparacionGfs(M, M.lugar(n), 0);
+    if (!cmp.hielaGfs || cmp.hielaFino) continue;
+    if (!mejor || cmp.fino - cmp.gfs > mejor.f - mejor.g) mejor = { pueblo: n, g: cmp.gfs, f: cmp.fino };
+  }
+  return mejor;
+}
+
+/** Tarjeta destacada del caso pasado (visible sin desplegar nada): título, las dos mínimas de un pueblo
+    del caso, la acción que cambia y el botón para abrir el caso. Nada si el caso no tiene falsa alarma. */
+export function CasoDestacado({ alVer }: { alVer?: () => void }) {
+  const S = useEscena(), c = useCaso(), { t } = useT();
+  const [dato, setDato] = useState<{ pueblo: string; g: number; f: number } | null>(null);
+  useEffect(consultarMeta, []);
+  const hayMeta = !!c.meta;
+  useEffect(() => {
+    if (!hayMeta) return;
+    let vivo = true;
+    modeloDelCaso(S).then((M) => { if (vivo) setDato(falsaAlarma(M)); }).catch(() => { if (vivo) setDato(null); });
+    return () => { vivo = false; };
+  }, [S, hayMeta]);
+  if (!c.meta || !dato) return null;
+  return (
+    <div className="caso-destacado">
+      <p className="caso-destacado-t"><b>{t("caso.destacado.titulo")}</b></p>
+      <p className="caso-destacado-cifras">{t("caso.destacado.cifras", { pueblo: dato.pueblo, g: fmt(dato.g, 0), f: fmt(dato.f, 0) })}</p>
+      <p className="caso-destacado-accion">{t("caso.destacado.accion")}</p>
+      <CasoHelada alVer={alVer} />
     </div>
   );
 }

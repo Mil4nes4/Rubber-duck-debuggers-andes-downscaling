@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MARCHA_DESTINO, selloPronostico, ventana, type Ventana } from "../../datos/consultas";
 import type { Modelo } from "../../datos/modelo";
 import {
-  compararDestinos, cuandoSubir, diasConLuz, franjaDe, mensajeAviso, opcionesSalida, pideAclimatacion, planIdaVuelta, queLlevar,
+  compararDestinos, cuandoSubir, diasConLuz, franjaCorta, franjaDe, mensajeAviso, opcionesSalida, pideAclimatacion, planIdaVuelta, queLlevar,
   salidaElegida, salidaPorDefecto, type Cosa, type Plan, type PuntoPlan,
 } from "../../datos/planSubir";
 import { SEMC } from "../../escena";
@@ -54,6 +54,8 @@ export function CompararDestinos() {
   const [movil] = useState(esMovil); // en celular, la lista de 7 destinos arranca plegada
   const diaAct = dia != null && dias.includes(dia) ? dia : dias.includes(M.horas[hora]?.dia) ? M.horas[hora].dia : dias[0];
   const lista = useMemo(() => (diaAct == null ? [] : compararDestinos(M, diaAct)), [M, diaAct]);
+  // franja corta de cada destino dentro de su ventana verde del día; la ventana completa queda como dato secundario
+  const franjas = useMemo(() => lista.map((r) => (r.ventana ? franjaCorta(ventana(M, r.destino).horas, r.ventana.ini, r.ventana.fin) : null)), [M, lista]);
   if (diaAct == null || !lista.length) return null;
   const primeraDe = (d: number) => M.horas.findIndex((x) => x.dia === d);
   const nombreDia = (d: number) => { const s = tx.diaTxt(primeraDe(d)); return s.charAt(0).toUpperCase() + s.slice(1); };
@@ -69,7 +71,7 @@ export function CompararDestinos() {
       <Detalle abierto={!movil}>
       <ol className="sub-comp" aria-label={t("sub.comp.titulo")}>
         {lista.map((r, i) => {
-          const sel = r.destino === destino, sem = semPalabra(r.sem, idioma);
+          const sel = r.destino === destino, sem = semPalabra(r.sem, idioma), fr = franjas[i];
           return (
             <li key={r.destino}>
               <button className={`sub-dest${sel ? " sel" : ""}`} aria-pressed={sel} aria-label={t("sub.comp.aria", { destino: corto(r.destino), sem })}
@@ -77,7 +79,9 @@ export function CompararDestinos() {
                 <span className="sub-dest-n"><b>{i + 1}.</b> {corto(r.destino)}</span>
                 <span className="meta">{miles(r.alt)} m{sel ? ` · ${t("sub.comp.elegido")}` : ""}</span>
                 <span className={`etq ${r.sem}`} style={{ background: fondoCategoria(SEMC[r.sem], NIVEL_SEM[r.sem]) }}><Ico n={ICONO_SEMAFORO[r.sem]} />{sem}</span>
-                <span className="sub-dest-v">{r.ventana ? t("sub.comp.ventana", { ini: tx.horaAP(r.ventana.ini), fin: fin(r.ventana.fin) }) : t("sub.comp.sinVentana", { hora: tx.horaAP(r.hRef) })}</span>
+                <span className="sub-dest-v">{r.ventana && fr
+                  ? <>{t("sub.comp.franja", { ini: tx.horaAP(fr.ini), fin: fin(fr.fin) })} <small>· {t("sub.comp.ventanaTodo", { ini: tx.horaAP(r.ventana.ini), fin: fin(r.ventana.fin) })}</small></>
+                  : t("sub.comp.sinVentana", { hora: tx.horaAP(r.hRef) })}</span>
                 <span className="sub-dest-d">
                   <span><small>{t("sub.comp.min")}</small><b>{fmt(r.Tmin, 0)}°</b></span>
                   <span><small>{t("sub.comp.viento")}</small><b>{Math.round(r.kmhMax)}</b><small> km/h</small></span>

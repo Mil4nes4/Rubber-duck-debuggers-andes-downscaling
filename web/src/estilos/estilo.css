@@ -937,3 +937,26 @@ a.btn{text-decoration:none;cursor:pointer}
   body.en-vista #anot .pin .haz{height:23px}
   body.en-vista #anot .pin-cultivo{position:relative;top:auto;right:auto;width:24px;height:24px;margin:2px auto 0}
 }
+
+/* Caso real destacado (CasoDestacado, Mi chacra y portada): visible sin desplegar nada */
+.caso-destacado{margin-top:0;padding:12px 14px;border-radius:12px;border:1px solid rgba(180,120,20,.45);background:rgba(227,160,50,.16)}
+.caso-destacado-t{margin:0 0 4px;font:500 12.5px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.caso-destacado-cifras{margin:0 0 6px;font:600 15px/1.35 var(--texto)}
+.caso-destacado-accion{margin:0 0 4px;font:500 14px/1.4 var(--texto)}
+.caso-destacado .caso-helada-boton{margin-top:10px}
+
+/* Celular (≤ 860 px): lo primero del panel de respuesta es lugar, titular, cifra y acción; el buscador y los selectores van después */
+@media (max-width:860px){
+  .tarjeta-respuesta{display:flex;flex-direction:column}
+  .tarjeta-respuesta > *{order:10}
+  .tarjeta-respuesta > .respuesta-contexto{order:1}
+  .tarjeta-respuesta > .resp-t{order:2}
+  .tarjeta-respuesta > .cifra,.tarjeta-respuesta > .via-direccion{order:3}
+  .tarjeta-respuesta > [data-guia="pastilla"],.tarjeta-respuesta > .via-itinerario{order:4}
+  .tarjeta-respuesta > .respuesta-accion{order:5}
+  .tarjeta-respuesta > .fila-sel{order:6}
+  .tarjeta-respuesta > .volver-todos{order:7}
+}
+
+/* Teclado: las barras de Mi chacra y las marcas de la tira de Voy a subir muestran su foco */
+.barras i:focus-visible,.tira i:focus-visible{outline:2px solid #1d1f24;outline-offset:2px;z-index:1}

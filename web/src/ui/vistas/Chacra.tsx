@@ -1,5 +1,5 @@
-import { useMemo, useRef } from "react";
-import { accionesChacra, calcChacra, CERCA_CERO, comparacionGfs, cuadritoMasFrio, horaLimiteChacra, primeraHoraBajo, selloPronostico, sinHeladaEnTodas, textosNoHiela } from "../../datos/consultas";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { accionesChacra, calcChacra, CERCA_CERO, comparacionGfs, cuadritoMasFrio, horaLimiteChacra, primeraHoraBajo, selloPronostico, sinHeladaEnTodas, textosNoHiela, UMBRAL_PROTEGER } from "../../datos/consultas";
 import { riesgoCultivo } from "../../datos/cultivos";
 import { useEleccionCultivo } from "../../datos/eleccionCultivo";
 import { colorT } from "../../escena";
@@ -11,7 +11,7 @@ import { palabraTempI } from "../categorias";
 import { gradosHablados, horaHablada } from "../hablar";
 import { fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
-import { CasoHelada, useModeloVista } from "./CasoHelada";
+import { CasoDestacado, CasoHelada, useModeloVista } from "./CasoHelada";
 import { AvisoEjemplo, BotonesAviso, BotonVolverGeneral, ChipsNoche, DatoBreve, Detalle, Tarjeta, tipMover, tipSalir } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SelectorCultivo } from "./SelectorCultivo";
@@ -33,9 +33,20 @@ const ESCALA_NOCHE: [number, Clave][] = [[-4, "cat.violeta"], [-1, "v.color.azul
 /** Umbral de cultivo con la misma cifra que la tarjeta de cultivo. */
 const fmtUmbral = (u: number) => fmt(u, Number.isInteger(u) ? 0 : 1);
 
+/** Globo de `data-tip` junto a un elemento enfocado (el mismo #tip que usa el puntero). */
+function tipEnElemento(el: HTMLElement) {
+  const tip = document.getElementById("tip");
+  if (!tip) return;
+  const r = el.getBoundingClientRect();
+  tip.textContent = el.dataset.tip ?? "";
+  tip.style.display = "block"; tip.style.left = `${r.left + r.width / 2}px`; tip.style.top = `${r.top}px`;
+}
+
 export function Chacra() {
   const S = useEscena(), { M, tx, noches, caso } = useModeloVista(), { t, idioma } = useT();
   const pueblo = useEstado((e) => e.pueblo), noche = useEstado((e) => e.noche);
+  // tira de horas con teclado: una barra es enfocable a la vez (la de la hora de la respuesta al inicio)
+  const [barraFoco, setBarraFoco] = useState<number | null>(null);
   const k = calcChacra(M, pueblo, noche), L = k.L, m = k.m;
   const nombreNoche = nocheDe(noches[noche], idioma, false, t("noche.1"));
   const otraNombre = nocheDe(noches[1 - Math.min(1, noche)], idioma, false, idioma === "es" ? "La otra noche" : t("noche.2"));
@@ -102,6 +113,7 @@ export function Chacra() {
     <>
       {cultTxt && <p className="accion-limite con-ico"><Ico n={rc?.riesgo ? "cuidado" : "bien"} /><b>{cultTxt}</b></p>}
       {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico"><Ico n={acc.proteger ? "reloj" : "bien"} /><b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
+      {acc.proteger && <p className="nota">{t("v.chacra.proteger.porque", { u: UMBRAL_PROTEGER })}</p>}
       <p className="contexto cmp-linea">{t("v.chacra.cmp.linea", { g: fmt(cmp.gfs, 0), f: fmt(cmp.fino, 0) })} <b>{t(cmp.cambia ? "v.chacra.cmp.cambia" : "v.chacra.cmp.coinciden")}</b></p>
       {!cultivo && <p><button type="button" className="btn claro" onClick={irACultivo}>{t("v.chacra.cult.revisar")}</button></p>}
       {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = ICONO_ACCION[a]; return <li key={a}>{ic && <Ico n={ic} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
@@ -176,6 +188,7 @@ export function Chacra() {
           <CasoHelada />
         </div>
       </Tarjeta>
+      {!caso && <Tarjeta><CasoDestacado /></Tarjeta>}
       <Tarjeta><div ref={cultivoRef}><SelectorCultivo minima={m.T} /></div></Tarjeta>
       {k.tipo && (
         <Tarjeta titulo={t("acc.tipo.titulo")} icono="copo">
@@ -218,11 +231,22 @@ export function Chacra() {
         </Detalle>
       </Tarjeta>
       <Tarjeta icono="reloj" titulo={t("chacra.horaxhora")} extra={horas.length ? `${tx.horaAP(horas[0])} → ${tx.horaAP(horas[horas.length - 1])}` : ""}>
-        <div className="barras" data-guia="barras" onPointerMove={tipMover} onPointerLeave={tipSalir}>
+        <div className="barras" data-guia="barras" role="group" aria-label={t("chacra.horaxhora")} onPointerMove={tipMover} onPointerLeave={tipSalir}>
           <div className="cero" style={{ bottom: `${(altoDe(0) * 100).toFixed(0)}%` }}><span>0 °C</span></div>
-          {horas.map((h) => {
+          {horas.map((h, j) => {
             const p = M.punto(L.f, L.c, h), alto = altoDe(p.T);
-            return <i key={h} data-tip={`${tx.horaAP(h)} · ${fmt(p.T)} °C · ${palabraTempI(p.T, idioma)}`} style={{ height: `${(alto * 100).toFixed(0)}%`, background: colorT(p.T), outline: h === m.h ? "2px solid #1d1f24" : undefined, outlineOffset: 1 }} />;
+            const etiq = `${tx.horaAP(h)} · ${fmt(p.T)} °C · ${palabraTempI(p.T, idioma)}`;
+            const enfocable = j === (barraFoco ?? Math.max(0, horas.indexOf(m.h)));
+            // flechas, Inicio y Fin: mueven el foco entre las barras (el de la hora de la respuesta es el primero)
+            const teclado = (e: KeyboardEvent<HTMLElement>) => {
+              const nj = e.key === "ArrowRight" ? j + 1 : e.key === "ArrowLeft" ? j - 1 : e.key === "Home" ? 0 : e.key === "End" ? horas.length - 1 : -1;
+              if (nj < 0 || nj >= horas.length) return;
+              e.preventDefault();
+              setBarraFoco(nj);
+              const sig = e.currentTarget.parentElement?.querySelectorAll<HTMLElement>(":scope > i")[nj];
+              sig?.focus();
+            };
+            return <i key={h} role="img" tabIndex={enfocable ? 0 : -1} aria-label={etiq} data-tip={etiq} onFocus={(e) => { setBarraFoco(j); tipEnElemento(e.currentTarget); }} onBlur={tipSalir} onKeyDown={teclado} style={{ height: `${(alto * 100).toFixed(0)}%`, background: colorT(p.T), outline: h === m.h ? "2px solid #1d1f24" : undefined, outlineOffset: 1 }} />;
           })}
         </div>
         <div className="eje"><span>{horas.length ? tx.horaAP(horas[0]) : ""}</span><span>{horas.length ? tx.horaAP(horas[Math.floor((horas.length - 1) / 2)]) : ""}</span><span>{horas.length ? tx.horaAP(horas[horas.length - 1]) : ""}</span></div>
