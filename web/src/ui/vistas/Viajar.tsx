@@ -1,167 +1,281 @@
-import { Ico } from "../Iconos";
-import { useMemo } from "react";
-import { fraseHielo, mejorSalida, recomendacionHorario, riesgoPorHora, rutaH, tramosRiesgo, type Rango } from "../../datos/consultas";
-import type { PuntoRutaH } from "../../datos/modelo";
-import { useEstado } from "../../estado";
-import { useT, type FnT } from "../../i18n/usar";
-import { useEscena } from "../contexto";
-import { RAYADO, riesgoDetalle, riesgoLeyenda, riesgoPalabra } from "../categorias";
-import { cuandoHablado, gradosHablados, horaHablada, limpiarParaVoz, numeroEnPalabras } from "../hablar";
-import { fmt, miles } from "../texto";
+import { useEffect, useMemo, useState } from "react";
+import { selloPronostico } from "../../datos/consultas";
+import {
+  datosPaso, explicarTramo, mejorPlan, opcionesRegreso, planRegreso, rutasCubiertas,
+  salidasPorHora, tramosConHielo, type RiesgoPaso, type RutaModelo, type Viaje,
+} from "../../datos/plan-viajar";
 import { RIESGO_HEX } from "../../escena";
-import { AvisoEjemplo, BotonAhora, Tarjeta } from "./comunes";
+import { useEstado } from "../../estado";
+import { diaNombre } from "../../i18n/textos";
+import { horasDe, useT, type FnT } from "../../i18n/usar";
+import { useEscena } from "../contexto";
+import { Icono } from "../Iconos";
+import { fmt, horaMinAPde, miles } from "../texto";
+import { AvisoEjemplo, BotonAhora, BotonesAviso, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
+import "./viajar.css";
 
-const MONO = "Cascadia Mono,Consolas,monospace";
+const COLORES = { ...RIESGO_HEX, sinDatos: "#7d8186" } as const;
+const SIMBOLOS: Record<RiesgoPaso, string> = { bajo: "○", medio: "△", alto: "!", sinDatos: "—" };
+const riesgoTexto = (t: FnT, riesgo: RiesgoPaso) => t(`via.plan.${riesgo}`);
 
-function PerfilRuta({ r, t }: { r: PuntoRutaH[]; t: FnT }) {
-  const W = 400, H = 150, kmMax = r[r.length - 1].km, zMin = 2400, zMax = 5000;
-  const X = (km: number) => 8 + (km / kmMax) * (W - 16), Y = (z: number) => H - 20 - ((z - zMin) / (zMax - zMin)) * (H - 36);
-  const area = `M${X(0)},${H - 20}${r.map((p) => ` L${X(p.km).toFixed(1)},${Y(p.z).toFixed(1)}`).join("")} L${X(kmMax)},${H - 20}Z`;
-  return (
-    <svg className="perfil" data-guia="perfil" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("viajar.perfil.aria")}>
-      <defs>
-        <pattern id="rayas-hielo" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="2.4" height="6" fill="rgba(255,255,255,.6)" />
-        </pattern>
-      </defs>
-      <path d={area} fill="#e9e4d8" />
-      {r.slice(0, -1).map((a, i) => {
-        const b = r[i + 1];
-        if (a.riesgo === "bajo") return null;
-        const d = `M${X(a.km)},${H - 20} L${X(a.km)},${Y(a.z)} L${X(b.km)},${Y(b.z)} L${X(b.km)},${H - 20}Z`;
-        return <g key={i}>
-          <path d={d} fill={a.riesgo === "alto" ? "rgba(140,51,191,.72)" : "rgba(227,160,50,.72)"} />
-          {a.riesgo === "alto" && <path d={d} fill="url(#rayas-hielo)" />}
-        </g>;
-      })}
-      {/* línea de la vía coloreada por tramo (mismos colores que la cinta del mapa) */}
-      {r.slice(0, -1).map((a, i) => a.riesgo !== "bajo" && <line key={`l${i}`} x1={X(a.km)} y1={Y(a.z)} x2={X(r[i + 1].km)} y2={Y(r[i + 1].z)} stroke={RIESGO_HEX[a.riesgo]} strokeWidth={5} strokeLinecap="round" />)}
-      <polyline fill="none" stroke="#1d1f24" strokeWidth={1.6} points={r.map((p) => `${X(p.km).toFixed(1)},${Y(p.z).toFixed(1)}`).join(" ")} />
-      {r.filter((p) => p.hito && /Carhuaz|Túnel|Chacas/.test(p.hito)).map((p) => (
-        <g key={p.hito}>
-          <circle cx={X(p.km)} cy={Y(p.z)} r={3.5} fill="#1d1f24" />
-          <text x={Math.max(36, Math.min(W - 52, X(p.km)))} y={Y(p.z) - 9} textAnchor="middle" fontSize={13} fontWeight={700} fill="#1d1f24">{/Túnel/.test(p.hito!) ? t("viajar.perfil.tunel") : p.hito}</text>
-        </g>
-      ))}
-      <text x={8} y={H - 5} fontSize={12.5} fill="#6d6a62" fontFamily={MONO}>0 km</text>
-      <text x={W - 8} y={H - 5} textAnchor="end" fontSize={12.5} fill="#6d6a62" fontFamily={MONO}>{Math.round(kmMax)} km</text>
-    </svg>
-  );
+function Riesgo({ riesgo, t }: { riesgo: RiesgoPaso; t: FnT }) {
+  return <span className="via-riesgo" data-riesgo={riesgo}>
+    <span aria-hidden="true">{SIMBOLOS[riesgo]}</span> {riesgoTexto(t, riesgo)}
+  </span>;
+}
+
+function nombreTramo(viaje: Viaje, grupo: number, t: FnT) {
+  const pasos = viaje.pasos.filter((p) => p.grupo === grupo);
+  const a = pasos[0].a.nombre, b = pasos[pasos.length - 1].b.nombre;
+  return `${a ?? t("via.plan.borde")} → ${b ?? t("via.plan.borde")}`;
+}
+
+function Perfil({ ruta, viaje, t, actual, elegir }: {
+  ruta: RutaModelo; viaje: Viaje; t: FnT; actual: number | null; elegir: (n: number) => void;
+}) {
+  const W = 400, H = 118;
+  const pts = [viaje.pasos[0].a, ...viaje.pasos.map((p) => p.b)];
+  const zMin = Math.min(...pts.map((p) => p.z)), zMax = Math.max(...pts.map((p) => p.z));
+  const y = (z: number) => 89 - (z - zMin) / Math.max(100, zMax - zMin) * 66;
+  let km = 0;
+  const lineas = viaje.pasos.map((p) => {
+    const x1 = 7 + km / ruta.km * (W - 14);
+    km += p.km;
+    return { ...p, x1, x2: 7 + km / ruta.km * (W - 14), y1: y(p.a.z), y2: y(p.b.z) };
+  });
+  const cubierta = lineas.map((p) => `L${p.x2},${p.y2}`).join(" ");
+  const cima = lineas.find((p) => p.a === ruta.alto || p.b === ruta.alto);
+  const xCima = cima?.a === ruta.alto ? cima.x1 : cima?.x2;
+  return <svg className="via-perfil" data-guia="perfil" viewBox={`0 0 ${W} ${H}`} aria-label={t("viajar.perfil.aria")}>
+    <path d={`M7,94 L7,${y(pts[0].z)} ${cubierta} L393,94Z`} fill="#e5e9e2" />
+    {viaje.tramos.map(({ grupo, riesgo }) => (
+      <g key={grupo} role="button" tabIndex={0} aria-pressed={actual === grupo}
+        aria-label={`${nombreTramo(viaje, grupo, t)} · ${riesgoTexto(t, riesgo)}`}
+        onClick={() => elegir(grupo)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(grupo); } }}>
+        {lineas.filter((p) => p.grupo === grupo).map(({ x1, y1, x2, y2, riesgo }, i) => (
+          <g key={i}>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={COLORES[riesgo]} strokeWidth={actual === grupo ? 6 : 3} />
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={18} />
+          </g>
+        ))}
+      </g>
+    ))}
+    {xCima !== undefined && <text x={Math.max(42, Math.min(358, xCima))} y={y(zMax) - 8} textAnchor="middle">{miles(zMax)} m</text>}
+    <text x="7" y="111">0 km</text>
+    <text x="393" y="111" textAnchor="end">{Math.round(ruta.km)} km</text>
+  </svg>;
+}
+
+function Recorrido({ viaje, horaPaso }: { viaje: Viaje; horaPaso: (h: number) => string }) {
+  const S = useEscena(), { t } = useT();
+  const [reproducir, setReproducir] = useState(false), [avance, setAvance] = useState(0);
+  useEffect(() => {
+    if (!reproducir) return;
+    const inicio = performance.now(), duracion = viaje.llegada - viaje.salida;
+    const reducida = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    const paso = (ahora: number) => {
+      const u = Math.min(1, (ahora - inicio) / 9000);
+      const progreso = (reducida ? Math.floor(u * 4) / 4 : u) * duracion;
+      S.moverVehiculoVial(progreso);
+      setAvance(progreso);
+      if (u < 1) frame = requestAnimationFrame(paso);
+      else setReproducir(false);
+    };
+    frame = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(frame);
+  }, [S, viaje, reproducir]);
+  return <div className="via-controles">
+    <button type="button" className="btn" data-guia="recorrer" onClick={() => setReproducir(!reproducir)}>
+      {t(reproducir ? "viajar.btn.detener" : "via.plan.simular")}
+    </button>
+    <label>{t("via.plan.posicion")}
+      <input type="range" min={0} max={viaje.llegada - viaje.salida} step="any"
+        value={Math.min(avance, viaje.llegada - viaje.salida)}
+        aria-valuetext={horaPaso(viaje.salida + avance)}
+        onChange={(e) => { const h = +e.target.value; setReproducir(false); setAvance(h); S.moverVehiculoVial(h); }} />
+    </label>
+  </div>;
 }
 
 export function Viajar() {
-  const S = useEscena(), M = S.M, tx = S.tx, { t, idioma } = useT(), es = idioma === "es";
-  const hora = useEstado((e) => e.hora), sentido = useEstado((e) => e.sentido), recorrido = useEstado((e) => e.recorrido);
-  const r = rutaH(M, hora, sentido), tr = tramosRiesgo(r), tunel = r.find((p) => p.hito === "Túnel Punta Olímpica")!;
-  const nPeligro = tr.filter((p) => p.riesgo === "alto").length, nCuidado = tr.length - nPeligro;
-  // «probable» solo para Peligro; si solo hay Cuidado, «posible» (fraseHielo en datos/consultas.ts)
-  const titulo = fraseHielo(nPeligro, nCuidado, String, idioma);
-  const salida = mejorSalida(M, hora, sentido);
-  // en la hora sugerida puede seguir habiendo «Cuidado»: se dice, no se oculta
-  const residual = salida != null ? tramosRiesgo(rutaH(M, salida, sentido)).length : 0;
-  const tramoH = (s: string) => (es ? limpiarParaVoz(s) : `${s.replace(/\s*→\s*/, "pita ")}man`);
-  const orden = t(sentido === "ida" ? "viajar.orden.ida" : "viajar.orden.vuelta");
-  // recomendación directa de horario para todo el pronóstico (desde la hora actual si está dentro)
-  const desde = M.enRango ? S.horaAhora : 0;
-  const reco = useMemo(() => recomendacionHorario(riesgoPorHora(M, desde)), [M, desde]);
-  /** «hoy de 10 a. m. a 4 p. m.»: la hora final es el cierre de la última hora del tramo. */
-  const rango = (q: Rango, hablar = false) => {
-    const fin = Math.min(M.H - 1, q.fin + 1);
-    const hh = (h: number) => (hablar && es ? horaHablada(tx.hl(h)) : tx.horaAP(h));
-    return tx.dia(q.ini) === tx.dia(fin) ? t("subir.tramo.mismoDia", { dia: tx.diaTxt(q.ini), ini: hh(q.ini), fin: hh(fin) })
-      : t("subir.tramo.otroDia", { diaIni: tx.diaTxt(q.ini), ini: hh(q.ini), diaFin: tx.diaTxt(fin), fin: hh(fin) });
+  const S = useEscena(), M = S.M, { t, idioma } = useT();
+  const tx = horasDe(M, idioma);
+  const hora = useEstado((e) => e.hora), sentido = useEstado((e) => e.sentido);
+  const [id, setId] = useState(() => new URLSearchParams(location.search).get("ruta") ?? "olimpica");
+  const [regresar, setRegresar] = useState(false), [horaRegreso, setHoraRegreso] = useState<number | null>(null);
+  const [verRegreso, setVerRegreso] = useState(false);
+  const [tramo, setTramo] = useState<number | null>(null);
+  const rutas = useMemo(() => rutasCubiertas(M), [M]);
+  const muestra = useMemo(() => datosPaso(M), [M]);
+  const planes = useMemo(() => rutas.map((ruta) => {
+    const ida = salidasPorHora(ruta, M.H, "ida", muestra);
+    const vuelta = salidasPorHora(ruta, M.H, "vuelta", muestra);
+    return { ruta, ida, vuelta, hielo: tramosConHielo([...ida, ...vuelta]) };
+  }), [rutas, M.H, muestra]);
+  const seleccion = planes.find(({ ruta }) => ruta.id === id) ?? planes[0];
+  const { ruta } = seleccion;
+  const salidas = seleccion[sentido], principal = salidas[hora];
+  const retorno = opcionesRegreso(principal, M.H, M.horas[0].local);
+  const hVuelta = horaRegreso !== null && retorno.includes(horaRegreso) ? horaRegreso : retorno[0];
+  const vuelta = regresar && hVuelta !== undefined ? planRegreso(principal, seleccion[sentido === "ida" ? "vuelta" : "ida"][hVuelta]) : null;
+  const viaje = verRegreso && vuelta ? vuelta.viaje : principal;
+  const recomendado = mejorPlan(salidas, M.enRango ? S.horaAhora : 0);
+  const [origen, destino] = sentido === "ida" ? [ruta.origen, ruta.destino] : [ruta.destino, ruta.origen];
+  const alta = ruta.alto.nombre ?? t("via.plan.borde");
+
+  useEffect(() => () => S.limpiarPlanVial(), [S]);
+  useEffect(() => { S.ponerPlanVial(ruta, viaje); }, [S, ruta, viaje]);
+
+  // La fecha y la hora de llegada pueden rebasar la última hora disponible del modelo.
+  const horaPaso = (h: number) => {
+    const total = Math.round((M.horas[0].local + h) * 60);
+    const dia = Math.floor(total / 1440), local = Math.floor(total / 60) % 24, min = total % 60;
+    const fecha = M.desfase ? M.fechaDia(dia, idioma) : diaNombre(dia, idioma);
+    const reloj = idioma === "es" ? horaMinAPde(local, min) : `${String(local).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    return t("hora.etiqueta", { dia: fecha, hora: reloj });
   };
-  const lugarReco = (reco.lugar ?? "").replace(" → ", " – ");
-  const textoReco = (hablar: boolean) => {
-    const lugar = hablar ? (es ? limpiarParaVoz(lugarReco) : tramoH(reco.lugar ?? "")) : lugarReco;
-    if (reco.caso === "sinRiesgo") return t("acc.via.sinRiesgo");
-    if (reco.caso === "todo") return t("acc.via.todo", { lugar });
-    const p = { mejor: reco.mejor ? rango(reco.mejor, hablar) : "", evitar: reco.evitar ? rango(reco.evitar, hablar) : "", lugar };
-    const base = reco.mejorCuidado ? t("acc.via.cuidado", p) : t(reco.nivelEvitar === 2 ? "acc.via.normal" : "acc.via.normal.posible", p);
-    return reco.otraVez ? `${base} ${t("acc.via.otraVez")}` : base;
-  };
-  // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
-  // (en quechua: horas del catálogo, cifras en palabras castellanas, tramos «Carhuazpita Shillaman»)
-  const cuandoH = (h: number) => (es ? cuandoHablado(tx.dia(h), tx.hl(h), tx.hl(0)) : tx.cuando(h));
-  const peligro = tr.filter((p) => p.riesgo === "alto").map((p) => tramoH(p.tramo));
-  const cuidado = tr.filter((p) => p.riesgo === "medio").map((p) => tramoH(p.tramo));
-  const hablado = [
-    t(sentido === "ida" ? "v.viajar.voz.ida" : "v.viajar.voz.vuelta"),
-    tr.length
-      ? t("v.viajar.voz.hielo", { cuando: cuandoH(hora), frase: fraseHielo(nPeligro, nCuidado, (n) => numeroEnPalabras(n, true), idioma).toLowerCase() })
-      : t("v.viajar.voz.sinHielo", { cuando: cuandoH(hora) }),
-    t("v.viajar.voz.tunel", { grados: gradosHablados(tunel.T) }),
-    peligro.length ? t("v.viajar.voz.peligro", { lista: peligro.join("; ") }) : "",
-    cuidado.length ? t("v.viajar.voz.cuidado", { lista: cuidado.join("; ") }) : "",
-    salida != null ? t("viajar.salida", { cuando: cuandoH(salida) })
-      : tr.length ? t("v.viajar.voz.despacio") : "",
-    textoReco(true),
-  ].filter(Boolean).join(" ");
-  return (
-    <>
-      <Tarjeta>
-        <div className="fila-sel">
-          <div className="chips" role="group" aria-label={t("viajar.sentido.aria")} data-guia="sentido">
-            <button className={sentido === "ida" ? "on" : ""} aria-pressed={sentido === "ida"} onClick={() => S.ponerSentido("ida")}>{t("viajar.ida")}</button>
-            <button className={sentido === "vuelta" ? "on" : ""} aria-pressed={sentido === "vuelta"} onClick={() => S.ponerSentido("vuelta")}>{t("viajar.vuelta")}</button>
-          </div>
+  const reiniciar = () => setTramo(null);
+  const elegirHora = (h: number) => { reiniciar(); setVerRegreso(false); S.ponerHora(h); };
+  const cambiarRuta = (s: string) => { reiniciar(); setId(s); setHoraRegreso(null); setVerRegreso(false); };
+  const seleccionTramo = viaje.tramos.find((p) => p.grupo === tramo);
+  const evidencia = seleccionTramo && explicarTramo(seleccionTramo);
+  const detalle = evidencia ? t("via.plan.detalle", {
+    riesgo: riesgoTexto(t, evidencia.riesgo), z: miles(evidencia.lugar.z), T: fmt(evidencia.T, 1),
+    RH: fmt(evidencia.RH, 1), hora: horaPaso(evidencia.hora), regla: t(`via.plan.regla.${evidencia.clave}`),
+  }) : t("via.plan.sinPaso");
+  const enlace = new URL(location.href);
+  enlace.hash = "viajar";
+  enlace.searchParams.set("ruta", ruta.id);
+  const mensaje = [
+    t("via.plan.mensaje", {
+      origen, destino, hora: horaPaso(principal.salida), paso: t("via.plan.pasoAlto", { lugar: alta }),
+      pasoHora: horaPaso(principal.alto), riesgo: riesgoTexto(t, principal.riesgo),
+    }),
+    vuelta ? t("via.plan.mensajeRegreso", { hora: horaPaso(vuelta.viaje.salida), riesgo: riesgoTexto(t, vuelta.viaje.riesgo) }) : "",
+    ruta.parcial ? t("via.plan.parcialCompartir") : "",
+    principal.incompleto || vuelta?.viaje.incompleto ? t("via.plan.horizonte") : "",
+    selloPronostico(M, idioma), enlace.href,
+  ].filter(Boolean).join("\n");
+
+  return <div className="via-plan">
+    <Tarjeta>
+      <h1 className="resp-t" data-guia="titular">{t("vista.viajar.t")}</h1>
+      <h2>{t("via.plan.rutas")}</h2>
+      <div className="via-rutas" role="group" aria-label={t("via.plan.rutas")}>
+        {planes.map(({ ruta: r, hielo }) => <button key={r.id} type="button" aria-pressed={r.id === ruta.id}
+          onClick={() => cambiarRuta(r.id)}>
+          <strong><Icono vista="viajar" />{r.nombre}</strong>
+          <span>{t("via.plan.tramos", { n: hielo })}</span>
+          <span>{t("via.plan.cima", { lugar: r.alto.nombre ?? t("via.plan.borde"), z: miles(r.alto.z) })}</span>
+        </button>)}
+      </div>
+      {ruta.parcial && <p className="via-nota">{t("via.plan.parcial")}</p>}
+      <AvisoEjemplo />
+    </Tarjeta>
+
+    <Tarjeta titulo={t("v.viajar.salida.t")}>
+      <div className="chips" role="group" aria-label={t("viajar.sentido.aria")} data-guia="sentido">
+        {(["ida", "vuelta"] as const).map((s) => <button key={s} type="button" className={sentido === s ? "on" : ""}
+          aria-pressed={sentido === s} onClick={() => { reiniciar(); setVerRegreso(false); S.ponerSentido(s); }}>
+          {t(s === "ida" ? "viajar.ida" : "viajar.vuelta")}
+        </button>)}
+      </div>
+      <p className="via-direccion"><b>{origen}</b> → <b>{destino}</b></p>
+      <div className="via-controles" data-guia="salida">
+        <label>{t(ruta.parcial && sentido === "vuelta" ? "via.plan.entrada" : "via.plan.hora")}
+          <select value={hora} onChange={(e) => elegirHora(+e.target.value)}>
+            {salidas.map(({ salida }) => <option key={salida} value={salida}>{tx.etiqueta(salida)}</option>)}
+          </select>
+        </label>
+        <BotonAhora clase="ahora-reloj" />
+      </div>
+      <div className="via-itinerario" data-guia="cifra" aria-live="polite">
+        <Riesgo riesgo={principal.riesgo} t={t} />
+        <dl>
+          <div><dt>{t(ruta.parcial && sentido === "ida" ? "via.plan.llegadaBorde" : "via.plan.llegada")}</dt><dd>{horaPaso(principal.llegada)}</dd></div>
+          <div><dt>{t("via.plan.pasoAlto", { lugar: alta })}</dt><dd>{horaPaso(principal.alto)}</dd></div>
+        </dl>
+        {principal.incompleto && <p>{t("via.plan.horizonte")}</p>}
+      </div>
+      <h3>{t("via.plan.salidas")}</h3>
+      <p className="nota">{t("via.plan.franja")}</p>
+      <div className="via-franja" role="group" aria-label={t("via.plan.salidas")}>
+        {[...new Set(M.horas.map((h) => h.dia))].map((dia) => {
+          const diaSalidas = salidas.filter(({ salida }) => tx.dia(salida) === dia);
+          return <div className="via-dia" key={dia}>
+            <strong>{tx.diaTxt(diaSalidas[0].salida)}</strong>
+            <div className="via-horas">{diaSalidas.map(({ salida, riesgo }) => (
+              <button key={salida} type="button" aria-pressed={hora === salida} data-riesgo={riesgo}
+                aria-label={`${tx.etiqueta(salida)} · ${riesgoTexto(t, riesgo)}`}
+                title={riesgoTexto(t, riesgo)} onClick={() => elegirHora(salida)}>
+                <time>{String(tx.hl(salida)).padStart(2, "0")}:00</time>
+                <span aria-hidden="true">{SIMBOLOS[riesgo]}</span>
+              </button>
+            ))}</div>
+          </div>;
+        })}
+      </div>
+      <div className="via-leyenda">{(Object.keys(COLORES) as RiesgoPaso[]).map((r) => <Riesgo key={r} riesgo={r} t={t} />)}</div>
+      <div className="reco-via" data-guia="reco">
+        {recomendado ? <button type="button" className="btn claro" onClick={() => elegirHora(recomendado.salida)}>
+          {t("via.plan.reco", { hora: tx.etiqueta(recomendado.salida), riesgo: riesgoTexto(t, recomendado.riesgo) })}
+        </button> : <p>{t("via.plan.sinReco")}</p>}
+      </div>
+      <p className="nota">{t("via.plan.aprox")}</p>
+    </Tarjeta>
+
+    <Tarjeta>
+      <label className="via-check"><input type="checkbox" checked={regresar} onChange={(e) => {
+        reiniciar(); setVerRegreso(false); setRegresar(e.target.checked);
+      }} />{t("via.plan.regreso")}</label>
+      {regresar && (vuelta ? <>
+        <div className="via-controles">
+          <label>{t(ruta.parcial && sentido === "ida" ? "via.plan.entrada" : "via.plan.horaRegreso")}
+            <select value={hVuelta} onChange={(e) => { reiniciar(); setHoraRegreso(+e.target.value); }}>
+              {retorno.map((h) => <option key={h} value={h}>{tx.etiqueta(h)}</option>)}
+            </select>
+          </label>
+          <Riesgo riesgo={vuelta.viaje.riesgo} t={t} />
         </div>
-        {/* hora de salida dentro de la tarjeta: en celular el reloj de abajo no se muestra */}
-        <div className="salida" role="group" aria-label={t("v.viajar.salida.t")} data-guia="salida">
-          <span className="meta">{t("v.viajar.salida.t")}</span>
-          <span className="paso">
-            <button aria-label={t("v.viajar.salida.antes")} disabled={hora <= 0} onClick={() => S.ponerHora(hora - 1)}>−</button>
-            <b aria-live="polite">{tx.etiqueta(hora)}</b>
-            <button aria-label={t("v.viajar.salida.despues")} disabled={hora >= M.H - 1} onClick={() => S.ponerHora(hora + 1)}>+</button>
-          </span>
-          <BotonAhora clase="ahora-reloj" />
-          {salida != null && <button className="btn claro" onClick={() => S.ponerHora(salida)}>{t("v.viajar.salida.btn", { cuando: tx.cuando(salida) })}</button>}
-          <span className="nota" style={{ margin: 0 }}>{t("v.viajar.salida.nota")}</span>
-        </div>
-        <p className="meta">{t("vista.viajar.t")}</p>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{titulo}</h1>
-        <div className="cifra" data-guia="cifra"><b>{fmt(tunel.T, 0)}°</b><span>{t("viajar.cifra")}</span></div>
-        {tr.length
-          ? <p className="contexto">
-              {tr.slice(0, 3).map((p) => <span key={p.tramo} className={`etq ${p.riesgo === "alto" ? "fuerte" : "ambar"}`} style={{ margin: "2px 4px 2px 0" }}><i />{riesgoPalabra(p.riesgo, idioma)} · {p.tramo.replace(" → ", " – ")}</span>)}
-              {tr.length > 3 && <span className="meta" style={{ textTransform: "none", letterSpacing: 0 }}>{t("viajar.mas", { n: tr.length - 3 })}</span>}
-            </p>
-          : <p className="contexto">{t("viajar.sinHielo")}</p>}
-        {salida != null && <p className="contexto"><b>{t("viajar.salida", { cuando: tx.cuando(salida) })}</b>{residual > 0 && <> {t("v.viajar.salida.residual", { n: residual, cuidado: riesgoPalabra("medio", idioma) })}</>}</p>}
-        <div className="reco-via" data-guia="reco">
-          <span className="meta con-ico"><Ico n="reloj" />{t("acc.via.titulo")}</span>
-          <p><b>{textoReco(false)}</b></p>
-          {reco.mejor && reco.caso === "normal" && (hora < reco.mejor.ini || hora > reco.mejor.fin) && <button className="btn claro" onClick={() => S.ponerHora(reco.mejor!.ini)}><Ico n="reloj" />{t("acc.via.ver")}</button>}
-        </div>
-        <BotonEscuchar texto={hablado} />{" "}
-        <button className="btn" data-guia="recorrer" onClick={() => (recorrido ? S.pararRecorrido() : S.recorrer())}>{recorrido ? t("viajar.btn.detener") : t("viajar.btn.recorrer")}</button>
-        <AvisoEjemplo />
-      </Tarjeta>
-      <Tarjeta titulo={t("viajar.perfil.titulo")} extra={`${Math.round(r[r.length - 1].km)} km`}>
-        <PerfilRuta r={r} t={t} />
-        {/* leyenda solo si hay tramos sombreados, y solo con los colores que aparecen */}
-        {tr.length
-          ? <>
-              <div className="ley-cat">
-                {nCuidado > 0 && <span><i style={{ background: "rgba(227,160,50,.72)" }} />{riesgoLeyenda("medio", idioma)}</span>}
-                {nPeligro > 0 && <span><i style={{ background: `${RAYADO},rgba(210,72,60,.9)` }} />{t("v.viajar.ley.violeta")}</span>}
-              </div>
-              <p className="nota">{t("viajar.perfil.nota", { orden })}</p>
-            </>
-          : <p className="nota"><b>{t("v.viajar.perfil.sinHielo")}</b> {t("v.viajar.perfil.notaSin", { orden })}</p>}
-      </Tarjeta>
-      <Tarjeta>
-        <details>
-          <summary>{t("viajar.tramoXtramo")}</summary>
-          {r.filter((p) => p.hito).map((p) => (
-            <div className="tramo" key={p.hito}>
-              <span>{t("viajar.tramo.lugar", { hito: p.hito!, alt: miles(p.z) })}</span>
-              <b style={{ color: p.riesgo === "alto" ? "#a3302a" : p.riesgo === "medio" ? "#7f5200" : "#2f6b45" }}>{fmt(p.T, 0)} °C · {riesgoPalabra(p.riesgo, idioma)} ({riesgoDetalle(p.riesgo, idioma)})</b>
-            </div>
-          ))}
-        </details>
-      </Tarjeta>
-    </>
-  );
+        <p>{t(ruta.parcial && sentido === "vuelta" ? "via.plan.llegadaBorde" : "via.plan.llegada")} · {horaPaso(vuelta.viaje.llegada)}</p>
+        {vuelta.masRiesgoso && <p className="via-nota">{t("via.plan.regresoMayor")}</p>}
+        {vuelta.viaje.incompleto && <p className="via-nota">{t("via.plan.horizonte")}</p>}
+        <button type="button" className="btn claro" onClick={() => { reiniciar(); setVerRegreso(!verRegreso); }}>
+          {t(verRegreso ? "via.plan.verIda" : "via.plan.verRegreso")}
+        </button>
+      </> : <p>{t("via.plan.sinRegreso")}</p>)}
+    </Tarjeta>
+
+    <Tarjeta titulo={t("viajar.perfil.titulo")} extra={`${Math.round(ruta.km)} km`}>
+      <Perfil ruta={ruta} viaje={viaje} t={t} actual={tramo} elegir={setTramo} />
+      <p className="nota">{t("via.plan.altitud")}</p>
+      <Recorrido key={`${ruta.id}-${sentido}-${verRegreso}-${viaje.salida}`} viaje={viaje} horaPaso={horaPaso} />
+      <h3>{t("viajar.tramoXtramo")}</h3>
+      <div className="via-tramos">
+        {viaje.tramos.map((p) => <div key={p.grupo}>
+          <button type="button" aria-expanded={tramo === p.grupo} onClick={() => setTramo(tramo === p.grupo ? null : p.grupo)}>
+            <b>{nombreTramo(viaje, p.grupo, t)}</b>
+            <Riesgo riesgo={p.riesgo} t={t} />
+          </button>
+          {tramo === p.grupo && <p aria-live="polite">{detalle} {p.incompleto && evidencia ? t("via.plan.horizonte") : ""}</p>}
+        </div>)}
+      </div>
+    </Tarjeta>
+
+    <Tarjeta titulo={t("via.plan.consejos")}>
+      <ul className="via-consejos">
+        <li>{t("via.plan.consejo.bajo")}</li>
+        {(principal.peor !== "bajo" || (vuelta && vuelta.viaje.peor !== "bajo")) && <li>{t("via.plan.consejo.medio")}</li>}
+        {(principal.peor === "alto" || vuelta?.viaje.peor === "alto") && <li>{t("via.plan.consejo.alto")}</li>}
+      </ul>
+    </Tarjeta>
+
+    <Tarjeta titulo={t("via.plan.compartir")}>
+      <BotonesAviso texto={mensaje} copiar={t("via.plan.copiar")} copiado={t("via.plan.copiado")} />
+      {" "}<BotonEscuchar texto={mensaje.replace(enlace.href, "")} />
+    </Tarjeta>
+  </div>;
 }

@@ -152,24 +152,22 @@ const VIAJAR: PasoGuia[] = [
   {
     id: "viajar.sentido", objetivo: [g("sentido")],
     titulo: "¿Ida o vuelta?",
-    texto: "Elija hacia dónde viaja por el túnel Punta Olímpica: de Carhuaz a Chacas (ida) o de Chacas a Carhuaz (vuelta).",
+    texto: t("via.plan.guia.sentido", "es"),
   },
   {
-    id: "viajar.respuesta", objetivo: [g("titular"), g("cifra")],
+    id: "viajar.respuesta", objetivo: [g("cifra")],
     titulo: "¿Hay hielo en la carretera?",
-    texto: "La frase grande dice en cuántos tramos puede haber hielo si sale a la hora elegida. El número grande es la temperatura en el túnel Punta Olímpica, a 4 735 m, la parte más alta del viaje.",
-    hablado: "¿Hay hielo en la carretera? La frase grande dice en cuántos tramos puede haber hielo si sale a la hora elegida. El número grande es la temperatura en el túnel Punta Olímpica, a cuatro mil setecientos treinta y cinco metros, la parte más alta del viaje.",
+    texto: t("via.plan.guia.respuesta", "es"),
   },
   {
     id: "viajar.perfil", objetivo: [g("perfil")],
     titulo: "La carretera de costado",
-    texto: "Este dibujo es la carretera vista de costado: sube desde un pueblo hasta el túnel y baja al otro. Lo pintado en ámbar es «Cuidado» (hielo posible). Lo rojo rayado es «Peligro» (hielo probable).",
+    texto: t("via.plan.guia.perfil", "es"),
   },
   {
     id: "viajar.recorrer", objetivo: [g("recorrer")],
     titulo: "Recorra la ruta",
-    texto: "Toque este botón y el mapa 3D lo llevará por la carretera, de un pueblo al otro. Tóquelo otra vez para detenerlo.",
-    hablado: "Recorra la ruta. Toque este botón y el mapa en tres D lo llevará por la carretera, de un pueblo al otro. Tóquelo otra vez para detenerlo.",
+    texto: t("via.plan.guia.recorrer", "es"),
   },
 ];
 
@@ -227,6 +225,10 @@ const CAMPOS = ["titulo", "texto", "hablado", "textoCentro", "habladoCentro"] as
 type Campo = (typeof CAMPOS)[number];
 /** Campos cuyo español ya está en el catálogo revisado con otra clave. */
 const REUSO: Record<string, Clave> = {
+  "viajar.sentido.texto": "via.plan.guia.sentido",
+  "viajar.respuesta.texto": "via.plan.guia.respuesta",
+  "viajar.perfil.texto": "via.plan.guia.perfil",
+  "viajar.recorrer.texto": "via.plan.guia.recorrer",
   "chacra.barras.titulo": "chacra.horaxhora",
   "subir.antes.titulo": "subir.antes.titulo",
   "distrito.copiar.titulo": "distrito.com.tarjeta",

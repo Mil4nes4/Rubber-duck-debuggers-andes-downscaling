@@ -4,6 +4,7 @@
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
 import { modo3d } from "./sin3d";
 import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
+import { posicionVehiculo, type RutaModelo, type Viaje } from "./datos/plan-viajar";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Globo, type Vista, type VistaMapa } from "./estado";
 import { aLas, type Idioma } from "./i18n/textos";
@@ -774,6 +775,7 @@ export class Escena {
       case "chacra": return { cam: this.vistaCam(e.pueblo, 3.6, -0.5, 0.56), modo: 4, op: 0.85, viento: 0 };
       case "subir": { const L = M.lugar(e.destino); return { cam: this.vistaCam(e.destino, L.alt > 5500 ? 3.0 : 2.6, -0.8, 0.36), modo: 5, op: 0.6, viento: 0.75 }; }
       case "viajar": {
+        if (this.planVial) return { cam: this.camaraPlanVial(this.planVial.ruta), modo: 0, op: 0.4, viento: 0.25 };
         const A = this.lugarXZ("Shilla"), B = this.lugarXZ("Túnel Punta Olímpica");
         // sin capa de fondo: el terreno queda neutro y solo la ruta va en color
         return { cam: { t: [mix(A[0], B[0], 0.55), mix(A[1], B[1], 0.55), mix(A[2], B[2], 0.55)], d: 5.4, a: -1.0, p: 0.7 }, modo: 0, op: 0.4, viento: 0.25 };
@@ -813,6 +815,7 @@ export class Escena {
       // sensación térmica (la que decide el semáforo) y el estado, con su color y marca
       DESTINOS.forEach((n) => { if (n === e.destino) return; const q = M.enDestino(M.lugar(n), e.hora); chip(n, `${corto(n)} ${fmt(q.sens, 0)}° · ${semPalabra(q.sem, idiomaActual())}`, fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]), () => this.elegirDestino(n)); });
     } else if (v === "viajar") {
+      if (this.planVial) { this.dibujarPlanVial(this.planVial.viaje); return; }
       this.dibujarRuta();
       rutaH(M, e.hora, e.sentido).filter((p) => p.hito).forEach((p) => {
         const n = p.hito!;
@@ -1010,6 +1013,65 @@ export class Escena {
   alternarGiro() { tienda.set({ girar: !tienda.get().girar }); }
   alternarSonido() { const on = !S.on; S.poner(on); tienda.set({ sonido: on }); if (on) S.toque(true); }
   toque() { S.toque(true); }
+
+  private planVial: { ruta: RutaModelo; viaje: Viaje } | null = null;
+  private vehiculoVial: Marca | null = null;
+  private avanceVial = 0;
+
+  ponerPlanVial(ruta: RutaModelo, viaje: Viaje) {
+    const cambioRuta = this.planVial?.ruta.id !== ruta.id;
+    this.planVial = { ruta, viaje };
+    this.avanceVial = 0;
+    if (tienda.get().vista !== "viajar") return;
+    this.refrescar();
+    if (cambioRuta) this.E.volar(this.camaraPlanVial(ruta), REDUCIDO ? 0.01 : 0.9);
+  }
+
+  limpiarPlanVial() {
+    this.planVial = null;
+    this.vehiculoVial = null;
+  }
+
+  private camaraPlanVial(ruta: RutaModelo): Camara {
+    const puntos = ruta.aristas.flatMap(({ a, b }) => [this.E.celda(a.f, a.c), this.E.celda(b.f, b.c)]);
+    const xs = puntos.map((p) => p[0]), zs = puntos.map((p) => p[2]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+    return { t: [x, this.E.yEn(x, z), z], d: Math.max(4.5, Math.hypot(x1 - x0, z1 - z0) * (ESCRITORIO() ? 2 : 2.6)), a: -0.4, p: 0.85 };
+  }
+
+  moverVehiculoVial(horas: number) {
+    this.avanceVial = horas;
+    if (!this.planVial || !this.vehiculoVial || tienda.get().vista !== "viajar") return;
+    const p = posicionVehiculo(this.planVial.viaje, horas), w = this.E.celda(p.f, p.c);
+    this.vehiculoVial.p = [w[0], w[1] + 0.08, w[2]];
+  }
+
+  private dibujarPlanVial(viaje: Viaje) {
+    const E = this.E;
+    const segmento = (a: Viaje["pasos"][number], u: number) => {
+      const [x, y, z] = E.celda(mix(a.a.f, a.b.f, u), mix(a.a.c, a.b.c, u));
+      const c = a.riesgo === "sinDatos" ? [0.56, 0.58, 0.59, 1] : RIESGOC[a.riesgo];
+      return { x, y: y + 0.03, z, c };
+    };
+    E.cinta(viaje.pasos.flatMap((a) => [0, 0.25, 0.5, 0.75, 0.999].map((u) => segmento(a, u))), 0.035);
+    const svg = '<div class="vehiculo-vial"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l2-5h10l2 5M4 17v2m16-2v2M4 17h16v-4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM7.5 14h1m7 0h1"/></svg></div>';
+    viaje.pasos.forEach((a, i) => {
+      const hito = a.a.nombre ?? (i === 0 ? ta("via.plan.borde") : null);
+      if (hito) this.marcaHitoVial(a.a, hito);
+    });
+    const fin = viaje.pasos[viaje.pasos.length - 1].b;
+    this.marcaHitoVial(fin, fin.nombre ?? ta("via.plan.borde"));
+    this.vehiculoVial = this.marca([0, 0, 0], svg);
+    this.moverVehiculoVial(this.avanceVial);
+  }
+
+  private marcaHitoVial(p: { f: number; c: number }, nombre: string) {
+    const w = this.E.celda(p.f, p.c, 0.06);
+    const m = this.marca(w, '<div class="chip-m chica"></div>');
+    m.el.firstElementChild!.textContent = nombre;
+    m.col = true;
+  }
 
   private puntosRuta(r: PuntoRutaH[]) {
     const E = this.E;
