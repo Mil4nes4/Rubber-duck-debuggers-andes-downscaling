@@ -2,7 +2,7 @@
    GFS de archivo de una fecha pasada (web/public/ejemplo-helada). Se carga solo si se pide, se rotula
    siempre con la fecha que traen sus metadatos y, mientras está activo, el mapa 3D de esas dos vistas también
    muestra ese día (capa de heladas, columnas y etiquetas), con el rótulo «Mostrando: …» sobre el mapa. */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cargarCasoHelada, leerMetaCasoHelada } from "../../datos/cargar";
 import { comparacionGfs, distritosConHeladaGfs, fechaCasoPasado, nochesConFecha, pueblos } from "../../datos/consultas";
 import type { MetaPronostico } from "../../datos/formato";
@@ -11,6 +11,7 @@ import type { Escena } from "../../escena";
 import type { Idioma } from "../../i18n/textos";
 import { horasDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
+import { useSin3d } from "../../sin3d";
 import { Ico } from "../Iconos";
 import { fmt, type textosHora } from "../texto";
 
@@ -134,26 +135,62 @@ function falsaAlarma(M: Modelo): { pueblo: string; g: number; f: number } | null
   return mejor;
 }
 
+/** Conexión que pide poco (ahorro de datos o 2G): la tarjeta no descarga el caso por su cuenta. */
+function conexionLimitada(): boolean {
+  try {
+    const c = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    return !!c && (c.saveData === true || /^(slow-2g|2g)$/.test(c.effectiveType ?? ""));
+  } catch {
+    return false;
+  }
+}
+
 /** Tarjeta destacada del caso pasado (visible sin desplegar nada): título, las dos mínimas de un pueblo
-    del caso, la acción que cambia y el botón para abrir el caso. Nada si el caso no tiene falsa alarma. */
+    del caso, la acción que cambia y el botón para abrir el caso. Nada si el caso no tiene falsa alarma.
+    El caso (~1 MB) se descarga solo cuando la tarjeta está cerca de la pantalla. Con la versión liviana
+    (2D), ahorro de datos o 2G no se descarga: muestra el título, la acción y el botón, que lo descarga
+    al tocarlo (sin las cifras, que salen del caso ya cargado). */
 export function CasoDestacado({ alVer }: { alVer?: () => void }) {
   const S = useEscena(), c = useCaso(), { t } = useT();
+  const { sin3d } = useSin3d();
+  const liviano = sin3d || conexionLimitada();
   const [dato, setDato] = useState<{ pueblo: string; g: number; f: number } | null>(null);
+  const [cerca, setCerca] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(consultarMeta, []);
   const hayMeta = !!c.meta;
+
+  // solo se mira si la tarjeta está en pantalla (o a 200 px de entrar)
   useEffect(() => {
-    if (!hayMeta) return;
+    if (!hayMeta || liviano || cerca) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setCerca(true); return; }
+    const ob = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { setCerca(true); ob.disconnect(); }
+    }, { rootMargin: "200px 0px" });
+    ob.observe(el);
+    return () => ob.disconnect();
+  }, [hayMeta, liviano, cerca]);
+
+  useEffect(() => {
+    if (!hayMeta || liviano || !cerca) return;
     let vivo = true;
     modeloDelCaso(S).then((M) => { if (vivo) setDato(falsaAlarma(M)); }).catch(() => { if (vivo) setDato(null); });
     return () => { vivo = false; };
-  }, [S, hayMeta]);
-  if (!c.meta || !dato) return null;
+  }, [S, hayMeta, liviano, cerca]);
+
+  if (!c.meta) return null;
+  // el contenedor va siempre (sin altura) para que la observación funcione antes de cargar nada
   return (
-    <div className="caso-destacado">
-      <p className="caso-destacado-t"><b>{t("caso.destacado.titulo")}</b></p>
-      <p className="caso-destacado-cifras">{t("caso.destacado.cifras", { pueblo: dato.pueblo, g: fmt(dato.g, 0), f: fmt(dato.f, 0) })}</p>
-      <p className="caso-destacado-accion">{t("caso.destacado.accion")}</p>
-      <CasoHelada alVer={alVer} />
+    <div ref={ref}>
+      {(dato || liviano) && (
+        <div className="caso-destacado">
+          <p className="caso-destacado-t"><b>{t("caso.destacado.titulo")}</b></p>
+          {dato && <p className="caso-destacado-cifras">{t("caso.destacado.cifras", { pueblo: dato.pueblo, g: fmt(dato.g, 0), f: fmt(dato.f, 0) })}</p>}
+          <p className="caso-destacado-accion">{t("caso.destacado.accion")}</p>
+          <CasoHelada alVer={alVer} />
+        </div>
+      )}
     </div>
   );
 }
