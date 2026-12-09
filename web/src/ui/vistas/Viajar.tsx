@@ -1,3 +1,4 @@
+import { Ico } from "../Iconos";
 import { useMemo } from "react";
 import { fraseHielo, mejorSalida, recomendacionHorario, riesgoPorHora, rutaH, tramosRiesgo, type Rango } from "../../datos/consultas";
 import type { PuntoRutaH } from "../../datos/modelo";
@@ -129,9 +130,9 @@ export function Viajar() {
           : <p className="contexto">{t("viajar.sinHielo")}</p>}
         {salida != null && <p className="contexto"><b>{t("viajar.salida", { cuando: tx.cuando(salida) })}</b>{residual > 0 && <> {t("v.viajar.salida.residual", { n: residual, cuidado: riesgoPalabra("medio", idioma) })}</>}</p>}
         <div className="reco-via" data-guia="reco">
-          <span className="meta">{t("acc.via.titulo")}</span>
+          <span className="meta con-ico"><Ico n="reloj" />{t("acc.via.titulo")}</span>
           <p><b>{textoReco(false)}</b></p>
-          {reco.mejor && reco.caso === "normal" && (hora < reco.mejor.ini || hora > reco.mejor.fin) && <button className="btn claro" onClick={() => S.ponerHora(reco.mejor!.ini)}>{t("acc.via.ver")}</button>}
+          {reco.mejor && reco.caso === "normal" && (hora < reco.mejor.ini || hora > reco.mejor.fin) && <button className="btn claro" onClick={() => S.ponerHora(reco.mejor!.ini)}><Ico n="reloj" />{t("acc.via.ver")}</button>}
         </div>
         <BotonEscuchar texto={hablado} />{" "}
         <button className="btn" data-guia="recorrer" onClick={() => (recorrido ? S.pararRecorrido() : S.recorrer())}>{recorrido ? t("viajar.btn.detener") : t("viajar.btn.recorrer")}</button>

@@ -4,6 +4,7 @@ import { fechaDiaLocal } from "../../datos/modelo";
 import { useEstado } from "../../estado";
 import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
+import { Ico, type NombreIcono } from "../Iconos";
 import { fechaHoraPeruI } from "../texto";
 import { useModeloVista } from "./CasoHelada";
 
@@ -42,10 +43,10 @@ export function tipMover(e: RPointerEvent<HTMLElement>) {
 }
 export function tipSalir() { const tip = document.getElementById("tip"); if (tip) tip.style.display = "none"; }
 
-export function Tarjeta({ children, titulo, extra }: { children: ReactNode; titulo?: string; extra?: ReactNode }) {
+export function Tarjeta({ children, titulo, extra, icono }: { children: ReactNode; titulo?: string; extra?: ReactNode; icono?: NombreIcono }) {
   return (
     <div className="tarjeta">
-      {titulo && <h2><span>{titulo}</span>{extra && <span>{extra}</span>}</h2>}
+      {titulo && <h2><span className={icono ? "tit-ico" : undefined}>{icono && <Ico n={icono} />}{titulo}</span>{extra && <span>{extra}</span>}</h2>}
       {children}
     </div>
   );
@@ -83,8 +84,8 @@ export function BotonesAviso({ texto, copiar, copiado, guia = true }: { texto: s
   const S = useEscena(), { t } = useT();
   return (
     <div className="botones-aviso">
-      <button className="btn" data-guia={guia ? "copiar" : undefined} onClick={() => S.copiar(texto, copiado)}>{copiar}</button>
-      <a className="btn claro wa" href={enlaceWhatsApp(texto)} target="_blank" rel="noopener noreferrer" title={t("acc.wa.title")}>{t("acc.wa.btn")}</a>
+      <button className="btn" data-guia={guia ? "copiar" : undefined} onClick={() => S.copiar(texto, copiado)}><Ico n="copiar" />{copiar}</button>
+      <a className="btn claro wa" href={enlaceWhatsApp(texto)} target="_blank" rel="noopener noreferrer" title={t("acc.wa.title")}><Ico n="mensaje" />{t("acc.wa.btn")}</a>
     </div>
   );
 }

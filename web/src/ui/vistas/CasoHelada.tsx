@@ -11,6 +11,7 @@ import type { Escena } from "../../escena";
 import type { Idioma } from "../../i18n/textos";
 import { horasDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
+import { Ico } from "../Iconos";
 import type { textosHora } from "../texto";
 
 interface EstadoCaso {
@@ -92,7 +93,7 @@ export function CasoHelada({ boton = true }: { boton?: boolean }) {
       <div className="caso-helada" role="status" style={ROTULO}>
         <p style={{ margin: 0 }}><b>{t("v.caso.ejemplo", { fecha: fechaCaso(c.meta, idioma) })}</b></p>
         <p className="nota" style={{ margin: "4px 0 0" }}>{t("v.caso.nota")}</p>
-        <button className="btn" onClick={() => { poner({ fase: "apagado" }); S.ponerCaso(null); }}>{t("v.caso.volver")}</button>
+        <button className="btn" onClick={() => { poner({ fase: "apagado" }); S.ponerCaso(null); }}><Ico n="volver" />{t("v.caso.volver")}</button>
       </div>
     );
   }
@@ -100,7 +101,7 @@ export function CasoHelada({ boton = true }: { boton?: boolean }) {
   return (
     <div className="caso-helada-boton">
       <button className="btn sec" disabled={c.fase === "cargando"} onClick={() => activar(S)}>
-        {c.fase === "cargando" ? t("v.caso.cargando") : t("v.caso.ver", { fecha: fechaCaso(c.meta, idioma) })}
+        <Ico n="calendario" />{c.fase === "cargando" ? t("v.caso.cargando") : t("v.caso.ver", { fecha: fechaCaso(c.meta, idioma) })}
       </button>
       {c.fase === "error" && <p className="nota">{t("v.caso.error")}</p>}
     </div>

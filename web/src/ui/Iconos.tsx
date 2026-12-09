@@ -26,3 +26,39 @@ export const NOMBRES: Record<Vista, { t: string; sub: string; desc: string }> = 
 export function nombreVista(v: Vista, i: Idioma): { t: string; sub: string; desc: string } {
   return { t: t(`vista.${v}.t`, i), sub: t(`vista.${v}.sub`, i), desc: t(`vista.${v}.desc`, i) };
 }
+
+/* ---- Íconos de línea para la interfaz (mismo trazo que los del riel: 24 × 24, currentColor, 1,5) ---- */
+const UI = {
+  termometro: <><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z" /><path d="M12 9v7.5" /></>,
+  reloj: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  altura: <><path d="M3 20l6-11 4 6 2.5-3.5L21 20z" /><path d="M19 3v5M17.5 4.5L19 3l1.5 1.5" /></>,
+  area: <><rect x="3.5" y="3.5" width="17" height="17" rx="1" /><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" /></>,
+  pueblos: <><path d="M3 20v-8.5l5-4 5 4V20" /><path d="M13 20v-5.5l4-3 4 3V20" /><path d="M2 20h20M7 20v-4h2v4" /></>,
+  copo: <><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" /><path d="M9.6 4.6L12 6l2.4-1.4M9.6 19.4L12 18l2.4 1.4" /></>,
+  frio: <><rect x="3.5" y="3.5" width="17" height="17" rx="1" /><path d="M12 7.5v9M8.1 9.75l7.8 4.5M8.1 14.25l7.8-4.5" /></>,
+  comparar: <><rect x="2.5" y="6" width="8.5" height="8.5" /><path d="M13.5 6h8v8.5h-8zM17.5 6v8.5M13.5 10.25h8" /><path d="M5 18.5h14M16.5 16.5l2.5 2-2.5 2" /></>,
+  brote: <><path d="M12 21v-9" /><path d="M12 12c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" /><path d="M12 14.5c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" /><path d="M7 21h10" /></>,
+  radio: <><rect x="3" y="9" width="18" height="11" rx="2" /><circle cx="8.5" cy="14.5" r="2.5" /><path d="M14 13h4M14 16h4M7 9l10-5" /></>,
+  personas: <><circle cx="9" cy="8" r="3" /><path d="M3.5 20c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6" /><path d="M16 5.3a3 3 0 0 1 0 5.4M17.5 14.4c1.9.7 3 2.8 3 5.6" /></>,
+  lista: <><path d="M10 6.5h10M10 12h10M10 17.5h10" /><path d="M3.5 6.5l1.5 1.5L7.5 5.5M3.5 12l1.5 1.5L7.5 11M3.5 17.5l1.5 1.5 2.5-2.5" /></>,
+  copiar: <><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" /><path d="M15.5 8.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1h3.5" /></>,
+  mensaje: <path d="M4.5 19.5l1.2-3.6A7.8 7.8 0 1 1 8.4 18.5z" />,
+  altavoz: <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" /></>,
+  detener: <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />,
+  pin: <><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" /><circle cx="12" cy="10.5" r="2.3" /></>,
+  calendario: <><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 9.5h17M8 3v4M16 3v4" /><path d="M12 12v6M9.4 13.5l5.2 3M9.4 16.5l5.2-3" /></>,
+  gota: <path d="M12 3.5s6 6.3 6 10.8a6 6 0 0 1-12 0C6 9.8 12 3.5 12 3.5z" />,
+  cubrir: <><path d="M3 13.5c3-5.5 15-5.5 18 0" /><path d="M12 20.5v-5M12 17.5c0-1.6 1.2-2.6 3-2.6M12 18.5c0-1.4-1-2.3-2.7-2.3" /><path d="M4 20.5h16" /></>,
+  animales: <><circle cx="6.5" cy="10" r="1.8" /><circle cx="10" cy="6" r="1.8" /><circle cx="14.5" cy="6" r="1.8" /><circle cx="18" cy="10" r="1.8" /><path d="M12.2 11.5c-3 0-5.4 3.6-5.4 6 0 1.6 1.6 2.2 3 1.6 1.2-.5 1.7-.5 2.9 0 1.4.6 3 0 3-1.6 0-2.4-2.4-6-3.5-6z" /></>,
+  cosechar: <><path d="M4 10.5h16l-2 9.5H6z" /><path d="M8 10.5l4-6 4 6M9.5 14v3M12 14v3M14.5 14v3" /></>,
+  volver: <path d="M19 12H5.5M11 6l-6 6 6 6" />,
+  bien: <><circle cx="12" cy="12" r="8.5" /><path d="M8 12.3l2.8 2.7L16.2 9.5" /></>,
+  luna: <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" />,
+} satisfies Record<string, JSX.Element>;
+
+export type NombreIcono = keyof typeof UI;
+
+/** Ícono de línea decorativo (aria-hidden): toma el color del texto y mide 1,15 em (clase .ico). */
+export function Ico({ n, className }: { n: NombreIcono; className?: string }) {
+  return <svg className={`ico${className ? ` ${className}` : ""}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{UI[n]}</svg>;
+}

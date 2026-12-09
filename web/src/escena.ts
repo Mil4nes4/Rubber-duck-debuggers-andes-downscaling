@@ -877,6 +877,12 @@ export class Escena {
     const q = this.posSector(s);
     this.E.volar({ t: [q[0], q[1], q[2]], d: 4.5, a: -0.5, p: 0.6 }, 1.5); S.soplo(1.5);
   }
+  /** Cierra la ficha del distrito elegido (vuelve a la lista; el mapa deja de resaltarlo). */
+  quitarSector() {
+    if (!tienda.get().sector) return;
+    tienda.set({ sector: null, fria: false });
+    this.refrescar();
+  }
   /** Lugar de la marca de un distrito: su capital si es un lugar conocido; si no, el centro de su zona agrícola. */
   private posSector(s: Sector, extra = 0): V3 {
     const L = this.M.lugares.find((l) => l.n === s.n);

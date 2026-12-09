@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../i18n/usar";
+import { Ico } from "../Iconos";
 
 const HAY_VOZ = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 // algunos navegadores cargan la lista de voces tarde: se pide una vez al inicio
@@ -61,12 +62,7 @@ export function BotonEscuchar({ texto }: { texto: string }) {
 
   return (
     <button data-guia="escuchar" className={`btn claro escuchar${hablando ? " on" : ""}`} aria-pressed={hablando} onClick={hablando ? detener : hablar}>
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />
-        {hablando
-          ? <rect x="11" y="5" width="4" height="6" rx="1" fill="currentColor" />
-          : <path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6 6 0 0 1 0 9" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />}
-      </svg>
+      <Ico n={hablando ? "detener" : "altavoz"} />
       {hablando ? t("v.escuchar.detener") : t("v.escuchar")}
     </button>
   );

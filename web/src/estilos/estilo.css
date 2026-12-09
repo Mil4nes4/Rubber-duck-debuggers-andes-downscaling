@@ -775,3 +775,47 @@ a.btn{text-decoration:none;cursor:pointer}
 .pin.fria .rot{background:#24508f;color:#fff}
 .pin.fria .rot small{color:#cfe0ff}
 .pin.fria .haz{height:26px}
+
+/* ---------- íconos de línea (Iconos.tsx · Ico): mismo trazo que el riel, color del texto ---------- */
+.ico{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.btn .ico{width:16px;height:16px;margin-left:-2px}
+.tarjeta h2 .tit-ico{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.tarjeta h2 .tit-ico .ico{width:16px;height:16px}
+.con-ico{display:flex;gap:8px;align-items:flex-start}
+.con-ico>.ico{margin-top:.18em}
+.meta.con-ico{display:inline-flex;align-items:center;gap:6px}
+.meta.con-ico>.ico{margin-top:0}
+.accion-limite.con-ico>.ico{color:var(--hielo)}
+.accion-limite.con-ico>span{color:inherit}
+.accion-limite.con-ico>span>span{color:#4a4840}
+.consejo.acciones-ico{list-style:none;padding:0}
+.consejo.acciones-ico li{display:flex;gap:8px;align-items:flex-start;margin-left:0}
+.consejo.acciones-ico .ico{margin-top:2px;color:var(--hielo)}
+
+/* ---------- Mi distrito: ficha del distrito elegido (FichaDistrito.tsx) ---------- */
+.ficha-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ficha-cab .btn{margin-top:0}
+.tarjeta h2.ficha-nombre{display:block;font:800 26px/1.1 var(--sans);letter-spacing:-.02em;text-transform:none;color:var(--tinta);margin:6px 0 2px;overflow-wrap:anywhere}
+.ficha-prov{margin-bottom:2px}
+.ficha-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 10px}
+.ficha-fila .btn{margin-top:0}
+.ficha-datos{list-style:none;padding:0;margin:6px 0 0}
+.ficha-datos li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:7px 0;border-top:1px solid var(--linea2);font-size:14px;line-height:1.35}
+.ficha-datos .ico{color:var(--gris);width:18px;height:18px}
+.ficha-dato-et{flex:1 1 8.5em;color:#45433e}
+.ficha-datos b{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.ficha-datos small{flex-basis:100%;padding-left:26px;color:var(--gris);font-size:12.5px}
+.ficha-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
+.ficha-sec h3{display:flex;align-items:center;gap:7px;font:500 12px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--gris);margin-bottom:8px}
+.ficha-sec h3 .ico{width:16px;height:16px}
+.ficha-noches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.ficha-noches button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;border-radius:10px;border:1px solid var(--linea);background:transparent;color:var(--tinta);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s,border-color .2s}
+.ficha-noches button.on{border-color:var(--hielo);background:rgba(61,116,212,.08)}
+@media (hover:hover){ .ficha-noches button:not(.on):hover{background:rgba(29,31,36,.05)} }
+.ficha-noches b{font:800 22px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ficha-noches span:not(.meta){font-size:13px;color:#45433e}
+.ficha-noches small{font-size:11.5px;color:#24508f}
+.ficha-pueblos{list-style:none;padding:0;display:grid;gap:6px}
+.ficha-pueblos li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-size:14px}
+.ficha-pueblos small{color:var(--gris)}
+.ficha-pueblos .btn{margin-top:0}
