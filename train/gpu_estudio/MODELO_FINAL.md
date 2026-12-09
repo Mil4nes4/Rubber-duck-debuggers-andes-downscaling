@@ -222,3 +222,14 @@ python especialista_00utc.py --auditoria $S --nombre final_equipo_wf3 --tope 0 1
 python prueba_rh00_factor.py $S final_equipo_wf3 0.8
 ```
 Nota: `udv_oro_w3` ya está registrado en `unet_dirvel_especialistas.py`, así que `entrenar_finales.py` y `ajustar_final_ridge_fisico.py` lo reconocen sin cambios. `udv_oro_wv` solo existe en `unet_dirvel_especialistas2.py`.
+
+## Receta vigente (8 de diciembre, 22:20): + calibración de RH alta y de T — validación 0,51545
+
+Sobre la receta de las 21:45, sin entrenar nada (registro #133): RH predicha entre 86 y 100 % + residuo medio por tramo de 2 %, y T − 0,5 × sesgo medio (−0,049 K). Mejora los 3 cortes: 0,52752 / 0,51541 / 0,50342.
+CSV definitivo: `results/ajuste_exploracion/final_equipo_wf/submission_final_equipo_wf_cruzado03_h00_rh08_rhcal_t05.csv`.
+
+```bash
+python receta_predicciones.py $S pred.pt          # predicción de validación de la receta completa
+python calibracion_rh_alta.py pred.pt final_equipo_wf --t_factor 0.5
+```
+`udv_oro_w3` (sección anterior) quedó a medias por decisión (1 de 12 corridas); se puede retomar con el mismo comando.
