@@ -94,7 +94,7 @@ El verificador debe imprimir `OK`. Por defecto, el generador solicita 48 horas d
 
 En una verificación en Windows con Python 3.12.10, la descarga e instalación de PyTorch para CPU tardó cerca de 7 min y las demás dependencias, cerca de 2 min. El verificador del modelo provisional tardó unos 5 s y la generación de 48 horas con Open-Meteo, unos 11 s.
 
-La página publicada usa hoy `models/modelo_provisional.pt`, un ensamble de 75 % CNN (`peso_mayjun`) y 25 % ajuste lineal por celda. El envío final de Kaggle es una mezcla de unos doce modelos (U-Net residuales, CNN previas, modelo orográfico, ridge físico por celda, especialista de las 00 UTC y calibraciones), descrita en la sección [Envío final del equipo](#envío-final-del-equipo). Esa mezcla no cabe en el [contrato del modelo](models/CONTRATO_MODELO.md) de la página, por eso la página sigue con el provisional. Si se publica `models/modelo_final.pt` con ese contrato, [el workflow de publicación](.github/workflows/pagina-publicar.yml) lo seleccionará automáticamente.
+La página publicada usa la U-Net `udv_e45` del envío del equipo (U-Net residual de 45 épocas que predice el viento como velocidad y dirección; la mejor sola en validación), en `models/modelo_udv_e45.pt` con el promedio de 2 semillas. Si ese archivo falla o da valores fuera de rango, el flujo pasa solo a `models/modelo_provisional.pt` (ensamble 75 % CNN `peso_mayjun` + 25 % ajuste lineal). La inferencia de 48 horas tarda unos 3 s en CPU. El envío final de Kaggle es una mezcla de unos doce modelos (U-Net residuales, CNN previas, modelo orográfico, ridge físico por celda, especialista de las 00 UTC y calibraciones), descrita en la sección [Envío final del equipo](#envío-final-del-equipo). La mezcla completa no cabe en el flujo de la página, por eso la página usa su mejor miembro individual. Si se publica `models/modelo_final.pt` con ese contrato, [el workflow de publicación](.github/workflows/pagina-publicar.yml) lo seleccionará automáticamente.
 
 ## Qué hace y para quién
 
@@ -177,9 +177,23 @@ Para reproducir el CSV:
 git checkout modelo/wilson-fable
 cd train/gpu_estudio
 # con data/ completo en la raíz del repositorio (ver «Obtener los datos oficiales»)
-# seguir los comandos de MODELO_FINAL.md en orden; el último paso escribe el CSV en
-# results/ajuste_exploracion/final_equipo_wf/
-python ../../tools/verificar_submission.py results/ajuste_exploracion/final_equipo_wf/<csv>
+# 1) entrenar los miembros y la matriz de validación: secciones de MODELO_FINAL.md en orden
+#    (U-Net, CNN previas, ridge, secuencia, udv_e45, oro_v2, udv_oro, udv_oro_w)
+S=auditoria_w.pt
+M="ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11 useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23"
+# 2) receta final (ridge físico + sesgo cruzado + especialista 00 UTC + calibraciones)
+python ridge_fisico_mezcla.py
+python auditoria_ridge_fisico.py --guardar $S --unet $M oro_v2=0,37,73 udv_oro=0,37,73 udv_oro_w=0,37,73
+python ajustar_final_ridge_fisico.py --nombre final_equipo_wf --ridge f1_2_3_6_fisico --unet $M oro_v2=0,17,37,73,101 udv_oro=0,37,73,11,23 udv_oro_w=0,37,73,11,23
+python corregir_sesgo_cruzado_final.py --nombre final_equipo_wf --factor 0.3
+python especialista_00utc.py --auditoria $S --nombre final_equipo_wf --tope 0 1 1 1
+python prueba_rh00_factor.py $S final_equipo_wf 0.8
+python receta_predicciones.py $S pred.pt
+python calibracion_rh_alta.py pred.pt final_equipo_wf --t_factor 0.5        # -> ..._rhcal_t05.csv (0,51832)
+python calibracion_rh_alta.py pred.pt final_equipo_wf --t_factor 0.5 --t_hora 0.5
+python ajuste_cruzado_u.py final_equipo_wf _cruzado03_h00_rh08_rhcal_t05_h05
+python calibracion_t_por_rh.py pred.pt final_equipo_wf _cruzado03_h00_rh08_rhcal_t05_h05_u015   # -> ..._trh05.csv (0,51842)
+python ../../tools/verificar_submission.py results/ajuste_exploracion/final_equipo_wf/submission_final_equipo_wf_cruzado03_h00_rh08_rhcal_t05_h05_u015_trh05.csv
 ```
 
 Los pasos de medición, especialista de las 00 UTC y calibración corren en CPU en pocos minutos. Entrenar las redes requiere GPU: cada U-Net tarda unos 2–3 minutos por ajuste en una RTX 4070 de laptop, y conviene correr un entrenamiento a la vez con 16 GB de RAM.

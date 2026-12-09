@@ -8,7 +8,7 @@
 
 ## 1. ¿Qué modelo o arquitectura usaron?
 
-La página publicada usa `models/modelo_provisional.pt`, un ensamble de 75 % CNN (`peso_mayjun`) y 25 % ajuste lineal por celda. La mezcla del envío final no cabe en el contrato de la página, así que la página sigue usando el provisional. El formato requerido se describe en el [contrato del modelo](models/CONTRATO_MODELO.md).
+La página publicada usa la U-Net `udv_e45` del envío del equipo (U-Net residual de 45 épocas que predice el viento como velocidad y dirección; la mejor sola en validación), en `models/modelo_udv_e45.pt` con el promedio de 2 semillas. Si ese archivo falla o da valores fuera de rango, el flujo pasa solo a `models/modelo_provisional.pt` (ensamble 75 % CNN `peso_mayjun` + 25 % ajuste lineal). La inferencia de 48 horas tarda unos 3 s en CPU. La mezcla del envío final no cabe en el contrato de la página, así que la página sigue usando el provisional. El formato requerido se describe en el [contrato del modelo](models/CONTRATO_MODELO.md).
 
 El modelo del envío final es una mezcla, con pesos por variable, de unos doce modelos entrenados solo con datos oficiales y con entradas únicamente del GFS: U-Net residuales (`ures_e45`, `ures_e45_dia`, `useq_e45_d3`); U-Net que predicen el viento como velocidad y dirección en lugar de U y V (`udv_e45`, `udv_oro`, `udv_oro_w`); el modelo orográfico V2 (`oro_v2`); CNN previas del equipo; y un ridge físico por celda con GFS de horas vecinas. Sobre la mezcla se aplica una corrección de sesgo reciente por ajuste cruzado (×0,3), un especialista para las 00 UTC y calibraciones de RH alta y de T. Las U-Net predicen la anomalía del WRF menos la del GFS interpolado, lo que reduce el efecto del cambio de estación entre entrenamiento (feb–jun) y prueba (jul–ago). Detalle y comandos de reproducción: rama `modelo/wilson-fable`, archivo [`train/gpu_estudio/MODELO_FINAL.md`](https://github.com/Mil4nes4/Rubber-duck-debuggers-andes-downscaling/blob/modelo/wilson-fable/train/gpu_estudio/MODELO_FINAL.md).
 
@@ -57,7 +57,7 @@ Con los datos oficiales de la competencia (15 pueblos del Callejón, 123 noches 
 ## 5. ¿Cómo usa el producto la salida de tu modelo?
 
 1. Un flujo de GitHub Actions corre cada 6 horas. `app/gfs_forecast.py` descarga de Open-Meteo el GFS actual (17×13 celdas, RH, T, U y V).
-2. `app/generar_pronostico.py` aplica `models/modelo_provisional.pt` a cada hora del pronóstico y obtiene los mapas de 3 km (70×35 celdas), en hora del Perú (UTC−5). Guarda `pronostico.json` y `pronostico.bin`. Si una corrida falla, la página publicada sigue mostrando la última versión.
+2. `app/generar_pronostico.py` aplica `models/modelo_udv_e45.pt` (o el provisional si falla) a cada hora del pronóstico y obtiene los mapas de 3 km (70×35 celdas), en hora del Perú (UTC−5). Guarda `pronostico.json` y `pronostico.bin`. Si una corrida falla, la página publicada sigue mostrando la última versión.
 3. La página (React + TypeScript + WebGL, en GitHub Pages) lee esos mapas y calcula las respuestas de cada vista:
    - **Heladas:** temperatura mínima por pueblo y por celda agrícola, horas con helada y nivel de riesgo.
    - **Subir:** semáforo con frío, viento y sensación térmica, corregido por altura.
