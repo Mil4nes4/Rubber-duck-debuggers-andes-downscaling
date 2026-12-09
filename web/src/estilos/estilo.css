@@ -819,3 +819,12 @@ a.btn{text-decoration:none;cursor:pointer}
 .ficha-pueblos li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-size:14px}
 .ficha-pueblos small{color:var(--gris)}
 .ficha-pueblos .btn{margin-top:0}
+
+/* ---------- destello de la tarjeta a la que lleva un globo (GlobosVista.tsx: enfocarEnPanel) ---------- */
+.tarjeta.resaltado{animation:destello-tarjeta 1.6s var(--ease-out) both}
+@keyframes destello-tarjeta{
+  0%{box-shadow:0 0 0 0 rgba(61,116,212,0),0 22px 44px -28px rgba(40,35,20,.45);background-color:var(--papel-v)}
+  22%{box-shadow:0 0 0 3px rgba(61,116,212,.85),0 0 24px rgba(94,230,255,.45),0 22px 44px -28px rgba(40,35,20,.45);background-color:#eaf3ff}
+  100%{box-shadow:0 0 0 3px rgba(61,116,212,0),0 0 24px rgba(94,230,255,0),0 22px 44px -28px rgba(40,35,20,.45);background-color:var(--papel-v)}
+}
+@media (prefers-reduced-motion:reduce){ .tarjeta.resaltado{animation:none;box-shadow:0 0 0 2px var(--hielo),0 22px 44px -28px rgba(40,35,20,.45)} }

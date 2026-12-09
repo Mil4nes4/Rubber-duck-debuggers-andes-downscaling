@@ -19,7 +19,28 @@ import { BotonEscuchar } from "./Escuchar";
 
 const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Lleva la vista del panel a un elemento y le pasa el foco (el primero de los selectores que exista). */
+/** Tarjeta resaltada al llegar desde un globo, y su temporizador. */
+let tarjetaResaltada: HTMLElement | null = null;
+let temporizadorResalte: ReturnType<typeof setTimeout> | undefined;
+const DURACION_RESALTE = 1600;
+
+/** Resalta la tarjeta un momento; si se pide de nuevo, reinicia la animación. */
+function resaltarTarjeta(tarjeta: HTMLElement) {
+  if (temporizadorResalte !== undefined) clearTimeout(temporizadorResalte);
+  tarjetaResaltada?.classList.remove("resaltado");
+  tarjeta.classList.remove("resaltado");
+  void tarjeta.offsetWidth; // reflow: el navegador ve la clase quitada antes de volver a ponerla
+  tarjeta.classList.add("resaltado");
+  tarjetaResaltada = tarjeta;
+  temporizadorResalte = setTimeout(() => {
+    tarjeta.classList.remove("resaltado");
+    tarjetaResaltada = null;
+    temporizadorResalte = undefined;
+  }, DURACION_RESALTE);
+}
+
+/** Lleva la vista del panel a la tarjeta del elemento (queda arriba), le pasa el foco y la resalta.
+    Usa el primero de los selectores que exista. */
 export function enfocarEnPanel(selectores: string[]) {
   // espera a que React pinte el cambio (p. ej. el distrito recién elegido)
   setTimeout(() => {
@@ -27,8 +48,10 @@ export function enfocarEnPanel(selectores: string[]) {
       const el = document.querySelector<HTMLElement>(`#vistas .panel ${q}`);
       if (!el) continue;
       if (!el.matches("button,a,input,select,textarea,[tabindex]")) el.tabIndex = -1;
-      el.scrollIntoView({ block: "center", behavior: REDUCIDO ? "auto" : "smooth" });
+      const tarjeta = el.closest<HTMLElement>(".tarjeta") ?? el;
+      tarjeta.scrollIntoView({ block: "start", behavior: REDUCIDO ? "auto" : "smooth" });
       el.focus({ preventScroll: true });
+      resaltarTarjeta(tarjeta);
       return;
     }
   }, 80);
