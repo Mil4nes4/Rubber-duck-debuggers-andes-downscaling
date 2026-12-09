@@ -1,10 +1,11 @@
-import { fraseHielo, mejorSalida, rutaH, tramosRiesgo } from "../../datos/consultas";
+import { useMemo } from "react";
+import { fraseHielo, mejorSalida, recomendacionHorario, riesgoPorHora, rutaH, tramosRiesgo, type Rango } from "../../datos/consultas";
 import type { PuntoRutaH } from "../../datos/modelo";
 import { useEstado } from "../../estado";
 import { useT, type FnT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { RAYADO, riesgoDetalle, riesgoLeyenda, riesgoPalabra } from "../categorias";
-import { cuandoHablado, gradosHablados, limpiarParaVoz, numeroEnPalabras } from "../hablar";
+import { cuandoHablado, gradosHablados, horaHablada, limpiarParaVoz, numeroEnPalabras } from "../hablar";
 import { fmt, miles } from "../texto";
 import { RIESGO_HEX } from "../../escena";
 import { AvisoEjemplo, BotonAhora, Tarjeta } from "./comunes";
@@ -58,11 +59,30 @@ export function Viajar() {
   const salida = mejorSalida(M, hora, sentido);
   // en la hora sugerida puede seguir habiendo «Cuidado»: se dice, no se oculta
   const residual = salida != null ? tramosRiesgo(rutaH(M, salida, sentido)).length : 0;
+  const tramoH = (s: string) => (es ? limpiarParaVoz(s) : `${s.replace(/\s*→\s*/, "pita ")}man`);
   const orden = t(sentido === "ida" ? "viajar.orden.ida" : "viajar.orden.vuelta");
+  // recomendación directa de horario para todo el pronóstico (desde la hora actual si está dentro)
+  const desde = M.enRango ? S.horaAhora : 0;
+  const reco = useMemo(() => recomendacionHorario(riesgoPorHora(M, desde)), [M, desde]);
+  /** «hoy de 10 a. m. a 4 p. m.»: la hora final es el cierre de la última hora del tramo. */
+  const rango = (q: Rango, hablar = false) => {
+    const fin = Math.min(M.H - 1, q.fin + 1);
+    const hh = (h: number) => (hablar && es ? horaHablada(tx.hl(h)) : tx.horaAP(h));
+    return tx.dia(q.ini) === tx.dia(fin) ? t("subir.tramo.mismoDia", { dia: tx.diaTxt(q.ini), ini: hh(q.ini), fin: hh(fin) })
+      : t("subir.tramo.otroDia", { diaIni: tx.diaTxt(q.ini), ini: hh(q.ini), diaFin: tx.diaTxt(fin), fin: hh(fin) });
+  };
+  const lugarReco = (reco.lugar ?? "").replace(" → ", " – ");
+  const textoReco = (hablar: boolean) => {
+    const lugar = hablar ? (es ? limpiarParaVoz(lugarReco) : tramoH(reco.lugar ?? "")) : lugarReco;
+    if (reco.caso === "sinRiesgo") return t("acc.via.sinRiesgo");
+    if (reco.caso === "todo") return t("acc.via.todo", { lugar });
+    const p = { mejor: reco.mejor ? rango(reco.mejor, hablar) : "", evitar: reco.evitar ? rango(reco.evitar, hablar) : "", lugar };
+    const base = reco.mejorCuidado ? t("acc.via.cuidado", p) : t(reco.nivelEvitar === 2 ? "acc.via.normal" : "acc.via.normal.posible", p);
+    return reco.otraVez ? `${base} ${t("acc.via.otraVez")}` : base;
+  };
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
   // (en quechua: horas del catálogo, cifras en palabras castellanas, tramos «Carhuazpita Shillaman»)
   const cuandoH = (h: number) => (es ? cuandoHablado(tx.dia(h), tx.hl(h), tx.hl(0)) : tx.cuando(h));
-  const tramoH = (s: string) => (es ? limpiarParaVoz(s) : `${s.replace(/\s*→\s*/, "pita ")}man`);
   const peligro = tr.filter((p) => p.riesgo === "alto").map((p) => tramoH(p.tramo));
   const cuidado = tr.filter((p) => p.riesgo === "medio").map((p) => tramoH(p.tramo));
   const hablado = [
@@ -75,6 +95,7 @@ export function Viajar() {
     cuidado.length ? t("v.viajar.voz.cuidado", { lista: cuidado.join("; ") }) : "",
     salida != null ? t("viajar.salida", { cuando: cuandoH(salida) })
       : tr.length ? t("v.viajar.voz.despacio") : "",
+    textoReco(true),
   ].filter(Boolean).join(" ");
   return (
     <>
@@ -107,6 +128,11 @@ export function Viajar() {
             </p>
           : <p className="contexto">{t("viajar.sinHielo")}</p>}
         {salida != null && <p className="contexto"><b>{t("viajar.salida", { cuando: tx.cuando(salida) })}</b>{residual > 0 && <> {t("v.viajar.salida.residual", { n: residual, cuidado: riesgoPalabra("medio", idioma) })}</>}</p>}
+        <div className="reco-via" data-guia="reco">
+          <span className="meta">{t("acc.via.titulo")}</span>
+          <p><b>{textoReco(false)}</b></p>
+          {reco.mejor && reco.caso === "normal" && (hora < reco.mejor.ini || hora > reco.mejor.fin) && <button className="btn claro" onClick={() => S.ponerHora(reco.mejor!.ini)}>{t("acc.via.ver")}</button>}
+        </div>
         <BotonEscuchar texto={hablado} />{" "}
         <button className="btn" data-guia="recorrer" onClick={() => (recorrido ? S.pararRecorrido() : S.recorrer())}>{recorrido ? t("viajar.btn.detener") : t("viajar.btn.recorrer")}</button>
         <AvisoEjemplo />

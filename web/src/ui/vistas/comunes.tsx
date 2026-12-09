@@ -1,5 +1,5 @@
 import type { PointerEvent as RPointerEvent, ReactNode } from "react";
-import { modeloProvisional, selloPronostico } from "../../datos/consultas";
+import { enlaceWhatsApp, modeloProvisional, selloPronostico } from "../../datos/consultas";
 import { fechaDiaLocal } from "../../datos/modelo";
 import { useEstado } from "../../estado";
 import { nocheDe, useT } from "../../i18n/usar";
@@ -75,4 +75,16 @@ export function AvisoEjemplo() {
 export function RotuloProvisional() {
   const { t } = useT();
   return <span className="prov" title={t("como.provisional.prueba")}>{t("v.prov.rotulo")}</span>;
+}
+
+/** Botones de un aviso copiable: «Copiar» y «Enviar por WhatsApp» (abre wa.me con el texto del aviso,
+    sin número ni otros datos: la persona elige a quién mandarlo). */
+export function BotonesAviso({ texto, copiar, copiado, guia = true }: { texto: string; copiar: string; copiado: string; guia?: boolean }) {
+  const S = useEscena(), { t } = useT();
+  return (
+    <div className="botones-aviso">
+      <button className="btn" data-guia={guia ? "copiar" : undefined} onClick={() => S.copiar(texto, copiado)}>{copiar}</button>
+      <a className="btn claro wa" href={enlaceWhatsApp(texto)} target="_blank" rel="noopener noreferrer" title={t("acc.wa.title")}>{t("acc.wa.btn")}</a>
+    </div>
+  );
 }

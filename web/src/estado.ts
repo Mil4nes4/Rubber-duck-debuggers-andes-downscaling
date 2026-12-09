@@ -46,6 +46,7 @@ export interface Estado {
   mapaListo: boolean; // el relieve y la imagen satelital ya están cargados
   limites: boolean; // «Mi distrito»: dibujar los límites de los distritos
   explorar: boolean; // portada: cámara libre (sin volver sola al recorrido)
+  fria: boolean; // «Mi chacra» / «Mi distrito»: marcar en el mapa el cuadrito más frío del distrito
 }
 
 
@@ -65,7 +66,7 @@ function inicial(): Estado {
     recorrido: false, girar: false, mantener27: false, sonido: false, ligero: false,
     mapa: g.mapa && VISTAS_MAPA.includes(g.mapa) ? g.mapa : "mixta", aviso: null,
     pantalla: pantallaDe(destinoDeHash(hash, idioma, rapido)), idioma: idioma ?? "es", mapaListo: false,
-    limites: true, explorar: false,
+    limites: true, explorar: false, fria: false,
   };
 }
 

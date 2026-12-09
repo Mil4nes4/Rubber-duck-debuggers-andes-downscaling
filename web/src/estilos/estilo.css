@@ -754,3 +754,24 @@ body:has(#anot .punto) .explorar-ayuda{display:none}
   .hero,.res-txt,.ve,.cj-txt,.elige,.baja{zoom:1.33}
 }
 @media (min-width:2200px) and (min-height:1200px){ #ascii{font-size:10px;line-height:9.7px} .carga-num{font-size:124px} .carga-frase{font-size:14px} }
+
+/* ---------- acciones concretas (Mi chacra, Voy a viajar, Mi distrito) ---------- */
+a.btn{text-decoration:none;cursor:pointer}
+.botones-aviso{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.botones-aviso .btn{margin-top:10px}
+.btn.claro.on{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.accion-limite{margin-top:10px;padding:10px 12px;border-left:4px solid var(--hielo);background:rgba(61,116,212,.08);border-radius:0 10px 10px 0;font-size:15px;line-height:1.45;color:#23262c}
+.accion-limite span{color:#4a4840}
+.tipo-helada{display:inline-flex;margin-top:4px;border:1px solid var(--linea);border-radius:999px;overflow:hidden;font:700 12.5px/1 var(--texto)}
+.tipo-helada span{padding:8px 14px;color:var(--gris);text-transform:capitalize}
+.tipo-helada span.on{background:#dfe9fb;color:#24508f}
+.tipo-helada span.on.negra{background:var(--tinta);color:var(--papel)}
+.reco-via{margin-top:12px;padding:10px 12px;border:1px solid var(--linea);border-radius:10px;background:rgba(255,255,255,.5)}
+.reco-via p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#23262c}
+.reco-via .btn{margin-top:8px}
+/* invitación al caso pasado: solo si el componente ofrece el botón */
+.caso-invita>p{display:none;margin-top:12px}
+.caso-invita:has(.caso-helada-boton)>p{display:block}
+.pin.fria .rot{background:#24508f;color:#fff}
+.pin.fria .rot small{color:#cfe0ff}
+.pin.fria .haz{height:26px}

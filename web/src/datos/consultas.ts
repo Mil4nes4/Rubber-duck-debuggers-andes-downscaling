@@ -2,7 +2,7 @@
 import { t, type Clave, type Idioma } from "../i18n/textos";
 import { fechaHoraPeruI, fmt } from "../ui/texto";
 import type { MetaPronostico } from "./formato";
-import { calcularNoches, fechaNoche, LAPSO, nocheConFecha, type Lugar, type Modelo, type Punto, type PuntoRutaH, type Sector, type Semaforo, type TipoHelada } from "./modelo";
+import { calcularNoches, fechaNoche, LAPSO, nocheConFecha, ZONA_AGRICOLA_M, type DistritoCeldas, type Lugar, type Modelo, type Punto, type PuntoRutaH, type Sector, type Semaforo, type TipoHelada } from "./modelo";
 
 /**
  * True si el pronóstico real usa un modelo que no es el final (p. ej. `modelo_provisional.pt`).
@@ -377,4 +377,219 @@ export function casoCuadro(M: Modelo, nombres: string[], h: number, noche = 0): 
   const b = buscar("noche");
   if (!a) return b;
   return b && b.tibio.T - b.frio.T > a.tibio.T - a.frio.T ? b : a;
+}
+
+/* ---------------- Acciones concretas (Mi chacra, Voy a viajar, Mi distrito) ---------------- */
+
+/** Por debajo de este valor (°C) en el pueblo ya conviene tener la chacra protegida. */
+export const UMBRAL_PROTEGER = 2;
+
+/**
+ * Primera hora de la lista en que la temperatura baja de `umbral` (estrictamente menor).
+ * `horas` son índices del pronóstico y `temps` sus temperaturas, en el mismo orden. Null si ninguna.
+ */
+export function primeraHoraBajo(horas: number[], temps: number[], umbral = UMBRAL_PROTEGER): number | null {
+  for (let k = 0; k < horas.length; k++) if (temps[k] < umbral) return horas[k];
+  return null;
+}
+
+/** Hora límite para proteger la chacra: primera hora de la noche (18 h–7 h) en que la celda del pueblo baja de 2 °C. */
+export function horaLimiteChacra(M: Modelo, L: Pick<Lugar, "f" | "c">, noche: number): number | null {
+  const n = M.noches[Math.max(0, Math.min(M.noches.length - 1, noche))];
+  if (!n) return null;
+  return primeraHoraBajo(n.horas, n.horas.map((h) => M.punto(L.f, L.c, h).T));
+}
+
+/** Qué decir en «Qué hacer»: acciones prácticas solo si se espera helada o está cerca de 0 °C. */
+export interface AccionesChacra {
+  /** true si hay que proteger (helada o cerca de 0 °C). */
+  proteger: boolean;
+  /** Claves de las acciones, en orden (2 a 4). Vacío si no hace falta proteger. */
+  acciones: Clave[];
+  /** Helada negra: aclarar que puede dañar sin escarcha visible. */
+  negra: boolean;
+}
+
+/**
+ * Acciones prudentes y conocidas según la mínima `T` de la noche y el tipo de helada.
+ * `conHora`: si hay hora límite, «Cubra … antes de {hora}»; si no, «al anochecer».
+ * Sin helada ni cerca de 0 °C no se inventan acciones.
+ */
+export function accionesChacra(T: number, tipo: TipoHelada, conHora: boolean): AccionesChacra {
+  if (T > CERCA_CERO) return { proteger: false, acciones: [], negra: false };
+  const cubra: Clave = conHora ? "acc.cubra" : "acc.cubra.anochecer";
+  if (T > 0) return { proteger: true, acciones: [cubra, "acc.riegue"], negra: false };
+  const acciones: Clave[] = ["acc.riegue", cubra, "acc.animales"];
+  if (T <= -3) acciones.push("acc.coseche");
+  return { proteger: true, acciones, negra: tipo === "negra" };
+}
+
+/** Enlace para compartir un texto por WhatsApp (sin número: la persona elige el chat). */
+export function enlaceWhatsApp(texto: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(texto)}`;
+}
+
+/* ---- El cuadrito más frío del distrito ---- */
+
+/** Celda agrícola (DEM < 4 300 m) con la mínima más baja de la lista; a igual mínima, la primera. */
+export function celdaMasFria(celdas: number[], dem: ArrayLike<number>, minima: (i: number) => number): { i: number; T: number; z: number } | null {
+  let mejor: { i: number; T: number; z: number } | null = null;
+  for (const i of celdas) {
+    if (!(dem[i] < ZONA_AGRICOLA_M)) continue;
+    const T = minima(i);
+    if (!mejor || T < mejor.T) mejor = { i, T, z: dem[i] };
+  }
+  return mejor;
+}
+
+export interface CuadritoFrio {
+  f: number; c: number; T: number; z: number;
+  /** Nombre del distrito (límite oficial) o null si se usó la zona de 15 × 15 km alrededor del lugar. */
+  distrito: string | null;
+  /** true si la celda más fría es la misma del lugar. */
+  esLaDelLugar: boolean;
+  /** Celdas agrícolas revisadas. */
+  n: number;
+}
+
+/**
+ * Cuadrito agrícola más frío de la noche en el distrito que contiene la celda (f, c). Con los límites
+ * oficiales usa las celdas del distrito (o las del distrito con `ubigeo`, si se da); sin ellos, las
+ * 5 × 5 celdas (unos 15 × 15 km) alrededor, como el plan B de «Mi distrito».
+ */
+export function cuadritoMasFrio(M: Modelo, f: number, c: number, noche: number, distritos: DistritoCeldas[] | null = M.distritos, ubigeo?: string): CuadritoFrio | null {
+  const C = M.C, i0 = f * C + c;
+  const d = distritos ? (ubigeo ? distritos.find((x) => x.ubigeo === ubigeo) : distritos.find((x) => x.celdas.includes(i0))) : undefined;
+  let celdas: number[];
+  if (d) celdas = d.celdas;
+  else {
+    celdas = [];
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+      const ff = f + a, cc = c + b;
+      if (ff >= 0 && cc >= 0 && ff < M.F && cc < M.C) celdas.push(ff * C + cc);
+    }
+  }
+  const m = celdaMasFria(celdas, M.dem, (i) => M.minimaNoche(Math.floor(i / C), i % C, noche).T);
+  if (!m) return null;
+  return {
+    f: Math.floor(m.i / C), c: m.i % C, T: m.T, z: m.z, distrito: d ? d.distrito : null, esLaDelLugar: m.i === i0,
+    n: celdas.filter((i) => M.dem[i] < ZONA_AGRICOLA_M).length,
+  };
+}
+
+/* ---- Voy a viajar: mejor horario para cruzar ---- */
+
+/** Riesgo de una hora en toda la ruta: 0 sin hielo, 1 hielo posible (medio), 2 hielo probable (alto). */
+export interface HoraRuta {
+  h: number;
+  local: number;
+  nivel: 0 | 1 | 2;
+  /** Tramo con hielo del nivel más alto a esa hora (el más frío), o null. */
+  tramo: string | null;
+}
+
+export interface Rango { ini: number; fin: number }
+
+export interface RecoHorario {
+  /** sinRiesgo: ninguna hora con hielo; todo: hielo probable en todas las horas; normal: hay horas mejores y peores. */
+  caso: "sinRiesgo" | "todo" | "normal";
+  /** Mejor tramo de horas para cruzar (h inicial y final, inclusivas). */
+  mejor: Rango | null;
+  /** true si en el mejor tramo aún hay hielo posible («Cuidado»). */
+  mejorCuidado: boolean;
+  /** Primer tramo de horas a evitar (hielo probable; si no lo hay, hielo posible). */
+  evitar: Rango | null;
+  /** Nivel del tramo a evitar (2 probable, 1 posible). */
+  nivelEvitar: 0 | 1 | 2;
+  /** Tramo de la ruta donde más se repite el hielo en las horas a evitar. */
+  lugar: string | null;
+  /** true si hay otro periodo con el mismo riesgo más adelante (por ejemplo, la noche siguiente). */
+  otraVez: boolean;
+}
+
+/** Tramos consecutivos de horas que cumplen `ok`. */
+function rachas(hs: HoraRuta[], ok: (x: HoraRuta) => boolean): Rango[] {
+  const out: Rango[] = [];
+  let act: Rango | null = null;
+  for (const x of hs) {
+    if (ok(x)) { if (act && act.fin === x.h - 1) act.fin = x.h; else { act = { ini: x.h, fin: x.h }; out.push(act); } }
+    else act = null;
+  }
+  return out;
+}
+const masLarga = (r: Rango[]) => r.reduce<Rango | null>((a, b) => (!a || b.fin - b.ini > a.fin - a.ini ? b : a), null);
+
+/**
+ * Recomendación de horario a partir del riesgo por hora en la ruta. El mejor tramo se busca primero de
+ * día (6 a. m.–5 p. m.) y sin hielo; si no hay, sin hielo a cualquier hora; si tampoco, con hielo
+ * posible (de día y luego a cualquier hora). Función pura (se prueba aparte).
+ */
+export function recomendacionHorario(hs: HoraRuta[]): RecoHorario {
+  const vacio: RecoHorario = { caso: "sinRiesgo", mejor: null, mejorCuidado: false, evitar: null, nivelEvitar: 0, lugar: null, otraVez: false };
+  if (!hs.length) return vacio;
+  const maxNivel = Math.max(...hs.map((x) => x.nivel)) as 0 | 1 | 2;
+  if (maxNivel === 0) return { ...vacio, mejor: { ini: hs[0].h, fin: hs[hs.length - 1].h } };
+  const evitarR = rachas(hs, (x) => x.nivel === maxNivel);
+  const evitar = evitarR[0];
+  // tramo más repetido en las horas a evitar
+  const cuenta = new Map<string, number>();
+  for (const x of hs) if (x.h >= evitar.ini && x.h <= evitar.fin && x.tramo) cuenta.set(x.tramo, (cuenta.get(x.tramo) ?? 0) + 1);
+  const lugar = [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const base = { evitar, nivelEvitar: maxNivel, lugar, otraVez: evitarR.length > 1 };
+  if (hs.every((x) => x.nivel === 2)) return { ...base, caso: "todo", mejor: null, mejorCuidado: false };
+  const dia = (x: HoraRuta) => esDeDia(x.local);
+  let mejor = masLarga(rachas(hs, (x) => x.nivel === 0 && dia(x))) ?? masLarga(rachas(hs, (x) => x.nivel === 0));
+  let mejorCuidado = false;
+  if (!mejor) {
+    mejor = masLarga(rachas(hs, (x) => x.nivel <= 1 && dia(x))) ?? masLarga(rachas(hs, (x) => x.nivel <= 1));
+    mejorCuidado = true;
+  }
+  return { ...base, caso: "normal", mejor, mejorCuidado };
+}
+
+/** Riesgo por hora en toda la ruta desde la hora `desde` hasta el final del pronóstico. */
+export function riesgoPorHora(M: Modelo, desde = 0): HoraRuta[] {
+  const out: HoraRuta[] = [];
+  for (let h = Math.max(0, desde); h < M.H; h++) {
+    const r = M.hieloRuta(h);
+    const nivel = (r.some((p) => p.riesgo === "alto") ? 2 : r.some((p) => p.riesgo === "medio") ? 1 : 0) as 0 | 1 | 2;
+    const peor = nivel ? r.filter((p) => (nivel === 2 ? p.riesgo === "alto" : p.riesgo === "medio") && p.tramo.indexOf("→") > 0).sort((a, b) => a.T - b.T)[0] : undefined;
+    out.push({ h, local: M.horas[h].local, nivel, tramo: peor ? peor.tramo : null });
+  }
+  return out;
+}
+
+/* ---- Mi distrito: mensaje breve para la radio o el grupo ---- */
+
+const ORDEN_PRIO = { Alta: 0, Media: 1, Baja: 2 } as const;
+
+/** Distritos a avisar primero: con helada y datos suficientes, por prioridad, luego % con helada y mínima. */
+export function distritosAvisar(sc: Sector[], n = 3): Sector[] {
+  return sc.filter((s) => !s.pocos && s.helada > 0)
+    .sort((a, b) => ORDEN_PRIO[a.prioridad] - ORDEN_PRIO[b.prioridad] || b.pct - a.pct || a.tmin - b.tmin)
+    .slice(0, n);
+}
+
+/**
+ * Mensaje breve para leer en la radio o mandar al grupo de la municipalidad: la noche, los distritos a
+ * avisar primero (con % de zona agrícola con helada), la mínima esperada y una recomendación.
+ * `noche` en minúsculas; `pie` con la fuente y el sello del pronóstico.
+ */
+export function mensajeRadio(sc: Sector[], noche: string, pie: string, idioma: Idioma = "es"): string {
+  const i = idioma, primeros = distritosAvisar(sc);
+  const conDatos = sc.filter((s) => !s.pocos && Number.isFinite(s.tmin));
+  const frio = conDatos.slice().sort((a, b) => a.tmin - b.tmin)[0];
+  const lineas = [t("acc.radio.titulo", i, { noche })];
+  if (!primeros.length) {
+    lineas.push(t("acc.radio.sin", i, { noche }));
+    if (frio) lineas.push(t("acc.radio.minima", i, { temp: fmt(frio.tmin, 0), lugar: frio.n }));
+    lineas.push(t("acc.radio.sin.reco", i));
+  } else {
+    const item = (s: Sector) => t("acc.radio.item", i, { lugar: s.n, pct: Math.round(s.pct * 100) });
+    lineas.push(t("acc.radio.primero", i, { lista: primeros.map(item).join(", ") }));
+    if (frio) lineas.push(t("acc.radio.minima", i, { temp: fmt(frio.tmin, 0), lugar: frio.n }));
+    lineas.push(t(primeros.some((s) => s.prioridad === "Alta") ? "acc.radio.reco.alta" : "acc.radio.reco", i));
+  }
+  lineas.push(pie);
+  return lineas.join("\n");
 }

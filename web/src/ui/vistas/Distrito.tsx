@@ -1,5 +1,5 @@
-import { casoDistrito, comunicadoDistrito, masFrios, selloPronostico, textoMasFrios } from "../../datos/consultas";
-import { useState } from "react";
+import { casoDistrito, comunicadoDistrito, cuadritoMasFrio, distritosAvisar, masFrios, mensajeRadio, selloPronostico, textoMasFrios } from "../../datos/consultas";
+import { useMemo, useState } from "react";
 import { DIS_GRIS, DIS_POCOS } from "../../escena";
 import { useEstado, tienda, type Orden } from "../../estado";
 import { horaAP, type Clave } from "../../i18n/textos";
@@ -7,9 +7,9 @@ import { nocheDe, useT } from "../../i18n/usar";
 import { prioridadLeyenda } from "../categorias";
 import { useEscena } from "../contexto";
 import { gradosHablados, horaHablada, numeroEnPalabras, porcientoHablado } from "../hablar";
-import { fmt } from "../texto";
+import { fmt, miles } from "../texto";
 import { CasoGfsDistritos, CasoHelada, useModeloVista } from "./CasoHelada";
-import { AvisoEjemplo, ChipsNoche, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonesAviso, ChipsNoche, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 
 /** «A, B y C». */
@@ -32,6 +32,18 @@ export function Distrito() {
   const frios = masFrios(sc), txtFrios = textoMasFrios(frios, idioma);
   const pie = t("aviso.pie", { ejemplo: M.ejemplo ? t("aviso.pie.ejemplo") : caso ? t("v.caso.pie", { caso }) : "" });
   const com = comunicadoDistrito(sc, nombreNoche, `${pie}\n${selloPronostico(M, idioma)}`, idioma);
+  // mensaje corto para la radio o el grupo, y a quién avisar (en pantalla, no solo en la voz)
+  const radio = mensajeRadio(sc, nombreNoche, `${pie}\n${selloPronostico(M, idioma)}`, idioma);
+  // a quién avisar primero: los de prioridad alta (o, sin ella, los de más helada), hasta 5 nombres
+  const aAvisar = distritosAvisar(sc, 99).filter((s) => situacion !== "alta" || s.prioridad === "Alta");
+  const listaCorta = (xs: string[]) => (xs.length > 5 ? t("acc.dis.mas", { lista: xs.slice(0, 5).join(", "), n: xs.length - 5 }) : listaY(xs));
+  const avisar = !aAvisar.length || situacion === "ninguno" ? ""
+    : t(situacion === "alta" ? "acc.dis.avisar.alta" : "acc.dis.avisar.zonas", { lista: listaCorta(aAvisar.map((s) => s.n)) });
+  // cuadrito agrícola más frío del distrito elegido
+  const sel = sector ? sc.find((s) => s.n === sector) : undefined;
+  const friaOn = useEstado((e) => e.fria);
+  const fria = useMemo(() => (sel ? cuadritoMasFrio(M, sel.f, sel.c, noche, sel.limites ? (M.distritos ?? S.M.distritos) : null, sel.limites ? sel.ubigeo : undefined) : null), [M, S, sel, noche]);
+  const difFria = fria && sel && !fria.esLaDelLugar ? Math.round(M.minimaNoche(sel.f, sel.c, noche).T) - Math.round(fria.T) : 0;
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
   const Noche = nombreNoche.charAt(0).toUpperCase() + nombreNoche.slice(1);
   // en quechua: horas del catálogo («paqas 6 hora»); las cifras, en palabras castellanas
@@ -64,6 +76,7 @@ export function Distrito() {
         {situacion === "ninguno"
           ? txtFrios && <p className="contexto" data-guia="cifra"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
           : top && <div className="cifra" data-guia="cifra"><b>{Math.round(top.pct * 100)} %</b><span>{t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</span></div>}
+        {avisar && <p className="accion-limite"><b>{avisar}</b></p>}
         <CasoGfsDistritos noche={noche} />
         <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
@@ -101,9 +114,25 @@ export function Distrito() {
         <p className="nota">{t(conLimites ? "v.distrito.zona" : "v.distrito.zona.b")} {t("v.distrito.mapa.nota")}</p>
         {conLimites && <p className="nota">{t("v.limites.fuente")}</p>}
       </Tarjeta>
+      {sel && fria && (
+        <Tarjeta titulo={t("acc.fria.titulo.de", { distrito: sel.n })}>
+          <div className="cifra"><b>{fmt(fria.T, 0)}°</b><span>{miles(fria.z)} m</span></div>
+          <p className="contexto">
+            {t("acc.fria.dato", { zona: fria.distrito ? t("acc.fria.zona.distrito", { distrito: sel.n }) : t("acc.fria.zona.alrededor", { lugar: sel.n }), temp: fmt(fria.T, 0), alt: miles(fria.z) })}{" "}
+            {difFria > 0 ? t("acc.fria.dif", { dif: difFria, lugar: sel.n }) : ""}
+          </p>
+          <p className="nota">{t("acc.fria.porque")}</p>
+          <button className={`btn claro${friaOn ? " on" : ""}`} aria-pressed={friaOn} onClick={() => S.senalarFria()}>{t(friaOn ? "acc.fria.btn.quitar" : "acc.fria.btn")}</button>
+        </Tarjeta>
+      )}
+      <Tarjeta titulo={t("acc.radio.tarjeta")}>
+        <p className="nota" style={{ marginTop: 0 }}>{t("acc.radio.nota")}</p>
+        <div className="aviso">{radio}</div>
+        <BotonesAviso texto={radio} copiar={t("acc.radio.btn.copiar")} copiado={t("acc.radio.copiado")} guia={false} />
+      </Tarjeta>
       <Tarjeta titulo={t("distrito.com.tarjeta")}>
         <div className="aviso">{com}</div>
-        <button className="btn" data-guia="copiar" onClick={() => S.copiar(com, t("distrito.copiado"))}>{t("distrito.btn.copiar")}</button>
+        <BotonesAviso texto={com} copiar={t("distrito.btn.copiar")} copiado={t("distrito.copiado")} />
       </Tarjeta>
     </>
   );

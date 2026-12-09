@@ -2,7 +2,7 @@
    27 a 3 km, reconfiguración del mapa), vuelo con amanecer hacia las vistas, etiquetas
    proyectadas sobre el relieve y efectos del puntero. React pinta los paneles; aquí vive todo
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
-import { DESTINOS, calcChacra, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
+import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
 import { aLas, type Idioma } from "./i18n/textos";
@@ -652,7 +652,7 @@ export class Escena {
     if (e.vista === v) return;
     if (e.recorrido) this.pararRecorrido();
     this.previa = null; E.hover = 0; $("lectura")?.classList.remove("si"); this.arrastre.a = this.arrastre.p = 0;
-    tienda.set({ vista: v, vistaLista: false, mantener27: false, explorar: false });
+    tienda.set({ vista: v, vistaLista: false, mantener27: false, explorar: false, fria: false });
     // «Voy a subir» abre en la hora que recomienda (inicio de la mejor ventana o la menos dura);
     // solo al entrar o al cambiar de destino: después la hora queda donde la persona la ponga
     if (v === "subir") tienda.set({ hora: horaInicialSubir(ventana(this.M, e.destino)) });
@@ -772,6 +772,7 @@ export class Escena {
       const k = calcChacra(this.MV, e.pueblo, e.noche);
       pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
       this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}°`, colorT(m.T), () => this.elegirPueblo(n)); });
+      if (e.fria) this.marcaFria();
     } else if (v === "subir") {
       const L = M.lugar(e.destino), d = M.enDestino(L, e.hora);
       pin(e.destino, corto(L.n), ta("pin.subir.sub", { alt: miles(L.alt), sens: fmt(d.sens, 0) }), true, 0.02);
@@ -802,9 +803,34 @@ export class Escena {
         } else if (e.limites) { const m = this.marca(p, `<div class="dis-nom">${s.n}</div>`, () => this.irSector(s.n)); m.n = s.n; m.col = true; }
       });
       this.dibujarLimites();
+      if (e.fria) this.marcaFria();
     } else if (v === "como") {
       ["Huascarán", "Huaraz", "Caraz", "Chacas"].forEach((n) => { const L = M.lugar(n), p = M.punto(L.f, L.c, e.hora); chip(n, `${corto(n)} ${fmt(p.T, 0)}°`, colorTemp(p.T)); });
     }
+  }
+
+  /** Cuadrito agrícola más frío del distrito del pueblo («Mi chacra») o del distrito elegido («Mi distrito»). */
+  private cuadritoFrio() {
+    const e = tienda.get(), MV = this.MV, dis = MV.distritos ?? this.M.distritos;
+    if (e.vista === "chacra") { const L = this.M.lugar(e.pueblo); return cuadritoMasFrio(MV, L.f, L.c, e.noche, dis); }
+    if (e.vista === "distrito" && e.sector) {
+      const s = MV.sectores(e.noche).find((q) => q.n === e.sector);
+      return s ? cuadritoMasFrio(MV, s.f, s.c, e.noche, s.limites ? dis : null, s.limites ? s.ubigeo : undefined) : null;
+    }
+    return null;
+  }
+  private marcaFria() {
+    const q = this.cuadritoFrio();
+    if (!q) return;
+    this.marca(this.E.celda(q.f, q.c, 0.02), `<div class="pin fria"><div class="rot"><small>${ta("pin.fria.sub", { alt: miles(q.z) })}</small><b>${fmt(q.T, 0)} °C</b></div><div class="haz"></div><div class="suelo"></div></div>`);
+  }
+  /** Marca (o quita) en el mapa el cuadrito más frío y lleva la cámara hacia él. */
+  senalarFria() {
+    const on = !tienda.get().fria;
+    tienda.set({ fria: on });
+    this.refrescar();
+    const q = on ? this.cuadritoFrio() : null;
+    if (q) { const w = this.E.celda(q.f, q.c); this.E.volar({ t: [w[0], w[1], w[2]], d: 3.6, a: this.E.camObj.a, p: 0.56 }, REDUCIDO ? 0.01 : 1.3); S.soplo(1.2); }
   }
 
   /* ---------- acciones de las vistas ---------- */
@@ -828,7 +854,7 @@ export class Escena {
     this.refrescar(); S.toque();
   }
   elegirPueblo(n: string) {
-    tienda.set({ pueblo: n });
+    tienda.set({ pueblo: n, fria: false });
     const c = this.mapa("chacra");
     this.limpiarMarcas();
     this.E.volar(c.cam, 1.4, () => this.marcasVista("chacra", true));
@@ -845,7 +871,7 @@ export class Escena {
   ponerSentido(s: "ida" | "vuelta") { tienda.set({ sentido: s }); this.refrescar(); S.toque(); }
   irSector(n: string) {
     const s = this.MV.sectores(tienda.get().noche).find((q) => q.n === n);
-    tienda.set({ sector: n });
+    tienda.set({ sector: n, fria: false });
     this.refrescar();
     if (!s) return;
     const q = this.posSector(s);
