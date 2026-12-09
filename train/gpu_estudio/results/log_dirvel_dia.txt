@@ -1,0 +1,12 @@
+udv_e45_dia abr30_calibracion_0 score=0.4748 RH=8.61 T=0.882 U=1.660 V=1.491 136s
+udv_e45_dia may16_0 score=0.4985 RH=8.68 T=0.803 U=1.593 V=1.420 164s
+udv_e45_dia jun01_0 score=0.4686 RH=9.45 T=0.882 U=1.652 V=1.480 192s
+udv_e45_dia jun16_0 score=0.4740 RH=9.25 T=0.849 U=1.588 V=1.535 221s
+udv_e45_dia abr30_calibracion_37 score=0.4744 RH=8.63 T=0.899 U=1.648 V=1.485 128s
+udv_e45_dia may16_37 score=0.4975 RH=9.10 T=0.806 U=1.575 V=1.404 166s
+udv_e45_dia jun01_37 score=0.4723 RH=9.33 T=0.891 U=1.627 V=1.470 197s
+udv_e45_dia jun16_37 score=0.4771 RH=9.17 T=0.848 U=1.580 V=1.522 215s
+udv_e45_dia abr30_calibracion_73 score=0.4763 RH=8.58 T=0.883 U=1.648 V=1.490 121s
+udv_e45_dia may16_73 score=0.4954 RH=9.03 T=0.812 U=1.582 V=1.416 152s
+udv_e45_dia jun01_73 score=0.4715 RH=9.52 T=0.880 U=1.616 V=1.480 182s
+udv_e45_dia jun16_73 score=0.4731 RH=9.13 T=0.852 U=1.603 V=1.538 209s

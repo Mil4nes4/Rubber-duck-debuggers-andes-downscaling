@@ -77,6 +77,8 @@ def fit(data, rows, seed, opt, folder, deadline=lambda: None):
     scale = scale / scale.mean()
     wind = scale[2:].mean()
     channel = torch.stack([scale[0], scale[1], wind, wind, wind])
+    if opt.get("pesos_salida"):      # multiplicadores de la pérdida por salida: RH, T, velocidad, dirección U, dirección V
+        channel = channel * torch.tensor(opt["pesos_salida"], device=DEV)
     mean_speed = spd[tr].mean()
     same_hour = {k: rows[data.hours[rows] == k] for k in range(24)}
     order = rows.copy()
@@ -103,6 +105,11 @@ def fit(data, rows, seed, opt, folder, deadline=lambda: None):
             sq = torch.cat([sq[..., :3], sq[..., 3:] * wdir[..., None]], -1)
             w = recent[b] / recent[b].sum()
             loss = ((sq * channel).mean((1, 2, 3)) * w).sum()
+            if opt.get("perdida_uv"):   # término extra sobre U y V reconstruidos (velocidad x dirección), como la métrica
+                speed = (stats["spd_clim"][hours[b]] + out[..., 2] * stats["spd_sd"]).clamp_min(0)
+                uv_true = lam * y[b][..., 2:] + (1 - lam) * y[other][..., 2:]
+                uv_err = (speed[..., None] * out[..., 3:] - uv_true) / stats["anomaly_sd"][2:]
+                loss = loss + opt["perdida_uv"] * (uv_err.square().mean((1, 2, 3)) * w).sum()
             optimizer.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)

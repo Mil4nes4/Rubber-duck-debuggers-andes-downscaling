@@ -1,0 +1,11 @@
+ures_e45_st abr30_calibracion_37 score=0.4770 (ridge solo 0.4611) RH=8.70 T=0.873 U=1.654 V=1.480 94s
+ures_e45_st abr30_calibracion_73 score=0.4801 (ridge solo 0.4611) RH=8.64 T=0.868 U=1.637 V=1.477 95s
+ures_e45_st may16_0 score=0.4840 (ridge solo 0.4670) RH=9.22 T=0.822 U=1.621 V=1.455 119s
+ures_e45_st may16_37 score=0.4877 (ridge solo 0.4670) RH=9.06 T=0.832 U=1.603 V=1.441 119s
+ures_e45_st may16_73 score=0.4862 (ridge solo 0.4670) RH=9.07 T=0.821 U=1.623 V=1.449 144s
+ures_e45_st jun01_0 score=0.4629 (ridge solo 0.4409) RH=10.10 T=0.890 U=1.632 V=1.481 146s
+ures_e45_st jun01_37 score=0.4570 (ridge solo 0.4409) RH=10.12 T=0.898 U=1.661 V=1.498 141s
+ures_e45_st jun01_73 score=0.4559 (ridge solo 0.4409) RH=10.07 T=0.899 U=1.675 V=1.501 143s
+ures_e45_st jun16_0 score=0.4675 (ridge solo 0.4375) RH=9.12 T=0.892 U=1.611 V=1.538 167s
+ures_e45_st jun16_37 score=0.4711 (ridge solo 0.4375) RH=8.96 T=0.881 U=1.589 V=1.549 185s
+ures_e45_st jun16_73 score=0.4731 (ridge solo 0.4375) RH=9.07 T=0.889 U=1.575 V=1.527 214s

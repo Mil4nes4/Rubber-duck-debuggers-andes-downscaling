@@ -1,0 +1,12 @@
+oro_v2 abr30_calibracion_0 score=0.4667 RH=8.64 T=0.905 U=1.692 V=1.508 155s
+oro_v2 may16_0 score=0.5041 RH=8.79 T=0.809 U=1.555 V=1.386 131s
+oro_v2 jun01_0 score=0.4780 RH=9.21 T=0.874 U=1.612 V=1.460 147s
+oro_v2 jun16_0 score=0.4797 RH=9.05 T=0.830 U=1.592 V=1.520 174s
+oro_v2 abr30_calibracion_37 score=0.4687 RH=8.64 T=0.902 U=1.678 V=1.506 97s
+oro_v2 may16_37 score=0.5017 RH=8.71 T=0.812 U=1.555 V=1.411 122s
+oro_v2 jun01_37 score=0.4748 RH=9.16 T=0.886 U=1.624 V=1.470 146s
+oro_v2 jun16_37 score=0.4824 RH=9.00 T=0.836 U=1.575 V=1.508 219s
+oro_v2 abr30_calibracion_73 score=0.4673 RH=8.84 T=0.904 U=1.675 V=1.501 136s
+oro_v2 may16_73 score=0.5030 RH=8.78 T=0.813 U=1.545 V=1.401 174s
+oro_v2 jun01_73 score=0.4813 RH=9.16 T=0.881 U=1.596 V=1.442 167s
+oro_v2 jun16_73 score=0.4805 RH=9.01 T=0.841 U=1.579 V=1.515 210s
