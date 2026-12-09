@@ -33,7 +33,7 @@ export function SelectorCultivo({ minima }: { minima: number }) {
   const textoRiesgo = !Number.isFinite(minima) ? t("cultivo.sinMinima")
     : umbral === undefined ? t("cultivo.sinUmbral")
     : t(riesgo ? "cultivo.daño" : "cultivo.sinRiesgo", {
-      minima: fmt(minima, 2), umbral: fmt(umbral, Number.isInteger(umbral) ? 0 : 1),
+      minima: fmt(minima, 0), umbral: fmt(umbral, Number.isInteger(umbral) ? 0 : 1),
     });
   const [antesFuente, despuesFuente] = t(umbral === undefined ? "cultivo.notaSinUmbral" : "cultivo.nota").split("{fuente}");
 

@@ -106,7 +106,6 @@ export function Chacra() {
         </div>
         <p className="meta">{t("chacra.meta", { alt: miles(L.alt) })}</p>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{titulo}</h1>
-        <SelectorCultivo minima={m.T} />
         <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)}°</b><span>{t("chacra.cifra", { haciaLas: haciaMin })}</span></div>
         <p className="nota" style={{ marginTop: 2 }}>{t("v.chacra.zona3km", { lugar: L.n })}</p>
         <div style={{ marginTop: 12 }} data-guia="pastilla">
@@ -123,7 +122,7 @@ export function Chacra() {
           <CasoHelada />
         </div>
       </Tarjeta>
-      <Tarjeta titulo={t("chacra.quehacer")}>{consejo}</Tarjeta>
+      <Tarjeta titulo={t("chacra.quehacer")}>{consejo}<SelectorCultivo minima={m.T} /></Tarjeta>
       {k.tipo && (
         <Tarjeta titulo={t("acc.tipo.titulo")}>
           <div className="tipo-helada" aria-hidden="true">
