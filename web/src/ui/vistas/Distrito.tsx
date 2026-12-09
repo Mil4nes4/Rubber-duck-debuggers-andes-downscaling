@@ -56,6 +56,7 @@ export function Distrito() {
     if (!primera) titulo?.focus({ preventScroll: true });
     const ficha = titulo?.closest("section") ?? titulo;
     ficha?.scrollIntoView({ block: "start", behavior: REDUCIDO ? "auto" : "smooth" });
+    if (ficha) { ficha.classList.remove("resaltado"); void ficha.offsetWidth; ficha.classList.add("resaltado"); window.setTimeout(() => ficha.classList.remove("resaltado"), 1600); }
   }, [sector]);
   const cerrarFicha = () => {
     const n = sector;
