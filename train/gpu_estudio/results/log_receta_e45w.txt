@@ -1,0 +1,4 @@
+may16 sin sesgo 0.52370 | sesgo x0,3 0.52561 | + 00 UTC 0.52629 | + RH00 x0,8 0.52639
+jun01 sin sesgo 0.51269 | sesgo x0,3 0.51364 | + 00 UTC 0.51464 | + RH00 x0,8 0.51483
+jun16 sin sesgo 0.49906 | sesgo x0,3 0.50142 | + 00 UTC 0.50198 | + RH00 x0,8 0.50214
+media  sin sesgo 0.51182 | sesgo x0,3 0.51356 | + 00 UTC 0.51430 | + RH00 x0,8 0.51445
