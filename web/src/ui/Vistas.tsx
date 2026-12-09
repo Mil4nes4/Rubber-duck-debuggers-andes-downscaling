@@ -20,6 +20,7 @@ import { Guia } from "./guia/Guia";
 import { BarraCultivos, LeyendaCultivo } from "./CultivosMapa";
 import { modo3d, useSin3d } from "../sin3d";
 import { GlobosVista } from "./vistas/GlobosVista";
+import { HojaManija } from "./HojaPanel";
 
 export const CON_RELOJ: Vista[] = ["subir", "viajar", "como"];
 
@@ -104,7 +105,7 @@ export function Vistas() {
           </button>
         ))}
       </nav>
-      <div className="panel" ref={panel} tabIndex={-1}>{vista && PANELES[vista]()}</div>
+      <div className="panel" ref={panel} tabIndex={-1}><HojaManija vista={vista} />{vista && PANELES[vista]()}</div>
       <Reloj />
       <div className="mapa-ctrl" data-guia="mapa-ctrl">
         <button title={t("vistas.girar")} aria-label={t("vistas.girar")} aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>

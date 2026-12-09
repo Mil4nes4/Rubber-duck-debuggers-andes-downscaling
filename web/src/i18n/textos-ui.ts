@@ -18,6 +18,8 @@ export const TEXTOS_UI = {
   /* ---------- ui/Vistas.tsx (leyenda de «Mi chacra») ---------- */
   "ui.leyenda.chacra.blanca": { es: "Helada blanca (escarcha)", qu: "Yuraq qasa (escarcha)", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "ui/Vistas.tsx: leyenda. Mismo préstamo «escarcha» que leyenda.helada.blanca." },
   "ui.leyenda.chacra.negra": { es: "Helada negra (aire seco)", qu: "Yana qasa (tsaki wayra)", certeza: "media", fuente: "traducción nueva, sin revisar", nota: "ui/Vistas.tsx: leyenda. Carranza: tsaki, seco (como leyenda.helada.negra)." },
+  /* ---------- ui/HojaPanel.tsx (manija del panel en el celular) ---------- */
+  "hoja.manija.aria": { es: "Cambiar el tamaño del panel", qu: "Panelpa hatunninta trukay", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: aria-label de la manija que sube o baja el panel. «trukay» = cambiar (ent.chip.title). Revisar con hablante." },
   /* ---------- escena.ts (resúmenes de tarjetas y paneles) ---------- */
   "ui.res.chacra.nohiela.b": { es: "No se espera helada", qu: "Manam qasanqatsu", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts resumenes: cifra grande cuando no hiela. Negación mana…-tsu (Parker)." },
   "ui.res.chacra.nohiela.s": { es: "{noche} en {lugar} · mínima {temp} °C", qu: "{noche} {lugar}chaw · mas chiri {temp} °C", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts resumenes. «mas chiri» como en chacra.aviso.linea." },

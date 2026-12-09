@@ -905,8 +905,8 @@ a.btn{text-decoration:none;cursor:pointer}
   body.en-vista{
     --barra-movil:calc(50px + env(safe-area-inset-top));
     --controles-movil:calc(var(--barra-movil) + 6px);
-    --panel-movil:58vh;
-    --panel-movil:58dvh;
+    --panel-top:58vh;
+    --panel-top:58dvh;
     --riel-movil:calc(68px + env(safe-area-inset-bottom));
   }
   body.en-vista #barra{
@@ -927,7 +927,7 @@ a.btn{text-decoration:none;cursor:pointer}
   body.en-vista .riel svg{width:20px;height:20px;flex:none}
   body.en-vista .riel span{font-size:11px}
   body.en-vista #vistas .panel{
-    top:var(--panel-movil);bottom:var(--riel-movil);max-height:none;
+    top:var(--panel-top);bottom:var(--riel-movil);max-height:none;
     padding:0;overflow-x:hidden;overflow-wrap:anywhere;
     border-radius:16px 16px 0 0;background:var(--papel);
   }
@@ -939,7 +939,7 @@ a.btn{text-decoration:none;cursor:pointer}
   }
   body.en-vista .ver-mapa button{min-height:32px;padding:0 clamp(6px,2.25vw,10px);font-size:12px}
   body.en-vista #vistas .reloj{
-    bottom:calc(100% - var(--panel-movil) + 5px);
+    bottom:calc(100% - var(--panel-top) + 5px);
     grid-template-columns:auto minmax(0,1fr) auto;
     gap:8px;padding:5px 8px;
   }

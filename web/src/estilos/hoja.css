@@ -1,0 +1,29 @@
+/* Hoja del panel en el celular (≤ 860 px y alto ≥ 501 px): el panel se arrastra por su manija.
+   El borde de arriba es --panel-top (lo pone HojaPanel.tsx en #vistas; por defecto 58dvh). */
+
+/* fuera de ese rango no hay manija */
+.hoja-manija { display: none; }
+
+@media (max-width:860px) and (min-height:501px){
+  body.en-vista #vistas .hoja-manija{
+    display:flex;align-items:center;justify-content:center;
+    position:sticky;top:0;z-index:2;flex:none;
+    box-sizing:border-box;width:100%;height:44px;min-height:44px;margin:0;padding:0;
+    border:0;border-radius:16px 16px 0 0;background:var(--papel);color:var(--tinta);
+    touch-action:none;pointer-events:auto;cursor:grab;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  }
+  body.en-vista #vistas .hoja-manija:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+  body.en-vista #vistas .hoja-barra{display:block;width:44px;height:5px;border-radius:999px;background:rgba(29,31,36,.28);pointer-events:none}
+
+  /* el movimiento de anclar: solo al soltar o al tocar la manija, no mientras se arrastra */
+  body.en-vista #vistas.hoja-anclando .panel{transition:top .28s ease-out,opacity .45s var(--ease-out),transform .6s var(--ease-out)}
+  body.en-vista #vistas.hoja-anclando .reloj{transition:bottom .28s ease-out,opacity .45s var(--ease-out) .25s,transform .55s var(--ease-out) .25s}
+  /* con la hoja arriba del todo, el reloj chocaría con la barra: se oculta hasta bajar la hoja */
+  body.en-vista #vistas[data-ancla="alta"] .reloj{visibility:hidden}
+}
+
+@media (prefers-reduced-motion:reduce){
+  body.en-vista #vistas.hoja-anclando .panel,
+  body.en-vista #vistas.hoja-anclando .reloj{transition:none}
+}
