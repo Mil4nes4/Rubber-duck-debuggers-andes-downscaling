@@ -20,6 +20,8 @@ export const TEXTOS_CULTIVOS_MAPA = {
   "cmapa.corto.arveja": e("Arveja", "Alwish", "Nombre corto en la barra."),
   "cmapa.corto.quinua": e("Quinua", "Kinwa", "Nombre corto en la barra."),
   "cmapa.corto.trigo": e("Trigo", "Trigu", "Nombre corto en la barra."),
+  "cmapa.foco.cultivo": e("Mapa pintado según el riesgo para su {cultivo}", "Mapa pintasqa {cultivo}ykipaq peligronman hina", "CultivosMapa.tsx: aviso breve al elegir un cultivo en la barra. {cultivo} en minúsculas."),
+  "cmapa.foco.ninguno": e("Mapa de heladas normal", "Qasakunapa mapan normal", "CultivosMapa.tsx: aviso breve al elegir «Ninguno» en la barra."),
   "cmapa.corto.cebada": e("Cebada", "Siwara", "Nombre corto en la barra."),
   "cmapa.corto.oca": e("Oca", "Uqa", "Nombre corto en la barra."),
   "cmapa.corto.tarwi": e("Tarwi", "Tarwi", "Nombre corto en la barra (chocho)."),

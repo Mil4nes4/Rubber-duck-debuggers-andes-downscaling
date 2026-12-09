@@ -18,7 +18,7 @@ export const TEXTOS_CULTIVOS = {
   "cultivo.cebada": nueva("Cebada", "Siwara"),
   "cultivo.oca": nueva("Oca", "Uqa"),
   "cultivo.tarwi": nueva("Chocho (tarwi)", "Tarwi"),
-  "cultivo.etapa.desconocida": nueva("No sé", "Manam yachaatsu"),
+  "cultivo.etapa.desconocida": nueva("Cualquier etapa (la más delicada)", "Ima etapapis (mas delicado kaq)"),
   "cultivo.etapa.germinacion": nueva("Germinación", "Muhu shikran"),
   "cultivo.etapa.emergencia": nueva("Emergencia", "Allpapiq yarqun"),
   "cultivo.etapa.hojas": nueva("Crecimiento de hojas", "Rapi wiñan"),

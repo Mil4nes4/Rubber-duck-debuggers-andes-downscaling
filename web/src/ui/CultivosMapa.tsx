@@ -4,12 +4,14 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { riesgoCultivo, type Cultivo } from "../datos/cultivos";
 import { LISTA_CULTIVOS, MARGEN_CERCA, umbralMapa, type EleccionCultivo } from "../datos/cultivosMapa";
 import { eleccionCultivo, useEleccionCultivo } from "../datos/eleccionCultivo";
+import { tienda } from "../estado";
 import type { Idioma } from "../i18n/textos";
 import { useT, type FnT } from "../i18n/usar";
 import { fondoCategoria } from "./categorias";
 import { IconoCultivo, IconoSinCultivo } from "./IconosCultivos";
 import { HELADA } from "./leyendas";
 import { fmt } from "./texto";
+import { resaltarTarjeta } from "./vistas/comunes";
 import "./CultivosMapa.css";
 
 /** Colores de la capa por cultivo: los mismos del sombreador (motor/sombreadores.ts) y del mapa 2D (motor/plano.ts). */
@@ -24,6 +26,20 @@ export const umbralTexto = (u: number) => fmt(u, Number.isInteger(u) ? 0 : 1);
 function elegir(c: Cultivo | null, actual: EleccionCultivo) {
   if (!c) eleccionCultivo.set({ mapa: false });
   else eleccionCultivo.set({ cultivo: c, mapa: true, etapa: c === actual.cultivo ? actual.etapa : "desconocida" });
+}
+
+/** Tras elegir en la barra: el panel lleva el resultado a la vista (con destello en escritorio) y un aviso breve.
+    En celular el panel está abajo: solo el desplazamiento y el aviso. */
+function mostrarRiesgoEnPanel(c: Cultivo | null, t: FnT, idioma: Idioma) {
+  const caja = document.querySelector<HTMLElement>("#vistas .panel [data-cultivo-resultado]");
+  if (caja) {
+    const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    caja.scrollIntoView({ block: "start", behavior: reducido ? "auto" : "smooth" });
+    if (!matchMedia("(max-width: 860px)").matches) resaltarTarjeta(caja.closest<HTMLElement>(".tarjeta") ?? caja);
+  }
+  const aviso = c ? t("cmapa.foco.cultivo", { cultivo: nombreCultivo(t, c, idioma) }) : t("cmapa.foco.ninguno");
+  tienda.set({ aviso });
+  setTimeout(() => { if (tienda.get().aviso === aviso) tienda.set({ aviso: null }); }, 2500);
 }
 
 /** Fila de botones redondos (radiogroup): «Ninguno» y los diez cultivos. En el celular, carrusel horizontal. */
@@ -45,6 +61,7 @@ export function BarraCultivos() {
     if (destino < 0) return;
     ev.preventDefault();
     elegir(opciones[destino], el);
+    mostrarRiesgoEnPanel(opciones[destino], t, idioma);
     botones.current[destino]?.focus();
   };
   const u = el.mapa ? umbralMapa(el.cultivo, el.etapa) : undefined, sinUmbral = el.mapa && u === undefined;
@@ -55,7 +72,7 @@ export function BarraCultivos() {
         {opciones.map((c, i) => (
           <button key={c ?? "ninguno"} ref={(b) => { botones.current[i] = b; }} type="button" role="radio" aria-checked={i === idx} tabIndex={i === idx ? 0 : -1}
             className={`bc-op${i === idx ? " on" : ""}`} title={c ? t("cmapa.btn.title", { cultivo: nombreCultivo(t, c, idioma) }) : t("cmapa.ninguno.title")}
-            onClick={() => elegir(c, el)}>
+            onClick={() => { elegir(c, el); mostrarRiesgoEnPanel(c, t, idioma); }}>
             <span className="bc-circ">{c ? <IconoCultivo cultivo={c} /> : <IconoSinCultivo />}</span>
             <span className="bc-nom">{c ? t(`cmapa.corto.${c}`) : t("cmapa.ninguno")}</span>
           </button>

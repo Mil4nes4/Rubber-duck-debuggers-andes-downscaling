@@ -78,6 +78,26 @@ export function RotuloProvisional() {
   return <span className="prov" title={t("como.provisional.prueba")}>{t("v.prov.rotulo")}</span>;
 }
 
+/** Tarjeta resaltada al llegar desde un globo o desde la barra de cultivos, y su temporizador. */
+let tarjetaResaltada: HTMLElement | null = null;
+let temporizadorResalte: ReturnType<typeof setTimeout> | undefined;
+const DURACION_RESALTE = 1600;
+
+/** Resalta la tarjeta un momento; si se pide de nuevo, reinicia la animación. */
+export function resaltarTarjeta(tarjeta: HTMLElement) {
+  if (temporizadorResalte !== undefined) clearTimeout(temporizadorResalte);
+  tarjetaResaltada?.classList.remove("resaltado");
+  tarjeta.classList.remove("resaltado");
+  void tarjeta.offsetWidth; // reflow: el navegador ve la clase quitada antes de volver a ponerla
+  tarjeta.classList.add("resaltado");
+  tarjetaResaltada = tarjeta;
+  temporizadorResalte = setTimeout(() => {
+    tarjeta.classList.remove("resaltado");
+    tarjetaResaltada = null;
+    temporizadorResalte = undefined;
+  }, DURACION_RESALTE);
+}
+
 /** Botones de un aviso copiable: «Copiar» y «Enviar por WhatsApp» (abre wa.me con el texto del aviso,
     sin número ni otros datos: la persona elige a quién mandarlo). */
 export function BotonesAviso({ texto, copiar, copiado, guia = true }: { texto: string; copiar: string; copiado: string; guia?: boolean }) {

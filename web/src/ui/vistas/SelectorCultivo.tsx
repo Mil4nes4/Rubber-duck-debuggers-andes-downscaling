@@ -28,7 +28,7 @@ export function SelectorCultivo({ minima }: { minima: number }) {
   const [antesFuente, despuesFuente] = t(umbral === undefined ? "cultivo.notaSinUmbral" : "cultivo.nota").split("{fuente}");
 
   return (
-    <div className="selector-cultivo">
+    <div className="selector-cultivo" data-cultivo-resultado>
       <div className="selector-cultivo-campos">
         <label>
           <span className="selector-cultivo-etq"><IconoCultivo cultivo={cultivo} className="ic-cultivo selector-cultivo-ic" />{t("cultivo.elegir")}</span>

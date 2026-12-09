@@ -16,28 +16,9 @@ import { IconoGlobo } from "../IconosGlobo";
 import { fmt, miles } from "../texto";
 import { useModeloVista } from "./CasoHelada";
 import { BotonEscuchar } from "./Escuchar";
+import { resaltarTarjeta } from "./comunes";
 
 const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Tarjeta resaltada al llegar desde un globo, y su temporizador. */
-let tarjetaResaltada: HTMLElement | null = null;
-let temporizadorResalte: ReturnType<typeof setTimeout> | undefined;
-const DURACION_RESALTE = 1600;
-
-/** Resalta la tarjeta un momento; si se pide de nuevo, reinicia la animación. */
-function resaltarTarjeta(tarjeta: HTMLElement) {
-  if (temporizadorResalte !== undefined) clearTimeout(temporizadorResalte);
-  tarjetaResaltada?.classList.remove("resaltado");
-  tarjeta.classList.remove("resaltado");
-  void tarjeta.offsetWidth; // reflow: el navegador ve la clase quitada antes de volver a ponerla
-  tarjeta.classList.add("resaltado");
-  tarjetaResaltada = tarjeta;
-  temporizadorResalte = setTimeout(() => {
-    tarjeta.classList.remove("resaltado");
-    tarjetaResaltada = null;
-    temporizadorResalte = undefined;
-  }, DURACION_RESALTE);
-}
 
 /** Lleva la vista del panel a la tarjeta del elemento (queda arriba), le pasa el foco y la resalta.
     Usa el primero de los selectores que exista. */
