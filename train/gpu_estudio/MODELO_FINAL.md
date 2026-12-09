@@ -189,3 +189,17 @@ python prueba_rh00_factor.py $S final_equipo_w 0.8
 ```
 
 CSV: `results/ajuste_exploracion/final_equipo_w/submission_final_equipo_w_cruzado03_h00_rh08.csv`.
+
+## Receta vigente (8 de diciembre, 21:45): + ridge físico de Piero — validación 0,51474
+
+Igual que la receta de las 21:00, pero con el ridge físico de Piero (`tools/ridge_fisico.py` de `model_piero`: f1_2_3_6 + viento, tendencias, brisa, advección e inversión) en lugar de f1_2_3_6. Validación 0,51442 → **0,51474** (0,52668 / 0,51516 / 0,50236; registro #125). CSV: `results/ajuste_exploracion/final_equipo_wf/submission_final_equipo_wf_cruzado03_h00_rh08.csv`.
+
+```bash
+python ridge_fisico_mezcla.py                       # ridge por tramo -> results/ridge_futuro/<corte>_f1_2_3_6_fisico.pt
+python auditoria_ridge_fisico.py --guardar $S --unet $M oro_v2=0,37,73 udv_oro=0,37,73 udv_oro_w=0,37,73
+python medir_receta_final.py $S
+python ajustar_final_ridge_fisico.py --nombre final_equipo_wf --ridge f1_2_3_6_fisico --unet $M oro_v2=0,17,37,73,101 udv_oro=0,37,73,11,23 udv_oro_w=0,37,73,11,23
+python corregir_sesgo_cruzado_final.py --nombre final_equipo_wf --factor 0.3
+python especialista_00utc.py --auditoria $S --nombre final_equipo_wf --tope 0 1 1 1
+python prueba_rh00_factor.py $S final_equipo_wf 0.8
+```
