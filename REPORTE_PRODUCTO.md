@@ -2,7 +2,7 @@
 
 **Integrantes:** Ariana Milagros Cardenas Huaman, Wilson Oswaldo Carrasco Farroñan, Bastian Arias Mandarachi, Piero Randy Abal Robles
 **Producto:** Tamya Willay · Cordillera a 3 km — https://mil4nes4.github.io/Rubber-duck-debuggers-andes-downscaling/ (también se ejecuta en local, ver README)
-**Video pitch:** [PENDIENTE: enlace]
+**Video pitch:** https://youtu.be/HCD-kTqk1Gg
 
 ---
 

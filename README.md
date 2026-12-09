@@ -15,7 +15,7 @@ Tamya Willay toma el pronóstico mundial del tiempo (GFS, cuadros de ~27 km) y l
 | | |
 |---|---|
 | Página publicada | https://mil4nes4.github.io/Rubber-duck-debuggers-andes-downscaling/ |
-| Video pitch | [PENDIENTE: enlace al video] |
+| Video pitch | https://youtu.be/HCD-kTqk1Gg |
 | Reporte del producto | [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md) |
 | Competencia en Kaggle | https://www.kaggle.com/competitions/hackathon-ia-pucp-2026 |
 
