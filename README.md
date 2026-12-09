@@ -92,7 +92,7 @@ El verificador debe imprimir `OK`. Por defecto, el generador solicita 48 horas d
 
 En una verificación en Windows con Python 3.12.10, la descarga e instalación de PyTorch para CPU tardó cerca de 7 min y las demás dependencias, cerca de 2 min. El verificador del modelo provisional tardó unos 5 s y la generación de 48 horas con Open-Meteo, unos 11 s.
 
-La página publicada usa hoy `models/modelo_provisional.pt`, un ensamble de 75 % CNN (`peso_mayjun`) y 25 % ajuste lineal por celda. El modelo del envío final está **[PENDIENTE]**. Cuando el equipo publique `models/modelo_final.pt`, [el workflow de publicación](.github/workflows/pagina-publicar.yml) lo seleccionará automáticamente en lugar del provisional.
+La página publicada usa hoy `models/modelo_provisional.pt`, un ensamble de 75 % CNN (`peso_mayjun`) y 25 % ajuste lineal por celda. El envío final de Kaggle es una mezcla de unos doce modelos (U-Net residuales, CNN previas, modelo orográfico, ridge físico por celda, especialista de las 00 UTC y calibraciones), descrita en la sección [Envío final del equipo](#envío-final-del-equipo). Esa mezcla no cabe en el [contrato del modelo](models/CONTRATO_MODELO.md) de la página, por eso la página sigue con el provisional. Si se publica `models/modelo_final.pt` con ese contrato, [el workflow de publicación](.github/workflows/pagina-publicar.yml) lo seleccionará automáticamente.
 
 ## Qué hace y para quién
 
@@ -147,13 +147,42 @@ Al terminar, deben quedar directamente en `data/` los archivos `train.npz`, `tes
 ### Ejecutar la línea base y el estudio
 
 - **Línea base de Kaggle.** Se abre [`train/starter_notebook.ipynb`](train/starter_notebook.ipynb) con Jupyter (`python -m jupyter notebook train/starter_notebook.ipynb`) y se ejecutan todas las celdas en orden. El cuaderno carga los datos oficiales, valida la climatología y la CNN de referencia, y escribe `submission.csv` en su directorio de ejecución. También exporta un `state_dict` simple en `models/modelo.pt`, que requiere el resto del checkpoint para integrarse a la página. En Kaggle se puede adjuntar el conjunto oficial y seleccionar el acelerador GPU T4.
-- **Modelo provisional de la página.** Desde la raíz, se ejecuta el estudio completo con `python train/gpu_estudio/estudio.py --experimento todos --horas 6`. Se recomienda PyTorch con CUDA para este estudio. Cuando se completa la matriz de cortes y semillas, `final_fit` selecciona la variante según la validación, la ajusta con todos los datos de entrenamiento y guarda `train/gpu_estudio/results/final/modelo.pt` y `seleccion.json` en el mismo directorio. Si se alcanza el límite de seis horas por corrida, se conservan los resultados terminados y se repite el comando para continuar. La variante publicada es `ensamble_peso_mayjun`. El tiempo de entrenamiento y el hardware de una reproducción completa quedan **[PENDIENTE]**.
+- **Modelo provisional de la página.** Desde la raíz, se ejecuta el estudio completo con `python train/gpu_estudio/estudio.py --experimento todos --horas 6`. Se recomienda PyTorch con CUDA para este estudio. Cuando se completa la matriz de cortes y semillas, `final_fit` selecciona la variante según la validación, la ajusta con todos los datos de entrenamiento y guarda `train/gpu_estudio/results/final/modelo.pt` y `seleccion.json` en el mismo directorio. Si se alcanza el límite de seis horas por corrida, se conservan los resultados terminados y se repite el comando para continuar. La variante publicada es `ensamble_peso_mayjun`. El estudio se corrió con una GPU NVIDIA de laptop (RTX 4070 y GTX 1660 Ti); el tiempo total depende de la matriz de cortes y semillas elegida.
 
 En PowerShell, con el entorno sin activar, se sustituye `python` por `.\.venv\Scripts\python.exe` en los comandos de Jupyter y del estudio.
 
 ### Envío final del equipo
 
-**[PENDIENTE]** Publicar el cuaderno del envío final y su procedimiento de ejecución. Debe reproducir `submission.csv` a partir de los datos oficiales y exportar `models/modelo_final.pt` conforme al [contrato del modelo](models/CONTRATO_MODELO.md). La plantilla existente [`train/submission_notebook_plantilla.ipynb`](train/submission_notebook_plantilla.ipynb) exporta `state_dict`, `model_cfg`, `norm`, `contrato` y `meta`. Ese formato es incompatible con el cargador actual, que requiere `schema: 1` y la estructura del estudio GPU.
+Los dos envíos finales marcados en Kaggle son:
+
+| CSV | Score público | Validación propia |
+|---|---:|---:|
+| `submission_final_equipo_wf_cruzado03_h00_rh08_rhcal_t05_h05_u015_trh05.csv` | 0,51842 | ≈ 0,5162 |
+| `submission_final_equipo_wf_cruzado03_h00_rh08_rhcal_t05.csv` | 0,51832 | 0,51545 |
+
+La validación propia es la media de tres cortes temporales (16 may, 1 jun y 16 jun de 2024), cada uno con modelos ajustados solo con fechas anteriores. El starter oficial da 0,4422 con la misma validación. Solo se usan los datos oficiales; las entradas son siempre GFS, nunca WRF de test.
+
+**Código, pesos y receta.** Están en la rama [`modelo/wilson-fable`](https://github.com/Mil4nes4/Rubber-duck-debuggers-andes-downscaling/tree/modelo/wilson-fable):
+
+- Receta completa, componentes, pesos de la mezcla y comandos en orden: [`train/gpu_estudio/MODELO_FINAL.md`](https://github.com/Mil4nes4/Rubber-duck-debuggers-andes-downscaling/blob/modelo/wilson-fable/train/gpu_estudio/MODELO_FINAL.md) (secciones «Receta vigente» de las 21:45 y 22:20).
+- Modelos ajustados con todo el conjunto de entrenamiento: `train/gpu_estudio/results/ajuste_exploracion/modelos_finales/`.
+- Ridge y receta del envío final: `train/gpu_estudio/results/ajuste_exploracion/final_equipo_wf/`.
+- Registro de los experimentos, con la métrica antes y después de cada cambio: `train/gpu_estudio/results/registro_experimentos.md`.
+
+Para reproducir el CSV:
+
+```bash
+git checkout modelo/wilson-fable
+cd train/gpu_estudio
+# con data/ completo en la raíz del repositorio (ver «Obtener los datos oficiales»)
+# seguir los comandos de MODELO_FINAL.md en orden; el último paso escribe el CSV en
+# results/ajuste_exploracion/final_equipo_wf/
+python ../../tools/verificar_submission.py results/ajuste_exploracion/final_equipo_wf/<csv>
+```
+
+Los pasos de medición, especialista de las 00 UTC y calibración corren en CPU en pocos minutos. Entrenar las redes requiere GPU: cada U-Net tarda unos 2–3 minutos por ajuste en una RTX 4070 de laptop, y conviene correr un entrenamiento a la vez con 16 GB de RAM.
+
+El cuaderno [`train/submission_notebook_plantilla.ipynb`](train/submission_notebook_plantilla.ipynb) reproduce una versión anterior, no la mezcla final.
 
 ## Estructura del repositorio
 
