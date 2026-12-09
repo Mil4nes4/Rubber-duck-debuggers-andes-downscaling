@@ -53,6 +53,15 @@ const UI = {
   cosechar: <><path d="M4 10.5h16l-2 9.5H6z" /><path d="M8 10.5l4-6 4 6M9.5 14v3M12 14v3M14.5 14v3" /></>,
   volver: <path d="M19 12H5.5M11 6l-6 6 6 6" />,
   bien: <><circle cx="12" cy="12" r="8.5" /><path d="M8 12.3l2.8 2.7L16.2 9.5" /></>,
+  viento: <path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h9" />,
+  sensacion: <path d="M6 4v9a4 4 0 1 0 4 0V4a2 2 0 0 0-4 0zM8 10v7m6-11h7m-7 5h5m-5 5h7" />,
+  cuidado: <path d="M12 3 2.5 20h19L12 3zm0 6v5m0 3v.5" />,
+  peligro: <><path d="m8 3 8 0 5 5v8l-5 5H8l-5-5V8zM12 7v6m0 3v.5" /></>,
+  distancia: <path d="M3 16h18V8H3zm4-8v4m5-4v3m5-3v4" />,
+  marcha: <><circle cx="14" cy="4" r="2" /><path d="m4 12 4-4h5l3 4h4M13 8l-2 7 5 5m-5-5-4 5H3" /></>,
+  linterna: <path d="M9 21v-9L6 8V5h12v3l-3 4v9zm-3-13h12m-7 7h2M9 2l-2-1m8 1 2-1" />,
+  guantes: <path d="M8 21v-4L4 12a1.5 1.5 0 0 1 2-2l2 2V5a1.5 1.5 0 0 1 3 0v4-5a1.5 1.5 0 0 1 3 0v5-3a1.5 1.5 0 0 1 3 0v4-1a1.5 1.5 0 0 1 3 0v4l-4 4v4zM8 18h8" />,
+  mochila: <><path d="M5 20V10a7 7 0 0 1 14 0v10z" /><rect x="8" y="12" width="8" height="5" rx="1" /></>,
   luna: <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" />,
 } satisfies Record<string, JSX.Element>;
 

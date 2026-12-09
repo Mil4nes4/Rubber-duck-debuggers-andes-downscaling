@@ -1,3 +1,4 @@
+import { Ico, type NombreIcono } from "../Iconos";
 /* «Voy a subir»: tarjetas de comparar destinos, planificador de ida y vuelta, qué llevar, avisar a
    alguien y altura. La lógica vive en datos/planSubir.ts (funciones puras con pruebas). */
 import { useEffect, useMemo, useState } from "react";
@@ -14,7 +15,7 @@ import { useT, type FnT } from "../../i18n/usar";
 import { fondoCategoria, NIVEL_SEM, semPalabra } from "../categorias";
 import { useEscena } from "../contexto";
 import { corto, fmt, horaMinAPde, las, miles } from "../texto";
-import { BotonesAviso, Tarjeta } from "./comunes";
+import { BotonesAviso, DatoBreve, Detalle, ICONO_SEMAFORO, Tarjeta } from "./comunes";
 import { IcoSub, type IconoSubir } from "./IconosSubir";
 import "./SubirPlan.css";
 
@@ -73,7 +74,7 @@ export function CompararDestinos() {
                 onClick={() => { if (!sel) S.elegirDestino(r.destino); S.ponerHora(r.hRef); }}>
                 <span className="sub-dest-n"><b>{i + 1}.</b> {corto(r.destino)}</span>
                 <span className="meta">{miles(r.alt)} m{sel ? ` · ${t("sub.comp.elegido")}` : ""}</span>
-                <span className={`etq ${r.sem}`} style={{ background: fondoCategoria(SEMC[r.sem], NIVEL_SEM[r.sem]) }}><i />{sem}</span>
+                <span className={`etq ${r.sem}`} style={{ background: fondoCategoria(SEMC[r.sem], NIVEL_SEM[r.sem]) }}><Ico n={ICONO_SEMAFORO[r.sem]} />{sem}</span>
                 <span className="sub-dest-v">{r.ventana ? t("sub.comp.ventana", { ini: tx.horaAP(r.ventana.ini), fin: fin(r.ventana.fin) }) : t("sub.comp.sinVentana", { hora: tx.horaAP(r.hRef) })}</span>
                 <span className="sub-dest-d">
                   <span><small>{t("sub.comp.min")}</small><b>{fmt(r.Tmin, 0)}°</b></span>
@@ -111,14 +112,14 @@ export function Planificador({ plan, sugerida }: { plan: Plan | null; sugerida: 
   if (!m) {
     const motivo = t(/cumbre/.test(L.t) ? "sub.plan.motivo.cumbre" : "sub.plan.motivo.carro");
     return (
-      <Tarjeta titulo={t("sub.plan.titulo")}>
+      <Tarjeta titulo={t("sub.plan.titulo")} icono="marcha">
         <p className="contexto">{t("sub.plan.sinMarcha", { destino: corto(L.n), motivo })}</p>
         <AvisoLluvia />
       </Tarjeta>
     );
   }
   const desde = m.desde[idioma];
-  if (!plan) return <Tarjeta titulo={t("sub.plan.titulo")}><p className="contexto">{t("sub.plan.sinSalida")}</p><AvisoLluvia /></Tarjeta>;
+  if (!plan) return <Tarjeta titulo={t("sub.plan.titulo")} icono="marcha"><p className="contexto">{t("sub.plan.sinSalida")}</p><AvisoLluvia /></Tarjeta>;
   const ops = opcionesSalida(M), a = plan.alertas;
   const alertas: { n: IconoSubir; txt: string; fuerte?: boolean }[] = [];
   if (a.vientoMuyFuerte) alertas.push({ n: "viento", txt: t("sub.alerta.vientoFuerte"), fuerte: true });
@@ -129,14 +130,16 @@ export function Planificador({ plan, sugerida }: { plan: Plan | null; sugerida: 
   if (a.fueraPronostico) alertas.push({ n: "alerta", txt: t("sub.alerta.fuera") });
   const nombre = (p: PuntoPlan) => t(`sub.punto.${p.clave}`, { desde, destino: corto(L.n) });
   return (
-    <Tarjeta titulo={t("sub.plan.titulo")}>
+    <Tarjeta titulo={t("sub.plan.titulo")} icono="marcha">
       <label className="sub-salida">
         <span className="meta"><IcoSub n="salida" />{t("sub.plan.salida", { desde })}</span>
         <select value={plan.salida} onChange={(e) => S.ponerSalidaSubir(+e.target.value)}>
           {ops.map((h) => <option key={h} value={h}>{tx.etiqueta(h)}{h === sugerida ? ` · ${t("sub.plan.sugerida")}` : ""}</option>)}
         </select>
       </label>
-      <p className="nota">{t("sub.plan.tiempos", { subida: duracion(plan.tiempos.subida), estancia: duracion(plan.tiempos.estancia), bajada: duracion(plan.tiempos.bajada) })}</p>
+      <dl className="datos-breves">
+        <DatoBreve icono="marcha" etiqueta={t("v.respuesta.tiempos")} valor={duracion(plan.tiempos.subida + plan.tiempos.bajada)} />
+      </dl>
       <ol className="sub-linea">
         {plan.puntos.map((p) => (
           <li key={p.clave} className={p.cond ? p.cond.sem : "sd"}>
@@ -145,7 +148,7 @@ export function Planificador({ plan, sugerida }: { plan: Plan | null; sugerida: 
               <div className="sub-linea-t"><b>{horaMin(p.local, p.minuto, idioma)}</b> <span>{nombre(p)}</span> <span className="meta">~{miles(p.alt)} m</span></div>
               {p.cond
                 ? <div className="sub-linea-d">
-                    <span className={`etq ${p.cond.sem}`} style={{ background: fondoCategoria(SEMC[p.cond.sem], NIVEL_SEM[p.cond.sem]) }}><i />{semPalabra(p.cond.sem, idioma)}</span>
+                    <span className={`etq ${p.cond.sem}`} style={{ background: fondoCategoria(SEMC[p.cond.sem], NIVEL_SEM[p.cond.sem]) }}><Ico n={ICONO_SEMAFORO[p.cond.sem]} />{semPalabra(p.cond.sem, idioma)}</span>
                     {" "}{t("sub.punto.datos", { T: fmt(p.cond.T, 0), kmh: Math.round(p.cond.kmh), sens: fmt(p.cond.sens, 0) })}
                   </div>
                 : <div className="sub-linea-d meta">{t("sub.punto.fuera")}</div>}
@@ -158,13 +161,21 @@ export function Planificador({ plan, sugerida }: { plan: Plan | null; sugerida: 
           ? alertas.map((x, i) => <li key={i} className={x.fuerte ? "fuerte" : ""}><IcoSub n={x.n} />{x.txt}</li>)
           : <li className="ok"><IcoSub n="ok" />{t("sub.alerta.ok")}</li>}
       </ul>
-      <p className="nota">{t("sub.plan.mapa", { desde, destino: corto(L.n) })} {t("sub.plan.nota")}</p>
+      <Detalle>
+        <p className="nota">{t("sub.plan.tiempos", { subida: duracion(plan.tiempos.subida), estancia: duracion(plan.tiempos.estancia), bajada: duracion(plan.tiempos.bajada) })}</p>
+        <p className="nota">{t("sub.plan.mapa", { desde, destino: corto(L.n) })} {t("sub.plan.nota")}</p>
+      </Detalle>
       <AvisoLluvia />
     </Tarjeta>
   );
 }
 
 /* ---------------- Qué llevar ---------------- */
+
+const ICONO_EQUIPO: Record<Cosa, NombreIcono> = {
+  agua: "gota", protector: "bien", capaLluvia: "gota", guantes: "guantes",
+  gorro: "copo", casaca: "sensacion", linterna: "linterna", cortavientos: "viento",
+};
 
 const CLAVE_LLEVAR = "cordillera3km.llevar";
 function leerMarcadas(): Partial<Record<Cosa, boolean>> {
@@ -182,20 +193,20 @@ export function QueLlevar({ plan, w }: { plan: Plan | null; w: Ventana }) {
     : { sensMin: Math.min(...enVentana.map((x) => x.sens)), kmhMax: Math.max(...enVentana.map((x) => x.kmh)), oscuro: false };
   const lista = queLlevar(base);
   return (
-    <Tarjeta titulo={t("sub.llevar.titulo")} extra={<IcoSub n="mochila" />}>
+    <Tarjeta titulo={t("sub.llevar.titulo")} icono="mochila">
       <ul className="sub-llevar">
         {lista.map(({ cosa, porque }) => (
           <li key={cosa}>
             <label>
               <input type="checkbox" checked={!!marcadas[cosa]} onChange={(e) => setMarcadas((m) => ({ ...m, [cosa]: e.target.checked }))} />
-              <span>{t(`sub.llevar.${cosa}`)}</span>
+              <span><Ico n={ICONO_EQUIPO[cosa]} /> {t(`sub.llevar.${cosa}`)}</span>
               <small className={`por ${porque}`}>{t(`sub.llevar.por.${porque}`)}</small>
             </label>
           </li>
         ))}
       </ul>
       <button className="btn claro" onClick={() => setMarcadas({})} disabled={!Object.values(marcadas).some(Boolean)}>{t("sub.llevar.limpiar")}</button>
-      <p className="nota">{t("sub.llevar.nota")}</p>
+      <Detalle><p className="nota">{t("sub.llevar.nota")}</p></Detalle>
     </Tarjeta>
   );
 }
@@ -221,10 +232,12 @@ export function AviseleAlguien({ plan, w }: { plan: Plan | null; w: Ventana }) {
   try { enlace = `${location.origin}${location.pathname}#subir`; } catch { /* fuera del navegador */ }
   const texto = textoAviso(S.M, S.tx, t, idioma, destino, plan, w, enlace);
   return (
-    <Tarjeta titulo={t("sub.aviso.titulo")} extra={<IcoSub n="mensaje" />}>
-      <p className="nota" style={{ marginTop: 0 }}>{t("sub.aviso.nota")}</p>
-      <div className="sub-msg" aria-label={t("sub.aviso.previa")}>{texto}</div>
+    <Tarjeta titulo={t("sub.aviso.titulo")} icono="mensaje">
       <BotonesAviso texto={texto} copiar={t("sub.aviso.copiar")} copiado={t("sub.aviso.copiado")} guia={false} />
+      <Detalle titulo={t("v.detalle.previa")} icono="mensaje">
+        <p className="nota" style={{ marginTop: 0 }}>{t("sub.aviso.nota")}</p>
+        <div className="sub-msg" aria-label={t("sub.aviso.previa")}>{texto}</div>
+      </Detalle>
     </Tarjeta>
   );
 }
@@ -235,7 +248,7 @@ export function AlturaAclimatacion() {
   const S = useEscena(), { t } = useT(), destino = useEstado((e) => e.destino), L = S.M.lugar(destino);
   if (!pideAclimatacion(L.alt)) return null;
   return (
-    <Tarjeta titulo={t("sub.altura.titulo")} extra={<IcoSub n="altura" />}>
+    <Tarjeta titulo={t("sub.altura.titulo")} icono="altura">
       <p className="sub-info">{t("sub.altura.info")}</p>
       <ul className="sub-altura">
         <li>{t("sub.altura.1", { destino: corto(L.n), alt: miles(L.alt) })}</li>
@@ -252,7 +265,7 @@ export function SubirPlan() {
   const { plan, w, sugerida } = usePlan();
   return (<>
     <CompararDestinos />
-    <Planificador plan={plan} sugerida={sugerida} />
+    <div id="plan-subir" tabIndex={-1}><Planificador plan={plan} sugerida={sugerida} /></div>
     <QueLlevar plan={plan} w={w} />
     <AviseleAlguien plan={plan} w={w} />
     <AlturaAclimatacion />

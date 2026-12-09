@@ -13,7 +13,7 @@ import { useEscena } from "../contexto";
 import { Ico, type NombreIcono } from "../Iconos";
 import { fmt, miles } from "../texto";
 import { useModeloVista } from "./CasoHelada";
-import { BotonesAviso } from "./comunes";
+import { BotonesAviso, Detalle } from "./comunes";
 
 /** Color del texto sobre la pastilla de prioridad (el fondo es el color del mapa). */
 const TINTA_PRIO: Record<string, string> = { "#e3a032": "#1d1f24", "#f4f2ec": "#5b5850" };
@@ -72,7 +72,7 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
       {s.provincia && <p className="meta ficha-prov">{t("ficha.provincia", { provincia: s.provincia })}</p>}
       {!s.limites && <p className="nota">{t("ficha.zona.aprox")}</p>}
       <div className="ficha-fila">
-        <span className="etq ficha-prio" style={{ background: color, color: TINTA_PRIO[color] ?? "#fff" }}><i />{prio}</span>
+        <span className="etq ficha-prio" style={{ background: color, color: TINTA_PRIO[color] ?? "#fff" }}><Ico n={s.pocos ? "cuidado" : !hay ? "bien" : s.prioridad === "Alta" ? "peligro" : s.prioridad === "Media" ? "cuidado" : "copo"} />{prio}</span>
         <button type="button" className="btn claro" onClick={() => S.irSector(s.n)}><Ico n="pin" />{t("ficha.mapa")}</button>
       </div>
       <div className="cifra"><b>{pct} %</b><span>{hay ? t("ficha.cifra", { noche: nombreNoche, area: miles(s.area) }) : t("ficha.cifra.sin", { noche: nombreNoche })}</span></div>
@@ -110,7 +110,7 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
             <p className={g.hielaFino ? "si" : "no"}><b>{t("ficha.gfs.afinado", { pct, temp: fmt(s.tmin) })}</b></p>
           </div>
           <p className="contexto"><b>{g.cambia ? t(g.hielaFino ? "ficha.gfs.cambia.si" : "ficha.gfs.cambia.no") : t(g.hielaFino ? "ficha.gfs.ambos" : "ficha.gfs.ninguno")}</b></p>
-          <p className="nota">{t("ficha.gfs.nota")}</p>
+          <Detalle titulo={t("v.detalle.porque")}><p className="nota">{t("ficha.gfs.nota")}</p></Detalle>
         </div>
       )}
 
@@ -122,7 +122,7 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
             {t("acc.fria.dato", { zona: fria.distrito ? t("acc.fria.zona.distrito", { distrito: s.n }) : t("acc.fria.zona.alrededor", { lugar: s.n }), temp: fmt(fria.T, 0), alt: miles(fria.z) })}{" "}
             {difFria > 0 ? t("acc.fria.dif", { dif: difFria, lugar: s.n }) : ""}
           </p>
-          <p className="nota">{t("acc.fria.porque")}</p>
+          <Detalle titulo={t("v.detalle.porque")}><p className="nota">{t("acc.fria.porque")}</p></Detalle>
           <button type="button" className={`btn claro${friaOn ? " on" : ""}`} aria-pressed={friaOn} onClick={() => S.senalarFria()}><Ico n="pin" />{t(friaOn ? "acc.fria.btn.quitar" : "acc.fria.btn")}</button>
         </div>
       )}
@@ -143,8 +143,8 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
 
       <div className="ficha-sec">
         <h3><Ico n="mensaje" />{t("ficha.aviso.tarjeta")}</h3>
-        <div className="aviso">{aviso}</div>
         <BotonesAviso texto={aviso} copiar={t("ficha.btn.copiar")} copiado={t("ficha.copiado")} guia={false} />
+        <Detalle titulo={t("v.detalle.previa")} icono="mensaje"><div className="aviso">{aviso}</div></Detalle>
       </div>
     </section>
   );

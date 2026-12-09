@@ -9,19 +9,19 @@ import { useEstado } from "../../estado";
 import { diaNombre } from "../../i18n/textos";
 import { horasDe, useT, type FnT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
-import { Icono } from "../Iconos";
+import { Ico, Icono, type NombreIcono } from "../Iconos";
 import { fmt, horaMinAPde, miles } from "../texto";
-import { AvisoEjemplo, BotonAhora, BotonesAviso, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonAhora, BotonesAviso, DatoBreve, Detalle, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import "./viajar.css";
 
 const COLORES = { ...RIESGO_HEX, sinDatos: "#7d8186" } as const;
-const SIMBOLOS: Record<RiesgoPaso, string> = { bajo: "○", medio: "△", alto: "!", sinDatos: "—" };
+const ICONOS_RIESGO: Record<RiesgoPaso, NombreIcono> = { bajo: "bien", medio: "cuidado", alto: "peligro", sinDatos: "termometro" };
 const riesgoTexto = (t: FnT, riesgo: RiesgoPaso) => t(`via.plan.${riesgo}`);
 
 function Riesgo({ riesgo, t }: { riesgo: RiesgoPaso; t: FnT }) {
   return <span className="via-riesgo" data-riesgo={riesgo}>
-    <span aria-hidden="true">{SIMBOLOS[riesgo]}</span> {riesgoTexto(t, riesgo)}
+    <Ico n={ICONOS_RIESGO[riesgo]} /> {riesgoTexto(t, riesgo)}
   </span>;
 }
 
@@ -161,29 +161,49 @@ export function Viajar() {
   ].filter(Boolean).join("\n");
 
   return <div className="via-plan">
-    <Tarjeta>
-      <h1 className="resp-t" data-guia="titular">{t("vista.viajar.t")}</h1>
-      <h2>{t("via.plan.rutas")}</h2>
-      <div className="via-rutas" role="group" aria-label={t("via.plan.rutas")}>
-        {planes.map(({ ruta: r, hielo }) => <button key={r.id} type="button" aria-pressed={r.id === ruta.id}
-          onClick={() => cambiarRuta(r.id)}>
-          <strong><Icono vista="viajar" />{r.nombre}</strong>
-          <span>{t("via.plan.tramos", { n: hielo })}</span>
-          <span>{t("via.plan.cima", { lugar: r.alto.nombre ?? t("via.plan.borde"), z: miles(r.alto.z) })}</span>
-        </button>)}
+    <Tarjeta respuesta>
+      <div className="respuesta-contexto"><span><Icono vista="viajar" />{ruta.nombre}</span><span><Ico n="distancia" />{Math.round(ruta.km)} km</span></div>
+      <h1 className="resp-t" data-guia="titular">{t("v.respuesta.hielo")}</h1>
+      <p className="via-direccion"><b>{origen}</b> → <b>{destino}</b></p>
+      <div className="via-itinerario" data-guia="cifra" aria-live="polite">
+        <Riesgo riesgo={principal.riesgo} t={t} />
+        <p className="respuesta-franja"><Ico n="reloj" />{t(ruta.parcial && sentido === "vuelta" ? "via.plan.entrada" : "via.plan.hora")} · {tx.etiqueta(hora)}</p>
+        <dl className="datos-breves">
+          <DatoBreve icono="reloj" etiqueta={t("via.plan.pasoAlto", { lugar: alta })} valor={horaPaso(principal.alto)} />
+          <DatoBreve icono="pin" etiqueta={t(ruta.parcial && sentido === "ida" ? "via.plan.llegadaBorde" : "via.plan.llegada")} valor={horaPaso(principal.llegada)} />
+        </dl>
+        {principal.incompleto && <p className="via-nota">{t("via.plan.horizonte")}</p>}
       </div>
       {ruta.parcial && <p className="via-nota">{t("via.plan.parcial")}</p>}
+      <div className="respuesta-accion" data-guia="reco">
+        {recomendado ? <>
+          <button type="button" className="btn" onClick={() => elegirHora(recomendado.salida)}>
+            <Ico n="reloj" />{t("v.respuesta.salida")}
+          </button>
+          <span>{tx.etiqueta(recomendado.salida)}</span>
+          <Riesgo riesgo={recomendado.riesgo} t={t} />
+        </> : <p>{t("via.plan.sinReco")}</p>}
+      </div>
       <AvisoEjemplo />
+      <Detalle titulo={t("via.plan.rutas")} icono="distancia">
+        <div className="via-rutas" role="group" aria-label={t("via.plan.rutas")}>
+          {planes.map(({ ruta: r, hielo }) => <button key={r.id} type="button" aria-pressed={r.id === ruta.id}
+            onClick={() => cambiarRuta(r.id)}>
+            <strong><Icono vista="viajar" />{r.nombre}</strong>
+            <span>{t("via.plan.tramos", { n: hielo })}</span>
+            <span>{t("via.plan.cima", { lugar: r.alto.nombre ?? t("via.plan.borde"), z: miles(r.alto.z) })}</span>
+          </button>)}
+        </div>
+      </Detalle>
     </Tarjeta>
 
-    <Tarjeta titulo={t("v.viajar.salida.t")}>
+    <Tarjeta titulo={t("v.viajar.salida.t")} icono="reloj">
       <div className="chips" role="group" aria-label={t("viajar.sentido.aria")} data-guia="sentido">
         {(["ida", "vuelta"] as const).map((s) => <button key={s} type="button" className={sentido === s ? "on" : ""}
           aria-pressed={sentido === s} onClick={() => { reiniciar(); setVerRegreso(false); S.ponerSentido(s); }}>
           {t(s === "ida" ? "viajar.ida" : "viajar.vuelta")}
         </button>)}
       </div>
-      <p className="via-direccion"><b>{origen}</b> → <b>{destino}</b></p>
       <div className="via-controles" data-guia="salida">
         <label>{t(ruta.parcial && sentido === "vuelta" ? "via.plan.entrada" : "via.plan.hora")}
           <select value={hora} onChange={(e) => elegirHora(+e.target.value)}>
@@ -192,16 +212,7 @@ export function Viajar() {
         </label>
         <BotonAhora clase="ahora-reloj" />
       </div>
-      <div className="via-itinerario" data-guia="cifra" aria-live="polite">
-        <Riesgo riesgo={principal.riesgo} t={t} />
-        <dl>
-          <div><dt>{t(ruta.parcial && sentido === "ida" ? "via.plan.llegadaBorde" : "via.plan.llegada")}</dt><dd>{horaPaso(principal.llegada)}</dd></div>
-          <div><dt>{t("via.plan.pasoAlto", { lugar: alta })}</dt><dd>{horaPaso(principal.alto)}</dd></div>
-        </dl>
-        {principal.incompleto && <p>{t("via.plan.horizonte")}</p>}
-      </div>
       <h3>{t("via.plan.salidas")}</h3>
-      <p className="nota">{t("via.plan.franja")}</p>
       <div className="via-franja" role="group" aria-label={t("via.plan.salidas")}>
         {[...new Set(M.horas.map((h) => h.dia))].map((dia) => {
           const diaSalidas = salidas.filter(({ salida }) => tx.dia(salida) === dia);
@@ -212,19 +223,14 @@ export function Viajar() {
                 aria-label={`${tx.etiqueta(salida)} · ${riesgoTexto(t, riesgo)}`}
                 title={riesgoTexto(t, riesgo)} onClick={() => elegirHora(salida)}>
                 <time>{String(tx.hl(salida)).padStart(2, "0")}:00</time>
-                <span aria-hidden="true">{SIMBOLOS[riesgo]}</span>
+                <Ico n={ICONOS_RIESGO[riesgo]} />
               </button>
             ))}</div>
           </div>;
         })}
       </div>
       <div className="via-leyenda">{(Object.keys(COLORES) as RiesgoPaso[]).map((r) => <Riesgo key={r} riesgo={r} t={t} />)}</div>
-      <div className="reco-via" data-guia="reco">
-        {recomendado ? <button type="button" className="btn claro" onClick={() => elegirHora(recomendado.salida)}>
-          {t("via.plan.reco", { hora: tx.etiqueta(recomendado.salida), riesgo: riesgoTexto(t, recomendado.riesgo) })}
-        </button> : <p>{t("via.plan.sinReco")}</p>}
-      </div>
-      <p className="nota">{t("via.plan.aprox")}</p>
+      <Detalle><p className="nota">{t("via.plan.franja")} {t("via.plan.aprox")}</p></Detalle>
     </Tarjeta>
 
     <Tarjeta>
@@ -249,9 +255,9 @@ export function Viajar() {
       </> : <p>{t("via.plan.sinRegreso")}</p>)}
     </Tarjeta>
 
-    <Tarjeta titulo={t("viajar.perfil.titulo")} extra={`${Math.round(ruta.km)} km`}>
+    <Tarjeta titulo={t("viajar.perfil.titulo")} icono="altura" extra={`${Math.round(ruta.km)} km`}>
       <Perfil ruta={ruta} viaje={viaje} t={t} actual={tramo} elegir={setTramo} />
-      <p className="nota">{t("via.plan.altitud")}</p>
+      <Detalle><p className="nota">{t("via.plan.altitud")}</p></Detalle>
       <Recorrido key={`${ruta.id}-${sentido}-${verRegreso}-${viaje.salida}`} viaje={viaje} horaPaso={horaPaso} />
       <h3>{t("viajar.tramoXtramo")}</h3>
       <div className="via-tramos">
@@ -265,15 +271,15 @@ export function Viajar() {
       </div>
     </Tarjeta>
 
-    <Tarjeta titulo={t("via.plan.consejos")}>
+    <Tarjeta titulo={t("via.plan.consejos")} icono="cuidado">
       <ul className="via-consejos">
-        <li>{t("via.plan.consejo.bajo")}</li>
-        {(principal.peor !== "bajo" || (vuelta && vuelta.viaje.peor !== "bajo")) && <li>{t("via.plan.consejo.medio")}</li>}
-        {(principal.peor === "alto" || vuelta?.viaje.peor === "alto") && <li>{t("via.plan.consejo.alto")}</li>}
+        <li><Ico n={ICONOS_RIESGO.bajo} /> <span>{t("via.plan.consejo.bajo")}</span></li>
+        {(principal.peor !== "bajo" || (vuelta && vuelta.viaje.peor !== "bajo")) && <li><Ico n={ICONOS_RIESGO.medio} /> <span>{t("via.plan.consejo.medio")}</span></li>}
+        {(principal.peor === "alto" || vuelta?.viaje.peor === "alto") && <li><Ico n={ICONOS_RIESGO.alto} /> <span>{t("via.plan.consejo.alto")}</span></li>}
       </ul>
     </Tarjeta>
 
-    <Tarjeta titulo={t("via.plan.compartir")}>
+    <Tarjeta titulo={t("via.plan.compartir")} icono="mensaje">
       <BotonesAviso texto={mensaje} copiar={t("via.plan.copiar")} copiado={t("via.plan.copiado")} />
       {" "}<BotonEscuchar texto={mensaje.replace(enlace.href, "")} />
     </Tarjeta>

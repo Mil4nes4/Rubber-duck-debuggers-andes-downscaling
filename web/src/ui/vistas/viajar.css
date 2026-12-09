@@ -112,9 +112,9 @@
   font-weight: 700;
   cursor: pointer;
 }
+.via-horas .ico { justify-self: center; }
 .via-horas button[aria-pressed="true"] { border-color: currentColor; outline: 1px solid currentColor; }
 .via-leyenda { display: flex; flex-wrap: wrap; gap: .25rem; margin: .65rem 0; }
-.via-plan .reco-via .btn { white-space: normal; text-align: left; }
 
 .via-perfil { display: block; width: 100%; height: auto; }
 .via-perfil text { fill: var(--via-tinta); font: 700 13px system-ui, sans-serif; }
@@ -148,3 +148,9 @@
   color: #24352d;
   box-shadow: 0 2px 4px #0005;
 }
+
+.via-plan .respuesta-contexto svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.5; flex: none; }
+.via-plan .via-itinerario .via-riesgo { font-size: 1.1rem; }
+.via-plan .via-itinerario dd { font-size: 1.05rem; }
+.via-consejos li { display: flex; gap: .45rem; align-items: baseline; }
+.via-consejos li .ico { align-self: flex-start; margin-top: .15em; }

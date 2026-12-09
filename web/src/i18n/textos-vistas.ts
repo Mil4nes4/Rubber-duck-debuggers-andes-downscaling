@@ -9,6 +9,28 @@ import type { Entrada } from "./textos";
 const F = "traducción nueva, sin revisar" as const;
 
 export const TEXTOS_VISTAS = {
+  "v.respuesta.posible": { es: "Posible helada", qu: "Qasanmanchi", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.accion.hasta": { es: "Proteger hasta {hora}", qu: "{hora}kama waqaychay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.accion.delicado": { es: "Proteger al anochecer", qu: "Tardeyaptin waqaychay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.accion.avisar": { es: "Avisar antes de las 6 p. m.", qu: "Paqas 6 hora manaraq chaaptin willay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.distritos": { es: "distritos con helada prevista", qu: "qasanqa nishqa distritokuna", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.salirAprox": { es: "Salida aprox. {hora}", qu: "{hora} qayllan yarquy", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.detalle.mas": { es: "Ver más", qu: "Mas rikay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.detalle.porque": { es: "¿Por qué?", qu: "¿Imarayku?", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.detalle.previa": { es: "Ver mensaje", qu: "Willakuyta rikay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.helada": { es: "Se espera helada", qu: "Qasanqam", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.noHelada": { es: "No se espera helada", qu: "Manam qasanqatsu", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.mejor": { es: "Menos frío y viento", qu: "Pisi chiri y wayra", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.sinVentana": { es: "Sin franja favorable de día", qu: "Hunaqpa alli hora manam kantsu", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.prioridad": { es: "Distritos a priorizar", qu: "Punta rikanapaq distritokuna", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.hielo": { es: "Riesgo de hielo", qu: "Chullunkupa manchaynin", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.salida": { es: "Usar salida sugerida", qu: "Nishqa horapa yarquy", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.tiempos": { es: "Tiempos de marcha", qu: "Purinapaq horakuna", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.accion.riego": { es: "Regar por la tarde", qu: "Chisichaw parquy", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.accion.cubrir": { es: "Cubrir al anochecer", qu: "Tardeyaptin qatay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.accion.animales": { es: "Abrigar a los animales", qu: "Uywakunata qatay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.accion.cosecha": { es: "Cosechar antes de la noche", qu: "Paqas manaraq pallay", certeza: "baja", fuente: "traducción nueva, sin revisar" },
+  "v.respuesta.estimacion": { es: "Estimación a 3 km", qu: "3 km-man pronóstico", certeza: "baja", fuente: "traducción nueva, sin revisar" },
   /* ---------- ui/vistas/Escuchar.tsx ---------- */
   "v.escuchar": { es: "Escuchar", qu: "Wiyay", certeza: "media", fuente: F, nota: "Escuchar.tsx: botón. «wiyay» = oír (Áncash)." },
   "v.escuchar.detener": { es: "Detener", qu: "Sayatsiy", certeza: "media", fuente: F, nota: "Escuchar.tsx: igual que reloj.pausar (causativo -tsi-)." },

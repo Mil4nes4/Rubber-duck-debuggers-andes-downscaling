@@ -9,7 +9,7 @@ import { useEscena } from "../contexto";
 import { gradosHablados, horaHablada, numeroEnPalabras, porcientoHablado } from "../hablar";
 import { fmt } from "../texto";
 import { CasoGfsDistritos, CasoHelada, useModeloVista } from "./CasoHelada";
-import { AvisoEjemplo, BotonesAviso, ChipsNoche, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonesAviso, ChipsNoche, Detalle, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { FichaDistrito } from "./FichaDistrito";
 import { Ico } from "../Iconos";
@@ -91,22 +91,35 @@ export function Distrito() {
         : nHelada ? t(nHelada === 1 ? "v.distrito.titulo.leve.uno" : "v.distrito.titulo.leve.varios", { n: nHelada }) : t("v.distrito.titulo.ninguno");
   return (
     <>
-      <Tarjeta>
+      <Tarjeta respuesta>
         <div className="fila-sel"><ChipsNoche noches={noches} /></div>
-        <p className="meta">{t("distrito.meta", { n: sc.length })}</p>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{titular} <em>{nombreNoche}</em>{situacion === "ninguno" ? "." : ""}</h1>
+        <div className="respuesta-contexto"><span><Ico n="pueblos" />{t("distrito.meta", { n: sc.length })}</span><span><Ico n="luna" />{Noche}</span></div>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{situacion === "ninguno" ? t("v.respuesta.noHelada") : t("v.respuesta.prioridad")}</h1>
+        <div className="cifra" data-guia="cifra"><b>{nHelada}</b><span>{t("v.respuesta.distritos")}</span></div>
         {situacion === "ninguno"
-          ? txtFrios && <p className="contexto" data-guia="cifra"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
-          : top && <div className="cifra" data-guia="cifra"><b>{Math.round(top.pct * 100)} %</b><span>{t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</span></div>}
-        {avisar && <p className="accion-limite con-ico"><Ico n="personas" /><b>{avisar}</b></p>}
-        <CasoGfsDistritos noche={noche} />
-        <BotonEscuchar texto={hablado} />
+          ? <span className="etq no"><Ico n="bien" />{t("etq.no")}</span>
+          : top && <span className={"etq " + (al.length ? "rojo" : nMedia ? "ambar" : "verde")} style={{ background: PRIORIDAD_COLORES[al.length ? 0 : nMedia ? 1 : 2][1] }}>
+              <Ico n={al.length ? "peligro" : nMedia ? "cuidado" : "copo"} />{t(al.length ? "prioridad.Alta" : nMedia ? "prioridad.Media" : "prioridad.Baja")}
+            </span>}
+        {avisar && <p className="respuesta-franja"><Ico n="personas" />{t("v.accion.avisar")}</p>}
+        <div className="respuesta-accion">
+          <BotonesAviso texto={com} copiar={t("distrito.btn.copiar")} copiado={t("distrito.copiado")} />
+          <BotonEscuchar texto={hablado} />
+        </div>
         <AvisoEjemplo />
+        <Detalle>
+          <p className="nota">{titular} · {nombreNoche}</p>
+          {avisar && <p className="accion-limite con-ico"><Ico n="personas" /><b>{avisar}</b></p>}
+          {situacion === "ninguno"
+            ? txtFrios && <p className="contexto"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
+            : top && <p className="contexto"><b>{Math.round(top.pct * 100)} %</b> {t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</p>}
+          <CasoGfsDistritos noche={noche} />
+        </Detalle>
         <CasoHelada />
       </Tarjeta>
       {sel && <FichaDistrito key={sel.n} sector={sel.n} noche={noche} alCerrar={cerrarFicha} />}
       <Tarjeta titulo={t("distrito.tabla.titulo")} extra={t("distrito.tabla.extra")} icono="lista">
-        <table data-guia="tabla" id="tabla-distritos" tabIndex={-1}>
+        <div className="distritos-tabla"><table data-guia="tabla" id="tabla-distritos" tabIndex={-1}>
           <thead>
             <tr>{COLUMNAS.map(([o, c]) => (
               <th key={c} title={c === "distrito.col.pct" ? t("v.distrito.col.pct.title") : c === "distrito.col.area" ? t("v.distrito.col.area.title") : undefined} className={o && orden === o ? "ord" : ""} aria-sort={o && orden === o ? "descending" : undefined}>
@@ -125,7 +138,7 @@ export function Distrito() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         {ord.length > VISIBLES && <button className="btn claro" onClick={() => setTodos(!todos)}>{todos ? t("v.distrito.verMenos") : t("v.distrito.verTodos", { n: ord.length })}</button>}
         {/* leyenda del mapa dentro de la tarjeta (en celular la leyenda flotante no se muestra) */}
         <div className="ley-cat">
@@ -134,17 +147,17 @@ export function Distrito() {
           {sc.some((s) => s.pocos) && <span><i style={{ background: DIS_POCOS, border: "1px solid #bbb" }} />{t("v.leyenda.distrito.pocos")}</span>}
         </div>
         {conLimites && <button className={`btn claro${limites ? " on" : ""}`} aria-pressed={limites} onClick={() => S.alternarLimites()}>{t("v.distrito.limites.btn")}</button>}
-        <p className="nota">{t(conLimites ? "v.distrito.zona" : "v.distrito.zona.b")} {t("v.distrito.mapa.nota")}</p>
-        {conLimites && <p className="nota">{t("v.limites.fuente")}</p>}
+        <Detalle>
+          <p className="nota">{t(conLimites ? "v.distrito.zona" : "v.distrito.zona.b")} {t("v.distrito.mapa.nota")}</p>
+          {conLimites && <p className="nota">{t("v.limites.fuente")}</p>}
+        </Detalle>
       </Tarjeta>
       <Tarjeta titulo={t("acc.radio.tarjeta")} icono="radio">
-        <p className="nota" style={{ marginTop: 0 }}>{t("acc.radio.nota")}</p>
-        <div className="aviso">{radio}</div>
         <BotonesAviso texto={radio} copiar={t("acc.radio.btn.copiar")} copiado={t("acc.radio.copiado")} guia={false} />
+        <Detalle titulo={t("v.detalle.previa")} icono="radio"><p className="nota">{t("acc.radio.nota")}</p><div className="aviso">{radio}</div></Detalle>
       </Tarjeta>
       <Tarjeta titulo={t("distrito.com.tarjeta")} icono="mensaje">
-        <div className="aviso">{com}</div>
-        <BotonesAviso texto={com} copiar={t("distrito.btn.copiar")} copiado={t("distrito.copiado")} />
+        <Detalle titulo={t("v.detalle.previa")} icono="mensaje"><div className="aviso">{com}</div></Detalle>
       </Tarjeta>
     </>
   );

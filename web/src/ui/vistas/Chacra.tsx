@@ -10,7 +10,7 @@ import { gradosHablados, horaHablada } from "../hablar";
 import { fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
 import { CasoHelada, useModeloVista } from "./CasoHelada";
-import { AvisoEjemplo, BotonesAviso, ChipsNoche, Tarjeta, tipMover, tipSalir } from "./comunes";
+import { AvisoEjemplo, BotonesAviso, ChipsNoche, DatoBreve, Detalle, Tarjeta, tipMover, tipSalir } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SelectorCultivo } from "./SelectorCultivo";
 import { Ico, type NombreIcono } from "../Iconos";
@@ -18,6 +18,11 @@ import { Ico, type NombreIcono } from "../Iconos";
 /** Ícono de cada acción de «Qué hacer». */
 const ICONO_ACCION: Partial<Record<Clave, NombreIcono>> = {
   "acc.riegue": "gota", "acc.cubra": "cubrir", "acc.cubra.anochecer": "cubrir", "acc.animales": "animales", "acc.coseche": "cosechar",
+};
+
+const ACCION_BREVE: Partial<Record<Clave, Clave>> = {
+  "acc.riegue": "v.accion.riego", "acc.cubra": "v.accion.cubrir", "acc.cubra.anochecer": "v.accion.cubrir",
+  "acc.animales": "v.accion.animales", "acc.coseche": "v.accion.cosecha",
 };
 
 /** Cortes de color de las barras (los de colorT), con su palabra. */
@@ -62,13 +67,19 @@ export function Chacra() {
   // en quechua la frase empieza con la hora («paqas 2 horakama…»): mayúscula inicial
   const fraseAccion = fraseAccion0.charAt(0).toUpperCase() + fraseAccion0.slice(1);
   // «a. m.» ya trae punto: no se repite
+  const cercaCero = !!nh && m.T <= CERCA_CERO;
   const acciones = acc.acciones.map((c) => t(c, { hora: limite != null ? horaConArt(limite) : "" }).replace(/\.\.$/, "."));
   const consejo = (
     <>
-      <p className="accion-limite con-ico"><Ico n={acc.proteger ? "reloj" : "bien"} /><span><b>{fraseAccion}</b>{acc.proteger && limite != null && <span> {t("acc.limite.porque")}</span>}</span></p>
-      {acciones.length > 0 && <ul className="consejo acciones-ico">{acciones.map((a, i) => { const ic = ICONO_ACCION[acc.acciones[i]]; return <li key={a}>{ic && <Ico n={ic} />}<span>{a}</span></li>; })}</ul>}
-      {acc.negra && <p className="consejo"><b>{t("chacra.consejo.ojo")}</b> {t("acc.negra").charAt(0).toLowerCase() + t("acc.negra").slice(1)}</p>}
-      {!acc.proteger && nh && <p className="consejo">{nh.consejo}</p>}
+      <p className="accion-limite con-ico"><Ico n={acc.proteger ? "reloj" : "bien"} /><b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>
+      {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = ICONO_ACCION[a]; return <li key={a}>{ic && <Ico n={ic} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
+      <Detalle titulo={t("v.detalle.porque")}>
+        {acc.proteger && limite == null && <p className="nota">{fraseAccion}</p>}
+        {acc.proteger && limite != null && <p className="nota">{t("acc.limite.porque")}</p>}
+        {acciones.length > 0 && <ul className="consejo">{acciones.map((a) => <li key={a}>{a}</li>)}</ul>}
+        {acc.negra && <p className="consejo"><b>{t("chacra.consejo.ojo")}</b> {t("acc.negra").charAt(0).toLowerCase() + t("acc.negra").slice(1)}</p>}
+        {!acc.proteger && nh && <p className="consejo">{nh.consejo}</p>}
+      </Detalle>
     </>
   );
   // la misma acción en el aviso copiable
@@ -105,49 +116,57 @@ export function Chacra() {
 
   return (
     <>
-      <Tarjeta>
+      <Tarjeta respuesta>
         <div className="fila-sel">
           <Buscador etiqueta={t("v.chacra.buscar")} nombres={S.PUEBLOS} valor={pueblo} alElegir={(n) => S.elegirPueblo(n)} />
           <ChipsNoche noches={noches} />
         </div>
-        <p className="meta">{t("chacra.meta", { alt: miles(L.alt) })}</p>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{titulo}</h1>
-        <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)}°</b><span>{t("chacra.cifra", { haciaLas: haciaMin })}</span></div>
-        <p className="nota" style={{ marginTop: 2 }}>{t("v.chacra.zona3km", { lugar: L.n })}</p>
+        <div className="respuesta-contexto"><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" />{t("v.respuesta.estimacion")}</span></div>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
+        <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><Ico n="reloj" />{t("chacra.cifra", { haciaLas: haciaMin })}</span></div>
         <div style={{ marginTop: 12 }} data-guia="pastilla">
-          <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" ? "helada" : "no"}`}><i />{t(k.cat === "fuerte" ? "etq.fuerte" : k.cat === "helada" ? "etq.helada" : "etq.no")}</span>
+          <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" || cercaCero ? "helada" : "no"}`} style={cercaCero ? { background: colorT(m.T) } : undefined}><Ico n={k.cat !== "no" ? "copo" : cercaCero ? "cuidado" : "bien"} />{t(k.cat === "fuerte" ? "etq.fuerte" : k.cat === "helada" ? "etq.helada" : cercaCero ? "leyenda.chacra.cerca0" : "etq.no")}</span>
           {tipoTxt && <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{tipoTxt}</span>}
         </div>
-        {nh?.resumen && <p className="contexto"><b>{nh.resumen}</b></p>}
-        {masFria && <p className="contexto">{masFria}</p>}
+        <div className="respuesta-accion">{consejo}</div>
         <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
+        <Detalle>
+          <p className="nota">{titulo}. {t("v.chacra.zona3km", { lugar: L.n })}</p>
+          {nh?.resumen && <p className="contexto"><b>{nh.resumen}</b></p>}
+          {masFria && <p className="contexto">{masFria}</p>}
+        </Detalle>
         {/* invitación a ver el caso pasado: solo se muestra si el botón está disponible (estilo .caso-invita) */}
         <div className="caso-invita">
           {!caso && <p className="nota">{t("acc.caso.invita")}</p>}
           <CasoHelada />
         </div>
       </Tarjeta>
-      <Tarjeta titulo={t("chacra.quehacer")} icono="lista">{consejo}<SelectorCultivo minima={m.T} /></Tarjeta>
+      <Tarjeta><SelectorCultivo minima={m.T} /></Tarjeta>
       {k.tipo && (
         <Tarjeta titulo={t("acc.tipo.titulo")} icono="copo">
           <div className="tipo-helada" aria-hidden="true">
             <span className={k.tipo === "blanca" ? "on" : ""}>{t("tipo.blanca")}</span>
             <span className={k.tipo === "negra" ? "on negra" : "negra"}>{t("tipo.negra")}</span>
           </div>
-          <p className="contexto"><b>{t(k.tipo === "negra" ? "acc.tipo.negra.t" : "acc.tipo.blanca.t")}.</b> {t(k.tipo === "negra" ? "acc.tipo.negra.d" : "acc.tipo.blanca.d")}</p>
-          <p className="consejo">{t(k.tipo === "negra" ? "acc.tipo.cambia.negra" : "acc.tipo.cambia.blanca")}</p>
-          <p className="nota">{t("acc.tipo.calculo", { rh: Math.round(m.RH) })}</p>
+          <dl className="datos-breves"><DatoBreve icono="gota" etiqueta={t("var.humedad")} valor={Math.round(m.RH) + " %"} /></dl>
+          <Detalle titulo={t("v.detalle.porque")}>
+            <p className="contexto"><b>{t(k.tipo === "negra" ? "acc.tipo.negra.t" : "acc.tipo.blanca.t")}.</b> {t(k.tipo === "negra" ? "acc.tipo.negra.d" : "acc.tipo.blanca.d")}</p>
+            <p className="consejo">{t(k.tipo === "negra" ? "acc.tipo.cambia.negra" : "acc.tipo.cambia.blanca")}</p>
+            <p className="nota">{t("acc.tipo.calculo", { rh: Math.round(m.RH) })}</p>
+          </Detalle>
         </Tarjeta>
       )}
       {fria && (
         <Tarjeta titulo={t("acc.fria.titulo")} icono="frio">
           <div className="cifra"><b>{fmt(fria.T, 0)}°</b><span>{miles(fria.z)} m</span></div>
-          <p className="contexto">
-            {t("acc.fria.dato", { zona: fria.distrito ? t("acc.fria.zona.distrito", { distrito: fria.distrito }) : t("acc.fria.zona.alrededor", { lugar: L.n }), temp: fmt(fria.T, 0), alt: miles(fria.z) })}{" "}
-            {fria.esLaDelLugar ? t("acc.fria.mismo", { lugar: L.n }) : difFria > 0 ? t("acc.fria.dif", { dif: difFria, lugar: L.n }) : ""}
-          </p>
-          <p className="nota">{t("acc.fria.porque")}</p>
+          <Detalle>
+            <p className="contexto">
+              {t("acc.fria.dato", { zona: fria.distrito ? t("acc.fria.zona.distrito", { distrito: fria.distrito }) : t("acc.fria.zona.alrededor", { lugar: L.n }), temp: fmt(fria.T, 0), alt: miles(fria.z) })}{" "}
+              {fria.esLaDelLugar ? t("acc.fria.mismo", { lugar: L.n }) : difFria > 0 ? t("acc.fria.dif", { dif: difFria, lugar: L.n }) : ""}
+            </p>
+            <p className="nota">{t("acc.fria.porque")}</p>
+          </Detalle>
           <button className={`btn claro${friaOn ? " on" : ""}`} aria-pressed={friaOn} onClick={() => S.senalarFria()}><Ico n="pin" />{t(friaOn ? "acc.fria.btn.quitar" : "acc.fria.btn")}</button>
         </Tarjeta>
       )}
@@ -156,10 +175,12 @@ export function Chacra() {
           <p className={cmp.hielaGfs ? "si" : "no"}>{t("v.gfs.mundial", { temp: fmt(cmp.gfs, 0), hiela: t(cmp.hielaGfs ? "v.gfs.hiela" : "v.gfs.nohiela") })}</p>
           <p className={cmp.hielaFino ? "si" : "no"}><b>{t("v.gfs.afinado", { temp: fmt(cmp.fino, 0), hiela: t(cmp.hielaFino ? "v.gfs.hiela" : "v.gfs.nohiela") })}</b></p>
         </div>
-        <p className="contexto"><b>{cmp.cambia ? t("v.gfs.cambia") : cmp.dif === 0 ? t("v.gfs.igual") : t("v.gfs.coincide", { dif: difTxt })}</b></p>
-        {/* la altura solo se menciona si hay diferencia que explicar */}
-        {cmp.dif !== 0 && Math.abs(cmp.altCuadro - cmp.alt) >= 300 && <p className="nota">{t("v.gfs.altura", { altG: miles(Math.round(cmp.altCuadro / 10) * 10), alt: miles(cmp.alt) })}</p>}
-        <p className="nota">{t("v.gfs.nota")}</p>
+        <Detalle titulo={t("v.detalle.porque")}>
+          <p className="contexto"><b>{cmp.cambia ? t("v.gfs.cambia") : cmp.dif === 0 ? t("v.gfs.igual") : t("v.gfs.coincide", { dif: difTxt })}</b></p>
+          {/* la altura solo se menciona si hay diferencia que explicar */}
+          {cmp.dif !== 0 && Math.abs(cmp.altCuadro - cmp.alt) >= 300 && <p className="nota">{t("v.gfs.altura", { altG: miles(Math.round(cmp.altCuadro / 10) * 10), alt: miles(cmp.alt) })}</p>}
+          <p className="nota">{t("v.gfs.nota")}</p>
+        </Detalle>
       </Tarjeta>
       <Tarjeta icono="reloj" titulo={t("chacra.horaxhora")} extra={horas.length ? `${tx.horaAP(horas[0])} → ${tx.horaAP(horas[horas.length - 1])}` : ""}>
         <div className="barras" data-guia="barras" onPointerMove={tipMover} onPointerLeave={tipSalir}>
@@ -171,11 +192,13 @@ export function Chacra() {
         </div>
         <div className="eje"><span>{horas.length ? tx.horaAP(horas[0]) : ""}</span><span>{horas.length ? tx.horaAP(horas[Math.floor((horas.length - 1) / 2)]) : ""}</span><span>{horas.length ? tx.horaAP(horas[horas.length - 1]) : ""}</span></div>
         <div className="ley-cat">{ESCALA_NOCHE.map(([x, color]) => <span key={color}><i style={{ background: colorT(x) }} />{t(color)} · {palabraTempI(x, idioma)}</span>)}</div>
-        <p className="nota">{t("chacra.barra.nota")} {t("v.leyenda.temp.barras")}</p>
+        <Detalle>
+          <p className="nota">{t("chacra.barra.nota")} {t("v.leyenda.temp.barras")}</p>
+        </Detalle>
       </Tarjeta>
       <Tarjeta titulo={t("chacra.aviso.tarjeta")} icono="mensaje">
-        <div className="aviso">{aviso}</div>
         <BotonesAviso texto={aviso} copiar={t("chacra.btn.copiar")} copiado={t("chacra.copiado")} />
+        <Detalle titulo={t("v.detalle.previa")} icono="mensaje"><div className="aviso">{aviso}</div></Detalle>
       </Tarjeta>
     </>
   );

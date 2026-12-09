@@ -43,9 +43,26 @@ export function tipMover(e: RPointerEvent<HTMLElement>) {
 }
 export function tipSalir() { const tip = document.getElementById("tip"); if (tip) tip.style.display = "none"; }
 
-export function Tarjeta({ children, titulo, extra, icono }: { children: ReactNode; titulo?: string; extra?: ReactNode; icono?: NombreIcono }) {
+export function Detalle({ children, titulo, icono = "lista" }: { children: ReactNode; titulo?: string; icono?: NombreIcono }) {
+  const { t } = useT();
+  return <details className="detalles detalle-vista">
+    <summary><span><Ico n={icono} />{titulo ?? t("v.detalle.mas")}</span></summary>
+    {children}
+  </details>;
+}
+
+export function DatoBreve({ icono, etiqueta, valor }: { icono: NombreIcono; etiqueta: string; valor: ReactNode }) {
+  return <div className="dato-breve">
+    <dt><Ico n={icono} />{etiqueta}</dt>
+    <dd>{valor}</dd>
+  </div>;
+}
+
+export const ICONO_SEMAFORO = { verde: "bien", ambar: "cuidado", rojo: "peligro" } as const;
+
+export function Tarjeta({ children, titulo, extra, icono, respuesta }: { children: ReactNode; titulo?: string; extra?: ReactNode; icono?: NombreIcono; respuesta?: boolean }) {
   return (
-    <div className="tarjeta">
+    <div className={respuesta ? "tarjeta tarjeta-respuesta" : "tarjeta"}>
       {titulo && <h2><span className={icono ? "tit-ico" : undefined}>{icono && <Ico n={icono} />}{titulo}</span>{extra && <span>{extra}</span>}</h2>}
       {children}
     </div>

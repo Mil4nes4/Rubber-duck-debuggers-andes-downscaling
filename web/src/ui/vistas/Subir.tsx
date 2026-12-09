@@ -1,3 +1,4 @@
+import { Ico } from "../Iconos";
 import { useEffect, useRef } from "react";
 import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, horaSalidaDestino, isoceroCelda, ventana } from "../../datos/consultas";
 import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
@@ -10,7 +11,7 @@ import { fondoCategoria, NIVEL_SEM, semLeyenda, semPalabra } from "../categorias
 import { cuandoHablado, gradosHablados, horaHablada, kmhHablados, limpiarParaVoz, metrosHablados } from "../hablar";
 import { corto, fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
-import { AvisoEjemplo, BotonAhora, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonAhora, DatoBreve, Detalle, ICONO_SEMAFORO, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SubirPlan } from "./SubirPlan";
 
@@ -52,7 +53,6 @@ export function Subir() {
       : tr("subir.tramo.otroDia", { diaIni: tx.diaTxt(t.ini), ini: tx.horaAP(t.ini), diaFin: tx.diaTxt(fin), fin: tx.horaAP(fin) });
   };
   const tr = t;
-  const resp = w.mejor ? t("subir.resp.mejor", { tramo: tramo(w.mejor) }) : t("subir.resp.sin", { n: M.H });
   const largo = w.mejor ? w.mejor.fin - w.mejor.ini + 1 : 0;
   // hora de salida desde el punto de partida (tiempo de marcha fijo y aproximado), para llegar al inicio de la mejor ventana
   const sal = w.mejor ? horaSalidaDestino(destino, tx.hl(w.mejor.ini), idioma) : null;
@@ -96,40 +96,48 @@ export function Subir() {
   const [antes1a, antes1b = ""] = t("subir.antes.1").split("{negrita}");
   return (
     <>
-      <Tarjeta>
+      <Tarjeta respuesta>
         <div className="fila-sel">
           <Buscador etiqueta={t("v.subir.buscar")} nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} conUbicacion={false} />
         </div>
-        <p className="meta">{t("vista.subir.t")}</p>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{resp}</h1>
-        <p className="nota" style={{ marginTop: 4 }}>{t("v.subir.alcance", { destino: L.n })}</p>
-        {salida && <p className="contexto salida-subir">{salida}</p>}
-        {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: tx.cuando(w.menosDura.h), sens: fmt(w.menosDura.sens, 0) })}</p>}
-        {w.mejor && largo <= 2 && <p className="contexto">
-          {t("subir.corta", { largo: largo === 1 ? t("subir.largo.uno") : t("subir.largo.varios", { n: largo }) })}
-          {w.otra ? ` ${t("subir.otra", { tramo: tramo(w.otra).replace(/\.$/, "") })}` : ` ${t("subir.noOtra")}`}
-        </p>}
-        <div className="cifra" style={{ marginTop: 8 }} data-guia="cifra"><b>{fmt(d.sens, 0)}°</b><span>{t("subir.cifra", { cuando: tx.cuando(hora) })}</span></div>
-        <div style={{ marginTop: 12 }} data-guia="pastilla">
-          <span className={`etq ${d.sem}`}><i />{semPalabra(d.sem, idioma)}</span>
-          <span className="motivo">{motivoH.charAt(0).toUpperCase() + motivoH.slice(1)}</span>
+        <div className="respuesta-contexto"><span><Ico n="altura" />{miles(L.alt)} m</span><span><Ico n="area" />{t("v.respuesta.estimacion")}</span></div>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
+        {w.mejor && <p className="respuesta-franja"><Ico n="reloj" />{tramo(w.mejor)}</p>}
+        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" />{t("subir.cifra", { cuando: tx.cuando(hora) })}</span></div>
+        <div data-guia="pastilla">
+          <span className={"etq " + d.sem} style={{ background: SEMC[d.sem] }}><Ico n={ICONO_SEMAFORO[d.sem]} />{semPalabra(d.sem, idioma)}</span>
         </div>
-        <BotonEscuchar texto={hablado} />
+        {sal && <p className="respuesta-franja"><Ico n={sal.salida < LUZ_INI ? "luna" : "marcha"} />{t("v.respuesta.salirAprox", { hora: haciaLas(sal.salida, idioma).replace(/^hacia /, "") })}</p>}
+        <div className="respuesta-accion">
+          <button className="btn" onClick={() => {
+            const plan = document.getElementById("plan-subir");
+            plan?.focus({ preventScroll: true });
+            plan?.scrollIntoView({ block: "start" });
+          }}><Ico n="marcha" />{t("sub.plan.titulo")}</button>
+          <BotonEscuchar texto={hablado} />
+        </div>
         <AvisoEjemplo />
-        <details className="detalles">
-          <summary>{t("v.subir.detalles")}</summary>
-          <div className="datos">
-            <div><span className="meta">{t("var.temperatura")}</span><b>{fmt(d.T, 0)} °C</b></div>
-            <div><span className="meta">{t("var.viento")}</span><b>{Math.round(d.kmh)} km/h</b></div>
-            <div><span className="meta">{t("subir.dato.iso")}</span><b>{miles(iso0)} m</b></div>
-          </div>
+        <Detalle titulo={t("v.subir.detalles")}>
+          {!w.mejor && <p className="nota">{t("subir.resp.sin", { n: M.H })}</p>}
+          <p className="nota">{t("v.subir.alcance", { destino: L.n })}</p>
+          {salida && <p className="contexto salida-subir">{salida}</p>}
+          {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: tx.cuando(w.menosDura.h), sens: fmt(w.menosDura.sens, 0) })}</p>}
+          {w.mejor && largo <= 2 && <p className="contexto">
+            {t("subir.corta", { largo: largo === 1 ? t("subir.largo.uno") : t("subir.largo.varios", { n: largo }) })}
+            {w.otra ? ` ${t("subir.otra", { tramo: tramo(w.otra).replace(/\.$/, "") })}` : ` ${t("subir.noOtra")}`}
+          </p>}
+          <dl className="datos-breves">
+            <DatoBreve icono="termometro" etiqueta={t("var.temperatura")} valor={fmt(d.T, 0) + " °C"} />
+            <DatoBreve icono="viento" etiqueta={t("var.viento")} valor={Math.round(d.kmh) + " km/h"} />
+            <DatoBreve icono="altura" etiqueta={t("subir.dato.iso")} valor={miles(iso0) + " m"} />
+          </dl>
           <p className="nota">{t("v.subir.det.nota", { lugar: corto(L.n), alt: miles(L.alt), hora: tx.horaAP(hora), sem: semPalabra(d.sem, idioma).toLowerCase(), motivo })} {t("subir.nota.luz", { ini: horaAP(LUZ_INI, idioma), fin: horaAP(LUZ_FIN + 1, idioma) })}</p>
           <h3 className="sub-det">{t("subir.altura.titulo")} · {tx.horaAP(hora)}</h3>
           <PerfilAltura M={M} L={L} h={hora} t={t} />
           <p className="nota">{t("subir.altura.nota", { z: miles(d.z), alt: miles(L.alt) })}</p>
-        </details>
+        </Detalle>
       </Tarjeta>
-      <Tarjeta titulo={t("subir.semaforo.titulo", { n: M.H })} extra={<>
+      <Tarjeta icono="reloj" titulo={t("subir.semaforo.titulo", { n: M.H })} extra={<>
         <span className="paso">
           <button aria-label={t("subir.antes.aria")} disabled={hora <= 0} onClick={() => S.ponerHora(hora - 1)}>−</button>
           <b className="paso-h">{tx.etiqueta(hora)}</b>
@@ -149,19 +157,24 @@ export function Subir() {
         </div>
         </div>
         <div className="ley-cat">{SEMAFOROS.map((s) => <span key={s}><i style={{ background: fondoCategoria(SEMC[s], NIVEL_SEM[s]) }} />{semLeyenda(s, idioma)}</span>)}</div>
-        <p className="nota">{t("v.subir.nota.rayado")} {t("subir.nota.noche")}</p>
+        <Detalle>
+          <p className="nota">{t("v.subir.nota.rayado")} {t("subir.nota.noche")}</p>
+        </Detalle>
       </Tarjeta>
       <SubirPlan />
-      <Tarjeta titulo={t("subir.antes.titulo")}>
-        <p className="nota" data-guia="antes">
-          {antes1a}<b>{t("v.subir.antes.negrita")}</b>{antes1b}
-        </p>
-        <p className="nota">
-          {t("subir.antes.2")}
-        </p>
-        <p className="nota">
-          {t("subir.antes.3")}
-        </p>
+      <Tarjeta titulo={t("subir.antes.titulo")} icono="cuidado">
+        <p className="respuesta-franja" data-guia="antes"><Ico n="cuidado" />{t("v.subir.antes.negrita")}</p>
+        <Detalle>
+          <p className="nota">
+            {antes1a}<b>{t("v.subir.antes.negrita")}</b>{antes1b}
+          </p>
+          <p className="nota">
+            {t("subir.antes.2")}
+          </p>
+          <p className="nota">
+            {t("subir.antes.3")}
+          </p>
+        </Detalle>
       </Tarjeta>
     </>
   );

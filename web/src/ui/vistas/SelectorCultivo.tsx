@@ -1,3 +1,5 @@
+import { Detalle } from "./comunes";
+import { Ico } from "../Iconos";
 import { riesgoCultivo, type Cultivo, type EtapaCultivo } from "../../datos/cultivos";
 import { etapasDe, LISTA_CULTIVOS } from "../../datos/cultivosMapa";
 import { eleccionCultivo, useEleccionCultivo } from "../../datos/eleccionCultivo";
@@ -43,8 +45,8 @@ export function SelectorCultivo({ minima }: { minima: number }) {
           </select>
         </label>
       </div>
-      <p className="selector-cultivo-resultado" role="status" aria-atomic="true">{textoRiesgo}</p>
-      <p className="nota">{antesFuente}<a href={fuente.url}>{fuente.nombre}</a>{despuesFuente}</p>
+      <p className="selector-cultivo-resultado" role="status" aria-atomic="true"><Ico n={!Number.isFinite(minima) || umbral === undefined || riesgo ? "cuidado" : "bien"} /> {textoRiesgo}</p>
+      <Detalle titulo={t("v.detalle.porque")}><p className="nota">{antesFuente}<a href={fuente.url}>{fuente.nombre}</a>{despuesFuente}</p></Detalle>
     </div>
   );
 }
