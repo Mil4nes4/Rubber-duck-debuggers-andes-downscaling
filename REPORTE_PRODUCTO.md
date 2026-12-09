@@ -8,19 +8,19 @@
 
 ## 1. ¿Qué modelo o arquitectura usaron?
 
-La página publicada usa `models/modelo_provisional.pt`, un ensamble de 75 % CNN (`peso_mayjun`) y 25 % ajuste lineal por celda. El modelo del envío final está **[PENDIENTE]**. Cuando se publique `models/modelo_final.pt`, el flujo de publicación lo seleccionará en lugar del provisional. El formato requerido se describe en el [contrato del modelo](models/CONTRATO_MODELO.md).
+La página publicada usa `models/modelo_provisional.pt`, un ensamble de 75 % CNN (`peso_mayjun`) y 25 % ajuste lineal por celda. La mezcla del envío final no cabe en el contrato de la página, así que la página sigue usando el provisional. El formato requerido se describe en el [contrato del modelo](models/CONTRATO_MODELO.md).
 
-[PENDIENTE DE CONFIRMAR CON QUIEN ARMÓ EL ENVÍO FINAL] La configuración candidata del envío final combina, con pesos por variable, varias fuentes entrenadas solo con los datos oficiales: (a) la mezcla base del equipo (U-Net sobre la grilla de 3 km con el GFS interpolado, el relieve y una secuencia diaria de horas previas, combinada con un ajuste lineal por celda y corrección de sesgo reciente); (b) un modelo orográfico que usa derivados del relieve (pendiente, orientación, diferencia entre el relieve fino y el de 27 km); y (c) dos U-Net que predicen el viento como velocidad y dirección en lugar de U y V. Todos predicen el residuo respecto al GFS interpolado y la climatología horaria, lo que reduce el efecto del cambio de estación entre entrenamiento (feb–jun) y prueba (jul–ago).
+El modelo del envío final es una mezcla, con pesos por variable, de unos doce modelos entrenados solo con datos oficiales y con entradas únicamente del GFS: U-Net residuales (`ures_e45`, `ures_e45_dia`, `useq_e45_d3`); U-Net que predicen el viento como velocidad y dirección en lugar de U y V (`udv_e45`, `udv_oro`, `udv_oro_w`); el modelo orográfico V2 (`oro_v2`); CNN previas del equipo; y un ridge físico por celda con GFS de horas vecinas. Sobre la mezcla se aplica una corrección de sesgo reciente por ajuste cruzado (×0,3), un especialista para las 00 UTC y calibraciones de RH alta y de T. Las U-Net predicen la anomalía del WRF menos la del GFS interpolado, lo que reduce el efecto del cambio de estación entre entrenamiento (feb–jun) y prueba (jul–ago). Detalle y comandos de reproducción: rama `modelo/wilson-fable`, archivo [`train/gpu_estudio/MODELO_FINAL.md`](https://github.com/Mil4nes4/Rubber-duck-debuggers-andes-downscaling/blob/modelo/wilson-fable/train/gpu_estudio/MODELO_FINAL.md).
 
-Entradas: las 4 variables del GFS (RH, T, U, V) en la hora objetivo y horas previas, hora del día, relieve WRF y derivados. Pérdida: error cuadrático normalizado por la RMSE de la climatología de cada variable, alineado con la métrica oficial. Validación: cortes temporales (16 de mayo, 1 de junio y 16 de junio de 2024), nunca aleatorios; los pesos de la mezcla se eligieron dejando un corte fuera.
+Entradas: las 4 variables del GFS (RH, T, U, V) en la hora objetivo y horas previas, hora del día, relieve WRF y derivados. Pérdida: error cuadrático normalizado por la RMSE de la climatología de cada variable, alineado con la métrica oficial. Validación: cortes temporales (16 de mayo, 1 de junio y 16 de junio de 2024), nunca aleatorios; los modelos de cada corte se ajustan solo con fechas anteriores, y los pesos de la mezcla salen de predicciones fuera de muestra de tramos anteriores.
 
 | | |
 |---|---|
-| Arquitectura | Mezcla ponderada por variable: U-Net + ajuste lineal por celda, modelo orográfico y U-Net de velocidad y dirección del viento [CONFIRMAR] |
-| Parámetros / tamaño de los pesos | [PENDIENTE] |
-| Score en el leaderboard público | [PENDIENTE: score del envío final] (mejor envío registrado a las 15 h del 8 dic: 0,51253; línea base del starter ≈ 0,40) |
-| Score en tu validación local | [PENDIENTE] (mezcla con todas las fuentes: 0,511 en tres cortes temporales) |
-| Tiempo de inferencia (24 horas de pronóstico) y hardware | [PENDIENTE] |
+| Arquitectura | Mezcla ponderada por variable de unos doce modelos (U-Net residuales, U-Net de velocidad y dirección del viento, modelo orográfico V2, CNN previas y ridge por celda con GFS de horas vecinas), con corrección de sesgo reciente, especialista de las 00 UTC y calibraciones de RH alta y de T |
+| Parámetros / tamaño de los pesos | Cada U-Net pesa unos 9 MB por semilla; la mezcla usa decenas de semillas. |
+| Score en el leaderboard público | 0,51842 (segundo envío final: 0,51832). Línea base del starter ≈ 0,40 |
+| Score en tu validación local | ≈ 0,5162 (media de 3 cortes temporales: 16 may, 1 jun, 16 jun de 2024, con modelos ajustados solo con fechas anteriores; el starter da 0,4422 con la misma validación) |
+| Tiempo de inferencia (48 horas de pronóstico) y hardware | Entrenamiento en GPU de laptop (RTX 4070). La página publica con el modelo provisional en CPU de GitHub Actions: unos 11 s para 48 horas de pronóstico. |
 
 ## 2. ¿Para quién es y qué problema le resuelve?
 
