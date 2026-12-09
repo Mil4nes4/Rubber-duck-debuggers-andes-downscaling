@@ -12,6 +12,8 @@
   --tec:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --ease-out:cubic-bezier(.22,1,.36,1); --ease-io:cubic-bezier(.65,0,.35,1);
+  /* progreso de la noche en la portada (escena.ts): 0 = franja de día arriba, 1 = noche (lo de siempre) */
+  --noche-p:1;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scrollbar-width:thin;scrollbar-color:#2a3446 transparent}
@@ -32,6 +34,8 @@ body.en-vista{overflow:hidden}
 @keyframes grano{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
 .vineta{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%),linear-gradient(90deg,rgba(5,7,13,.62),rgba(5,7,13,.18) 42%,transparent 60%);transition:opacity 1.4s}
 body.en-vista .grano,body.en-vista .vineta{opacity:0}
+/* la viñeta oscura se apaga de día (--noche-p) y vuelve con la noche; sigue al scroll sin retraso */
+body.en-portada .vineta{opacity:var(--noche-p);transition:none}
 #alba{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse 80% 60% at 75% 70%,rgba(255,190,120,.55),rgba(255,140,90,.18) 45%,transparent 70%)}
 
 /* ---------- cursor propio (solo portada, solo ratón) ---------- */
@@ -129,6 +133,17 @@ body.saliendo #portada{opacity:0;filter:blur(6px);pointer-events:none}
 .hero-acc,.vars,.reloj-osc,.opciones,#portada button,#portada a,#portada input{pointer-events:auto}
 .sec{position:relative;min-height:100vh;min-height:100svh;padding:120px 6vw 80px;display:flex;align-items:center}
 .sec.alta{min-height:260vh;align-items:flex-start;padding-top:0;padding-bottom:0}
+/* sobre el cielo de día la barra oscura necesita fondo casi opaco para conservar el contraste */
+html body.en-portada #barra{background:linear-gradient(180deg,rgba(1,14,46,calc(.72 + .22 * (1 - var(--noche-p)))),rgba(1,14,46,calc(.86 * (1 - var(--noche-p)))))}
+/* franja de día: pantalla completa, transparente (se ve el cielo 3D de día) y texto en tinta oscura */
+.dia-franja{position:relative;height:100vh;height:100svh;display:flex;align-items:flex-start;justify-content:center;padding:calc(84px + 9vh) 6vw 0;text-align:center;pointer-events:none}
+.dia-txt{max-width:720px;color:var(--tinta);padding:22px 32px;border-radius:22px;background:rgba(250,249,245,.84);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 18px 40px -24px rgba(0,0,0,.45)}
+@media (prefers-reduced-transparency:reduce){ .dia-txt{background:#f6f4ee;-webkit-backdrop-filter:none;backdrop-filter:none} }
+.dia-frase{font:300 clamp(30px,4.6vw,62px)/1.08 var(--sans);letter-spacing:-.03em;color:var(--tinta);text-shadow:0 0 36px rgba(255,255,255,.6)}
+.dia-baje{margin-top:24px;font:500 11px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#4b4a44;text-shadow:0 0 18px rgba(255,255,255,.6)}
+.dia-flecha{display:inline-block;animation:dia-flecha 2.4s var(--ease-io) infinite}
+@keyframes dia-flecha{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(6px);opacity:1}}
+@media (prefers-reduced-motion:reduce){ .dia-flecha{animation:none} }
 .ceja{font:500 11px/1.4 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cian);margin-bottom:22px}
 /* rótulos de la portada: aparecen ya escritos, con un fundido suave */
 #portada .ceja{opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}

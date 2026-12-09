@@ -106,6 +106,13 @@ export function Portada() {
           </div>
         )}
       </div>
+      {/* franja de día: el cielo 3D se ve de día; al bajar, el sol se esconde (escena.ts, progresoNoche) */}
+      <section className="dia-franja" id="s-dia">
+        <div className="dia-txt" data-rev>
+          <p className="dia-frase">{t("portada.dia.frase")}</p>
+          <p className="dia-baje">{t("portada.dia.baje")}<span className="dia-flecha" aria-hidden="true"> ↓</span></p>
+        </div>
+      </section>
       <section className="sec" id="s-inicio">
         <div className="hero" data-obst>
           <p className="ceja">{t("portada.ceja")}</p>

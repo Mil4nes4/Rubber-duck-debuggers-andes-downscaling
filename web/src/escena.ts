@@ -95,6 +95,8 @@ export class Escena {
   }
   private twRes: Escena["tweens"][number] | null = null;
   private volviendo = false;
+  /** Último progreso de la noche escrito en --noche-p (portada). */
+  private pNocheCss = -1;
   private ptr = { x: -1, y: -1, enLienzo: false };
   private mx = innerWidth / 2;
   private my = innerHeight / 2;
@@ -152,7 +154,15 @@ export class Escena {
       E.cadaCuadro((dt) => this.calidadAutomatica(dt)),
       E.cadaCuadro(() => { E.verObj = VER[tienda.get().mapa]; if (REDUCIDO) E.ver = E.verObj; }),
       // la portada siempre de noche y las vistas siempre de día
-      E.cadaCuadro(() => { const n = this.esNoche(); E.diaObj = n ? 0 : 1; E.lucesObj = n ? 1 : 0; if (REDUCIDO) E.dia = E.diaObj; }),
+      // la portada empieza de día (franja de arriba) y el sol se esconde con el scroll hasta #s-inicio; las vistas, siempre de día
+      E.cadaCuadro(() => {
+        const n = this.esNoche(), p = n ? this.progresoNoche() : 0;
+        E.diaObj = n ? 1 - p : 1; E.lucesObj = n ? p : 0;
+        // la portada sigue al dedo; al volver de una vista se mantiene la transición lenta de siempre
+        E.diaVel = n && !this.volviendo && !REDUCIDO ? 8 : 2.5;
+        if (REDUCIDO) E.dia = E.diaObj;
+        if (n && Math.abs(p - this.pNocheCss) > 0.002) { this.pNocheCss = p; document.documentElement.style.setProperty("--noche-p", p.toFixed(3)); }
+      }),
       E.trasDibujar(() => this.pasoMarcas()),
     );
     this.escucharEventos();
@@ -227,7 +237,11 @@ export class Escena {
   medir() {
     const vh = innerHeight, r = $("s-res"), ve = $("s-ve"), cj = $("s-callejon"), el = $("s-elige");
     if (!r || !ve || !el) return;
-    this.anclas = [[0, 0], [r.offsetTop - vh * 0.1, 1], [r.offsetTop + r.offsetHeight - vh * 1.05, 1], [ve.offsetTop, 2]];
+    this.anclas = [[0, 0]];
+    // la franja de día (arriba de #s-inicio) queda con la misma toma que #s-inicio: la cámara no se mueve mientras el sol se esconde
+    const ini = $("s-inicio");
+    if (ini) this.anclas.push([ini.offsetTop, 0]);
+    this.anclas.push([r.offsetTop - vh * 0.1, 1], [r.offsetTop + r.offsetHeight - vh * 1.05, 1], [ve.offsetTop, 2]);
     if (cj) {
       // una parada por pueblo: la cámara se queda quieta en la primera mitad del tramo y vuela en la segunda
       const seg = (cj.offsetHeight - vh) / PARADAS.length;
@@ -716,6 +730,11 @@ export class Escena {
 
   /** Noche en el mapa: la portada es siempre de noche; las vistas, siempre de día. */
   private esNoche() { return !tienda.get().vista; }
+  /** Progreso de la noche en la portada: 0 arriba (franja de día), 1 cuando #s-inicio llega arriba de la pantalla. */
+  private progresoNoche() {
+    const ini = $("s-inicio");
+    return clamp(scrollY / Math.max(1, ini ? ini.offsetTop : innerHeight), 0, 1);
+  }
 
   irAVista(v: Vista, inmediato = false) {
     const e = tienda.get(), E = this.E, desdePortada = !e.vista;
