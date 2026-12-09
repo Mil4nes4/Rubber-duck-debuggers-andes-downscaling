@@ -85,7 +85,7 @@ export function Chacra() {
     ? t("v.chacra.cult.sinUmbral", cultBase)
     : !rc.riesgo
       ? t("v.chacra.cult.sinRiesgo", { ...cultBase, minima: fmt(m.T, 0), umbral: fmtUmbral(umbralC) })
-      : `${t("v.chacra.cult.riesgo", { ...cultBase, minima: fmt(m.T, 0), umbral: fmtUmbral(umbralC) })} ${horaCult != null ? t("v.chacra.cult.proteja.hora", { hora: horaConArt(horaCult) }) : t("v.chacra.cult.proteja.noche")}`;
+      : `${t("v.chacra.cult.riesgo", { ...cultBase, minima: fmt(m.T, 0), umbral: fmtUmbral(umbralC) })} ${horaCult != null ? t("v.chacra.cult.proteja.hora", { hora: horaConArt(horaCult) }) : t("v.chacra.cult.proteja.noche")}`.replace(/\.\.$/, ".");
   const cultVoz = !cultBase || !rc ? "" : umbralC === undefined
     ? t("v.chacra.cult.voz.sinUmbral", cultBase)
     : !rc.riesgo
@@ -101,7 +101,7 @@ export function Chacra() {
   const consejo = (
     <>
       {cultTxt && <p className="accion-limite con-ico"><Ico n={rc?.riesgo ? "cuidado" : "bien"} /><b>{cultTxt}</b></p>}
-      <p className="accion-limite con-ico"><Ico n={acc.proteger ? "reloj" : "bien"} /><b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>
+      {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico"><Ico n={acc.proteger ? "reloj" : "bien"} /><b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
       <p className="contexto cmp-linea">{t("v.chacra.cmp.linea", { g: fmt(cmp.gfs, 0), f: fmt(cmp.fino, 0) })} <b>{t(cmp.cambia ? "v.chacra.cmp.cambia" : "v.chacra.cmp.coinciden")}</b></p>
       {!cultivo && <p><button type="button" className="btn claro" onClick={irACultivo}>{t("v.chacra.cult.revisar")}</button></p>}
       {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = ICONO_ACCION[a]; return <li key={a}>{ic && <Ico n={ic} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
