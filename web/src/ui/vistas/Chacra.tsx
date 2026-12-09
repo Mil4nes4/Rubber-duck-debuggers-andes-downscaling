@@ -11,7 +11,7 @@ import { palabraTempI } from "../categorias";
 import { gradosHablados, horaHablada } from "../hablar";
 import { fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
-import { CasoDestacado, CasoHelada, useModeloVista } from "./CasoHelada";
+import { CasoDestacado, useModeloVista } from "./CasoHelada";
 import { AvisoEjemplo, BotonesAviso, BotonVolverGeneral, ChipsNoche, DatoBreve, Detalle, Tarjeta, tipMover, tipSalir } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SelectorCultivo } from "./SelectorCultivo";
@@ -180,11 +180,6 @@ export function Chacra() {
           {nh?.resumen && <p className="contexto"><b>{nh.resumen}</b></p>}
           {masFria && <p className="contexto">{masFria}</p>}
         </Detalle>
-        {/* invitación a ver el caso pasado: solo se muestra si el botón está disponible (estilo .caso-invita) */}
-        <div className="caso-invita">
-          {!caso && <p className="nota">{t("acc.caso.invita")}</p>}
-          <CasoHelada />
-        </div>
       </Tarjeta>
       {!caso && <Tarjeta><CasoDestacado /></Tarjeta>}
       <Tarjeta><div ref={cultivoRef}><SelectorCultivo minima={m.T} /></div></Tarjeta>
@@ -204,7 +199,7 @@ export function Chacra() {
       )}
       {fria && (
         <Tarjeta titulo={t("acc.fria.titulo")} icono="frio">
-          <div className="cifra"><b>{fmt(fria.T, 0)}°</b><span>{miles(fria.z)} m</span></div>
+          <div className="cifra"><b>{fmt(fria.T, 0)} °C</b><span>{miles(fria.z)} m</span></div>
           <Detalle>
             <p className="contexto">
               {t("acc.fria.dato", { zona: fria.distrito ? t("acc.fria.zona.distrito", { distrito: fria.distrito }) : t("acc.fria.zona.alrededor", { lugar: L.n }), temp: fmt(fria.T, 0), alt: miles(fria.z) })}{" "}

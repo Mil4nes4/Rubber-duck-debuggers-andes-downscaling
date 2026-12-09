@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../i18n/usar";
+import { limpiarParaVoz } from "../hablar";
 import { Ico } from "../Iconos";
 
 const HAY_VOZ = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
@@ -20,8 +21,22 @@ function elegirVoz(): SpeechSynthesisVoice | null {
     ?? null;
 }
 
+/* Quita de lo que se lee los símbolos que la voz leería letra por letra o diría mal:
+   «−» → «menos», «°C» → «grados», «%» → «por ciento», «km/h», «a. m.» y «p. m.», flechas y puntos medios. */
+const paraVoz = (t: string) => limpiarParaVoz(t
+  .replace(/[▶◎⟲×]/g, " ")
+  .replace(/−/g, "menos ")
+  .replace(/\s*°\s*C\b/g, " grados")
+  .replace(/°/g, " grados")
+  .replace(/(\d)\s*%/g, "$1 por ciento")
+  .replace(/\bkm\/h\b/g, "kilómetros por hora")
+  .replace(/\bkm²/g, "kilómetros cuadrados")
+  .replace(/\bkm\b/g, "kilómetros")
+  .replace(/\ba\. m\./g, "de la mañana")
+  .replace(/\bp\. m\./g, "de la tarde"));
+
 /** Parte el texto en frases: algunos navegadores cortan la voz si el texto es muy largo. */
-const frases = (t: string) => (t.match(/[^.:;!?]+[.:;!?]*/g) ?? []).map((s) => s.trim()).filter((s) => /\w/.test(s));
+const frases = (t: string) => (paraVoz(t).match(/[^.:;!?]+[.:;!?]*/g) ?? []).map((s) => s.trim()).filter((s) => /\w/.test(s));
 
 /**
  * Botón «Escuchar»: lee en voz alta el mensaje principal de la vista con la voz del navegador.

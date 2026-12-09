@@ -14,6 +14,7 @@ import { Picto } from "../Pictos";
 import { fmt, horaMinAPde, miles } from "../texto";
 import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, DatoBreve, Detalle, esMovil, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
+import { Glosado } from "../Termino";
 import "./viajar.css";
 
 const COLORES = { ...RIESGO_HEX, sinDatos: "#7d8186" } as const;
@@ -196,7 +197,7 @@ export function Viajar() {
           <DatoBreve icono="reloj" etiqueta={t("via.plan.pasoAlto", { lugar: alta })} valor={horaPaso(principal.alto)} />
           <DatoBreve icono="pin" etiqueta={t(ruta.parcial && sentido === "ida" ? "via.plan.llegadaBorde" : "via.plan.llegada")} valor={horaPaso(principal.llegada)} />
         </dl>
-        {principal.incompleto && <p className="via-nota">{t("via.plan.horizonte")}</p>}
+        {principal.incompleto && <p className="via-nota"><Glosado texto={t("via.plan.horizonte")} ids={["pronostico"]} /></p>}
       </div>
       <BotonVolverGeneral />
       {ruta.parcial && <p className="via-nota">{t("via.plan.parcial")}</p>}
@@ -250,7 +251,7 @@ export function Viajar() {
               <button key={salida} type="button" aria-pressed={hora === salida} data-riesgo={riesgo}
                 aria-label={`${tx.etiqueta(salida)} · ${riesgoTexto(t, riesgo)}`}
                 title={riesgoTexto(t, riesgo)} onClick={() => elegirHora(salida)}>
-                <time>{String(tx.hl(salida)).padStart(2, "0")}:00</time>
+                <time>{idioma === "es" ? tx.horaAP(salida) : `${String(tx.hl(salida)).padStart(2, "0")}:00`}</time>
                 <Ico n={ICONOS_RIESGO[riesgo]} />
               </button>
             ))}</div>

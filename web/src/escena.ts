@@ -885,7 +885,11 @@ export class Escena {
         if (CAPITALES.has(s.n) || sel || !s.limites) {
           const dato = s.pocos ? ta("v.prioridad.pocos") : `${Math.round(s.pct * 100)} % · ${ta(`prioridad.${s.prioridad}`)}`;
           const m = this.marca(p, `<div class="chip-m${sel ? " sel" : ""}"><i style="background:${colorSector(s)}"></i>${s.n} ${dato}</div>`, () => this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true })); m.n = s.n; m.col = !sel;
-        } else if (e.limites) { const m = this.marca(p, `<div class="dis-nom">${s.n}</div>`, () => this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true })); m.n = s.n; m.col = true; }
+        } else if (e.limites || s.prioridad === "Alta") {
+          // prioridad alta: la palabra va junto al nombre (además del color de la columna)
+          const alta = s.prioridad === "Alta" && !s.pocos ? ` <small>${ta("prioridad.Alta")}</small>` : "";
+          const m = this.marca(p, `<div class="dis-nom">${s.n}${alta}</div>`, () => this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true })); m.n = s.n; m.col = true;
+        }
       });
       this.dibujarLimites();
       if (e.fria) this.marcaFria();

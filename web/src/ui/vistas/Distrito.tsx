@@ -140,7 +140,7 @@ export function Distrito() {
               <tr key={s.n} className={sector === s.n ? "sel" : ""} onClick={() => S.irSector(s.n)}>
                 <td><button type="button" className="fila-btn" data-n={s.n} aria-pressed={sector === s.n} title={t("v.distrito.verFila", { n: s.n })} onClick={(ev) => { ev.stopPropagation(); S.irSector(s.n); }}>{s.n}</button></td>
                 <td className="num">{s.pocos ? t("v.prioridad.pocos") : <><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</>}</td>
-                <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin)}°` : "—"}</td>
+                <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin)} °C` : "—"}</td>
                 <td className="num">{s.area}</td>
                 <td className={s.pocos ? "p-pocos" : s.helada === 0 ? "p-sin" : `p-${s.prioridad}`}>{s.pocos ? t("v.prioridad.pocos") : s.helada === 0 ? t("etq.no") : t(`prioridad.${s.prioridad}`)}</td>
               </tr>
