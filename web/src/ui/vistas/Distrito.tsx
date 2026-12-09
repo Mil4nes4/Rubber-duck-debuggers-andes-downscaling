@@ -9,7 +9,7 @@ import { useEscena } from "../contexto";
 import { gradosHablados, horaHablada, numeroEnPalabras, porcientoHablado } from "../hablar";
 import { fmt } from "../texto";
 import { CasoGfsDistritos, CasoHelada, useModeloVista } from "./CasoHelada";
-import { AvisoEjemplo, BotonesAviso, ChipsNoche, Detalle, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonesAviso, BotonVolverGeneral, ChipsNoche, Detalle, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { FichaDistrito } from "./FichaDistrito";
 import { Ico } from "../Iconos";
@@ -93,6 +93,7 @@ export function Distrito() {
     <>
       <Tarjeta respuesta>
         <div className="fila-sel"><ChipsNoche noches={noches} /></div>
+        <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="pueblos" />{t("distrito.meta", { n: sc.length })}</span><span><Ico n="luna" />{Noche}</span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{situacion === "ninguno" ? t("v.respuesta.noHelada") : t("v.respuesta.prioridad")}</h1>
         <div className="cifra" data-guia="cifra"><b>{nHelada}</b><span>{t("v.respuesta.distritos")}</span></div>

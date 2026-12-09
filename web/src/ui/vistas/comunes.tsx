@@ -8,6 +8,15 @@ import { Ico, type NombreIcono } from "../Iconos";
 import { fechaHoraPeruI } from "../texto";
 import { useModeloVista } from "./CasoHelada";
 
+export function BotonVolverGeneral() {
+  const S = useEscena(), { t } = useT();
+  const vista = useEstado((e) => e.vista);
+  const visible = useEstado((e) => e.focoMapa || !!e.globo || e.fria || e.recorrido || (e.vista === "distrito" && !!e.sector));
+  if (!visible || !vista || vista === "como") return null;
+  const clave = vista === "subir" ? "sub.volver.todos" : `${vista}.volver.todos` as const;
+  return <button type="button" className="btn claro volver-todos" onClick={() => S.volverTodos()}><Ico n="volver" />{t(clave)}</button>;
+}
+
 /** Botones para elegir la noche (si el pronóstico cubre más de una). `noches` cambia los nombres (caso pasado). */
 export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: string; clave?: number }[] } = {}) {
   const S = useEscena(), noche = useEstado((e) => e.noche), lista = noches ?? S.M.noches, { t, idioma } = useT();

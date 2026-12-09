@@ -104,7 +104,7 @@ export function Vistas() {
           </button>
         ))}
       </nav>
-      <div className="panel" ref={panel}>{vista && PANELES[vista]()}</div>
+      <div className="panel" ref={panel} tabIndex={-1}>{vista && PANELES[vista]()}</div>
       <Reloj />
       <div className="mapa-ctrl" data-guia="mapa-ctrl">
         <button title={t("vistas.girar")} aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>

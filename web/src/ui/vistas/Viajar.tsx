@@ -11,7 +11,7 @@ import { horasDe, useT, type FnT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { Ico, Icono, type NombreIcono } from "../Iconos";
 import { fmt, horaMinAPde, miles } from "../texto";
-import { AvisoEjemplo, BotonAhora, BotonesAviso, DatoBreve, Detalle, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, DatoBreve, Detalle, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import "./viajar.css";
 
@@ -174,6 +174,7 @@ export function Viajar() {
         </dl>
         {principal.incompleto && <p className="via-nota">{t("via.plan.horizonte")}</p>}
       </div>
+      <BotonVolverGeneral />
       {ruta.parcial && <p className="via-nota">{t("via.plan.parcial")}</p>}
       <div className="respuesta-accion" data-guia="reco">
         {recomendado ? <>

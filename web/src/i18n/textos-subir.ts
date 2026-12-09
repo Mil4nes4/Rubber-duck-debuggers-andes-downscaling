@@ -7,6 +7,12 @@ import type { Entrada } from "./textos";
 const NUEVA = "traducción nueva, sin revisar";
 
 export const TEXTOS_SUBIR = {
+  /* ---------- Volver a la vista general ---------- */
+  "sub.volver.todos": { es: "Ver todos los destinos", qu: "Llapan chayanakunata rikay", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: botón bajo el buscador; vuelve el panel arriba y la cámara a la toma general." },
+  "chacra.volver.todos": { es: "Ver todos los pueblos", qu: "Llapan markakunata rikay", certeza: "baja", fuente: NUEVA, nota: "Mi chacra: botón bajo el buscador de pueblos." },
+  "viajar.volver.todos": { es: "Ver todas las rutas", qu: "Llapan ñankunata rikay", certeza: "baja", fuente: NUEVA, nota: "Voy a viajar: botón bajo el selector de rutas." },
+  "distrito.volver.todos": { es: "Ver todos los distritos", qu: "Llapan distritukunata rikay", certeza: "baja", fuente: NUEVA, nota: "Mi distrito: botón bajo el selector de noche." },
+
   /* ---------- ¿Qué destino conviene? ---------- */
   "sub.comp.titulo": { es: "¿Qué destino conviene?", qu: "¿Mayqan witsanaman allin?", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: título de tarjeta." },
   "sub.comp.dia.aria": { es: "Día para comparar", qu: "Rikanapaq hunaq", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: grupo de botones de día." },

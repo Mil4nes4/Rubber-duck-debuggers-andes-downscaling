@@ -11,7 +11,7 @@ import { fondoCategoria, NIVEL_SEM, semLeyenda, semPalabra } from "../categorias
 import { cuandoHablado, gradosHablados, horaHablada, kmhHablados, limpiarParaVoz, metrosHablados } from "../hablar";
 import { corto, fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
-import { AvisoEjemplo, BotonAhora, DatoBreve, Detalle, ICONO_SEMAFORO, Tarjeta } from "./comunes";
+import { BotonVolverGeneral, AvisoEjemplo, BotonAhora, DatoBreve, Detalle, ICONO_SEMAFORO, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SubirPlan } from "./SubirPlan";
 
@@ -100,6 +100,7 @@ export function Subir() {
         <div className="fila-sel">
           <Buscador etiqueta={t("v.subir.buscar")} nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} conUbicacion={false} />
         </div>
+        <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="altura" />{miles(L.alt)} m</span><span><Ico n="area" />{t("v.respuesta.estimacion")}</span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
         {w.mejor && <p className="respuesta-franja"><Ico n="reloj" />{tramo(w.mejor)}</p>}

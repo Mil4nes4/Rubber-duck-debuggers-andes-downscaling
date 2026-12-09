@@ -10,7 +10,7 @@ import { gradosHablados, horaHablada } from "../hablar";
 import { fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
 import { CasoHelada, useModeloVista } from "./CasoHelada";
-import { AvisoEjemplo, BotonesAviso, ChipsNoche, DatoBreve, Detalle, Tarjeta, tipMover, tipSalir } from "./comunes";
+import { AvisoEjemplo, BotonesAviso, BotonVolverGeneral, ChipsNoche, DatoBreve, Detalle, Tarjeta, tipMover, tipSalir } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SelectorCultivo } from "./SelectorCultivo";
 import { Ico, type NombreIcono } from "../Iconos";
@@ -121,6 +121,7 @@ export function Chacra() {
           <Buscador etiqueta={t("v.chacra.buscar")} nombres={S.PUEBLOS} valor={pueblo} alElegir={(n) => S.elegirPueblo(n)} />
           <ChipsNoche noches={noches} />
         </div>
+        <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" />{t("v.respuesta.estimacion")}</span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
         <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><Ico n="reloj" />{t("chacra.cifra", { haciaLas: haciaMin })}</span></div>

@@ -635,7 +635,7 @@ export class Escena {
       if (pinza && dedos.size === 2 && libre()) {
         const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
         desplazar(pinza.t0, (p[0] + q[0]) / 2 - pinza.m0[0], (p[1] + q[1]) / 2 - pinza.m0[1]);
-        E.apuntar({ d: clamp(pinza.cam * pinza.d0 / Math.max(d, 1), 1.2, 22) }); return;
+        this.acercarMapa(pinza.cam * pinza.d0 / Math.max(d, 1)); return;
       }
       if (mover2) { const dx = ev.clientX - mover2.x, dy = ev.clientY - mover2.y; if (Math.abs(dx) + Math.abs(dy) > 4) A.movio = true; desplazar(mover2.t0, dx, dy); return; }
       if (!A.activo) return;
@@ -653,10 +653,15 @@ export class Escena {
       if (tienda.get().vista) this.tocarMapa(ev.clientX, ev.clientY);
       else { const p = E.tocar(ev.clientX, ev.clientY); if (p) this.verPunto(p); }
     };
-    const rueda = (ev: WheelEvent) => { if (!libre()) return; ev.preventDefault(); E.apuntar({ d: clamp(E.camObj.d * Math.exp(ev.deltaY * 0.0012), 1.2, 22) }); };
+    const rueda = (ev: WheelEvent) => { if (!libre()) return; ev.preventDefault(); this.acercarMapa(E.camObj.d * Math.exp(ev.deltaY * 0.0012)); };
     cv.addEventListener("pointerdown", abajo); cv.addEventListener("pointermove", mover); cv.addEventListener("pointerup", arriba); cv.addEventListener("pointercancel", arriba);
     cv.addEventListener("wheel", rueda, { passive: false });
     this.limpiar.push(() => { cv.removeEventListener("pointerdown", abajo); cv.removeEventListener("pointermove", mover); cv.removeEventListener("pointerup", arriba); cv.removeEventListener("pointercancel", arriba); cv.removeEventListener("wheel", rueda); });
+  }
+  private acercarMapa(distancia: number) {
+    const E = this.E, d = clamp(distancia, 1.2, Math.max(22, E.camObj.d));
+    if (d < E.camObj.d && tienda.get().vista) tienda.set({ focoMapa: true });
+    E.apuntar({ d });
   }
   private pasoPuntero(dt: number) {
     const e = tienda.get(), E = this.E, A = this.arrastre, cursor = $("cursor");
@@ -704,7 +709,7 @@ export class Escena {
     if (e.vista === v) return;
     if (e.recorrido) this.pararRecorrido();
     this.previa = null; E.hover = 0; $("lectura")?.classList.remove("si"); this.arrastre.a = this.arrastre.p = 0;
-    tienda.set({ vista: v, vistaLista: false, mantener27: false, explorar: false, fria: false });
+    tienda.set({ vista: v, vistaLista: false, mantener27: false, explorar: false, fria: false, focoMapa: false, globo: null });
     // «Voy a subir» abre en la hora que recomienda (inicio de la mejor ventana o la menos dura);
     // solo al entrar o al cambiar de destino: después la hora queda donde la persona la ponga
     if (v === "subir") tienda.set({ hora: horaInicialSubir(ventana(this.M, e.destino)) });
@@ -742,6 +747,7 @@ export class Escena {
     this.E.opObj = cfg.op; this.E.vientoObj = cfg.viento;
     const alba = $("alba"); if (alba) alba.style.opacity = "0";
     this.marcasVista(v, true);
+    if (v === "viajar" && this.planVial) this.centrar();
   }
   /** Vuelve de una vista a la portada: al final de la portada (tarjetas) o, con `arriba`, al título. */
   aPortada(arriba = false) {
@@ -787,18 +793,54 @@ export class Escena {
 
   /* ================= vistas: cámara, capa y marcas ================= */
   private vistaCam(n: string, d: number, a: number, p: number): Camara { const q = this.E.lugar(this.M.lugar(n)); return { t: [q[0], q[1], q[2]], d, a, p }; }
+  /** Encuadra las posiciones del mapa en el espacio que dejan el panel y las etiquetas. */
+  private encuadrar(puntos: readonly V3[], a: number, p: number): Camara {
+    const { W, H } = this.E, movil = !ESCRITORIO();
+    const t: [number, number, number] = [0, 1, 2].map((i) => {
+      const valores = puntos.map((q) => q[i]);
+      return (Math.min(...valores) + Math.max(...valores)) / 2;
+    }) as [number, number, number];
+    const cx = W * (1 + this.corrVista()) / 2;
+    const ancho = Math.max(W * 0.08, Math.min(cx - (movil ? 104 : 650), W - cx - 104));
+    const arriba = movil ? Math.min(128, H * 0.17) : 110;
+    const abajo = movil ? Math.max(arriba + H * 0.13, H * 0.44 - 100) : H - 85;
+    const alto = movil ? (abajo - arriba) / 2 : Math.max(H * 0.1, Math.min(H / 2 - arriba, abajo - H / 2));
+    const cy = movil ? (arriba + abajo) / 2 : H / 2;
+    if (modo3d.get().sin3d) {
+      const escala = Math.max(...puntos.map(([x, , z]) => Math.max(Math.abs(x - t[0]) / ancho, Math.abs(z - t[2]) / alto)));
+      const d = Math.max(3.6, (escala * H - 2.6) / 1.5);
+      t[2] += (H * (movil ? 0.3 : 0.5) - cy) * (1.5 * d + 2.6) / H;
+      return { t, d, a, p };
+    }
+    const sa = Math.sin(a), ca = Math.cos(a), sp = Math.sin(p), cp = Math.cos(p);
+    const focal = H / (2 * Math.tan(Math.PI / 9)); // misma apertura vertical de 40° del motor
+    const desplazamiento = (H / 2 - cy) / focal;
+    const d = Math.max(3.6, ...puntos.map(([x, y, z]) => {
+      const dx = x - t[0], dy = y - t[1], dz = z - t[2];
+      const profundidad = (dx * sa + dz * ca) * cp + dy * sp;
+      const vertical = dy * cp - (dx * sa + dz * ca) * sp;
+      return profundidad + focal * Math.max(Math.abs(dx * ca - dz * sa) / ancho, Math.abs(vertical + desplazamiento * profundidad) / alto);
+    }));
+    t[0] += sa * sp * desplazamiento * d;
+    t[1] -= cp * desplazamiento * d;
+    t[2] += ca * sp * desplazamiento * d;
+    return { t, d, a, p };
+  }
   mapa(v: Vista): ConfigVista {
-    const e = tienda.get(), M = this.M;
+    const e = tienda.get();
     switch (v) {
-      case "chacra": return { cam: this.vistaCam(e.pueblo, 3.6, -0.5, 0.56), modo: 4, op: 0.85, viento: 0 };
-      case "subir": { const L = M.lugar(e.destino); return { cam: this.vistaCam(e.destino, L.alt > 5500 ? 3.0 : 2.6, -0.8, 0.36), modo: 5, op: 0.6, viento: 0.75 }; }
+      case "chacra": return { cam: this.encuadrar(this.PUEBLOS.map((n) => this.lugarXZ(n)), -0.5, 0.56), modo: 4, op: 0.85, viento: 0 };
+      case "subir": return { cam: this.encuadrar(DESTINOS.map((n) => this.lugarXZ(n)), -0.42, 0.95), modo: 5, op: 0.6, viento: 0.75 };
       case "viajar": {
         if (this.planVial) return { cam: this.camaraPlanVial(this.planVial.ruta), modo: 0, op: 0.4, viento: 0.25 };
-        const A = this.lugarXZ("Shilla"), B = this.lugarXZ("Túnel Punta Olímpica");
+        const puntos = this.puntosRuta(rutaH(this.M, e.hora, e.sentido)).map(({ x, y, z }): V3 => [x, y, z]);
         // sin capa de fondo: el terreno queda neutro y solo la ruta va en color
-        return { cam: { t: [mix(A[0], B[0], 0.55), mix(A[1], B[1], 0.55), mix(A[2], B[2], 0.55)], d: 5.4, a: -1.0, p: 0.7 }, modo: 0, op: 0.4, viento: 0.25 };
+        return { cam: this.encuadrar(puntos, -1.0, 0.7), modo: 0, op: 0.4, viento: 0.25 };
       }
-      case "distrito": { const q = this.lugarXZ("Carhuaz"); return { cam: { t: [q[0] + 0.6, q[1], q[2] + 0.9], d: 10.5, a: -0.42, p: 0.82 }, modo: 4, op: 0.6, viento: 0 }; }
+      case "distrito": {
+        const puntos = this.MV.sectores(e.noche).map((s) => this.posSector(s, 0.12 + s.pct * 0.75));
+        return { cam: this.encuadrar(puntos.length ? puntos : this.PUEBLOS.map((n) => this.lugarXZ(n)), -0.42, 0.82), modo: 4, op: 0.6, viento: 0 };
+      }
       case "como": return { cam: { t: [0.3, 0.2, -0.8], d: 15, a: -0.22, p: 1.05 }, modo: 1, op: 0.75, viento: 0.5 };
     }
   }
@@ -916,7 +958,7 @@ export class Escena {
     tienda.set({ fria: on });
     this.refrescar();
     const q = on ? this.cuadritoFrio() : null;
-    if (q) { const w = this.E.celda(q.f, q.c); this.E.volar({ t: [w[0], w[1], w[2]], d: 3.6, a: this.E.camObj.a, p: 0.56 }, REDUCIDO ? 0.01 : 1.3); S.soplo(1.2); }
+    if (q) { tienda.set({ focoMapa: true }); const w = this.E.celda(q.f, q.c); this.E.volar({ t: [w[0], w[1], w[2]], d: 3.6, a: this.E.camObj.a, p: 0.56 }, REDUCIDO ? 0.01 : 1.3); S.soplo(1.2); }
   }
 
   /* ---------- acciones de las vistas ---------- */
@@ -941,21 +983,35 @@ export class Escena {
   }
   elegirPueblo(n: string, foco = false) {
     // el globo del pueblo se abre junto a él (con foco si se tocó en el mapa)
-    tienda.set({ pueblo: n, fria: false, globo: { tipo: "pueblo", n, foco } });
-    const c = this.mapa("chacra");
+    tienda.set({ pueblo: n, fria: false, focoMapa: true, globo: { tipo: "pueblo", n, foco } });
+    const cam = this.vistaCam(n, 3.6, -0.5, 0.56);
     this.limpiarMarcas();
-    this.E.volar(c.cam, 1.4, () => this.marcasVista("chacra", true));
-    this.reconfigurar(4, c.cam.t, 1.2); S.soplo(1.4);
+    this.E.volar(cam, REDUCIDO ? 0.01 : 1.4, () => this.marcasVista("chacra", true));
+    this.reconfigurar(4, cam.t, 1.2); S.soplo(1.4);
   }
   elegirDestino(n: string) {
     const h = horaInicialSubir(ventana(this.M, n));
-    tienda.set({ destino: n, hora: h });
+    tienda.set({ destino: n, hora: h, focoMapa: true });
     this.ponerCamposHora(h);
-    const c = this.mapa("subir");
+    const cam = this.vistaCam(n, this.M.lugar(n).alt > 5500 ? 3.0 : 2.6, -0.8, 0.36);
     this.limpiarMarcas();
-    this.E.volar(c.cam, 2.0, () => this.marcasVista("subir", true)); S.soplo(2);
+    this.E.volar(cam, REDUCIDO ? 0.01 : 2.0, () => this.marcasVista("subir", true)); S.soplo(2);
     // otro destino: la hora de salida vuelve a la sugerida para ese destino
     tienda.set({ salidaSubir: null });
+  }
+  /** Vuelve al selector del panel y a la toma general de la vista. */
+  volverTodos() {
+    const { vista, sector, globo } = tienda.get();
+    if (!vista || vista === "como") return;
+    const panel = document.querySelector<HTMLElement>("#vistas .panel"), activo = document.activeElement;
+    // Al desaparecer el botón o el globo, deja el foco arriba sin reabrir el buscador.
+    if (activo?.closest(".volver-todos, .globo-mapa") || (globo && activo === document.body)) panel?.focus({ preventScroll: true });
+    panel?.scrollTo({ top: 0, behavior: REDUCIDO ? "auto" : "smooth" });
+    this.hitoSel = null;
+    tienda.set({ globo: null, fria: false, focoMapa: false });
+    if (vista === "distrito" && sector) this.quitarSector();
+    else this.refrescar();
+    this.centrar();
   }
   /** «Voy a subir»: hora de salida del planificador (índice del pronóstico); repinta la ruta del mapa. */
   ponerSalidaSubir(h: number | null) { tienda.set({ salidaSubir: h }); if (tienda.get().vista === "subir") this.refrescar(); }
@@ -985,7 +1041,7 @@ export class Escena {
   ponerSentido(s: "ida" | "vuelta") { tienda.set({ sentido: s }); this.refrescar(); S.toque(); }
   irSector(n: string) {
     const s = this.MV.sectores(tienda.get().noche).find((q) => q.n === n);
-    tienda.set({ sector: n, fria: false });
+    tienda.set({ sector: n, fria: false, focoMapa: true });
     this.refrescar();
     if (!s) return;
     const q = this.posSector(s);
@@ -1030,6 +1086,7 @@ export class Escena {
     if (!n) { this.refrescar(); return; }
     const p = rutaH(this.M, e.hora, e.sentido).find((q) => q.hito === n);
     if (!p) return;
+    tienda.set({ focoMapa: true });
     const w = this.E.celda(p.f, p.c);
     this.limpiarMarcas(); this.dibujarRuta();
     this.E.volar({ t: [w[0], w[1], w[2]], d: 2.4, a: this.E.camObj.a, p: 0.5 }, REDUCIDO ? 0.01 : 1.3, () => this.refrescar(), 0.2);
@@ -1065,12 +1122,17 @@ export class Escena {
   private avanceVial = 0;
 
   ponerPlanVial(ruta: RutaModelo, viaje: Viaje) {
-    const cambioRuta = this.planVial?.ruta.id !== ruta.id;
+    const anterior = this.planVial;
+    const cambioRuta = anterior?.ruta.id !== ruta.id;
     this.planVial = { ruta, viaje };
     this.avanceVial = 0;
-    if (tienda.get().vista !== "viajar") return;
+    const { vista, vistaLista } = tienda.get();
+    if (vista !== "viajar" || !vistaLista) return;
     this.refrescar();
-    if (cambioRuta) this.E.volar(this.camaraPlanVial(ruta), REDUCIDO ? 0.01 : 0.9);
+    if (cambioRuta) {
+      if (anterior) tienda.set({ focoMapa: true });
+      this.E.volar(this.camaraPlanVial(ruta), REDUCIDO ? 0.01 : 0.9);
+    }
   }
 
   limpiarPlanVial() {
@@ -1080,10 +1142,7 @@ export class Escena {
 
   private camaraPlanVial(ruta: RutaModelo): Camara {
     const puntos = ruta.aristas.flatMap(({ a, b }) => [this.E.celda(a.f, a.c), this.E.celda(b.f, b.c)]);
-    const xs = puntos.map((p) => p[0]), zs = puntos.map((p) => p[2]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-    const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
-    return { t: [x, this.E.yEn(x, z), z], d: Math.max(4.5, Math.hypot(x1 - x0, z1 - z0) * (ESCRITORIO() ? 2 : 2.6)), a: -0.4, p: 0.85 };
+    return this.encuadrar(puntos, -0.4, 0.85);
   }
 
   moverVehiculoVial(horas: number) {
@@ -1209,24 +1268,47 @@ export class Escena {
       S.soplo(1.6);
     }
   }
-  private tocarMapa(x: number, y: number) {
-    const p = this.E.tocar(x, y), v = tienda.get().vista;
-    if (!p) return;
-    if (v === "chacra") {
-      const c = this.cercano(p, (n) => this.PUEBLOS.includes(n));
-      if (c.d >= 0.6) { this.cerrarGlobo(); return; } // toque lejos de los pueblos: cierra el globo
-      if (c.L.n === tienda.get().pueblo) this.abrirGlobo({ tipo: "pueblo", n: c.L.n, foco: true }); else this.elegirPueblo(c.L.n, true);
+  /** «Voy a subir»: un toque a menos de 40 px en pantalla de un destino lo elige. */
+  private tocarSubir(x: number, y: number): boolean {
+    let cerca: string | null = null, bd = 40;
+    for (const n of DESTINOS) {
+      const q = this.E.proyectar(this.lugarXZ(n));
+      if (q[2] <= 0) continue; // detrás de la cámara
+      const d = Math.hypot(q[0] - x, q[1] - y);
+      if (d < bd) { bd = d; cerca = n; }
     }
-    else if (v === "subir") { const d = this.cercano(p, (n) => DESTINOS.includes(n)); if (d.d < 0.6) this.elegirDestino(d.L.n); }
-    else if (v === "distrito") {
+    if (!cerca) return false;
+    this.elegirDestino(cerca);
+    return true;
+  }
+  private tocarMapa(x: number, y: number) {
+    const { vista: v, vistaLista } = tienda.get();
+    if (!vistaLista) return;
+    if (v === "subir" && this.tocarSubir(x, y)) return;
+    const p = v === "chacra" || v === "distrito" ? this.E.tocar(x, y) : null;
+    if (p && v === "chacra") {
+      const c = this.cercano(p, (n) => this.PUEBLOS.includes(n));
+      if (c.d < 0.6) {
+        if (c.L.n === tienda.get().pueblo) this.abrirGlobo({ tipo: "pueblo", n: c.L.n, foco: true }); else this.elegirPueblo(c.L.n, true);
+        return;
+      }
+    }
+    if (p && v === "distrito") {
       const M = this.MV, sc = M.sectores(tienda.get().noche), cf = this.E.aCelda(p[0], p[2]), i = Math.round(cf[1]) * M.C + Math.round(cf[0]);
       // con límites: el distrito que contiene el punto; sin ellos, la capital más cercana
       const d = M.distritos?.find((q) => q.celdas.includes(i)), s = d && sc.find((q) => q.ubigeo === d.ubigeo);
       // tocar un distrito abre su globo; «Ver ficha completa» lo elige en el panel (irSector)
       if (s) { this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true }); return; }
       const nombres = sc.map((q) => q.n), c = this.cercano(p, (n) => nombres.includes(n));
-      if (c.d < 0.6) this.abrirGlobo({ tipo: "distrito", n: c.L.n, foco: true }); else this.cerrarGlobo();
+      if (c.d < 0.6) { this.abrirGlobo({ tipo: "distrito", n: c.L.n, foco: true }); return; }
     }
+    // Las etiquetas informativas dejan pasar el puntero al lienzo.
+    const etiqueta = this.marcas.some(({ el }) => {
+      if (el.classList.contains("oculta")) return false;
+      const r = el.getBoundingClientRect();
+      return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+    });
+    if (!etiqueta) this.volverTodos();
   }
 
   copiar(txt: string, mensaje: string) {

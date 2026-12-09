@@ -47,6 +47,7 @@ export interface Estado {
   limites: boolean; // «Mi distrito»: dibujar los límites de los distritos
   explorar: boolean; // portada: cámara libre (sin volver sola al recorrido)
   fria: boolean; // «Mi chacra» / «Mi distrito»: marcar en el mapa el cuadrito más frío del distrito
+  focoMapa: boolean; // hay una selección explícita o se acercó la cámara
   /** Globo abierto sobre el mapa (uno a la vez) o null. */
   globo: Globo | null;
   /** «Voy a subir»: hora de salida elegida en el planificador (índice del pronóstico); null = la sugerida. */
@@ -74,7 +75,7 @@ function inicial(): Estado {
     recorrido: false, girar: false, mantener27: false, sonido: false, ligero: false,
     mapa: g.mapa && VISTAS_MAPA.includes(g.mapa) ? g.mapa : "mixta", aviso: null,
     pantalla: pantallaDe(destinoDeHash(hash, idioma, rapido)), idioma: idioma ?? "es", mapaListo: false,
-    limites: true, explorar: false, fria: false, globo: null,
+    limites: true, explorar: false, fria: false, focoMapa: false, globo: null,
     salidaSubir: null,
   };
 }
