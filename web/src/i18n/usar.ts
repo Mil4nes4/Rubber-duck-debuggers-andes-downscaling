@@ -27,8 +27,10 @@ export const fnT = (idioma: Idioma): FnT => (c, p) => traducir(c, idioma, p);
 
 /** Nombre de una noche del modelo. En español, el mismo texto del modelo («Esta noche»…);
     en quechua, el del catálogo según su índice (clave + 1, como en datos/modelo.ts). */
-export function nocheDe(n: { etiqueta: string; corta: string; clave?: number } | undefined, idioma: Idioma, corta = false, respaldo = ""): string {
+export function nocheDe(n: { etiqueta: string; corta: string; clave?: number; fecha?: Record<Idioma, { etiqueta: string; corta: string }> } | undefined, idioma: Idioma, corta = false, respaldo = ""): string {
   if (!n) return respaldo;
+  // pronóstico de otro día: la noche con su fecha en el idioma pedido
+  if (n.fecha) return corta ? n.fecha[idioma].corta : n.fecha[idioma].etiqueta;
   if (idioma === "es" || n.clave === undefined) return corta ? n.corta : n.etiqueta;
   return nocheNombre(n.clave + 1, idioma, corta);
 }
@@ -38,5 +40,5 @@ const cacheHoras = new WeakMap<Modelo, Partial<Record<Idioma, ReturnType<typeof 
 export function horasDe(M: Modelo, idioma: Idioma): ReturnType<typeof textosHora> {
   let c = cacheHoras.get(M);
   if (!c) cacheHoras.set(M, (c = {}));
-  return (c[idioma] ??= idioma === "es" ? textosHora(M) : textosHoraIdioma(M.horas, idioma));
+  return (c[idioma] ??= idioma === "es" ? textosHora(M) : textosHoraIdioma(M.horas, idioma, M.desfase ? (d) => M.fechaDia(d, idioma) : undefined));
 }

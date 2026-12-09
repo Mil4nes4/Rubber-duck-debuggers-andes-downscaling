@@ -1,4 +1,4 @@
-/* Entrada de la página: 1) elegir idioma (y sonido) y 2) elegir para qué se va a usar (cuatro
+/* Entrada de la página: 1) elegir idioma (se entra sin sonido) y 2) elegir para qué se va a usar (cuatro
    paneles con imagen). Mientras tanto el motor 3D y el pronóstico cargan detrás. Los paneles
    muestran un dato real del pronóstico (los mismos resúmenes de las tarjetas de la portada) y la
    invitación «Recórrala aquí» lleva a la portada 3D; su línea fina es el avance real del mapa. */
@@ -19,8 +19,6 @@ const fondoIdioma = (f: string) => `url("${new URL(`${BASE}entrada/${f}`, docume
 const conHover = () => matchMedia("(hover: hover)").matches;
 
 const SVG = (hijos: JSX.Element, extra?: string) => <svg viewBox="0 0 24 24" aria-hidden="true" className={extra}>{hijos}</svg>;
-const I_SON = SVG(<><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></>);
-const I_MUDO = SVG(<><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="m17 9 5 6M22 9l-5 6" /></>);
 const I_FLECHA = (c?: string) => SVG(<path d="M5 12h14M13 6l6 6-6 6" />, c);
 const I_CUBO = SVG(<><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" /><path d="m3 7 9 5 9-5M12 12v10" /></>, "cubo");
 
@@ -30,7 +28,8 @@ const OPCIONES: VPanel[] = ["chacra", "viajar", "subir", "distrito"];
 const textoPanel = (v: VPanel, campo: "quien" | "preg" | "texto" | "boton", t: (c: Clave) => string) =>
   campo === "quien" ? `${t(`vista.${v}.t`)} · ${t(`ent.quien.${v}`)}` : t(`ent.${campo}.${v}`);
 
-/** Pantalla 1: dos mitades, español | quechua, cada una con entrar con o sin sonido. */
+/** Pantalla 1: dos mitades, español | quechua, con un botón por idioma. Se entra con el sonido
+    apagado; los sonidos de fondo se encienden después con el botón de la barra. */
 function Idioma({ activa }: { activa: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const { t } = useT();
@@ -44,8 +43,8 @@ function Idioma({ activa }: { activa: boolean }) {
         <h2 className="ent-saludo">Bienvenido</h2>
         <p className="ent-bajada">El pronóstico de su chacra, su camino y su montaña, afinado quebrada por quebrada en el Callejón de Huaylas.</p>
         <div className="ent-entradas">
-          <button className="ent-btn lleno" onClick={() => elegirIdioma("es", true)}>{I_SON} {tr("carga.btn.sonido", "es")}</button>
-          <button className="ent-btn" onClick={() => elegirIdioma("es", false)}>{I_MUDO} {tr("carga.btn.silencio", "es")}</button>
+          <button className="ent-btn lleno" onClick={() => elegirIdioma("es", false)}>Español {I_FLECHA()}</button>
+          <small className="ent-sonido-nota">{tr("v.ent.sonidoDespues", "es")}</small>
         </div>
       </div>
       <div className="ent-mitad qu" lang="qu" style={{ "--fondo": fondoIdioma("idioma-qu.jpg") } as React.CSSProperties}>
@@ -53,8 +52,8 @@ function Idioma({ activa }: { activa: boolean }) {
         <h2 className="ent-saludo">Allillanchu</h2>
         <p className="ent-bajada">{tr("ent.qu.bajada", "qu")}</p>
         <div className="ent-entradas">
-          <button className="ent-btn lleno" onClick={() => elegirIdioma("qu", true)}>{I_SON} {tr("carga.btn.sonido", "qu")}</button>
-          <button className="ent-btn" onClick={() => elegirIdioma("qu", false)}>{I_MUDO} {tr("carga.btn.silencio", "qu")}</button>
+          <button className="ent-btn lleno" onClick={() => elegirIdioma("qu", false)}>Runa simi {I_FLECHA()}</button>
+          <small className="ent-sonido-nota">{tr("v.ent.sonidoDespues", "qu")}</small>
         </div>
         <span className="ent-provisional">{tr("aviso.quechua", "qu")} <span lang="es">{tr("aviso.quechua", "es")}</span></span>
       </div>
@@ -70,7 +69,8 @@ function Dato({ escena, v, error }: { escena: Escena | null; v: Vista; error: st
   return (
     <div className="ent-dato">
       <b>{r.b}</b> <span>{r.s}</span>
-      {r.cat && <span className="ent-pill" style={{ background: fondoCategoria(r.cat.c, r.cat.nivel), color: r.cat.claro ? "var(--tinta)" : "#fff" }}>{r.cat.t}</span>}
+      {/* texto blanco sobre rayado: con sombra para que se lea */}
+      {r.cat && <span className="ent-pill" style={{ background: fondoCategoria(r.cat.c, r.cat.nivel), color: r.cat.claro ? "var(--tinta)" : "#fff", textShadow: r.cat.claro ? undefined : "0 0 2px rgba(0,0,0,.95),0 0 5px rgba(0,0,0,.7)" }}>{r.cat.t}</span>}
     </div>
   );
 }
@@ -100,7 +100,10 @@ function Paneles({ activa, escena, error }: { activa: boolean; escena: Escena | 
       <div className="ent-barra">
         <span className="marca"><i /><span>{t("barra.marca")}</span></span>
         {/* cambia el idioma al momento; la pantalla de idioma sigue a un clic en «Volver al idioma» */}
-        <button className="ent-chip" title={t("ent.chip.title")} aria-label={t("ent.chip.aria")} onClick={() => cambiarIdioma(idioma === "es" ? "qu" : "es")}>ES · QU</button>
+        <button className="ent-chip" title={t("ent.chip.title")} aria-label={t("ent.chip.aria")} onClick={() => cambiarIdioma(idioma === "es" ? "qu" : "es")}>
+          {/* el idioma activo va resaltado (negrita y subrayado); el otro, atenuado */}
+          {idioma === "es" ? <><b>ES</b>&nbsp;·&nbsp;<span>QU</span></> : <><span>ES</span>&nbsp;·&nbsp;<b>QU</b></>}
+        </button>
         <BotonSonido />
       </div>
 

@@ -93,7 +93,8 @@ export function Subir() {
           <Buscador etiqueta={t("v.subir.buscar")} nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} conUbicacion={false} />
         </div>
         <p className="meta">{t("vista.subir.t")}</p>
-        <h1 className="resp-t" data-guia="titular">{resp}</h1>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{resp}</h1>
+        <p className="nota" style={{ marginTop: 4 }}>{t("v.subir.alcance", { destino: L.n })}</p>
         {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: tx.cuando(w.menosDura.h), sens: fmt(w.menosDura.sens, 0) })}</p>}
         {w.mejor && largo <= 2 && <p className="contexto">
           {t("subir.corta", { largo: largo === 1 ? t("subir.largo.uno") : t("subir.largo.varios", { n: largo }) })}

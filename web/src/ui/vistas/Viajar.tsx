@@ -56,6 +56,8 @@ export function Viajar() {
   // «probable» solo para Peligro; si solo hay Cuidado, «posible» (fraseHielo en datos/consultas.ts)
   const titulo = fraseHielo(nPeligro, nCuidado, String, idioma);
   const salida = mejorSalida(M, hora, sentido);
+  // en la hora sugerida puede seguir habiendo «Cuidado»: se dice, no se oculta
+  const residual = salida != null ? tramosRiesgo(rutaH(M, salida, sentido)).length : 0;
   const orden = t(sentido === "ida" ? "viajar.orden.ida" : "viajar.orden.vuelta");
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
   // (en quechua: horas del catálogo, cifras en palabras castellanas, tramos «Carhuazpita Shillaman»)
@@ -93,9 +95,10 @@ export function Viajar() {
           </span>
           <BotonAhora clase="ahora-reloj" />
           {salida != null && <button className="btn claro" onClick={() => S.ponerHora(salida)}>{t("v.viajar.salida.btn", { cuando: tx.cuando(salida) })}</button>}
+          <span className="nota" style={{ margin: 0 }}>{t("v.viajar.salida.nota")}</span>
         </div>
         <p className="meta">{t("vista.viajar.t")}</p>
-        <h1 className="resp-t" data-guia="titular">{titulo}</h1>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{titulo}</h1>
         <div className="cifra" data-guia="cifra"><b>{fmt(tunel.T, 0)}°</b><span>{t("viajar.cifra")}</span></div>
         {tr.length
           ? <p className="contexto">
@@ -103,7 +106,7 @@ export function Viajar() {
               {tr.length > 3 && <span className="meta" style={{ textTransform: "none", letterSpacing: 0 }}>{t("viajar.mas", { n: tr.length - 3 })}</span>}
             </p>
           : <p className="contexto">{t("viajar.sinHielo")}</p>}
-        {salida != null && <p className="contexto"><b>{t("viajar.salida", { cuando: tx.cuando(salida) })}</b></p>}
+        {salida != null && <p className="contexto"><b>{t("viajar.salida", { cuando: tx.cuando(salida) })}</b>{residual > 0 && <> {t("v.viajar.salida.residual", { n: residual, cuidado: riesgoPalabra("medio", idioma) })}</>}</p>}
         <BotonEscuchar texto={hablado} />{" "}
         <button className="btn" data-guia="recorrer" onClick={() => (recorrido ? S.pararRecorrido() : S.recorrer())}>{recorrido ? t("viajar.btn.detener") : t("viajar.btn.recorrer")}</button>
         <AvisoEjemplo />
@@ -115,7 +118,7 @@ export function Viajar() {
           ? <>
               <div className="ley-cat">
                 {nCuidado > 0 && <span><i style={{ background: "rgba(227,160,50,.72)" }} />{riesgoLeyenda("medio", idioma)}</span>}
-                {nPeligro > 0 && <span><i style={{ background: `${RAYADO},rgba(140,51,191,.85)` }} />{t("v.viajar.ley.violeta")}</span>}
+                {nPeligro > 0 && <span><i style={{ background: `${RAYADO},rgba(210,72,60,.9)` }} />{t("v.viajar.ley.violeta")}</span>}
               </div>
               <p className="nota">{t("viajar.perfil.nota", { orden })}</p>
             </>
@@ -127,7 +130,7 @@ export function Viajar() {
           {r.filter((p) => p.hito).map((p) => (
             <div className="tramo" key={p.hito}>
               <span>{t("viajar.tramo.lugar", { hito: p.hito!, alt: miles(p.z) })}</span>
-              <b style={{ color: p.riesgo === "alto" ? "#5b2d8a" : p.riesgo === "medio" ? "#a86d0c" : "#2f6b45" }}>{fmt(p.T, 0)} °C · {riesgoPalabra(p.riesgo, idioma)} ({riesgoDetalle(p.riesgo, idioma)})</b>
+              <b style={{ color: p.riesgo === "alto" ? "#a3302a" : p.riesgo === "medio" ? "#7f5200" : "#2f6b45" }}>{fmt(p.T, 0)} °C · {riesgoPalabra(p.riesgo, idioma)} ({riesgoDetalle(p.riesgo, idioma)})</b>
             </div>
           ))}
         </details>

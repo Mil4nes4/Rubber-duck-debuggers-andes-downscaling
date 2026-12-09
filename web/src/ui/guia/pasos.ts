@@ -91,14 +91,14 @@ const CHACRA: PasoGuia[] = [
   {
     id: "chacra.respuesta", objetivo: [g("titular"), g("cifra")],
     titulo: "La respuesta",
-    texto: "La frase grande le dice si esta noche hiela en su pueblo. El número grande es la mínima: lo más frío que hará en la noche, en grados. Al lado dice a qué hora. Si el número es 0 o menos (bajo cero), hiela.",
-    hablado: "La respuesta. La frase grande le dice si esta noche hiela en su pueblo. El número grande es la mínima: lo más frío que hará en la noche, en grados. Al lado dice a qué hora. Si el número es cero o menos, bajo cero, hiela.",
+    texto: "La frase grande le dice si hiela en su pueblo la noche elegida arriba. El número grande es la mínima: lo más frío que hará en la noche, en grados. Al lado dice a qué hora. Si el número es 0 o menos (bajo cero), hiela.",
+    hablado: "La respuesta. La frase grande le dice si hiela en su pueblo la noche elegida arriba. El número grande es la mínima: lo más frío que hará en la noche, en grados. Al lado dice a qué hora. Si el número es cero o menos, bajo cero, hiela.",
   },
   {
     id: "chacra.pastilla", objetivo: [g("pastilla")],
     titulo: "¿Qué tan fuerte?",
-    texto: "Esta pastilla de color lo resume en una palabra: Sin helada, Helada, o Helada fuerte (3 grados bajo cero o más frío). Al lado dice si es helada blanca, con escarcha, o negra, con aire seco.",
-    hablado: "¿Qué tan fuerte? Esta pastilla de color lo resume en una palabra: sin helada, helada, o helada fuerte, que es tres grados bajo cero o más frío. Al lado dice si es helada blanca, con escarcha, o negra, con aire seco.",
+    texto: "Esta pastilla de color lo resume en una palabra: Sin helada, Cerca de 0 °C, Helada, o Helada fuerte (3 grados bajo cero o más frío). Al lado dice si es helada blanca, con escarcha, o negra, con aire seco.",
+    hablado: "¿Qué tan fuerte? Esta pastilla de color lo resume en una palabra: sin helada, cerca de cero grados, helada, o helada fuerte, que es tres grados bajo cero o más frío. Al lado dice si es helada blanca, con escarcha, o negra, con aire seco.",
   },
   {
     id: "chacra.barras", objetivo: [g("barras")],
@@ -163,7 +163,7 @@ const VIAJAR: PasoGuia[] = [
   {
     id: "viajar.perfil", objetivo: [g("perfil")],
     titulo: "La carretera de costado",
-    texto: "Este dibujo es la carretera vista de costado: sube desde un pueblo hasta el túnel y baja al otro. Lo pintado en ámbar es «Cuidado» (hielo posible). Lo violeta rayado es «Peligro» (hielo probable).",
+    texto: "Este dibujo es la carretera vista de costado: sube desde un pueblo hasta el túnel y baja al otro. Lo pintado en ámbar es «Cuidado» (hielo posible). Lo rojo rayado es «Peligro» (hielo probable).",
   },
   {
     id: "viajar.recorrer", objetivo: [g("recorrer")],

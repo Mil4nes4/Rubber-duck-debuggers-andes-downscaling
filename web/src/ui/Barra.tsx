@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { TEMAS, tienda, useEstado, VISTAS, type Tema } from "../estado";
+import { tienda, useEstado, VISTAS } from "../estado";
 import { useT } from "../i18n/usar";
-import { ir } from "../navegacion";
+import { cambiarIdioma, ir } from "../navegacion";
+import type { Idioma } from "../i18n/textos";
 import { AVISO_QUECHUA, BotonSonido } from "./BotonSonido";
 import { useEscena } from "./contexto";
 import { nombreVista } from "./Iconos";
@@ -9,16 +10,14 @@ import { fechaHoraPeruI } from "./texto";
 import { modeloProvisional } from "../datos/consultas";
 import { RotuloProvisional } from "./vistas/comunes";
 
-const ICONO_TEMA: Record<Tema, string> = { hora: "◷", dia: "☀", noche: "☾" };
-/** Día · Noche · Hora actual: aspecto del mapa y de la portada (se guarda en el navegador). */
-export function SelectorTema() {
-  const tema = useEstado((e) => e.tema), { t } = useT();
+const IDIOMAS: [Idioma, string, string][] = [["es", "ES", "Español"], ["qu", "QU", "Runa simi (quechua)"]];
+/** ES · QU en la barra: el activo con aria-pressed y resaltado; cambia el idioma al momento. */
+export function SelectorIdioma() {
+  const { t, idioma } = useT();
   return (
-    <div className="tema" role="group" aria-label={t("tema.aria")} title={t("tema.aria")}>
-      {TEMAS.map((m) => (
-        <button key={m} type="button" className={tema === m ? "on" : ""} aria-pressed={tema === m} title={t(`tema.${m}`)} onClick={() => tienda.set({ tema: m })}>
-          <span aria-hidden="true">{ICONO_TEMA[m]}</span><b>{t(`tema.${m}`)}</b>
-        </button>
+    <div className="idioma-sel" role="group" aria-label={t("v.idioma.aria")}>
+      {IDIOMAS.map(([i, corto, largo]) => (
+        <button key={i} type="button" lang={i} aria-pressed={idioma === i} aria-label={largo} title={largo} onClick={() => cambiarIdioma(i)}>{corto}</button>
       ))}
     </div>
   );
@@ -64,7 +63,7 @@ export function Barra() {
             {t("aviso.quechua.corto")}
           </button>
         )}
-        <SelectorTema />
+        <SelectorIdioma />
         <BotonSonido />
         <span className={`ejemplo${M.ejemplo ? "" : " real"}${modeloProvisional(M.meta) ? " con-prov" : ""}`} title={M.meta.modelo.descripcion ?? ""}>
           {sello}{modeloProvisional(M.meta) && <><br /><RotuloProvisional /></>}

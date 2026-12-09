@@ -3,7 +3,7 @@ import { cargarPronostico } from "./datos/cargar";
 import type { Celdas } from "./datos/formato";
 import { Modelo, type DistritoCeldas } from "./datos/modelo";
 import { Escena } from "./escena";
-import { nocheDeTema, tienda, useEstado } from "./estado";
+import { tienda, useEstado } from "./estado";
 import { useT } from "./i18n/usar";
 import { iniciarMotor, type Terreno } from "./motor/motor";
 import { aplicar, destinoActual, registrarEscena } from "./navegacion";
@@ -63,17 +63,7 @@ function useClasesBody() {
     // selector Satelital/Mixta/Datos: solo en los pasos de la portada con capa de datos (o explorando)
     b.toggle("con-capa", !e.vista && (["s-res", "s-ve", "s-callejon"].includes(e.seccion) || e.explorar));
     b.toggle("explorando", e.explorar && !e.vista);
-    b.toggle("tema-dia", !e.noche_);
-    b.toggle("tema-noche", e.noche_);
-  }, [e.cargando, e.enVista, e.saliendo, e.vistaLista, e.vista, e.ligero, e.pantalla, e.mapaListo, e.seccion, e.explorar, e.noche_]);
-
-  // «Hora actual»: se revisa cada minuto si ya es de día o de noche en el Perú
-  useEffect(() => {
-    const revisar = () => tienda.set({ noche_: nocheDeTema(tienda.get().tema) });
-    revisar();
-    const id = setInterval(revisar, 60_000), quitar = tienda.suscribir(revisar);
-    return () => { clearInterval(id); quitar(); };
-  }, []);
+  }, [e.cargando, e.enVista, e.saliendo, e.vistaLista, e.vista, e.ligero, e.pantalla, e.mapaListo, e.seccion, e.explorar]);
 }
 
 /** Mientras la entrada tapa la página, el motor no dibuja (ahorra batería); la carga sigue. */

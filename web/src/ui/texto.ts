@@ -60,9 +60,11 @@ export function textosHora(M: Modelo) {
   const hl = (h: number) => M.horas[Math.max(0, Math.min(M.H - 1, h))].local;
   const dia = (h: number) => M.horas[Math.max(0, Math.min(M.H - 1, h))].dia;
   const horaAP = (h: number) => horaAPde(hl(h));
-  const diaTxt = (h: number) => diaNombre(dia(h));
+  // pronóstico de otro día: fechas («6 dic.») en vez de «hoy» o «mañana»
+  const diaTxt = (h: number) => (M.desfase ? M.fechaDia(dia(h), "es") : diaNombre(dia(h)));
   const cuando = (h: number) => {
     const d = dia(h), l = hl(h), hl0 = hl(0);
+    if (M.desfase) return `${diaTxt(h)} ${aLas(l)} ${horaAP(h)}`;
     if (d === 0) return `hoy ${aLas(l)} ${horaAP(h)}`;
     if (d === 1 && l <= 6 && hl0 >= 12) return `esta madrugada ${aLas(l)} ${horaAP(h)}`;
     return `${diaTxt(h)} ${aLas(l)} ${horaAP(h)}`;

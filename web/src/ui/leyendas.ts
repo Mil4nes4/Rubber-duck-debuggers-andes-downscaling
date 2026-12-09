@@ -10,7 +10,8 @@ export const BANDAS = {
 } as const;
 
 /** Heladas de la noche (solo zona agrícola). «sin»: el relieve sin color (gris en la vista Datos). */
-export const HELADA = { negra: "#4a1f73", blanca: "#d6edff", cerca: "#8fb8eb", sin: "#b9b6ae" } as const;
+/** Negra en gris muy oscuro: el violeta queda solo para «helada fuerte» de la escala de temperatura. */
+export const HELADA = { negra: "#2b2e3a", blanca: "#d6edff", cerca: "#8fb8eb", sin: "#b9b6ae" } as const;
 
 /** Clase de temperatura (índice en BANDAS.temp) con los mismos cortes que el sombreador. */
 export function claseTemp(t: number): number {

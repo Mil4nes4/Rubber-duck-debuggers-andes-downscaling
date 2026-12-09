@@ -67,7 +67,9 @@ const OPCIONES: Vista[] = ["chacra", "subir", "viajar", "distrito", "como"];
 /** Portada oscura con desplazamiento: presentación, afinado de 27 a 3 km, variables, recorrido y opciones. */
 export function Portada() {
   const S = useEscena(), M = S.M, { t, idioma } = useT(), tx = S.tx;
-  const modo = useEstado((e) => e.modoOsc), hOsc = useEstado((e) => e.hOsc), rep = useEstado((e) => e.reproduciendoOsc), explorar = useEstado((e) => e.explorar);
+  const modo = useEstado((e) => e.modoOsc), hOsc = useEstado((e) => e.hOsc), rep = useEstado((e) => e.reproduciendoOsc), explorar = useEstado((e) => e.explorar), seccion = useEstado((e) => e.seccion);
+  // al explorar: la capa que se ve (la del paso, o la temperatura si el paso no tiene capa) con su leyenda
+  const modoExp = seccion === "s-callejon" ? 4 : seccion === "s-ve" ? modo : 1;
   useEffect(() => { S.medir(); }, [S]);
   const etq = tx.etiqueta(hOsc).toUpperCase();
   const fuente = M.ejemplo ? t("portada.fuente.ejemplo") : t("portada.fuente.real", { modelo: M.meta.modelo.descripcion ?? "ensamble" });
@@ -96,6 +98,12 @@ export function Portada() {
       <div className={`explorar${explorar ? " on" : ""}`}>
         <button type="button" className="btn-corte chico" aria-pressed={explorar} onClick={() => S.explorar(!explorar)}><span>{explorar ? `← ${t("v.explorar.volver")}` : t("v.explorar.btn")}</span></button>
         {explorar && <p className="explorar-ayuda">{t("v.explorar.ayuda")}</p>}
+        {explorar && seccion !== "s-ve" && (
+          <div className="explorar-ley">
+            <LeyendaVariable modo={modoExp} clase="leyenda-osc" />
+            {modoExp !== 4 && modoExp !== 6 && <p>{t("v.explorar.hora", { hora: tx.etiqueta(hOsc) })}</p>}
+          </div>
+        )}
       </div>
       <section className="sec" id="s-inicio">
         <div className="hero" data-obst>

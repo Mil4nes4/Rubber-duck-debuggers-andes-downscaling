@@ -10,13 +10,14 @@ import { fnT, horasDe, idiomaActual, nocheDe, ta } from "./i18n/usar";
 import { clamp, facil, mix, suave } from "./motor/matematica";
 import type { Camara, Motor } from "./motor/motor";
 import { sonido as S } from "./sonido";
+import { BANDAS, claseTemp } from "./ui/leyendas";
 import { fondoCategoria, NIVEL_RIESGO, NIVEL_SEM, palabraTempI, prioridadPalabra, riesgoDetalle, riesgoPalabra, semPalabra } from "./ui/categorias";
 import { corto, fmt, miles, textosHora } from "./ui/texto";
 
 type V3 = [number, number, number];
 interface Toma { t: V3; d: number; a: number; p: number; cx: number }
 /** pr: etiqueta de la portada que no debe tapar el texto ni a otra etiqueta (w, h: tamaño medido). */
-interface Marca { p: V3; el: HTMLElement; n?: string; pr?: boolean; w?: number; h?: number }
+interface Marca { p: V3; el: HTMLElement; n?: string; pr?: boolean; w?: number; h?: number; /** en las vistas: se oculta si choca con una etiqueta más importante */ col?: boolean }
 interface ConfigVista { cam: Camara; modo: number; op: number; viento: number }
 /** Categoría de un resumen: palabra, color y marca (0 liso, 1 punteado, 2 rayado); claro = color de fondo claro. */
 export interface CatResumen { t: string; c: string; nivel: 0 | 1 | 2; claro: boolean }
@@ -30,9 +31,14 @@ export const DIS_GRIS = "#9a9890", DIS_POCOS = "#f4f2ec";
 export const colorSector = (s: Pick<Sector, "prioridad" | "helada" | "pocos">) => (s.pocos ? DIS_POCOS : s.helada === 0 ? DIS_GRIS : PRIC[s.prioridad]);
 const CAPITALES = new Set(["Huaraz", "Carhuaz", "Marcará", "Mancos", "Yungay", "Caraz", "Recuay", "Cátac", "Aija", "Chacas", "Yanama", "Huari", "Chiquián", "Piscobamba"]);
 /** Colores del hielo en la vía (los de la leyenda de «Voy a viajar»). */
-export const RIESGO_HEX = { bajo: "#40a06b", medio: "#e3a032", alto: "#8c33bf" } as const;
-export const RIESGOC = { bajo: [0.25, 0.62, 0.42, 0.9], medio: [0.89, 0.63, 0.2, 0.95], alto: [0.55, 0.2, 0.75, 1] } as const;
-export const colorT = (t: number) => (t <= -3 ? "#5b2d8a" : t <= 0 ? "#3d74d4" : t <= 3 ? "#8fb7ea" : "#d9cfb8");
+/** Peligro en rojo, como en «Voy a subir» (mismo color = mismo nivel). */
+export const RIESGO_HEX = { bajo: "#40a06b", medio: "#e3a032", alto: "#d2483c" } as const;
+export const RIESGOC = { bajo: [0.25, 0.62, 0.42, 0.9], medio: [0.89, 0.63, 0.2, 0.95], alto: [0.82, 0.28, 0.24, 1] } as const;
+/** Color de las cuatro palabras de la mínima (Helada fuerte, Helada, Cerca de 0 °C, Sin helada): los de la escala
+    de temperatura del mapa (BANDAS.temp, la leyenda −8…18) para esos mismos rangos. */
+export const colorT = (t: number) => BANDAS.temp.colores[t <= -3 ? 1 : t <= 0 ? 2 : t <= 3 ? 3 : 4];
+/** Color de una temperatura en la escala completa de la leyenda (−8…18). */
+export const colorTemp = (t: number) => BANDAS.temp.colores[claseTemp(t)];
 const hex = (c: string, a: number) => [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255, a];
 const $ = (id: string) => document.getElementById(id);
 const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -59,6 +65,17 @@ export class Escena {
   private ultY = 0;
   private previa: string | null = null;
   private twReconf: Escena["tweens"][number] | null = null;
+  /** Caso pasado con helada activo en «Mi chacra» o «Mi distrito»: mientras tanto el mapa muestra ese día. */
+  private casoPasado: Modelo | null = null;
+  /** Modelo de las noches que pinta el mapa de las vistas (el del caso pasado si está activo). */
+  get MV(): Modelo { const v = tienda.get().vista; return this.casoPasado && (v === "chacra" || v === "distrito") ? this.casoPasado : this.M; }
+  /** Activa o quita el caso pasado en el mapa (capa de heladas, columnas y etiquetas). */
+  ponerCaso(M: Modelo | null) {
+    if (this.casoPasado === M) return;
+    this.casoPasado = M;
+    this.E.ponerNoche(this.MV.nocheCampo(tienda.get().noche));
+    this.refrescar();
+  }
   private twRes: Escena["tweens"][number] | null = null;
   private volviendo = false;
   private ptr = { x: -1, y: -1, enLienzo: false };
@@ -94,7 +111,7 @@ export class Escena {
     tienda.set({ hora: hInicial, hOsc: hInicial });
     this.ponerCamposHora(hInicial);
     E.ponerNoche(M.nocheCampo(0));
-    E.rev = 0; E.dia = E.diaObj = tienda.get().noche_ ? 0 : 1; E.diaVel = 2.5; E.vientoObj = 1;
+    E.rev = 0; E.dia = E.diaObj = this.esNoche() ? 0 : 1; E.diaVel = 2.5; E.vientoObj = 1;
     E.ver = E.verObj = VER[tienda.get().mapa];
     // al cambiar de idioma se rehacen las etiquetas del mapa (están fuera de React)
     let idiomaVisto = idiomaActual();
@@ -115,8 +132,8 @@ export class Escena {
       E.cadaCuadro((dt) => { const e = tienda.get(); if (e.girar && e.vista && !E.vuelo) E.apuntar({ a: E.camObj.a + dt * 0.12 }); }),
       E.cadaCuadro((dt) => this.calidadAutomatica(dt)),
       E.cadaCuadro(() => { E.verObj = VER[tienda.get().mapa]; if (REDUCIDO) E.ver = E.verObj; }),
-      // día o noche según el tema (con «Hora actual», según la hora del Perú), en la portada y en las vistas
-      E.cadaCuadro(() => { const n = tienda.get().noche_; E.diaObj = n ? 0 : 1; E.lucesObj = n ? 1 : 0; if (REDUCIDO) E.dia = E.diaObj; }),
+      // la portada siempre de noche y las vistas siempre de día
+      E.cadaCuadro(() => { const n = this.esNoche(); E.diaObj = n ? 0 : 1; E.lucesObj = n ? 1 : 0; if (REDUCIDO) E.dia = E.diaObj; }),
       E.trasDibujar(() => this.pasoMarcas()),
     );
     this.escucharEventos();
@@ -259,7 +276,7 @@ export class Escena {
   private alCambiarSeccion(id: string) {
     S.toque(true);
     // el recorrido por el Callejón muestra las heladas de la noche (lo que dice cada parada)
-    const e = tienda.get(), modo = id === "s-res" ? 1 : id === "s-ve" ? e.modoOsc : id === "s-callejon" ? 4 : 0;
+    const e = tienda.get(), modo = id === "s-res" ? 1 : id === "s-ve" ? e.modoOsc : id === "s-callejon" ? 4 : e.explorar ? 1 : 0;
     this.reconfigurar(modo, this.E.HUA);
     this.E.opObj = id === "s-res" ? 0.45 : 0.78;
     this.E.vientoObj = id === "s-res" ? 0.35 : id === "s-ve" ? (e.modoOsc === 3 ? 1 : 0.45) : id === "s-callejon" ? 0.3 : 1;
@@ -334,9 +351,10 @@ export class Escena {
     // pueblo más frío de los que hielan esta noche (mismos cortes que calcChacra)
     const hielan = this.PUEBLOS.map((n) => calcChacra(M, n, 0)).filter((k) => k.cat !== "no").sort((a, b) => a.m.T - b.m.T);
     R.chacra = m.T <= 0
-      ? { lugar: "Recuay", b: `${fmt(m.T)}°`, s: t("resumen.chacra.s", { lugar: "Recuay", noche: noche0, hora: tx.horaAP(m.h) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: nivT, claro: false } }
-      : { lugar: "Recuay", b: t("ui.res.chacra.nohiela.b"), s: t("ui.res.chacra.nohiela.s", { noche: noche0, lugar: "Recuay", temp: fmt(m.T) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: 0, claro: true } };
-    if (hielan.length) R.chacra.alerta = t("ui.res.chacra.alerta", { lugar: corto(hielan[0].L.n) });
+      ? { lugar: "Recuay", b: `${fmt(m.T, 0)}°`, s: t("resumen.chacra.s", { lugar: "Recuay", noche: noche0, hora: tx.horaAP(m.h) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: nivT, claro: false } }
+      : { lugar: "Recuay", b: t("ui.res.chacra.nohiela.b"), s: t("ui.res.chacra.nohiela.s", { noche: noche0, lugar: "Recuay", temp: fmt(m.T, 0) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: 0, claro: true } };
+    const Noche0 = noche0.charAt(0).toUpperCase() + noche0.slice(1);
+    if (hielan.length) R.chacra.alerta = t("ui.res.chacra.alerta", { Noche: Noche0, lugar: corto(hielan[0].L.n) });
     const v = ventana(M, "Laguna 69");
     const semV = v.mejor ? "verde" : v.horas.some((d) => d.sem === "ambar") ? "ambar" : "rojo";
     R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? t("resumen.subir.s", { lugar: "Laguna 69", dia: tx.diaTxt(v.mejor.ini) }) : t("resumen.subir.sin", { n: M.H, lugar: "Laguna 69" }), cat: { t: semPalabra(semV, i), c: SEMC[semV], nivel: NIVEL_SEM[semV], claro: semV === "ambar" } };
@@ -345,18 +363,20 @@ export class Escena {
     const rV = tr.some((p) => p.riesgo === "alto") ? "alto" : n ? "medio" : "bajo";
     // «probable» solo para Peligro y «posible» para Cuidado (como el titular de «Voy a viajar»)
     const nP = tr.filter((p) => p.riesgo === "alto").length, nC = n - nP;
-    const hieloS = nP && nC ? t("v.res.viajar.ambos", { p: nP, c: nC, cuando: tx.cuando(hm) }) : nC ? t("v.res.viajar.posible", { cuando: tx.cuando(hm) }) : t("resumen.viajar.s", { cuando: tx.cuando(hm) });
+    // la hora de la madrugada con el nombre de esa noche («esta madrugada a las 5 a. m.»), como en «Mi chacra»
+    const cuandoV = M.noches[0]?.horas.includes(hm) ? `${noche0} ${aLas(tx.hl(hm), i)}` : tx.cuando(hm);
+    const hieloS = nP && nC ? t("v.res.viajar.ambos", { p: nP, c: nC, cuando: cuandoV }) : nC ? t("v.res.viajar.posible", { cuando: cuandoV }) : t("resumen.viajar.s", { cuando: cuandoV });
     R.viajar = { lugar: "Túnel Punta Olímpica", b: t(n === 1 ? "resumen.viajar.b.uno" : "resumen.viajar.b.varios", { n }), s: hieloS, cat: { t: riesgoPalabra(rV, i), c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
-    if (n) R.viajar.alerta = t("ui.res.viajar.alerta");
+    if (n) R.viajar.alerta = t("ui.res.viajar.alerta", { Noche: Noche0 });
     const sc = M.sectores(0), al = sc.filter((s) => s.prioridad === "Alta").length;
     const pD = al ? "Alta" : sc.some((s) => s.prioridad === "Media") ? "Media" : "Baja";
     const conHelada = sc.filter((s) => s.helada > 0).length;
     const catD: CatResumen = { t: prioridadPalabra(pD, i), c: PRIC[pD], nivel: pD === "Alta" ? 2 : pD === "Media" ? 1 : 0, claro: pD === "Media" };
     R.distrito = al
-      ? { lugar: "Carhuaz", b: `${al}`, s: t(al === 1 ? "resumen.distrito.s.uno" : "resumen.distrito.s.varios"), cat: catD, alerta: t(al === 1 ? "ui.res.distrito.alerta.uno" : "ui.res.distrito.alerta.varios", { n: al }) }
+      ? { lugar: "Carhuaz", b: `${al}`, s: t(al === 1 ? "resumen.distrito.s.uno" : "resumen.distrito.s.varios", { noche: noche0 }), cat: catD, alerta: t(al === 1 ? "ui.res.distrito.alerta.uno" : "ui.res.distrito.alerta.varios", { Noche: Noche0, n: al }) }
       : conHelada
-        ? { lugar: "Carhuaz", b: `${conHelada}`, s: t(conHelada === 1 ? "ui.res.distrito.helada.uno" : "ui.res.distrito.helada.varios"), cat: catD }
-        : { lugar: "Carhuaz", b: t("etq.no"), s: t("ui.res.distrito.ninguno"), cat: catD };
+        ? { lugar: "Carhuaz", b: `${conHelada}`, s: t(conHelada === 1 ? "ui.res.distrito.helada.uno" : "ui.res.distrito.helada.varios", { noche: noche0 }), cat: catD }
+        : { lugar: "Carhuaz", b: t("etq.no"), s: t("ui.res.distrito.ninguno", { noche: noche0 }), cat: catD };
     R.como = { lugar: "Huaraz", b: "27→3", s: t("resumen.como.s") };
     return R;
   }
@@ -408,9 +428,13 @@ export class Escena {
   explorar(on: boolean) {
     if (tienda.get().vista) return;
     tienda.set({ explorar: on });
-    if (on) { this.limpiarMarcas(); this.E.hover = 0; $("lectura")?.classList.remove("si"); S.toque(true); return; }
+    if (on) {
+      this.limpiarMarcas(); this.E.hover = 0; $("lectura")?.classList.remove("si"); S.toque(true);
+      if (this.E.modoB === 0) this.reconfigurar(1, this.E.HUA); // sin capa en este paso: la temperatura de la hora mostrada
+      return;
+    }
     this.arrastre.a = this.arrastre.p = 0;
-    const id = tienda.get().seccion; if (id) this.marcasPortada(id);
+    const id = tienda.get().seccion; if (id) this.alCambiarSeccion(id);
   }
   /** Clic en el relieve de la portada: la cámara va al punto y una tarjetita muestra su pronóstico
       (temperatura a la hora mostrada, altura y si hiela esta noche) con un enlace a «Mi chacra». */
@@ -425,7 +449,7 @@ export class Escena {
     const ver = m.T <= -3 ? "portada.cj.fuerte" : m.T <= 0 ? "portada.cj.helada" : m.T <= 3 ? "portada.cj.cerca" : "portada.cj.no";
     const nivel: 0 | 1 | 2 = m.T <= -3 ? 2 : m.T <= 0 ? 1 : 0;
     const html = `<div class="punto-t" role="dialog" aria-label="${titulo}"><button class="cerrar" type="button" aria-label="${ta("v.punto.cerrar")}">×</button>` +
-      `<h4>${titulo}</h4><p><b>${fmt(d.T)} °C</b> ${ta("v.punto.hora", { hora: this.tx.horaAP(e.hOsc) })} · ${miles(alt)} m</p>` +
+      `<h4>${titulo}</h4><p><b>${fmt(d.T)} °C</b> ${ta("v.punto.cuando", { cuando: this.tx.cuando(e.hOsc) })} · ${miles(alt)} m</p>` +
       `<p><span class="cj-et"><i style="background:${fondoCategoria(colorT(m.T), nivel)}"></i>${palabraTempI(m.T, i)}</span> ${ta("lectura.minNoche").toLowerCase()} ${fmt(m.T)} °C · ${ta(ver)}</p>` +
       `<button class="ir" type="button">${ta("portada.cj.ver", { pueblo: corto(pb) })} →</button></div>`;
     const mk = this.marca([p[0], p[1] + 0.02, p[2]], html);
@@ -503,7 +527,7 @@ export class Escena {
       const s = E.proyectar(p), izq = !ESCRITORIO() ? -60 : e.vista ? 575 : -60;
       const fuera = s[2] <= 0 || s[0] < izq || s[0] > E.W + 60 || s[1] < 70 || s[1] > E.H + 80;
       let tapada = false;
-      if (!fuera && m.pr && !e.vista) {
+      if (!fuera && ((m.pr && !e.vista) || (m.col && e.vista))) {
         if (!m.w) { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }
         const R = [s[0] - m.w / 2 - 4, s[1] - (m.h ?? 0) - 4, s[0] + m.w / 2 + 4, s[1] + 4];
         if (ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1])) tapada = true; else ocup.push(R);
@@ -620,6 +644,9 @@ export class Escena {
 
   private corrVista() { return ESCRITORIO() ? clamp(560 / innerWidth, 0, 0.45) : 0; }
 
+  /** Noche en el mapa: la portada es siempre de noche; las vistas, siempre de día. */
+  private esNoche() { return !tienda.get().vista; }
+
   irAVista(v: Vista, inmediato = false) {
     const e = tienda.get(), E = this.E, desdePortada = !e.vista;
     if (e.vista === v) return;
@@ -639,10 +666,9 @@ export class Escena {
       this.ponerCamposHora(tienda.get().hora);
       const dur = inmediato || REDUCIDO ? 0.01 : 3.0, alba = $("alba");
       if (!inmediato) { S.soplo(dur); setTimeout(() => S.amanecer(true), dur * 450); }
-      // el día o la noche los fija el tema; el vuelo solo trae el resplandor del alba si es de día
-      const conAlba = !tienda.get().noche_;
+      // de la portada (noche) a la vista (día): el vuelo trae el resplandor del alba
       this.tween(dur, (u) => {
-        if (alba && conAlba) alba.style.opacity = (Math.sin(Math.PI * clamp((u - 0.25) / 0.55, 0, 1)) * 0.9).toFixed(3);
+        if (alba) alba.style.opacity = (Math.sin(Math.PI * clamp((u - 0.25) / 0.55, 0, 1)) * 0.9).toFixed(3);
       });
       setTimeout(() => tienda.set({ enVista: true }), inmediato ? 0 : dur * 420);
       E.modoA = 0; E.modoB = 0; E.fr = -1;
@@ -674,6 +700,7 @@ export class Escena {
     if (this.reloj) this.alternarReproduccion();
     tienda.set({ vista: null, vistaLista: false, girar: false, mantener27: false });
     this.limpiarMarcas(); E.columnas([]); E.cinta([]); E.lineas([]); E.malla27Obj = 0;
+    E.ponerNoche(this.M.nocheCampo(tienda.get().noche)); // la portada, siempre con el pronóstico de hoy
     S.modo(true); S.soplo(2.6); setTimeout(() => S.amanecer(false), 900);
     const dur = REDUCIDO ? 0.01 : 2.6;
     this.tween(dur, () => undefined);
@@ -725,6 +752,7 @@ export class Escena {
   private montarVista(v: Vista) {
     const E = this.E;
     E.cinta([]); E.columnas([]); E.lineas([]); this.hitoSel = null;
+    E.ponerNoche(this.MV.nocheCampo(tienda.get().noche));
     if (v !== "como") { E.malla27Obj = 0; E.res = 99; } else E.malla27Obj = 0.25;
     this.ponerCamposHora(tienda.get().hora);
   }
@@ -741,9 +769,9 @@ export class Escena {
       return m;
     };
     if (v === "chacra") {
-      const k = calcChacra(M, e.pueblo, e.noche);
+      const k = calcChacra(this.MV, e.pueblo, e.noche);
       pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
-      this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = M.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T, 0)}°`, colorT(m.T), () => this.elegirPueblo(n)); });
+      this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}°`, colorT(m.T), () => this.elegirPueblo(n)); });
     } else if (v === "subir") {
       const L = M.lugar(e.destino), d = M.enDestino(L, e.hora);
       pin(e.destino, corto(L.n), ta("pin.subir.sub", { alt: miles(L.alt), sens: fmt(d.sens, 0) }), true, 0.02);
@@ -759,20 +787,23 @@ export class Escena {
         else { const m = this.marca(E.celda(p.f, p.c, 0.01), `<div class="chip-m chica"><i style="background:${fondoCategoria(RIESGO_HEX[p.riesgo], NIVEL_RIESGO[p.riesgo])}"></i>${fmt(p.T, 0)}°</div>`, () => this.verHito(n)); m.n = n; }
       });
     } else if (v === "distrito") {
-      const sc = M.sectores(e.noche);
+      const sc = this.MV.sectores(e.noche);
       // columnas: color de la prioridad; gris si no hiela; blanco si hay pocos datos
       E.columnas(sc.map((s: Sector) => { const p = this.posSector(s); return { x: p[0], z: p[2], y0: p[1] - 0.05, alto: 0.06 + s.pct * 0.75, radio: e.sector === s.n ? 0.12 : s.limites && !CAPITALES.has(s.n) ? 0.06 : 0.085, c: hex(colorSector(s), 0.92) }; }));
-      sc.forEach((s) => {
+      // etiquetas por importancia: el elegido, luego las capitales con dato (más helada primero) y al final
+      // los demás nombres; si chocan en pantalla, se ocultan las de menor importancia (pasoMarcas)
+      const peso = (s: Sector) => (e.sector === s.n ? 0 : CAPITALES.has(s.n) || !s.limites ? 1 : 2);
+      sc.slice().sort((a, b) => peso(a) - peso(b) || b.pct - a.pct || a.tmin - b.tmin).forEach((s) => {
         const p = this.posSector(s, 0.12 + s.pct * 0.75), sel = e.sector === s.n;
         // nombre con dato: capitales de la lista y el elegido; los demás, solo el nombre (si se ven los límites)
         if (CAPITALES.has(s.n) || sel || !s.limites) {
           const dato = s.pocos ? ta("v.prioridad.pocos") : `${Math.round(s.pct * 100)} % · ${ta(`prioridad.${s.prioridad}`)}`;
-          const m = this.marca(p, `<div class="chip-m${sel ? " sel" : ""}"><i style="background:${colorSector(s)}"></i>${s.n} ${dato}</div>`, () => this.irSector(s.n)); m.n = s.n;
-        } else if (e.limites) { const m = this.marca(p, `<div class="dis-nom">${s.n}</div>`, () => this.irSector(s.n)); m.n = s.n; }
+          const m = this.marca(p, `<div class="chip-m${sel ? " sel" : ""}"><i style="background:${colorSector(s)}"></i>${s.n} ${dato}</div>`, () => this.irSector(s.n)); m.n = s.n; m.col = !sel;
+        } else if (e.limites) { const m = this.marca(p, `<div class="dis-nom">${s.n}</div>`, () => this.irSector(s.n)); m.n = s.n; m.col = true; }
       });
       this.dibujarLimites();
     } else if (v === "como") {
-      ["Huascarán", "Huaraz", "Caraz", "Chacas"].forEach((n) => { const L = M.lugar(n), p = M.punto(L.f, L.c, e.hora); chip(n, `${corto(n)} ${fmt(p.T, 0)}°`, colorT(p.T)); });
+      ["Huascarán", "Huaraz", "Caraz", "Chacas"].forEach((n) => { const L = M.lugar(n), p = M.punto(L.f, L.c, e.hora); chip(n, `${corto(n)} ${fmt(p.T, 0)}°`, colorTemp(p.T)); });
     }
   }
 
@@ -790,10 +821,10 @@ export class Escena {
   }
   /** Hora del pronóstico más cercana a la hora actual del Perú. */
   get horaAhora() { return horaMasCercana(this.M.meta.horas_utc); }
-  irAhora() { if (this.reloj) this.alternarReproduccion(); this.ponerHora(this.horaAhora); S.toque(); }
+  irAhora() { if (!this.M.enRango) return; if (this.reloj) this.alternarReproduccion(); this.ponerHora(this.horaAhora); S.toque(); }
   ponerNoche(n: number) {
     tienda.set({ noche: n });
-    this.E.ponerNoche(this.M.nocheCampo(n));
+    this.E.ponerNoche(this.MV.nocheCampo(n));
     this.refrescar(); S.toque();
   }
   elegirPueblo(n: string) {
@@ -813,7 +844,7 @@ export class Escena {
   }
   ponerSentido(s: "ida" | "vuelta") { tienda.set({ sentido: s }); this.refrescar(); S.toque(); }
   irSector(n: string) {
-    const s = this.M.sectores(tienda.get().noche).find((q) => q.n === n);
+    const s = this.MV.sectores(tienda.get().noche).find((q) => q.n === n);
     tienda.set({ sector: n });
     this.refrescar();
     if (!s) return;
@@ -829,7 +860,7 @@ export class Escena {
   private dibujarLimites() {
     const e = tienda.get(), M = this.M, E = this.E;
     if (e.vista !== "distrito" || !e.limites || !M.distritos) { E.lineas([]); return; }
-    const elegido = M.sectores(e.noche).find((s) => s.n === e.sector)?.ubigeo;
+    const elegido = this.MV.sectores(e.noche).find((s) => s.n === e.sector)?.ubigeo;
     const fuera = (p: [number, number]) => p[0] < -1.5 || p[1] < -1.5 || p[0] > M.C + 0.5 || p[1] > M.F + 0.5;
     const lista: { pts: [number, number][]; c: readonly number[]; ancho: number }[] = [];
     for (const d of M.distritos) {
@@ -979,7 +1010,7 @@ export class Escena {
     if (v === "chacra") { const c = this.cercano(p, (n) => this.PUEBLOS.includes(n)); if (c.d < 0.6) this.elegirPueblo(c.L.n); }
     else if (v === "subir") { const d = this.cercano(p, (n) => DESTINOS.includes(n)); if (d.d < 0.6) this.elegirDestino(d.L.n); }
     else if (v === "distrito") {
-      const M = this.M, sc = M.sectores(tienda.get().noche), cf = this.E.aCelda(p[0], p[2]), i = Math.round(cf[1]) * M.C + Math.round(cf[0]);
+      const M = this.MV, sc = M.sectores(tienda.get().noche), cf = this.E.aCelda(p[0], p[2]), i = Math.round(cf[1]) * M.C + Math.round(cf[0]);
       // con límites: el distrito que contiene el punto; sin ellos, la capital más cercana
       const d = M.distritos?.find((q) => q.celdas.includes(i)), s = d && sc.find((q) => q.ubigeo === d.ubigeo);
       if (s) { this.irSector(s.n); return; }

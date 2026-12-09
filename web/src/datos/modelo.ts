@@ -3,6 +3,7 @@
    prioridad por distrito). Las reglas viven en funciones puras para poder probarlas. */
 import type { PronosticoCrudo } from "./cargar";
 import type { Campo, Celdas } from "./formato";
+import { t as tr, type Idioma } from "../i18n/textos";
 import { LUGARES, type LugarBase } from "./lugares";
 
 export const ZONA_PERU = -5; // UTC-5, sin horario de verano
@@ -34,6 +35,8 @@ export interface Noche {
   horas: number[]; // índices de hora del pronóstico
   etiqueta: string; // «Esta noche», «Mañana en la noche»…
   corta: string; // para los botones
+  /** Si el pronóstico no es de hoy: nombre con fecha en cada idioma («La noche del 6 de diciembre»). */
+  fecha?: Record<Idioma, { etiqueta: string; corta: string }>;
 }
 
 export interface CampoHora extends Campo {
@@ -117,6 +120,34 @@ export function calcularNoches(horasUtc: string[], maximo = 2): Noche[] {
     out.push({ clave, horas, etiqueta: NOMBRE_NOCHE[Math.max(0, k)], corta: CORTA_NOCHE[Math.max(0, k)] });
   });
   return out;
+}
+
+/** Días entre hoy (Perú) y el día local de la primera hora del pronóstico (0 = el pronóstico es de hoy). */
+export function desfaseDias(horasUtc: string[], ahora = Date.now()): number {
+  if (!horasUtc.length) return 0;
+  return Math.floor((ahora + ZONA_PERU * 3600e3) / 86400e3) - diaLocalDe(horasUtc[0]);
+}
+
+/** True si la hora actual cae dentro del pronóstico (con una hora de margen a cada lado). */
+export function ahoraEnRango(horasUtc: string[], ahora = Date.now()): boolean {
+  if (!horasUtc.length) return false;
+  return ahora >= utc(horasUtc[0]) - 3600e3 && ahora <= utc(horasUtc[horasUtc.length - 1]) + 3600e3;
+}
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** Fecha del día local d (relativo a la primera hora): es «6 dic.» o «6 de diciembre»; qu «6/12». */
+export function fechaDiaLocal(horasUtc: string[], d: number, idioma: Idioma, largo = false): string {
+  if (!horasUtc.length) return "";
+  const f = new Date((diaLocalDe(horasUtc[0]) + d) * 86400e3), dia = f.getUTCDate(), mes = f.getUTCMonth();
+  if (idioma === "qu") return `${dia}/${mes + 1}`;
+  return largo ? `${dia} de ${MESES[mes]}` : `${dia} ${MESES[mes].slice(0, 3)}.`;
+}
+
+/** Nombre con fecha de una noche (clave = día local en que empieza), en cada idioma. */
+export function nocheConFecha(horasUtc: string[], clave: number): Record<Idioma, { etiqueta: string; corta: string }> {
+  const de = (i: Idioma) => ({ etiqueta: tr("v.caso.noche", i, { fecha: fechaDiaLocal(horasUtc, clave, i, true) }), corta: fechaDiaLocal(horasUtc, clave, i) });
+  return { es: de("es"), qu: de("qu") };
 }
 
 /**
@@ -253,6 +284,10 @@ export class Modelo {
   readonly lugares: Lugar[];
   readonly horas: Hora[];
   readonly noches: Noche[];
+  /** Días entre hoy y el primer día del pronóstico: si no es 0, los textos usan fechas en vez de «hoy» o «esta noche». */
+  readonly desfase: number;
+  /** La hora actual del Perú cae dentro del pronóstico (si no, «Ahora» no tiene a dónde ir). */
+  readonly enRango: boolean;
   readonly ruta: PuntoRuta[];
   readonly meta: PronosticoCrudo["meta"];
   /** Mapeo celda fina -> bloque GFS: bloque = floor(c*ax+bx), floor(f*ay+by). */
@@ -265,7 +300,7 @@ export class Modelo {
   private cacheIso = new Map<number, number>();
   private cacheMin = new Map<string, Punto & { h: number }>();
 
-  constructor(p: PronosticoCrudo, celdas: Pick<Celdas, "filas" | "cols" | "dem">) {
+  constructor(p: PronosticoCrudo, celdas: Pick<Celdas, "filas" | "cols" | "dem">, ahora = Date.now()) {
     const g = p.meta.grilla;
     if (g.filas !== celdas.filas || g.cols !== celdas.cols) throw new Error("la grilla del pronóstico no coincide con la del relieve");
     this.meta = p.meta;
@@ -281,7 +316,15 @@ export class Modelo {
       c: Math.max(0, Math.min(this.C - 1, Math.round((L.lon - lon0) / dlon))),
     }));
     this.horas = p.meta.horas_utc.map((u) => ({ utc: u, local: horaLocalDe(u), dia: diaLocalDe(u) - diaLocalDe(p.meta.horas_utc[0]) }));
-    this.noches = calcularNoches(p.meta.horas_utc);
+    this.desfase = desfaseDias(p.meta.horas_utc, ahora);
+    this.enRango = ahoraEnRango(p.meta.horas_utc, ahora);
+    const hu = p.meta.horas_utc;
+    this.noches = calcularNoches(hu).map((n) => {
+      if (!this.desfase) return n;
+      // pronóstico de otro día: la noche se nombra con su fecha (nunca «esta noche» de otro día)
+      const fecha = nocheConFecha(hu, n.clave);
+      return { ...n, etiqueta: fecha.es.etiqueta, corta: fecha.es.corta, fecha };
+    });
 
     // bloques de 27 km: cada celda fina toma el punto GFS más cercano (así se ve lo que entra al modelo)
     const q = p.meta.gfs_grilla;
@@ -297,6 +340,8 @@ export class Modelo {
   }
 
   get ejemplo(): boolean { return this.meta.ejemplo; }
+  /** Fecha del día local d del pronóstico («6 dic.» / «6/12»). */
+  fechaDia(d: number, idioma: Idioma): string { return fechaDiaLocal(this.meta.horas_utc, d, idioma); }
 
   z(f: number, c: number): number {
     f = f < 0 ? 0 : f >= this.F ? this.F - 1 : f;

@@ -66,7 +66,7 @@ vec4 capa(float m, vec4 D, vec4 N, float hm, vec2 xz){
   if (m < 4.5) {
     // heladas de la noche, solo en la zona agrícola: blanca, negra o cerca de 0 °C; sin color = sin helada
     float tm = N.r*50.0-20.0;
-    vec3 c = tm > 0.0 ? vec3(0.56,0.72,0.92) : (N.g > 0.75 ? vec3(0.29,0.12,0.45) : vec3(0.84,0.93,1.0));
+    vec3 c = tm > 0.0 ? vec3(0.56,0.72,0.92) : (N.g > 0.75 ? vec3(0.17,0.18,0.23) : vec3(0.84,0.93,1.0)); // negra: gris oscuro (el violeta es «helada fuerte» en la escala de temperatura)
     return vec4(c, step(0.5, N.b) * step(tm, 3.0));
   }
   if (m < 5.5) {
@@ -164,5 +164,5 @@ export const FS_PUN = `precision mediump float; varying vec4 vC; void main(){ ve
 
 export const VS_SOL = `attribute vec3 aP; attribute vec3 aN; attribute vec4 aC; uniform mat4 uMVP; varying vec3 vN; varying vec4 vC; void main(){ vN = aN; vC = aC; gl_Position = uMVP*vec4(aP,1.0); }`;
 
-export const FS_SOL = `precision mediump float; uniform vec3 uLuzD, uLuz, uAmb; varying vec3 vN; varying vec4 vC; void main(){ float d = max(dot(normalize(vN), uLuzD),0.0); gl_FragColor = vec4(vC.rgb*(uAmb*1.8+uLuz*(0.35+0.7*d)), vC.a); }`;
+export const FS_SOL = `precision mediump float; uniform vec3 uLuzD, uLuz, uAmb; varying vec3 vN; varying vec4 vC; void main(){ float d = max(dot(normalize(vN), uLuzD),0.0); gl_FragColor = vec4(vC.rgb*(0.8+0.3*d), vC.a); }`; /* casi plano: rojo, ámbar y verde se reconocen (sin oscurecerse a granate u oliva) */
 

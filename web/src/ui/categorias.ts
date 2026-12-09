@@ -11,7 +11,7 @@ export const SEM_LEYENDA: Record<Semaforo, string> = { verde: "Verde · Bien", a
 /** Hielo en la vía: bajo, medio, alto. */
 export const RIESGO_PALABRA: Record<Riesgo, string> = { bajo: "Bien", medio: "Cuidado", alto: "Peligro" };
 export const RIESGO_DETALLE: Record<Riesgo, string> = { bajo: "hielo poco probable", medio: "hielo posible", alto: "hielo probable" };
-export const RIESGO_LEYENDA: Record<Riesgo, string> = { bajo: "Verde · Bien", medio: "Ámbar · Cuidado", alto: "Violeta · Peligro" };
+export const RIESGO_LEYENDA: Record<Riesgo, string> = { bajo: "Verde · Bien", medio: "Ámbar · Cuidado", alto: "Rojo · Peligro" };
 
 /** Prioridad de los distritos. */
 export const PRIORIDAD_PALABRA = { Alta: "Prioridad alta", Media: "Prioridad media", Baja: "Prioridad baja" } as const;
@@ -31,7 +31,7 @@ export const semLeyenda = (s: Semaforo, i: Idioma) => `${semColor(s, i)} · ${se
 export const riesgoPalabra = (r: Riesgo, i: Idioma) => t(PALABRA_NIVEL[NIVEL_DE_RIESGO[r]], i);
 export const riesgoDetalle = (r: Riesgo, i: Idioma) => t(`cat.riesgo.detalle.${r}`, i);
 export const riesgoLeyenda = (r: Riesgo, i: Idioma) =>
-  `${r === "alto" ? t("cat.violeta", i) : semColor(r === "bajo" ? "verde" : "ambar", i)} · ${riesgoPalabra(r, i)}`;
+  `${semColor(r === "alto" ? "rojo" : r === "bajo" ? "verde" : "ambar", i)} · ${riesgoPalabra(r, i)}`;
 export const prioridadPalabra = (p: "Alta" | "Media" | "Baja", i: Idioma) => t(`cat.prioridad.${p}`, i);
 export const prioridadLeyenda = (p: "Alta" | "Media" | "Baja", i: Idioma) =>
   `${semColor(p === "Alta" ? "rojo" : p === "Media" ? "ambar" : "verde", i)} · ${prioridadPalabra(p, i)}`;

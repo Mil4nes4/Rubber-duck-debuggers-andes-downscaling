@@ -6,6 +6,7 @@ import { useT } from "../i18n/usar";
 import { fondoCategoria, prioridadLeyenda, riesgoLeyenda, semLeyenda } from "./categorias";
 import { useEscena } from "./contexto";
 import { HELADA } from "./leyendas";
+import { RotuloCasoMapa } from "./vistas/CasoHelada";
 import { DIS_GRIS } from "../escena";
 import { Icono, nombreVista } from "./Iconos";
 import { LeyendaVariable } from "./Portada";
@@ -29,9 +30,9 @@ function Leyenda({ vista }: { vista: Vista }) {
     <div className="items">{lista.map(([c, t, borde]) => <span key={t}><i style={{ background: c, border: borde }} />{t}</span>)}</div>
   );
   switch (vista) {
-    case "chacra": return <><div className="meta">{t("leyenda.chacra.meta")}</div>{items([[HELADA.blanca, t("ui.leyenda.chacra.blanca"), "1px solid #9ab"], [HELADA.negra, t("ui.leyenda.chacra.negra")], [HELADA.cerca, t("leyenda.chacra.cerca0")], [HELADA.sin, `${t("etq.no")} · ${t("v.leyenda.sinHelada.r")}`, "1px solid #9ab"]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.chacra.nota")}</div></>;
+    case "chacra": return <><div className="meta">{t("leyenda.chacra.meta")}</div>{items([[HELADA.blanca, t("ui.leyenda.chacra.blanca"), "1px solid #9ab"], [HELADA.negra, t("ui.leyenda.chacra.negra")], [HELADA.cerca, t("leyenda.chacra.cerca0")], [HELADA.sin, `${t("etq.no")} · ${t("v.leyenda.sinHelada.r")}`, "1px solid #9ab"], ["transparent", t("v.leyenda.fueraAgricola"), "1px dashed #8a8a8a"]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.chacra.nota")}</div></>;
     case "subir": return <><div className="meta">{t("leyenda.subir.meta")}</div>{items([[fondoCategoria("#3f9d6b", 0), semLeyenda("verde", i)], [fondoCategoria("#e3a032", 1), semLeyenda("ambar", i)], [fondoCategoria("#d2483c", 2), semLeyenda("rojo", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.subir.nota")}</div></>;
-    case "viajar": return <><div className="meta">{t("leyenda.viajar.meta")}</div>{items([["#40a06b", riesgoLeyenda("bajo", i)], ["#e3a032", riesgoLeyenda("medio", i)], ["#8c33bf", riesgoLeyenda("alto", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.viajar.nota")}</div></>;
+    case "viajar": return <><div className="meta">{t("leyenda.viajar.meta")}</div>{items([["#40a06b", riesgoLeyenda("bajo", i)], ["#e3a032", riesgoLeyenda("medio", i)], [fondoCategoria("#d2483c", 2), riesgoLeyenda("alto", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.viajar.nota")}</div></>;
     case "distrito": return <><div className="meta">{t("leyenda.distrito.meta")}</div>{items([["#d2483c", prioridadLeyenda("Alta", i)], ["#e3a032", prioridadLeyenda("Media", i)], ["#3f9d6b", prioridadLeyenda("Baja", i)], [DIS_GRIS, t("v.leyenda.distrito.gris")]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.distrito.nota")}</div></>;
     case "como": return <LeyendaVariable modo={1} clase="leyenda-int" />;
   }
@@ -64,7 +65,9 @@ function Reloj() {
   // pista «arrastre o toque la barra» solo hasta la primera vez que se usa
   const [pista, setPista] = useState(() => { try { return !localStorage.getItem("cordillera3km.reloj"); } catch { return true; } });
   const usado = () => { if (!pista) return; setPista(false); try { localStorage.setItem("cordillera3km.reloj", "1"); } catch { /* sin almacenamiento */ } };
-  const marcas = [0, 0.25, 0.5, 0.75, 1].map((u) => horaAP(M.horas[Math.round(u * (M.H - 1))].local, idioma));
+  // cada marca con su hora; con el día («hoy», «mañana» o la fecha) en la primera y cuando el día cambia
+  const marcas = [0, 0.25, 0.5, 0.75, 1].map((u) => Math.round(u * (M.H - 1))).map((h, k, hs) =>
+    k === 0 || M.horas[h].dia !== M.horas[hs[k - 1]].dia ? S.tx.etiqueta(h) : horaAP(M.horas[h].local, idioma));
   return (
     <div className="reloj" data-guia="reloj">
       <button className="play" aria-label={rep ? t("reloj.pausar") : t("reloj.reproducir")} onClick={() => S.alternarReproduccion()}>{rep ? "❚❚" : "▶"}</button>
@@ -87,7 +90,7 @@ export function Vistas() {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { panel.current?.scrollTo({ top: 0 }); }, [vista]);
   return (
-    <section id="vistas" aria-live="polite">
+    <section id="vistas">
       <nav className="riel" aria-label={t("vistas.riel.aria")}>
         {VISTAS.map((v) => (
           <button key={v} className={vista === v ? "on" : ""} aria-current={vista === v ? "page" : undefined} onClick={() => S.irA(v)}>
@@ -101,6 +104,7 @@ export function Vistas() {
         <button title={t("vistas.girar")} aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>
         <button title={t("vistas.volver")} onClick={() => S.centrar()}>◎</button>
       </div>
+      {(vista === "chacra" || vista === "distrito") && <RotuloCasoMapa />}
       <div className="leyenda" data-guia="leyenda">{vista && <Leyenda vista={vista} />}</div>
       <Guia /><BotonAyuda />
     </section>

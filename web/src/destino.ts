@@ -22,6 +22,8 @@ export function leerIdioma(valor: string | null | undefined): Idioma | null {
     dirección, para pruebas y capturas) va directo a la portada 3D. */
 export function destinoDeHash(hash: string, idiomaGuardado: Idioma | null, rapido = false): Destino {
   const h = hash.replace(/^#/, "");
+  // #elegir es la pantalla que sigue al idioma: la primera vez (sin idioma guardado) se pasa antes por el idioma
+  if (h === "elegir" && !idiomaGuardado && !rapido) return "idioma";
   if (h === "idioma" || h === "elegir" || h === "inicio" || (VISTAS_HASH as readonly string[]).includes(h)) return h as Destino;
   if (rapido) return "inicio";
   return idiomaGuardado ? "elegir" : "idioma";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PronosticoCrudo } from "./cargar";
 import {
-  casoCuadro, casoDistrito, comunicadoDistrito, fechaLargaDeUtc, fraseHielo, horaInicialSubir, isoceroCelda, masFrios, modeloProvisional,
+  casoCuadro, casoDistrito, comparacionGfs, comunicadoDistrito, fechaLargaDeUtc, fraseHielo, horaInicialSubir, isoceroCelda, masFrios, modeloProvisional,
   nochesConFecha, periodoPronostico, sinHeladaEnTodas, textoMasFrios, textosNoHiela, ventana,
 } from "./consultas";
 import type { Campo, MetaPronostico } from "./formato";
@@ -13,7 +13,7 @@ const sector = (n: string, tmin: number, helada = 0, celdas = 25): Sector => {
 };
 
 /** Modelo mínimo de 2 x 2 celdas con la temperatura `T(h)` en todas las celdas. */
-function modeloPlano(desdeUtc: string, n: number, T: (h: number) => number): Modelo {
+function modeloPlano(desdeUtc: string, n: number, T: (h: number) => number, Tg: (h: number) => number = T, dem = [3000, 3000, 3000, 3000]): Modelo {
   const t0 = Date.UTC(+desdeUtc.slice(0, 4), +desdeUtc.slice(4, 6) - 1, +desdeUtc.slice(6, 8), +desdeUtc.slice(8, 10));
   const horas = Array.from({ length: n }, (_, k) => {
     const d = new Date(t0 + k * 3600e3);
@@ -22,21 +22,23 @@ function modeloPlano(desdeUtc: string, n: number, T: (h: number) => number): Mod
   const campo = (t: number): Campo => ({ T: new Float32Array(4).fill(t), RH: new Float32Array(4).fill(50), U: new Float32Array(4), V: new Float32Array(4) });
   const grilla = { filas: 2, cols: 2, lats: [-10.3, -8.8], lons: [-78, -77], fila0: "sur" as const };
   const meta = { esquema: 1, horas_utc: horas, grilla, gfs_grilla: { ...grilla, fila0: "norte" as const }, ejemplo: false } as unknown as MetaPronostico;
-  const p: PronosticoCrudo = { meta, fino: horas.map((_, h) => campo(T(h))), gfs: horas.map((_, h) => campo(T(h))), origen: "prueba" };
-  return new Modelo(p, { filas: 2, cols: 2, dem: [3000, 3000, 3000, 3000] });
+  const p: PronosticoCrudo = { meta, fino: horas.map((_, h) => campo(T(h))), gfs: horas.map((_, h) => campo(Tg(h))), origen: "prueba" };
+  return new Modelo(p, { filas: 2, cols: 2, dem });
 }
 
 describe("«no hiela» en Mi chacra", () => {
   const base = { lugar: "Recuay", noche: "Esta noche", hora: "las 5 a. m.", H: 48 };
   it("titular, dato y consejo cuando hace frío pero no hiela", () => {
     const t = textosNoHiela({ ...base, T: 6.94, ningunaNoche: false });
-    expect(t.titulo).toBe("Esta noche no hiela en Recuay");
-    expect(t.dato).toBe("La mínima será de 6,9 °C hacia las 5 a. m.");
-    expect(t.consejo).toBe("No hace falta proteger los cultivos esta noche.");
+    expect(t.titulo).toBe("Esta noche: no se espera helada en la zona de Recuay");
+    expect(t.dato).toBe("La mínima será de 7 °C hacia las 5 a. m.");
+    expect(t.consejo).toContain("hondonada o en una ladera fría");
+    expect(t.consejo).not.toContain("No hace falta proteger");
     expect(t.resumen).toBeNull();
   });
   it("cerca de 0 °C pide vigilar los almácigos", () => {
     expect(textosNoHiela({ ...base, T: 2.4, ningunaNoche: false }).consejo).toBe("Estará cerca de 0 °C: vigile los almácigos.");
+    expect(textosNoHiela({ ...base, T: 2.4, ningunaNoche: false }).titulo).toBe("Esta noche: posible helada en la zona de Recuay");
   });
   it("si no hiela en ninguna noche lo dice con prudencia", () => {
     const t = textosNoHiela({ ...base, T: 5, ningunaNoche: true });
@@ -45,11 +47,35 @@ describe("«no hiela» en Mi chacra", () => {
   });
   it("avisa si la otra noche sí hiela", () => {
     const t = textosNoHiela({ ...base, T: 1, ningunaNoche: false, otra: { noche: "Mañana en la noche", T: -1.26 } });
-    expect(t.resumen).toBe("Ojo: mañana en la noche sí se espera helada en Recuay (−1,3 °C).");
+    expect(t.resumen).toBe("Ojo: mañana en la noche sí se espera helada en Recuay (−1 °C).");
   });
   it("periodo del pronóstico", () => {
     expect(periodoPronostico(48)).toBe("los próximos dos días");
     expect(periodoPronostico(30)).toBe("las próximas 30 horas");
+  });
+});
+
+describe("pronóstico mundial (27 km) frente al afinado (3 km)", () => {
+  it("el afinado cambia la decisión: GFS −1 °C hiela, 3 km +2 °C no", () => {
+    const M = modeloPlano("2026120817", 48, (h) => (h === 12 ? 2 : 6), (h) => (h === 12 ? -1.2 : 5));
+    const k = comparacionGfs(M, M.lugares[0], 0);
+    expect(k.gfs).toBeCloseTo(-1.2);
+    expect(k.fino).toBeCloseTo(2);
+    expect(k.hielaGfs).toBe(true);
+    expect(k.hielaFino).toBe(false);
+    expect(k.cambia).toBe(true);
+    expect(k.dif).toBe(3); // 2 − (−1), con las cifras redondeadas que se muestran
+  });
+  it("ambos coinciden y la mínima se toma en la misma noche", () => {
+    const M = modeloPlano("2026120817", 48, (h) => (h === 12 ? -3 : 4), (h) => (h === 12 ? -0.4 : h === 40 ? -9 : 4));
+    const k = comparacionGfs(M, M.lugares[0], 0);
+    expect(k.gfs).toBeCloseTo(-0.4); // el −9 de la segunda noche no cuenta
+    expect(k.cambia).toBe(false);
+    expect(k.dif).toBe(-3);
+  });
+  it("altura media del cuadro de 27 km", () => {
+    const M = modeloPlano("2026120817", 48, () => 4, () => 4, [3000, 4000, 3000, 4000]);
+    expect(comparacionGfs(M, M.lugares[0], 0).altCuadro).toBeGreaterThan(2999);
   });
 });
 
@@ -102,10 +128,10 @@ describe("Mi distrito sin helada", () => {
   it("comunicado con helada parcial y con prioridad alta", () => {
     const p = comunicadoDistrito([sector("Huari", -0.4, 7), ...sc], "esta noche", "pie");
     expect(p).toContain("Prioridad alta: ninguno.");
-    expect(p).toContain("Helada en parte de la zona agrícola: Huari (28 % de la zona agrícola, mín. −0,4 °C).");
+    expect(p).toContain("Helada en parte de la zona agrícola: Huari (28 % de las celdas agrícolas con helada, mín. −0,4 °C).");
     expect(p).toContain("Se recomienda avisar a los productores de esas zonas antes de las 6 p. m.");
     const a = comunicadoDistrito([sector("Chiquián", -4, 20)], "esta noche", "pie");
-    expect(a).toContain("Prioridad alta: Chiquián (80 % de la zona agrícola, mín. −4,0 °C).");
+    expect(a).toContain("Prioridad alta: Chiquián (80 % de las celdas agrícolas con helada, mín. −4,0 °C).");
     expect(a).toContain("Se recomienda avisar a los productores antes de las 6 p. m.");
   });
 });
@@ -115,8 +141,8 @@ describe("textos en quechua", () => {
   const espanol = /\b(el|la|los|las|del|que|para|con|por|una|es|se|su|no|en|al|mínima|helada|noche|ninguno)\b/i;
   it("«no hiela» sale del catálogo, sin español", () => {
     const t = textosNoHiela({ lugar: "Recuay", noche: "Kanan paqas", hora: "tutapa 5 hora", H: 48, T: 6.94, ningunaNoche: true, idioma: "qu" });
-    expect(t.titulo).toBe("Kanan paqas Recuaychaw manam qasanqatsu");
-    expect(t.dato).toBe("Mas chiri kaqqa 6,9 °C kanqa, yaqa tutapa 5 horachaw.");
+    expect(t.titulo).toBe("Kanan paqas: Recuay muyuriyninchaw manam qasanqatsu");
+    expect(t.dato).toBe("Mas chiri kaqqa 7 °C kanqa, yaqa tutapa 5 horachaw.");
     expect(t.resumen).toBe("Pronósticopa nishqanmanqa, shamuq ishkay hunaqchaw Recuaychaw manam qasanqatsu.");
     for (const s of [t.titulo, t.dato, t.consejo, t.resumen!]) expect(s).not.toMatch(espanol);
   });

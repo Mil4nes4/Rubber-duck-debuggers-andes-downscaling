@@ -1,11 +1,13 @@
 /* Caso pasado con helada para «Mi chacra» y «Mi distrito»: la salida real del mismo modelo con el
    GFS de archivo de una fecha pasada (web/public/ejemplo-helada). Se carga solo si se pide, se rotula
-   siempre con la fecha que traen sus metadatos y no cambia el mapa 3D, que sigue con el pronóstico de hoy. */
+   siempre con la fecha que traen sus metadatos y, mientras está activo, el mapa 3D de esas dos vistas también
+   muestra ese día (capa de heladas, columnas y etiquetas), con el rótulo «Mostrando: …» sobre el mapa. */
 import { useEffect, useSyncExternalStore } from "react";
 import { cargarCasoHelada, leerMetaCasoHelada } from "../../datos/cargar";
 import { fechaLargaDeUtc, nochesConFecha } from "../../datos/consultas";
 import type { MetaPronostico } from "../../datos/formato";
 import { Modelo } from "../../datos/modelo";
+import type { Escena } from "../../escena";
 import type { Idioma } from "../../i18n/textos";
 import { horasDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
@@ -31,15 +33,17 @@ function consultarMeta() {
   leerMetaCasoHelada().then((m) => poner({ meta: m ?? false })).finally(() => { consultando = false; });
 }
 
-async function activar(base: Modelo) {
+async function activar(S: Escena) {
+  const base = S.M;
   if (est.fase === "cargando") return;
-  if (est.M) { poner({ fase: "activo" }); return; }
+  if (est.M) { poner({ fase: "activo" }); S.ponerCaso(est.M); return; }
   poner({ fase: "cargando" });
   try {
     const p = await cargarCasoHelada();
     const M = new Modelo(p, { filas: base.F, cols: base.C, dem: Array.from(base.dem) });
     M.ponerDistritos(base.distritos);
     poner({ M, meta: p.meta, fase: "activo" });
+    S.ponerCaso(M);
   } catch {
     poner({ fase: "error" });
   }
@@ -67,6 +71,13 @@ export function useModeloVista(): ModeloVista {
   return { M: S.M, tx: S.tx, noches: S.M.noches, caso: null };
 }
 
+/** Rótulo sobre el mapa mientras el caso pasado está activo (el mapa muestra ese día, no el de hoy). */
+export function RotuloCasoMapa() {
+  const c = useCaso(), { t, idioma } = useT();
+  if (c.fase !== "activo" || !c.meta) return null;
+  return <div className="caso-mapa" role="status">{t("v.caso.mapa", { fecha: fechaCaso(c.meta, idioma) })}</div>;
+}
+
 const ROTULO = { marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "rgba(227,160,50,.18)", border: "1px solid rgba(180,120,20,.35)", color: "#5a3a08" };
 
 /**
@@ -80,14 +91,14 @@ export function CasoHelada({ boton = true }: { boton?: boolean }) {
       <div className="caso-helada" role="status" style={ROTULO}>
         <p style={{ margin: 0 }}><b>{t("v.caso.ejemplo", { fecha: fechaCaso(c.meta, idioma) })}</b></p>
         <p className="nota" style={{ margin: "4px 0 0" }}>{t("v.caso.nota")}</p>
-        <button className="btn" onClick={() => poner({ fase: "apagado" })}>{t("v.caso.volver")}</button>
+        <button className="btn" onClick={() => { poner({ fase: "apagado" }); S.ponerCaso(null); }}>{t("v.caso.volver")}</button>
       </div>
     );
   }
   if (!c.meta || !boton) return null; // sin caso publicado (o sin botón aquí): no se ofrece
   return (
     <div className="caso-helada-boton">
-      <button className="btn sec" disabled={c.fase === "cargando"} onClick={() => activar(S.M)}>
+      <button className="btn sec" disabled={c.fase === "cargando"} onClick={() => activar(S)}>
         {c.fase === "cargando" ? t("v.caso.cargando") : t("v.caso.ver", { fecha: fechaCaso(c.meta, idioma) })}
       </button>
       {c.fase === "error" && <p className="nota">{t("v.caso.error")}</p>}

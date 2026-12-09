@@ -21,7 +21,9 @@ describe("pantalla inicial según el hash y el idioma guardado", () => {
 
   it("los hash propios de la entrada se respetan aunque haya idioma guardado", () => {
     expect(destinoDeHash("#idioma", "es")).toBe("idioma");
-    expect(destinoDeHash("#elegir", null)).toBe("elegir");
+    expect(destinoDeHash("#elegir", "es")).toBe("elegir");
+    // la primera vez (sin idioma guardado), un enlace a #elegir pasa antes por la pantalla de idioma
+    expect(destinoDeHash("#elegir", null)).toBe("idioma");
     expect(pantallaDe("idioma")).toBe("idioma");
     expect(pantallaDe("elegir")).toBe("paneles");
   });

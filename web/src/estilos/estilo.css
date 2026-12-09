@@ -90,7 +90,7 @@ body.cargando #barra{opacity:0;transform:translateY(-10px)}
 /* logo sin fondo: blanco y celeste sobre la barra oscura; azul marino sobre la barra clara */
 .marca i{width:28px;height:28px;flex:none;display:inline-block;
   background:url("../recursos/logo-simbolo-claro.svg") center/contain no-repeat}
-body.en-vista #barra .marca i,body.tema-dia.en-portada #barra .marca i{background-image:url("../recursos/logo-simbolo-oscuro.svg")}
+body.en-vista #barra .marca i{background-image:url("../recursos/logo-simbolo-oscuro.svg")}
 .pestanas{position:relative;display:flex;gap:2px;margin-left:8px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:background-color .9s,border-color .9s}
 .pestanas button{position:relative;z-index:1;padding:8px 14px;border-radius:999px;font:600 12.5px/1 var(--texto);letter-spacing:.01em;color:var(--tinta-o2);transition:color .3s;white-space:nowrap}
 .pestanas button.on{color:var(--noche)}
@@ -304,11 +304,12 @@ select{appearance:none;-webkit-appearance:none;font:600 15px/1 var(--sans);paddi
 .btn.sec{background:transparent;border:1px solid var(--linea);color:var(--tinta)}
 .btn:active{transform:scale(.97)}
 @media (hover:hover){ .btn:hover{background:#000} .btn.sec:hover{background:rgba(29,31,36,.05)} }
-.barras{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:6px;position:relative;padding-bottom:1px}
+.barras{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:6px;position:relative;padding-bottom:1px;padding-right:44px}
 .barras i{flex:1;border-radius:3px 3px 1px 1px;min-height:3px;position:relative;cursor:pointer;transition:opacity .2s}
 .barras .cero{position:absolute;left:0;right:0;border-top:1px dashed #9b958a}
-.barras .cero span{position:absolute;right:0;top:-17px;font:500 12px/1 var(--mono);color:var(--gris)}
-.eje{display:flex;justify-content:space-between;font:500 12.5px/1 var(--mono);color:var(--gris);margin-top:6px}
+/* «0 °C» a la derecha de las barras (en su propio margen), sin montarse sobre la última */
+.barras .cero span{position:absolute;right:0;top:-7px;width:40px;text-align:right;font:500 12px/1 var(--mono);color:var(--gris)}
+.eje{display:flex;justify-content:space-between;font:500 12.5px/1 var(--mono);color:var(--gris);margin-top:6px;padding-right:44px}
 .tira{display:grid;gap:1px;height:26px;margin-top:8px}
 .tira i{border-radius:2px;cursor:pointer;position:relative}
 .tira i.noche{box-shadow:inset 0 0 0 99px rgba(29,31,36,.5)}
@@ -597,15 +598,6 @@ body.en-vista,body.explorando{overscroll-behavior:none}
   .explorar .btn-corte{min-height:44px;padding:8px 12px;font-size:12px;white-space:normal;text-align:left;line-height:1.25}
   .explorar-ayuda{max-width:calc(100vw - 32px)}
 }
-/* control Día · Noche · Hora actual */
-.tema{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
-.tema button{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font:600 11.5px/1 var(--texto);color:var(--tinta-o2);transition:background-color .2s,color .2s}
-.tema button span{font-size:13px}
-.tema button.on{background:var(--tinta-o);color:var(--noche)}
-body.en-vista .tema{border-color:rgba(29,31,36,.18)}
-body.en-vista .tema button{color:#5b5850}
-body.en-vista .tema button.on{background:var(--tinta);color:var(--papel)}
-@media (hover:hover){ .tema button:not(.on):hover{background:rgba(255,255,255,.12);color:var(--tinta-o)} body.en-vista .tema button:not(.on):hover{background:rgba(29,31,36,.08);color:var(--tinta)} }
 @media (max-width:1100px){ .tema button b{display:none} .tema button{padding:6px 8px} }
 @media (max-width:860px){ .tema button{min-width:36px;min-height:40px;justify-content:center} .barra-der{gap:6px} }
 /* reloj de las vistas: asa visible, arrastre y «Ahora» */
@@ -620,43 +612,50 @@ body.en-vista .tema button.on{background:var(--tinta);color:var(--papel)}
 .hora-txt{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .ahora-reloj{margin-top:3px;padding:4px 9px;border-radius:999px;font:700 11px/1 var(--texto);background:var(--hielo);color:#fff}
 .btn.claro.ahora{margin-top:0}
+/* Mi chacra: pronóstico mundial (27 km) frente al afinado (3 km) */
+.gfs-cmp p{margin:4px 0;padding:6px 10px;border-radius:6px;font-size:14px;background:#f1efe9}
+.gfs-cmp p.si{border-left:4px solid #3d74d4}
+.gfs-cmp p.no{border-left:4px solid #e7d9a8}
+.sello-pron{margin:8px 0 0;font-size:12px}
+/* pantalla de idioma: aviso de que se entra sin sonido */
+.ent-sonido-nota{display:block;flex-basis:100%;max-width:340px;margin-top:2px;font:500 13px/1.35 var(--texto);color:var(--papel);opacity:.88;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+/* pronóstico de otro día: «Pronóstico del …» en lugar de «Ahora», sin acción */
+.ahora-reloj.desfasado,.btn.desfasado{background:#efe9dc;color:#5a3a08;cursor:default;white-space:nowrap}
 /* respuesta al pasar el mouse o con el teclado (portada y controles del mapa) */
-.btn-corte,.ver-mapa button,.mapa-ctrl button,.op,.tema button,.explorar .btn-corte{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s var(--ease-out)}
+.btn-corte,.ver-mapa button,.mapa-ctrl button,.op,.explorar .btn-corte{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s var(--ease-out)}
 @media (hover:hover) and (pointer:fine){
   .btn-corte:hover{background:rgba(94,230,255,.22);transform:translateY(-1px)}
   .ver-mapa button:not(.on):hover{background:rgba(94,230,255,.2);color:#fff}
   .mapa-ctrl button:hover{background:#fff;border-color:var(--hielo);box-shadow:0 4px 14px -6px rgba(29,31,36,.4);transform:translateY(-1px)}
   .op:hover{box-shadow:0 0 0 1px var(--cian),0 18px 40px -18px rgba(94,230,255,.45)}
 }
-.btn-corte:focus-visible,.ver-mapa button:focus-visible,.tema button:focus-visible{outline:2px solid var(--cian);outline-offset:3px;background:rgba(94,230,255,.24);color:#fff}
+.btn-corte:focus-visible,.ver-mapa button:focus-visible{outline:2px solid var(--cian);outline-offset:3px;background:rgba(94,230,255,.24);color:#fff}
 .btn-corte:focus-visible::before{opacity:1}
 .mapa-ctrl button:focus-visible{outline:2px solid var(--hielo);outline-offset:2px;background:#fff}
 .op:focus-visible{outline:2px solid var(--cian);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){ .btn-corte:hover,.mapa-ctrl button:hover{transform:none} }
 
-/* ---------- tema de día en la portada (control Día · Noche · Hora actual) ---------- */
-body.tema-dia.en-portada{--tinta-o:#1d1f24;--tinta-o2:#33363d;--tinta-o3:#5a5f6b;--noche:#e9eef3;--cian:#0b7fa3}
-body.tema-dia.en-portada .vineta{background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(233,238,243,.45) 100%),linear-gradient(90deg,rgba(241,243,245,.82),rgba(241,243,245,.35) 42%,transparent 62%)}
-body.tema-dia.en-portada .grano{opacity:.03}
-body.tema-dia.en-portada h1,body.tema-dia.en-portada .t2,body.tema-dia.en-portada .cifra-res{color:#14161a;text-shadow:0 0 40px rgba(241,243,245,.9)}
-body.tema-dia.en-portada .bajada,body.tema-dia.en-portada .res-frase{text-shadow:0 1px 18px rgba(241,243,245,.95)}
-body.tema-dia.en-portada .cinta-mov div{color:rgba(29,31,36,.5);text-shadow:none}
-body.tema-dia.en-portada .btn-corte{background:rgba(255,255,255,.6);color:#14161a}
-body.tema-dia.en-portada .btn-corte.on,body.tema-dia.en-portada .explorar.on .btn-corte{background:rgba(11,127,163,.2);color:#06303e}
-@media (hover:hover) and (pointer:fine){ body.tema-dia.en-portada .btn-corte:hover{background:rgba(11,127,163,.18);color:#06303e} body.tema-dia.en-portada .ver-mapa button:not(.on):hover{background:rgba(11,127,163,.16);color:#14161a} }
-body.tema-dia.en-portada .reloj-osc,body.tema-dia.en-portada .cj-txt,body.tema-dia.en-portada .explorar-ayuda{background:rgba(250,250,248,.72)}
-body.tema-dia.en-portada .ver-mapa{background:rgba(250,250,248,.8);border-color:rgba(29,31,36,.12)}
-body.tema-dia.en-portada .ver-mapa button.on{background:#1d1f24;color:#f1eee7}
-body.tema-dia.en-portada .et-o .caja{background:rgba(250,250,248,.86);color:#1d1f24}
-body.tema-dia.en-portada .et-o .caja b{color:#14161a}
-body.tema-dia.en-portada .tema{border-color:rgba(29,31,36,.18)}
-body.tema-dia.en-portada .tema button.on{background:#1d1f24;color:#f1eee7}
-body.tema-dia.en-portada .sonido{border-color:rgba(29,31,36,.2)}
-body.tema-dia.en-portada .btn-inicio{background:rgba(29,31,36,.06);border-color:rgba(29,31,36,.16)}
-body.tema-dia.en-portada .pestanas{background:rgba(29,31,36,.05);border-color:rgba(29,31,36,.1)}
-body.tema-dia.en-portada .pestanas button.on{color:#f1eee7}
-body.tema-dia.en-portada .pestanas .pildora{background:#1d1f24}
-/* .btn.sec no hereda el alto de pantalla de las secciones .sec de la portada (en el celular, 44 px táctiles) */
+/* «Mi distrito»: encabezados y filas de la tabla con teclado (botones que se ven como texto) */
+.th-btn,.fila-btn{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:4px}
+.th-btn:hover,.fila-btn:hover{text-decoration:underline}
+.th-btn:focus-visible,.fila-btn:focus-visible{outline:2px solid var(--hielo);outline-offset:2px}
+.fila-btn[aria-pressed=true]{font-weight:700}
+/* caso pasado activo: rótulo sobre el mapa de «Mi chacra» y «Mi distrito» */
+.caso-mapa{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:6;padding:7px 14px;border-radius:999px;background:#5a3a08;color:#fff;font:700 13px/1.2 var(--texto);box-shadow:0 4px 16px -6px rgba(0,0,0,.45);pointer-events:none}
+@media (min-width:861px){ .caso-mapa{left:calc(50% + 280px)} }
+/* selector de idioma de la barra (ES · QU) */
+.idioma-sel{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+.idioma-sel button{padding:6px 9px;border-radius:999px;font:700 11.5px/1 var(--texto);color:var(--tinta-o2);letter-spacing:.04em}
+.idioma-sel button[aria-pressed=true]{background:var(--tinta-o);color:var(--noche)}
+body.en-vista .idioma-sel{border-color:rgba(29,31,36,.18)}
+body.en-vista .idioma-sel button{color:#5b5850}
+body.en-vista .idioma-sel button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+.idioma-sel button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
+/* entrada: el chip ES · QU marca el idioma activo */
+.ent-chip b{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.ent-chip span{opacity:.6}
+/* .btn.sec no hereda el alto de pantalla de las secciones .sec de la portada */
+@media (pointer:coarse){ .idioma-sel button{min-height:44px;min-width:44px} }
 .btn.sec{min-height:0}
 @media (max-width:860px){ .btn.sec{min-height:44px} }
 /* teléfonos: la barra cabe en una fila (aviso del quechua recortado, sonido y tema solo con ícono) */
@@ -679,6 +678,9 @@ body.tema-dia.en-portada .pestanas .pildora{background:#1d1f24}
 }
 /* con la tarjeta de un punto abierta, la ayuda de explorar se esconde para no taparla */
 body:has(#anot .punto) .explorar-ayuda{display:none}
+/* leyenda de la capa al explorar libremente */
+.explorar-ley{max-width:300px;background:rgba(5,9,18,.78);padding:10px 12px;border-radius:8px;color:var(--tinta-o2)}
+.explorar-ley p{margin:6px 0 0;font:600 11.5px/1.3 var(--texto);color:var(--tinta-o)}
 
 /* barra en pantallas medianas: nada se parte en varias líneas ni se corta al borde */
 .sonido b,.btn-inicio span,.marca span,.tema button{white-space:nowrap}

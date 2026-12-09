@@ -1,5 +1,6 @@
 import type { PointerEvent as RPointerEvent, ReactNode } from "react";
-import { modeloProvisional } from "../../datos/consultas";
+import { modeloProvisional, selloPronostico } from "../../datos/consultas";
+import { fechaDiaLocal } from "../../datos/modelo";
 import { useEstado } from "../../estado";
 import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
@@ -18,9 +19,14 @@ export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: str
   );
 }
 
-/** «Ahora»: vuelve a la hora del pronóstico más cercana a la hora actual (solo si no está en ella). */
+/** «Ahora»: vuelve a la hora del pronóstico más cercana a la hora actual (solo si no está en ella).
+    Si la hora actual queda fuera del pronóstico, no salta al extremo: en su lugar, «Pronóstico del 6 de diciembre». */
 export function BotonAhora({ clase = "btn claro ahora" }: { clase?: string }) {
-  const S = useEscena(), hora = useEstado((e) => e.hora), { t } = useT();
+  const S = useEscena(), hora = useEstado((e) => e.hora), { t, idioma } = useT();
+  if (!S.M.enRango) {
+    const fecha = fechaDiaLocal(S.M.meta.horas_utc, 0, idioma, true);
+    return <button className={`${clase} desfasado`} disabled title={t("v.reloj.desfasado.title")}>{t("v.reloj.desfasado", { fecha })}</button>;
+  }
   if (hora === S.horaAhora) return null;
   return <button className={clase} title={t("v.reloj.ahora.title")} onClick={() => S.irAhora()}>{t("v.reloj.ahora")}</button>;
 }
@@ -46,16 +52,19 @@ export function Tarjeta({ children, titulo, extra }: { children: ReactNode; titu
 
 export function AvisoEjemplo() {
   const S = useEscena(), { t, idioma } = useT();
+  // fecha, vigencia y versión del modelo, siempre a la vista en la primera tarjeta
+  const sello = <p className="nota sello-pron">{selloPronostico(S.M, idioma)}</p>;
   if (!S.M.ejemplo) {
     // en celular la barra no muestra el sello: fecha compacta (y rótulo del modelo) dentro de la tarjeta
-    return (
+    return (<>
+      {sello}
       <p className="nota sello-tarjeta">
         {t("barra.sello.real", { fecha: fechaHoraPeruI(S.M.meta.generado_utc, idioma) })}
         {modeloProvisional(S.M.meta) && <> · <RotuloProvisional /></>}
       </p>
-    );
+    </>);
   }
-  return <p className="nota aviso-ej">{t("comunes.ejemplo")}</p>;
+  return <>{sello}<p className="nota aviso-ej">{t("comunes.ejemplo")}</p></>;
 }
 
 /** Rótulo pequeño cuando el pronóstico sale del modelo provisional (no de modelo_final.pt). */

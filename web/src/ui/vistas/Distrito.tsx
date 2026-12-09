@@ -1,4 +1,4 @@
-import { casoDistrito, comunicadoDistrito, masFrios, textoMasFrios } from "../../datos/consultas";
+import { casoDistrito, comunicadoDistrito, masFrios, selloPronostico, textoMasFrios } from "../../datos/consultas";
 import { useState } from "react";
 import { DIS_GRIS, DIS_POCOS } from "../../escena";
 import { useEstado, tienda, type Orden } from "../../estado";
@@ -31,7 +31,7 @@ export function Distrito() {
   const top = sc[0], nombreNoche = nocheDe(noches[noche], idioma, false, t("noche.1")).toLowerCase();
   const frios = masFrios(sc), txtFrios = textoMasFrios(frios, idioma);
   const pie = t("aviso.pie", { ejemplo: M.ejemplo ? t("aviso.pie.ejemplo") : caso ? t("v.caso.pie", { caso }) : "" });
-  const com = comunicadoDistrito(sc, nombreNoche, pie, idioma);
+  const com = comunicadoDistrito(sc, nombreNoche, `${pie}\n${selloPronostico(M, idioma)}`, idioma);
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
   const Noche = nombreNoche.charAt(0).toUpperCase() + nombreNoche.slice(1);
   // en quechua: horas del catálogo («paqas 6 hora»); las cifras, en palabras castellanas
@@ -49,14 +49,18 @@ export function Distrito() {
     situacion === "alta" ? t("v.distrito.voz.avisar", { hora: hora18 })
       : situacion === "parcial" ? t("v.distrito.voz.avisarZonas", { hora: hora18 }) : "",
   ].filter(Boolean).join(" ");
+  // sin prioridad alta, el titular dice lo que sí hay: distritos en prioridad media o helada leve (sin inventar gravedad)
+  const nMedia = sc.filter((s) => !s.pocos && s.prioridad === "Media").length, nHelada = sc.filter((s) => !s.pocos && s.helada > 0).length;
   const titular = situacion === "ninguno" ? t("v.distrito.titulo.sinHelada")
-    : al.length ? t(al.length === 1 ? "distrito.titulo.uno" : "distrito.titulo.varios", { n: al.length }) : t("v.distrito.titulo.ninguno");
+    : al.length ? t(al.length === 1 ? "distrito.titulo.uno" : "distrito.titulo.varios", { n: al.length })
+      : nMedia ? t(nMedia === 1 ? "v.distrito.titulo.media.uno" : "v.distrito.titulo.media.varios", { n: nMedia })
+        : nHelada ? t(nHelada === 1 ? "v.distrito.titulo.leve.uno" : "v.distrito.titulo.leve.varios", { n: nHelada }) : t("v.distrito.titulo.ninguno");
   return (
     <>
       <Tarjeta>
         <div className="fila-sel"><ChipsNoche noches={noches} /></div>
         <p className="meta">{t("distrito.meta", { n: sc.length })}</p>
-        <h1 className="resp-t" data-guia="titular">{titular} <em>{nombreNoche}</em>{situacion === "ninguno" ? "." : ""}</h1>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{titular} <em>{nombreNoche}</em>{situacion === "ninguno" ? "." : ""}</h1>
         {situacion === "ninguno"
           ? txtFrios && <p className="contexto" data-guia="cifra"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
           : top && <div className="cifra" data-guia="cifra"><b>{Math.round(top.pct * 100)} %</b><span>{t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</span></div>}
@@ -68,17 +72,19 @@ export function Distrito() {
         <table data-guia="tabla">
           <thead>
             <tr>{COLUMNAS.map(([o, c]) => (
-              <th key={c} className={o && orden === o ? "ord" : ""} aria-sort={o && orden === o ? "descending" : undefined} onClick={() => o && tienda.set({ orden: o })}>{t(c)}</th>
+              <th key={c} title={c === "distrito.col.pct" ? t("v.distrito.col.pct.title") : c === "distrito.col.area" ? t("v.distrito.col.area.title") : undefined} className={o && orden === o ? "ord" : ""} aria-sort={o && orden === o ? "descending" : undefined}>
+                {o ? <button type="button" className="th-btn" title={t("v.distrito.ordenar", { col: t(c) })} onClick={() => tienda.set({ orden: o })}>{t(c)}</button> : t(c)}
+              </th>
             ))}</tr>
           </thead>
           <tbody>
             {filas.map((s) => (
               <tr key={s.n} className={sector === s.n ? "sel" : ""} onClick={() => S.irSector(s.n)}>
-                <td>{s.n}</td>
+                <td><button type="button" className="fila-btn" aria-pressed={sector === s.n} title={t("v.distrito.verFila", { n: s.n })} onClick={(ev) => { ev.stopPropagation(); S.irSector(s.n); }}>{s.n}</button></td>
                 <td className="num"><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</td>
-                <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin, 0)}°` : "—"}</td>
+                <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin)}°` : "—"}</td>
                 <td className="num">{s.area}</td>
-                <td className={s.pocos ? "p-pocos" : s.helada === 0 ? "p-sin" : `p-${s.prioridad}`}>{s.pocos ? t("v.prioridad.pocos") : t(`prioridad.${s.prioridad}`)}</td>
+                <td className={s.pocos ? "p-pocos" : s.helada === 0 ? "p-sin" : `p-${s.prioridad}`}>{s.pocos ? t("v.prioridad.pocos") : s.helada === 0 ? t("etq.no") : t(`prioridad.${s.prioridad}`)}</td>
               </tr>
             ))}
           </tbody>

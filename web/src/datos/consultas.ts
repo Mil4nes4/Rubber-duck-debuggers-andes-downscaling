@@ -1,6 +1,6 @@
 /* Respuestas que muestran las vistas, calculadas a partir del modelo. Sin DOM ni WebGL. */
 import { t, type Clave, type Idioma } from "../i18n/textos";
-import { fmt } from "../ui/texto";
+import { fechaHoraPeruI, fmt } from "../ui/texto";
 import type { MetaPronostico } from "./formato";
 import { LAPSO, type Lugar, type Modelo, type Punto, type PuntoRutaH, type Sector, type Semaforo, type TipoHelada } from "./modelo";
 
@@ -84,15 +84,53 @@ export function textosNoHiela(p: {
   const resumen = p.ningunaNoche
     ? t("v.nohiela.ninguna", i, { periodo: periodoPronostico(p.H, i), lugar: p.lugar })
     : p.otra && p.otra.T <= 0
-      ? t("v.nohiela.otra", i, { otra: p.otra.noche.charAt(0).toLowerCase() + p.otra.noche.slice(1), lugar: p.lugar, temp: fmt(p.otra.T) })
+      ? t("v.nohiela.otra", i, { otra: p.otra.noche.charAt(0).toLowerCase() + p.otra.noche.slice(1), lugar: p.lugar, temp: fmt(p.otra.T, 0) })
       : null;
   return {
-    titulo: t("chacra.titulo.nohiela", i, { noche: p.noche, lugar: p.lugar }),
+    // prudente: «se espera / posible / no se espera» para una zona, no una certeza del punto
+    titulo: t(p.T <= CERCA_CERO ? "v.chacra.titulo.posible" : "v.chacra.titulo.no", i, { noche: p.noche, lugar: p.lugar }),
     // «a. m.» ya trae punto
-    dato: t("v.nohiela.dato", i, { temp: fmt(p.T), hora: p.hora, punto: i === "es" && p.hora.endsWith(".") ? "" : "." }),
+    dato: t("v.nohiela.dato", i, { temp: fmt(p.T, 0), hora: p.hora, punto: i === "es" && p.hora.endsWith(".") ? "" : "." }),
     consejo: p.T <= CERCA_CERO ? t("v.nohiela.cerca", i) : t("v.nohiela.noProteger", i, { noche: nocheMin }),
     resumen,
   };
+}
+
+/** «Pronóstico del 6 dic., 2 a. m. · válido hasta 8 dic., 12 a. m. · modelo provisional»: fecha
+    de generación y última hora del pronóstico (hora de Perú) y qué modelo lo hizo. */
+export function selloPronostico(M: Modelo, idioma: Idioma = "es"): string {
+  const h = M.meta.horas_utc, u = h[h.length - 1] ?? "";
+  const hasta = `${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)}T${u.slice(8, 10)}:00:00Z`;
+  const modelo = t(M.ejemplo ? "v.sello.ejemplo" : modeloProvisional(M.meta) ? "v.sello.provisional" : "v.sello.final", idioma);
+  return t("v.sello", idioma, { fecha: fechaHoraPeruI(M.meta.generado_utc, idioma), hasta: fechaHoraPeruI(hasta, idioma), modelo });
+}
+
+/** Mínima de la noche en el pueblo según el pronóstico mundial (GFS 27 km) y según el afinado a 3 km. */
+export interface ComparacionGfs {
+  gfs: number; fino: number; hielaGfs: boolean; hielaFino: boolean;
+  /** true si uno dice que hiela (≤ 0 °C) y el otro no. */
+  cambia: boolean;
+  /** Diferencia afinado − mundial, en grados enteros (con las cifras redondeadas que se muestran). */
+  dif: number;
+  /** Altura media del terreno fino dentro del cuadro de 27 km del pueblo, y la del pueblo (m). */
+  altCuadro: number; alt: number;
+}
+
+/** Compara, para la noche `noche` y el pueblo `L`, la mínima del GFS con la del modelo de 3 km.
+    GFS: valor de la celda de 27 km más cercana al pueblo (la misma que recibe el modelo como
+    entrada; sin interpolar), mínima sobre las mismas horas de la noche. Umbral común: 0 °C. */
+/** Redondeo igual al de fmt(x, 0): la mitad se aleja del cero. */
+const entero = (x: number) => Math.sign(x) * Math.round(Math.abs(x)) || 0;
+
+export function comparacionGfs(M: Modelo, L: Lugar, noche: number): ComparacionGfs {
+  const n = M.noches[Math.max(0, Math.min(M.noches.length - 1, noche))];
+  const gfs = Math.min(...(n ? n.horas : [0]).map((h) => M.punto(L.f, L.c, h, true).T));
+  const fino = M.minimaNoche(L.f, L.c, noche).T;
+  const b = bloqueGfs(M, L.f, L.c);
+  let suma = 0, k = 0;
+  for (let f = 0; f < M.F; f++) for (let c = 0; c < M.C; c++) if (bloqueGfs(M, f, c) === b) { suma += M.dem[f * M.C + c]; k++; }
+  const hielaGfs = gfs <= 0, hielaFino = fino <= 0;
+  return { gfs, fino, hielaGfs, hielaFino, cambia: hielaGfs !== hielaFino, dif: entero(fino) - entero(gfs), altCuadro: k ? suma / k : L.alt, alt: L.alt };
 }
 
 /** Los `n` distritos con la mínima más baja en su zona agrícola (a igual mínima, el de más helada). */

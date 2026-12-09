@@ -55,14 +55,12 @@ export const BASE = {
   "carga.frase.gfs": { es: "Abriendo el pronóstico global de 27 km…", qu: "Llapan pachapaq 27 km pronósticota kichaykaa…", certeza: "media", fuente: "ui/Carga.tsx:5", nota: "«llapan pachapaq» = «para todo el mundo» como equivalente de «global»." },
   "carga.frase.afinar": { es: "Afinando a 3 km, quebrada por quebrada…", qu: "3 km-man allichaykaa, raqra raqra…", certeza: "baja", fuente: "ui/Carga.tsx:5", nota: "Validar raqra como accidente topográfico y la longitud en la forma progresiva." },
   "carga.frase.listo": { es: "Listo. Elija cómo entrar.", qu: "Listunam. Akray imanaw yaykunaykipaq.", certeza: "baja", fuente: "ui/Carga.tsx:5", nota: "Validar una instrucción directa para elegir cómo entrar y revisar el valor de finalidad de -naykipaq." },
-  "carga.btn.sonido": { es: "Entrar con sonidos de fondo", qu: "Qipa sonidokunawan yaykuy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Entrada.tsx. Solo ambiente y música de fondo (no lee las respuestas). «qipa» = detrás, fondo (como «qipanchaw», en segundo plano)." },
-  "carga.btn.silencio": { es: "Entrar sin sonidos de fondo", qu: "Mana qipa sonidokunayuq yaykuy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Entrada.tsx. Ver carga.btn.sonido." },
   /* ---------- ui/Portada.tsx ---------- */
   // ui/Portada.tsx:39 · certeza: alta — Solo nombres propios.
   "portada.ceja": { es: "Cordillera Blanca · Callejón de Huaylas · Áncash", qu: "Cordillera Blanca · Callejón de Huaylas · Áncash", certeza: "alta", fuente: "ui/Portada.tsx:39", nota: "Solo nombres propios." },
   // ui/Portada.tsx:40 · certeza: media — Primera parte del título (componente Partido).
   "portada.titulo": { es: "La cordillera,", qu: "Cordilleraqa,", certeza: "media", fuente: "ui/Portada.tsx:40", nota: "Primera parte del título (componente Partido)." },
-  "portada.titulo.resalte": { es: "a 3 km.", qu: "a 3 km de resolución.", certeza: "media", fuente: "ui/Portada.tsx:40", nota: "El valor indica la resolución de celda." },
+  "portada.titulo.resalte": { es: "a 3 km.", qu: "3 km-man.", certeza: "baja", fuente: "ui/Portada.tsx:40", nota: "El valor indica la resolución de celda." },
   "portada.bajada": { es: "El pronóstico mundial llega en cuadros grandes de 27 km. Nosotros lo afinamos a cuadritos de 3 km, quebrada por quebrada, para saber si hiela en su chacra, si hay viento en la cumbre o hielo en la carretera.", qu: "Llapan pachapaq pronósticoqa 27 km hatun cuadrokunallam chaamun. Nuqakunaqa 3 km ichik cuadrokunaman allichayaa, raqra raqra, chakraykichaw qasanqa o manatsu, hirka puntachaw wayra kanqa o manatsu, carreterachaw chullunku kanqa o manatsu yachanaykipaq.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Texto cambiado con la portada nueva (ui/Portada.tsx (portada 3D, texto en palabras simples). «nuqakuna … allicha-ya-a» = nosotros (exclusivo) afinamos; validar.)" },
   "portada.btn.elige": { es: "¿Para qué lo va a usar?", qu: "¿Imapaqtaq kayta usanki?", certeza: "baja", fuente: "ui/Portada.tsx:43, ui/Portada.tsx:89", nota: "Validar el préstamo usay y que la pregunta exprese para qué va a usar la página." },
   "portada.btn.ver": { es: "Ver cómo se afina", qu: "Imanaw allichakunqanta rikay", certeza: "baja", fuente: "ui/Portada.tsx:44", nota: "Validar la pregunta indirecta sobre cómo se afina el modelo." },
@@ -93,12 +91,12 @@ export const BASE = {
   /* ---------- ui/Portada.tsx ---------- */
   // ui/Portada.tsx:77, ui/Vistas.tsx:62 · certeza: media
   "reloj.aria": { es: "Hora del pronóstico", qu: "Pronósticopa horan", certeza: "media", fuente: "ui/Portada.tsx:77, ui/Vistas.tsx:62" },
-  "portada.cinta2": { es: "Mi chacra · Voy a subir · Voy a viajar · Mi distrito · Cómo funciona · Una cordillera, cinco preguntas · ", qu: "Chakraa · Witsashaq · Aywakushaq · Mi distrito · Imanaw rurakun · Huk cordillera, pitsqa tapukuy · ", certeza: "baja", fuente: "ui/Portada.tsx:84", nota: "Carranza: pitsqa, cinco. Validar los rótulos de viaje, distrito y funcionamiento en su contexto." },
+  "portada.cinta2": { es: "Mi chacra · Voy a subir · Voy a viajar · Mi distrito · Cómo funciona · Una cordillera, cinco preguntas · ", qu: "Chakraa · Witsashaq · Aywakushaq · Distritoo · Imanaw rurakun · Huk cordillera, pitsqa tapukuy · ", certeza: "baja", fuente: "ui/Portada.tsx:84", nota: "Carranza: pitsqa, cinco. Validar los rótulos de viaje, distrito y funcionamiento en su contexto." },
   "portada.elige.ceja": { es: "04 · Una cordillera, cinco preguntas", qu: "04 · Huk cordillera, pitsqa tapukuy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Texto cambiado con la portada nueva (ui/Portada.tsx: solo cambia el número del paso (antes 03). Carranza: pitsqa.)" },
   // ui/Portada.tsx:95 · certeza: alta
   "cursor.abrir": { es: "Abrir", qu: "Kichay", certeza: "alta", fuente: "ui/Portada.tsx:95" },
   "portada.creditos": { es: "Relieve: AWS Terrain Tiles (SRTM y otros). Imagen: Sentinel-2 cloudless 2020 de EOX (s2maps.eu), CC BY-NC-SA 4.0, con datos modificados de Copernicus Sentinel 2020. {fuente}", qu: "Hirkakuna: AWS Terrain Tiles (SRTM y wakinkuna). Foto: EOX-pa Sentinel-2 cloudless 2020 (s2maps.eu), CC BY-NC-SA 4.0, Copernicus Sentinel 2020 datokunata trukashqawan. {fuente}", certeza: "baja", fuente: "ui/Portada.tsx:106", nota: "Validar que se identifique el origen de los datos modificados y se conserven nombres y licencias." },
-  "portada.fuente.ejemplo": { es: "Pronóstico: datos de ejemplo.", qu: "Pronóstico: Datos de ejemplo.", certeza: "baja", fuente: "ui/Portada.tsx:33", nota: "Validar el rótulo que distingue un ejemplo de una salida del modelo." },
+  "portada.fuente.ejemplo": { es: "Pronóstico: datos de ejemplo.", qu: "Pronóstico: rikatsinapaq datokuna.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Portada.tsx. Ver barra.sello.ejemplo." },
   // ui/Portada.tsx:33 · certeza: media — {modelo} viene de los datos (en español).
   "portada.fuente.real": { es: "Pronóstico: GFS de Open-Meteo afinado con el modelo del equipo ({modelo}).", qu: "Pronóstico: Open-Meteo-pa GFS, equipopa modelonwan allichashqa ({modelo}).", certeza: "media", fuente: "ui/Portada.tsx:33", nota: "{modelo} viene de los datos (en español)." },
   // ui/Portada.tsx:8 · certeza: alta
@@ -114,7 +112,7 @@ export const BASE = {
   "vista.chacra.t": { es: "Mi chacra", qu: "Chakraa", certeza: "alta", fuente: "ui/Iconos.tsx:17", nota: "Posesivo 1.ª persona por alargamiento vocálico (Áncash). Botón de entrada: crítico." },
   // ui/Iconos.tsx:17 · certeza: alta
   "vista.chacra.sub": { es: "heladas", qu: "qasakuna", certeza: "alta", fuente: "ui/Iconos.tsx:17" },
-  "vista.chacra.desc": { es: "Saber si hiela esta noche y qué hacer antes.", qu: "Kanan paqas qasanqa o manatsu, y puntata imata ruranaykita yachay.", certeza: "baja", fuente: "ui/Iconos.tsx:17", nota: "Validar la pregunta indirecta sobre si se prevé helada y qué hacer antes." },
+  "vista.chacra.desc": { es: "Saber si va a helar y qué hacer antes.", qu: "Qasanqa o manatsu, y puntata imata ruranaykita yachay.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Iconos.tsx. Sin «esta noche»: la noche la dice el dato de la tarjeta." },
   // ui/Iconos.tsx:18 · certeza: media — «witsay» = subir (Áncash) + futuro 1.ª -shaq. Botón de entrada: crítico.
   "vista.subir.t": { es: "Voy a subir", qu: "Witsashaq", certeza: "media", fuente: "ui/Iconos.tsx:18", nota: "«witsay» = subir (Áncash) + futuro 1.ª -shaq. Botón de entrada: crítico." },
   // ui/Iconos.tsx:18 · certeza: alta
@@ -122,16 +120,16 @@ export const BASE = {
   "vista.subir.desc": { es: "Frío, viento y la mejor ventana en la montaña.", qu: "Alaq, wayra, y hirkaman witsanapaq semáforopa mas alli horakuna.", certeza: "baja", fuente: "ui/Iconos.tsx:18", nota: "Carranza: alaq, frío. Validar la descripción de la franja más favorable según el semáforo." },
   "vista.viajar.t": { es: "Voy a viajar", qu: "Aywakushaq", certeza: "baja", fuente: "ui/Iconos.tsx:19", nota: "Validar aywakushaq con el subtítulo de carretera para que se entienda como viaje." },
   // ui/Iconos.tsx:19 · certeza: alta — Préstamo.
-  "vista.viajar.sub": { es: "carretera", qu: "carretera", certeza: "alta", fuente: "ui/Iconos.tsx:19", nota: "Préstamo." },
+  "vista.viajar.sub": { es: "carretera", qu: "ñan", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Riel: «ñan» = camino, carretera." },
   "vista.viajar.desc": { es: "Hielo en la carretera por Punta Olímpica.", qu: "Punta Olímpica carreterachaw chullunku.", certeza: "baja", fuente: "ui/Iconos.tsx:19", nota: "«chullunku» = hielo; alternativa «qasa». Confirmar cuál se usa para hielo en la pista. Pendiente de hablante nativo (Codex): Validar el término local para hielo adherido a la calzada." },
-  "vista.distrito.t": { es: "Mi distrito", qu: "Mi distrito", certeza: "baja", fuente: "ui/Iconos.tsx:20", nota: "Validar un posesivo de primera persona transparente para distrito en Huaylas." },
+  "vista.distrito.t": { es: "Mi distrito", qu: "Distritoo", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Posesivo 1.ª persona por alargamiento vocálico, como «Chakraa» (vista.chacra.t). Validar." },
   // ui/Iconos.tsx:20 · certeza: alta
-  "vista.distrito.sub": { es: "municipio", qu: "municipio", certeza: "alta", fuente: "ui/Iconos.tsx:20" },
+  "vista.distrito.sub": { es: "municipio", qu: "marka kamachiq", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Riel: «marka kamachiq» = autoridad del pueblo (municipalidad). Validar." },
   // ui/Iconos.tsx:20 · certeza: media
-  "vista.distrito.desc": { es: "Qué sectores priorizar esta noche.", qu: "Kanan paqas ima sectorkunata puntata rikana.", certeza: "media", fuente: "ui/Iconos.tsx:20" },
+  "vista.distrito.desc": { es: "Qué sectores priorizar ante una helada.", qu: "Qasa kaptin ima sectorkunata puntata rikana.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Iconos.tsx. Sin «esta noche»." },
   "vista.como.t": { es: "Cómo funciona", qu: "Imanaw rurakun", certeza: "baja", fuente: "ui/Iconos.tsx:21, ui/vistas/Como.tsx:12", nota: "Validar que imanaw rurakun pregunte cómo funciona y no cómo se hace." },
   // ui/Iconos.tsx:21 · certeza: media
-  "vista.como.sub": { es: "método", qu: "método", certeza: "media", fuente: "ui/Iconos.tsx:21" },
+  "vista.como.sub": { es: "método", qu: "rurakuynin", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Riel: «rurakuynin» = cómo está hecho. Validar." },
   // ui/Iconos.tsx:21 · certeza: media
   "vista.como.desc": { es: "Del pronóstico global a 3 km, para curiosos y jurado.", qu: "Llapan pachapaq pronósticopita 3 km-man, yachakuqkunapaq y juradopaq.", certeza: "media", fuente: "ui/Iconos.tsx:21" },
 
@@ -144,7 +142,7 @@ export const BASE = {
   "barra.inicio": { es: "Inicio", qu: "Qallay", certeza: "media", fuente: "ui/Barra.tsx:32", nota: "«qallay» = empezar." },
   // ui/Barra.tsx:39, ui/Barra.tsx:40 · certeza: alta — Préstamo.
   "barra.sonido": { es: "Sonidos de fondo", qu: "Qipa sonidokuna", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "BotonSonido.tsx: ambiente y música de fondo." },
-  "barra.sello.ejemplo": { es: "Datos de ejemplo", qu: "Datos de ejemplo", certeza: "baja", fuente: "ui/Barra.tsx:25", nota: "Validar el rótulo para datos de demostración." },
+  "barra.sello.ejemplo": { es: "Datos de ejemplo", qu: "Rikatsinapaq datokuna", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Barra.tsx: datos de demostración. «rikatsinapaq» = para mostrar." },
   // ui/Barra.tsx:26 · certeza: alta — {fecha}: para qu conviene formato numérico (8/12 14:30) en vez de nombre de mes en español.
   "barra.sello.real": { es: "Pronóstico · {fecha}", qu: "Pronóstico · {fecha}", certeza: "alta", fuente: "ui/Barra.tsx:26", nota: "{fecha}: para qu conviene formato numérico (8/12 14:30) en vez de nombre de mes en español." },
 
@@ -238,7 +236,7 @@ export const BASE = {
   /* ---------- ui/vistas/comunes.tsx ---------- */
   // ui/vistas/comunes.tsx:10 · certeza: alta
   "comunes.noche.aria": { es: "Noche", qu: "Paqas", certeza: "alta", fuente: "ui/vistas/comunes.tsx:10" },
-  "comunes.ejemplo": { es: "Datos de ejemplo: la página todavía no muestra la salida del modelo.", qu: "Datos de ejemplo: kay páginaqa manaraqmi modelopa willakuyninta rikatsintsu.", certeza: "baja", fuente: "ui/vistas/comunes.tsx:40", nota: "Parker: causativo -tsi-. Validar el rótulo de demostración y que la frase indique que aún no se muestra la salida del modelo." },
+  "comunes.ejemplo": { es: "Datos de ejemplo: la página todavía no muestra la salida del modelo.", qu: "Rikatsinapaq datokuna: kay páginaqa manaraqmi modelopa willakuyninta rikatsintsu.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "comunes.tsx. Ver barra.sello.ejemplo." },
 
   /* ---------- ui/vistas/Chacra.tsx ---------- */
   "chacra.titulo.hiela": { es: "{noche} hiela en {lugar}", qu: "{noche} {lugar}chaw qasanqa", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:13", nota: "Titular de helada: crítico. En qu va en futuro («helará»). Pendiente de hablante nativo (Codex): Parker: futuro de tercera persona. Validar la atribución al pronóstico al leer el titular aislado." },
@@ -267,10 +265,10 @@ export const BASE = {
   "tipo.blanca": { es: "blanca", qu: "yuraq", certeza: "alta", fuente: "ui/vistas/Chacra.tsx:34" },
   "chacra.aviso.titulo": { es: "AVISO DE HELADA · {lugar}", qu: "QASA WILLAKUY · {lugar}", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:35", nota: "Validar que qasa willakuy se entienda como aviso de helada basado en un pronóstico." },
   "chacra.aviso.linea": { es: "{noche}: mínima de {temp} °C {haciaLas}{detalle}.", qu: "{noche}: mas chiri {temp} °C, {haciaLas}{detalle}.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:35", nota: "Mensaje de WhatsApp: crítico. Pendiente de hablante nativo (Codex): Validar el rótulo de mínima prevista con hora aproximada y detalle de helada insertados." },
-  "chacra.aviso.no": { es: "No hace falta proteger los cultivos.", qu: "Manam precisotsu chakrakunata waqaychay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:36", nota: "Mensaje de WhatsApp: crítico. Pendiente de hablante nativo (Codex): Validar la expectativa y su alcance al reenviar. Se evita una instrucción general de dejar cultivos sin protección." },
+  "chacra.aviso.no": { es: "Si su chacra está en una hondonada o en una ladera fría, esté atento: ahí puede helar aunque el pronóstico no lo marque.", qu: "Chakraykiqa uchkuchaw o chiri waqtachaw kaptinqa, allinlla rikay: tsaychawqa qasanmanmi pronóstico mana nikaptinpis.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:36", nota: "Mensaje de WhatsApp: crítico. Pendiente de hablante nativo (Codex): Validar la expectativa y su alcance al reenviar. Se evita una instrucción general de dejar cultivos sin protección." },
   "chacra.aviso.si": { es: "Riegue en la tarde y cubra almácigos antes de las 9 p. m.", qu: "Chisichaw parquy. Paqas 9 hora manaraq chaaptin almácigokunata qatay.", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:36", nota: "Carranza: parquy y qatay. Validar la referencia a la tarde y el término para almácigos." },
-  "aviso.pie": { es: "Pronóstico afinado a 3 km{ejemplo}", qu: "Pronóstico allichashqa · resolución de celda: 3 km{ejemplo}", certeza: "media", fuente: "ui/vistas/Chacra.tsx:37, ui/vistas/Distrito.tsx:15", nota: "Validar la lectura de resolución de celda y la marca de demostración insertada." },
-  "aviso.pie.ejemplo": { es: " · datos de ejemplo", qu: " · Datos de ejemplo", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:37, ui/vistas/Distrito.tsx:15", nota: "Validar el rótulo que distingue los datos de demostración al reenviar el aviso." },
+  "aviso.pie": { es: "Pronóstico afinado a 3 km{ejemplo}", qu: "Pronóstico allichashqa · 3 km celdakuna{ejemplo}", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:37, ui/vistas/Distrito.tsx:15", nota: "Validar la lectura de resolución de celda y la marca de demostración insertada." },
+  "aviso.pie.ejemplo": { es: " · datos de ejemplo", qu: " · Rikatsinapaq datokuna", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:37, ui/vistas/Distrito.tsx:15", nota: "Validar el rótulo que distingue los datos de demostración al reenviar el aviso." },
   // ui/vistas/Chacra.tsx:43 · certeza: alta
   "chacra.pueblo.aria": { es: "Pueblo", qu: "Marka", certeza: "alta", fuente: "ui/vistas/Chacra.tsx:43" },
   // ui/vistas/Chacra.tsx:48 · certeza: alta
@@ -300,8 +298,8 @@ export const BASE = {
   "subir.perfil.lugar": { es: "{lugar} · {temp} °C", qu: "{lugar} · {temp} °C", certeza: "alta", fuente: "ui/vistas/Subir.tsx:28" },
   "subir.tramo.mismoDia": { es: "{dia} de {ini} a {fin}", qu: "{dia} {ini}–{fin}", certeza: "media", fuente: "ui/vistas/Subir.tsx:41", nota: "Validar la lectura de los límites del rango en formato de 24 horas." },
   "subir.tramo.otroDia": { es: "de {diaIni} {ini} a {diaFin} {fin}", qu: "{diaIni} {ini}–{diaFin} {fin}", certeza: "media", fuente: "ui/vistas/Subir.tsx:42", nota: "Ambos extremos llevan día para distinguir el cambio de fecha. Validar el rango en voz alta." },
-  "subir.resp.mejor": { es: "Mejor ventana de día: {tramo}", qu: "Hunaqpa, semáforopa mas alli horakuna: {tramo}", certeza: "baja", fuente: "ui/vistas/Subir.tsx:44", nota: "Validar la franja diurna más favorable según el semáforo." },
-  "subir.resp.sin": { es: "Sin ventana verde de día en {n} h", qu: "{n} horachaw, hunaqpa manam qumir tramo kantsu · semáforo", certeza: "baja", fuente: "ui/vistas/Subir.tsx:44", nota: "Validar ausencia de franja verde diurna, según el semáforo." },
+  "subir.resp.mejor": { es: "Horas con menos frío y viento: {tramo}", qu: "Mas pisi chiri y wayra horakuna: {tramo}", certeza: "baja", fuente: "ui/vistas/Subir.tsx:44", nota: "Validar la franja diurna más favorable según el semáforo." },
+  "subir.resp.sin": { es: "Sin horas de día con poco frío y viento en {n} h", qu: "{n} horachaw, hunaqpa manam pisi chiri y wayra horakuna kantsu", certeza: "baja", fuente: "ui/vistas/Subir.tsx:44", nota: "Validar ausencia de franja verde diurna, según el semáforo." },
   "subir.motivo.rojoViento": { es: "viento desde 43 km/h", qu: "wayra ≥ 43 km/h", certeza: "media", fuente: "ui/vistas/Subir.tsx:46", nota: "El umbral incluye 43 km/h." },
   "subir.motivo.rojoFrio": { es: "sensación bajo −10 °C", qu: "−10 °C-pita mas chiri musyakun", certeza: "baja", fuente: "ui/vistas/Subir.tsx:46", nota: "«sensación térmica» = «chiri musyakun» (se siente el frío). Pendiente de hablante nativo (Codex): Validar sensación térmica y la lectura del umbral estricto de rojo." },
   "subir.motivo.ambarViento": { es: "viento desde 29 km/h", qu: "wayra ≥ 29 km/h", certeza: "media", fuente: "ui/vistas/Subir.tsx:46", nota: "El umbral incluye 29 km/h." },
@@ -317,8 +315,8 @@ export const BASE = {
   "subir.largo.uno": { es: "1 hora", qu: "huk horalla", certeza: "media", fuente: "ui/vistas/Subir.tsx:60" },
   // ui/vistas/Subir.tsx:60 · certeza: baja
   "subir.largo.varios": { es: "{n} horas seguidas", qu: "{n} hora qatiqlla", certeza: "baja", fuente: "ui/vistas/Subir.tsx:60" },
-  "subir.otra": { es: "La siguiente ventana de día es {tramo}.", qu: "Hunaqpa, semáforopa qatiqnin alli horakuna: {tramo}.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:61", nota: "Validar siguiente franja favorable con luz según el semáforo." },
-  "subir.noOtra": { es: "No hay otra ventana verde de día en el pronóstico.", qu: "Pronósticochaw hunaqpa manam huk qumir tramo kantsu · semáforo.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:61", nota: "Validar ausencia de otra franja verde de día dentro del pronóstico." },
+  "subir.otra": { es: "Siguientes horas con menos frío y viento: {tramo}.", qu: "Qatiq pisi chiri y wayra horakuna: {tramo}.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:61", nota: "Validar siguiente franja favorable con luz según el semáforo." },
+  "subir.noOtra": { es: "No hay otras horas de día con poco frío y viento en el pronóstico.", qu: "Pronósticochaw manam huk pisi chiri y wayra hunaq horakuna kantsu.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:61", nota: "Validar ausencia de otra franja verde de día dentro del pronóstico." },
   "subir.cifra": { es: "sensación térmica {cuando}", qu: "chiri musyakun {cuando}", certeza: "baja", fuente: "ui/vistas/Subir.tsx:63", nota: "Pendiente de hablante nativo (Codex): Validar el rótulo de sensación térmica con hora." },
   // ui/vistas/Subir.tsx:71 · certeza: baja — Rótulo corto seguido de «{alt} m».
   "subir.dato.iso": { es: "0 °C a", qu: "0 °C altura", certeza: "baja", fuente: "ui/vistas/Subir.tsx:71", nota: "Rótulo corto seguido de «{alt} m»." },
@@ -336,7 +334,7 @@ export const BASE = {
   "subir.altura.nota": { es: "La celda de 3 km promedia la ladera ({z} m); el destino está a {alt} m. Se corrige con 6,5 °C menos por cada 1 000 m y el viento crece con la altura: es una estimación.", qu: "3 km celdaqa hirkapa waqtanta chawpinchan ({z} m); maymanmi chaanki {alt} m-chaw kan. Cada 1 000 m-chaw 6,5 °C pishiyan, y wayraqa alturawan mas hatunyan: yaqallam yarpashqa.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:92", nota: "Pendiente de hablante nativo (Codex): Validar promedio de la ladera, corrección térmica por cada 1 000 m, viento creciente y carácter estimado." },
   // ui/vistas/Subir.tsx:94 · certeza: media — «yarquy» = salir (Áncash).
   "subir.antes.titulo": { es: "Antes de salir", qu: "Manaraq yarquptiki", certeza: "media", fuente: "ui/vistas/Subir.tsx:94", nota: "«yarquy» = salir (Áncash)." },
-  "subir.antes.1": { es: "Estimación del modelo a partir del pronóstico global GFS; no es una medición. El modelo solo calcula temperatura, humedad y viento: {negrita}, y de noviembre a abril es temporada de lluvias en la cordillera.", qu: "Kayqa GFS pronósticopita estimación del modelo; manam tupushqatsu. Modeloqa temperaturata, humedadta y wayratallam yupan: {negrita}, y noviembrepita abrilyaq cordillerachaw tamya timpum.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:96", nota: "Validar la diferencia entre estimación del modelo y medición, y leer con la limitación insertada." },
+  "subir.antes.1": { es: "Estimación del modelo a partir del pronóstico global GFS; no es una medición. El modelo solo calcula temperatura, humedad y viento: {negrita}, y de noviembre a abril es temporada de lluvias en la cordillera.", qu: "Kayqa GFS pronósticopita modelopa yupaynin; manam tupushqatsu. Modeloqa temperaturata, humedadta y wayratallam yupan: {negrita}, y noviembrepita abrilyaq cordillerachaw tamya timpum.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:96", nota: "Validar la diferencia entre estimación del modelo y medición, y leer con la limitación insertada." },
   "subir.antes.1.negrita": { es: "no predice lluvia, nieve, nubosidad ni tormentas", qu: "manam tamyata willantsu (el modelo tampoco predice nieve, nubosidad ni tormentas)", certeza: "baja", fuente: "ui/vistas/Subir.tsx:96", nota: "Validar una enumeración que distinga lluvia, nieve, nubosidad y tormentas y se entienda aislada." },
   "subir.antes.2": { es: "Es un apoyo para decidir, no reemplaza los avisos oficiales (SENAMHI), a un guía de montaña ni las normas del Parque Nacional Huascarán.", qu: "Kayqa decidinaykipaq yanapakuyllam (pronóstico complementario). Imaypis SENAMHI-pa willakuyninkunata, hirka guiata y Parque Nacional Huascaránpa normankunata wiyakuy.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:99", nota: "Validar que el pronóstico es complementario y que siguen vigentes avisos, guía y normas." },
   "subir.antes.3": { es: "Los umbrales del semáforo (sensación bajo −5 °C o viento desde 29 km/h para ámbar; bajo −10 °C o desde 43 km/h para rojo) son criterios del equipo para esta demostración, no un estándar oficial.", qu: "Semáforopa límitenkuna (qillupaq: −5 °C-pita mas chiri musyakuptin o wayra 29 km/h o mas kaptin; pukapaq: −10 °C-pita mas chiri o 43 km/h o mas) equipopa churashqanmi kay demostraciónpaq; manam oficialtsu.", certeza: "baja", fuente: "ui/vistas/Subir.tsx:102", nota: "Pendiente de hablante nativo (Codex): Validar la disyunción entre sensación y viento en ambos niveles y el carácter demostrativo de los umbrales." },
@@ -361,12 +359,12 @@ export const BASE = {
   "viajar.cifra": { es: "en el túnel Punta Olímpica (4 735 m)", qu: "Punta Olímpica túnelchaw (4 735 m)", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Texto cambiado con los arreglos de las vistas (Viajar.tsx: espacios que no se parten en la cifra.)" },
   // ui/vistas/Viajar.tsx:57 · certeza: media
   "viajar.mas": { es: "y {n} más (ver el perfil)", qu: "y {n} mas (perfilta rikay)", certeza: "media", fuente: "ui/vistas/Viajar.tsx:57" },
-  "viajar.sinHielo": { es: "Temperatura sobre el punto de hielo en toda la ruta a esa hora.", qu: "Chay horachaw, temperatura pronosticada > 0 °C en toda la ruta.", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:59", nota: "Validar que el umbral se lea como temperatura prevista para toda la ruta a esa hora." },
+  "viajar.sinHielo": { es: "Temperatura sobre el punto de hielo en toda la ruta a esa hora.", qu: "Chay horachaw, llapan ñanchaw temperaturaqa 0 °C-pita hanaqpam kanqa.", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:59", nota: "Validar que el umbral se lea como temperatura prevista para toda la ruta a esa hora." },
   "viajar.salida": { es: "Si puede, salga {cuando}: ya no habría hielo probable alto.", qu: "Puedirqa, {cuando} yarquy: chaychawqa manachi hatun chullunku kanqanatsu.", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:60", nota: "Consejo de viaje: crítico. Pendiente de hablante nativo (Codex): Validar el condicional si puede y cómo expresar la disminución de probabilidad a la hora indicada." },
   "viajar.btn.recorrer": { es: "Recorrer la ruta en 3D", qu: "3D-chaw carreterata puriy", certeza: "media", fuente: "ui/vistas/Viajar.tsx:61", nota: "Carranza: naani para camino. Se emplea carretera para la vía vehicular." },
   "viajar.btn.detener": { es: "Detener el recorrido", qu: "Puriyta sayatsiy", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:61", nota: "Parker: causativo -tsi-. Validar el verbo para detener el recorrido 3D." },
   "viajar.perfil.titulo": { es: "Perfil de la ruta", qu: "Carreterapa perfilnin", certeza: "media", fuente: "ui/vistas/Viajar.tsx:64", nota: "Carretera distingue la vía vehicular." },
-  "viajar.perfil.nota": { es: "{orden}. Sombreado: tramos con hielo posible (ámbar) o probable (violeta). La temperatura se corrige a la altura de la vía.", qu: "{orden}. Llantushqa: chullunku kanman tramokuna (qillu o kulli). Temperaturataqa ñanpa alturanman allichakun.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Viajar.tsx: nota del perfil cuando hay tramos sombreados. «llantu» = sombra." },
+  "viajar.perfil.nota": { es: "{orden}. Sombreado: tramos con hielo posible (ámbar) o probable (rojo). La temperatura se corrige a la altura de la vía.", qu: "{orden}. Llantushqa: chullunku kanman tramokuna (qillu o puka). Temperaturataqa ñanpa alturanman allichakun.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Viajar.tsx. «Peligro» va en rojo, como en «Voy a subir». «puka» = rojo." },
   // ui/vistas/Viajar.tsx:70 · certeza: media
   "viajar.tramoXtramo": { es: "Tramo por tramo", qu: "Tramo tramo", certeza: "media", fuente: "ui/vistas/Viajar.tsx:70" },
   // ui/vistas/Viajar.tsx:73 · certeza: alta
@@ -382,25 +380,25 @@ export const BASE = {
 
   /* ---------- ui/vistas/Distrito.tsx ---------- */
   // ui/vistas/Distrito.tsx:6 · certeza: alta
-  "distrito.col.n": { es: "Distrito", qu: "Distrito", certeza: "alta", fuente: "ui/vistas/Distrito.tsx:6" },
-  "distrito.col.pct": { es: "Hiela", qu: "Qasan", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:6", nota: "Pendiente de hablante nativo (Codex): Validar un encabezado breve que conserve superficie como denominador." },
-  "distrito.col.tmin": { es: "Mín.", qu: "Temp. mínima", certeza: "media", fuente: "ui/vistas/Distrito.tsx:6", nota: "Rótulo para la temperatura mínima." },
+  "distrito.col.n": { es: "Distrito", qu: "Llaqta", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Distrito.tsx: encabezado. «llaqta» = pueblo, jurisdicción; validar para distrito." },
+  "distrito.col.pct": { es: "% agrícola helada", qu: "% chakra qasayuq", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:6", nota: "Pendiente de hablante nativo (Codex): Validar un encabezado breve que conserve superficie como denominador." },
+  "distrito.col.tmin": { es: "Mín.", qu: "Mas chiri", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Distrito.tsx: encabezado (mínima)." },
   // ui/vistas/Distrito.tsx:6 · certeza: alta
-  "distrito.col.area": { es: "km²", qu: "km²", certeza: "alta", fuente: "ui/vistas/Distrito.tsx:6" },
+  "distrito.col.area": { es: "km² con helada", qu: "km² qasayuq", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:6" },
   // ui/vistas/Distrito.tsx:6 · certeza: alta
-  "distrito.col.prio": { es: "Prioridad", qu: "Prioridad", certeza: "alta", fuente: "ui/vistas/Distrito.tsx:6" },
+  "distrito.col.prio": { es: "Prioridad", qu: "Puntaqnin", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Distrito.tsx: encabezado. «puntaq» = el que va primero; validar." },
   "distrito.com.titulo": { es: "COMUNICADO · Helada {noche}", qu: "WILLAKUY · {noche} qasa", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:14", nota: "Comunicado municipal: crítico. {noche} en minúsculas. Pendiente de hablante nativo (Codex): Validar el encabezado con fecha de la noche y la indicación de que se trata de un pronóstico." },
   "distrito.com.prio": { es: "Prioridad alta: {lista}.", qu: "Hatun prioridad: {lista}.", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:14", nota: "Validar hatun prioridad con la lista y los otros niveles de prioridad." },
-  "distrito.com.item": { es: "{lugar} ({pct} % de la zona agrícola, mín. {temp} °C)", qu: "{lugar} (chakrakunapa {pct} %, mas chiri {temp} °C)", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:14", nota: "Los elementos se unen con «; ». Pendiente de hablante nativo (Codex): Validar porcentaje de superficie, alcance geográfico y temperatura mínima." },
+  "distrito.com.item": { es: "{lugar} ({pct} % de las celdas agrícolas con helada, mín. {temp} °C)", qu: "{lugar} (chakra celdakunapa {pct} % qasayuq, mas chiri {temp} °C)", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:14", nota: "Los elementos se unen con «; ». Pendiente de hablante nativo (Codex): Validar porcentaje de superficie, alcance geográfico y temperatura mínima." },
   "distrito.com.ninguno": { es: "ninguno", qu: "manam mayqanpis", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:14", nota: "Validar una forma breve de ninguno después de Hatun prioridad en el comunicado." },
   "distrito.com.recomienda": { es: "Se recomienda avisar a los productores antes de las 6 p. m.", qu: "Se recomienda avisar a los productores 18:00 manaraq chaaptin.", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:15", nota: "Validar recomendación frente a orden, un término que incluya a todos los productores y el plazo de las 18:00." },
-  "distrito.meta": { es: "Mi distrito · {n} distritos", qu: "Mi distrito · {n} distrito", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:20", nota: "Validar un posesivo de primera persona para distrito con el número de distritos." },
+  "distrito.meta": { es: "Mi distrito · {n} distritos", qu: "Distritoo · {n} distrito", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:20", nota: "Validar un posesivo de primera persona para distrito con el número de distritos." },
   // ui/vistas/Distrito.tsx:21 · certeza: media
   "distrito.titulo.uno": { es: "{n} distrito con prioridad alta", qu: "{n} distrito hatun prioridadwan", certeza: "media", fuente: "ui/vistas/Distrito.tsx:21" },
   // ui/vistas/Distrito.tsx:21 · certeza: media
   "distrito.titulo.varios": { es: "{n} distritos con prioridad alta", qu: "{n} distrito hatun prioridadwan", certeza: "media", fuente: "ui/vistas/Distrito.tsx:21" },
   "distrito.titulo.ninguno": { es: "Sin distritos en prioridad alta", qu: "Manam huk distritopis hatun prioridadwan kantsu.", certeza: "media", fuente: "ui/vistas/Distrito.tsx:21", nota: "Parker: negación con mana…-tsu. Validar la frase con la escala de prioridades." },
-  "distrito.cifra": { es: "de la zona agrícola de {lugar} helaría (mín. {temp} °C)", qu: "{lugar}pa chakrankunapita qasanmanchi (mas chiri {temp} °C)", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:22", nota: "Va después de «{pct} %» en negrita. Pendiente de hablante nativo (Codex): Validar el denominador con el porcentaje que precede al texto y la mínima prevista." },
+  "distrito.cifra": { es: "de las celdas agrícolas de {lugar} con helada (mín. {temp} °C)", qu: "{lugar}pa chakra celdankunapita qasayuq (mas chiri {temp} °C)", certeza: "baja", fuente: "ui/vistas/Distrito.tsx:22", nota: "Va después de «{pct} %» en negrita. Pendiente de hablante nativo (Codex): Validar el denominador con el porcentaje que precede al texto y la mínima prevista." },
   // ui/vistas/Distrito.tsx:25 · certeza: alta
   "distrito.tabla.titulo": { es: "Distritos", qu: "Distritokuna", certeza: "alta", fuente: "ui/vistas/Distrito.tsx:25" },
   "distrito.tabla.extra": { es: "toque uno para verlo", qu: "hukta yatay rikanaykipaq", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Texto cambiado con los arreglos de las vistas (Distrito.tsx: antes «clic para ir». «yatay» = tocar (guía).)" },
@@ -442,7 +440,7 @@ export const BASE = {
   "como.lim1": { es: "Es un apoyo para decidir; no reemplaza los avisos oficiales del SENAMHI.", qu: "Decidinaykipaq yanapakuyllam (pronóstico complementario); imaypis SENAMHI-pa oficial willakuyninkunata wiyakuy.", certeza: "baja", fuente: "ui/vistas/Como.tsx:39", nota: "Validar el carácter complementario frente a los avisos oficiales del SENAMHI." },
   "como.lim2": { es: "Una celda de 3 km promedia la ladera: en cumbres y fondos de quebrada se corrige por altura, como estimación.", qu: "3 km celdaqa hirkapa waqtanta chawpinchan: hirka puntakunachaw y wayqupa ukunchaw alturawan allichakun, yaqallam.", certeza: "baja", fuente: "ui/vistas/Como.tsx:40", nota: "Pendiente de hablante nativo (Codex): Validar raqra y fondo de quebrada, promedio de la ladera y ajuste estimado por altura." },
   "como.lim3": { es: "El GFS que llega hoy no es idéntico al usado para entrenar (fuente y época del año): puede haber sesgo.", qu: "Kanan chaamuq GFS-qa manam yachatsinapaq usashqanwan kaqllatsu (maypita shamushqan y watapa timpun): sesgo sistemático kanman.", certeza: "baja", fuente: "ui/vistas/Como.tsx:41", nota: "Parker: causativo -tsi- y potencial -man. Validar sesgo como desviación sistemática y la naturalidad de la frase." },
-  "como.lim4": { es: "En esta versión los números son datos de ejemplo.", qu: "Kay versiónchaw yupaykunaqa datos de ejemplo.", certeza: "baja", fuente: "ui/vistas/Como.tsx:42", nota: "Validar cómo indicar que las cifras de esta versión son de demostración." },
+  "como.lim4": { es: "En esta versión los números son datos de ejemplo.", qu: "Kay versiónchaw yupaykunaqa rikatsinapaq datokunam.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Ver barra.sello.ejemplo." },
   "como.creditos": { es: "Relieve: AWS Terrain Tiles (SRTM y otros). Imagen: Sentinel-2 cloudless 2020 de EOX (s2maps.eu), CC BY-NC-SA 4.0, con datos modificados de Copernicus Sentinel 2020. Pronóstico global: Open-Meteo (CC BY 4.0).", qu: "Hirkakuna: AWS Terrain Tiles (SRTM y wakinkuna). Foto: EOX-pa Sentinel-2 cloudless 2020 (s2maps.eu), CC BY-NC-SA 4.0, Copernicus Sentinel 2020 datokunata trukashqawan. Llapan pachapaq pronóstico: Open-Meteo (CC BY 4.0).", certeza: "baja", fuente: "ui/vistas/Como.tsx:44", nota: "Validar que se identifique el origen de los datos modificados y se conserven nombres y licencias." },
 
   /* ---------- escena.ts ---------- */
@@ -454,26 +452,26 @@ export const BASE = {
   // escena.ts:261 · certeza: alta
   "lectura.celda": { es: "Celda {f} · {c}", qu: "Celda {f} · {c}", certeza: "alta", fuente: "escena.ts:261" },
   // escena.ts:262 · certeza: alta
-  "lectura.altura": { es: "ALTURA", qu: "ALTURA", certeza: "alta", fuente: "escena.ts:262" },
+  "lectura.altura": { es: "ALTURA", qu: "HANAQ KAYNIN", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts: lectura del cursor. «hanaq» = arriba, altura; validar." },
   // escena.ts:262 · certeza: alta
-  "lectura.temp": { es: "TEMP.", qu: "TEMP.", certeza: "alta", fuente: "escena.ts:262" },
+  "lectura.temp": { es: "TEMP.", qu: "CHIRI-RUPAY", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts: temperatura como «frío-calor»; validar." },
   // escena.ts:262 · certeza: alta
-  "lectura.humedad": { es: "HUMEDAD", qu: "HUMEDAD", certeza: "alta", fuente: "escena.ts:262" },
+  "lectura.humedad": { es: "HUMEDAD", qu: "UQU KAY", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts. «uqu» = húmedo (Carranza, como en chacra.consejo.riegue)." },
   // escena.ts:263 · certeza: alta
   "lectura.viento": { es: "VIENTO", qu: "WAYRA", certeza: "alta", fuente: "escena.ts:263" },
-  "lectura.minNoche": { es: "MÍN. NOCHE", qu: "TEMP. MÍNIMA NOCTURNA", certeza: "media", fuente: "escena.ts:263", nota: "Rótulo para la temperatura mínima de la noche." },
+  "lectura.minNoche": { es: "MÍN. NOCHE", qu: "PAQASPA MAS CHIRI", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts: mínima de la noche." },
   "resumen.chacra.s": { es: "mínima en {lugar} {noche}, {hora}", qu: "{lugar}chaw {noche} mas chiri, {hora}", certeza: "baja", fuente: "escena.ts:272", nota: "{noche} en minúsculas. Pendiente de hablante nativo (Codex): La mínima corresponde a una estimación nocturna. {noche} llega en minúsculas." },
-  "resumen.subir.s": { es: "empieza la mejor ventana de día para subir a la {lugar}, {dia}", qu: "{dia} {lugar}man witsanapaq hunaqpa semáforopa mas alli horakuna qallakun", certeza: "baja", fuente: "escena.ts:274", nota: "Validar inicio de la franja diurna más favorable y su relación con el semáforo." },
-  "resumen.subir.sin": { es: "sin ventana verde de día en {n} h en la {lugar}", qu: "{lugar}chaw {n} horachaw hunaqpa manam qumir tramo kantsu · semáforo", certeza: "baja", fuente: "escena.ts:274", nota: "Validar ausencia de franja verde durante horas de luz en el lugar y plazo mostrados." },
+  "resumen.subir.s": { es: "empiezan las horas con menos frío y viento para subir a la {lugar}, {dia}", qu: "{dia} {lugar}man witsanapaq mas pisi chiri y wayra horakuna qallakun", certeza: "baja", fuente: "escena.ts:274", nota: "Validar inicio de la franja diurna más favorable y su relación con el semáforo." },
+  "resumen.subir.sin": { es: "sin horas de día con poco frío y viento en {n} h en la {lugar}", qu: "{lugar}chaw {n} horachaw hunaqpa manam pisi chiri y wayra horakuna kantsu", certeza: "baja", fuente: "escena.ts:274", nota: "Validar ausencia de franja verde durante horas de luz en el lugar y plazo mostrados." },
   // escena.ts:276 · certeza: alta
   "resumen.viajar.b.uno": { es: "{n} tramo", qu: "{n} tramo", certeza: "alta", fuente: "escena.ts:276" },
   // escena.ts:276 · certeza: alta
   "resumen.viajar.b.varios": { es: "{n} tramos", qu: "{n} tramo", certeza: "alta", fuente: "escena.ts:276" },
   "resumen.viajar.s": { es: "con hielo probable {cuando} por Punta Olímpica", qu: "Punta Olímpicachaw chullunku kanmanchi {cuando}", certeza: "baja", fuente: "escena.ts:276", nota: "Pendiente de hablante nativo (Codex): Validar el término local para hielo adherido y la referencia al tramo y hora." },
   // escena.ts:278 · certeza: media
-  "resumen.distrito.s.uno": { es: "distrito con prioridad alta en la próxima noche", qu: "distrito hatun prioridadwan shamuq paqaschaw", certeza: "media", fuente: "escena.ts:278" },
+  "resumen.distrito.s.uno": { es: "distrito con prioridad alta {noche}", qu: "distrito hatun prioridadwan {noche}", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts resumenes. {noche} en minúsculas: la misma noche que las otras tarjetas." },
   // escena.ts:278 · certeza: media
-  "resumen.distrito.s.varios": { es: "distritos con prioridad alta en la próxima noche", qu: "distrito hatun prioridadwan shamuq paqaschaw", certeza: "media", fuente: "escena.ts:278" },
+  "resumen.distrito.s.varios": { es: "distritos con prioridad alta {noche}", qu: "distrito hatun prioridadwan {noche}", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts resumenes. Sin plural tras número." },
   // escena.ts:279 · certeza: media
   "resumen.como.s": { es: "km: del pronóstico global al afinado", qu: "km: llapan pachapaq pronósticopita allichashqaman", certeza: "media", fuente: "escena.ts:279" },
   "marca.huaraz": { es: "luces del valle", qu: "qichwapa achkinkuna", certeza: "baja", fuente: "escena.ts:313", nota: "Minedu: qichwa, valle interandino. Validar achki para las luces del valle." },
@@ -481,7 +479,7 @@ export const BASE = {
   // escena.ts:346 · certeza: baja
   "cursor.explorar": { es: "Ver pronóstico aquí", qu: "Kaychaw pronósticota rikay", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts: anillo del cursor; al hacer clic la cámara va al punto y muestra su pronóstico." },
   "pin.chacra.sub": { es: "{lugar} · mínima", qu: "{lugar} · mas chiri", certeza: "baja", fuente: "escena.ts:522", nota: "Pendiente de hablante nativo (Codex): Rótulo de mínima en el punto del mapa." },
-  "pin.subir.sub": { es: "{alt} m · {sens}° sens.", qu: "{alt} m · {sens}° musyakun", certeza: "baja", fuente: "escena.ts:526", nota: "Pendiente de hablante nativo (Codex): Validar el rótulo de sensación térmica en el pin." },
+  "pin.subir.sub": { es: "{alt} m · se siente {sens}°", qu: "{alt} m · {sens}° musyakun", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts: sensación térmica en el pin (antes «sens.»)." },
   // escena.ts:532 · certeza: alta
   "pin.tunel.sub": { es: "Túnel · 4 735 m", qu: "Túnel · 4 735 m", certeza: "alta", fuente: "escena.ts:532" },
   "pin.ruta": { es: "en ruta", qu: "carreterachaw", certeza: "media", fuente: "escena.ts:608", nota: "Parker: locativo -chaw. Carretera distingue la vía vehicular." },
@@ -562,16 +560,17 @@ export function nocheNombre(k: number, idioma: Idioma, corta = false): string {
 }
 
 /** Equivalente de `textosHora` (ui/texto.ts) con idioma: recibe el eje de horas del modelo. */
-export function textosHoraIdioma(horas: readonly { local: number; dia: number }[], idioma: Idioma) {
+/** `fechaDia`: si el pronóstico no es de hoy, nombre de cada día con su fecha (en vez de «kanan», «waray»). */
+export function textosHoraIdioma(horas: readonly { local: number; dia: number }[], idioma: Idioma, fechaDia?: (d: number) => string) {
   const H = horas.length;
   const en = (h: number) => horas[Math.max(0, Math.min(H - 1, h))];
   const hl = (h: number) => en(h).local;
   const dia = (h: number) => en(h).dia;
   const horaTxt = (h: number) => horaAP(hl(h), idioma);
-  const diaTxt = (h: number) => diaNombre(dia(h), idioma);
+  const diaTxt = (h: number) => (fechaDia ? fechaDia(dia(h)) : diaNombre(dia(h), idioma));
   const cuando = (h: number) => {
     const d = dia(h), l = hl(h), hl0 = hl(0), a = aLas(l, idioma);
-    if (d === 1 && l <= 6 && hl0 >= 12) return t("cuando.madrugada", idioma, { aLas: a });
+    if (!fechaDia && d === 1 && l <= 6 && hl0 >= 12) return t("cuando.madrugada", idioma, { aLas: a });
     return t("cuando.dia", idioma, { dia: diaTxt(h), aLas: a });
   };
   const etiqueta = (h: number) => t("hora.etiqueta", idioma, { dia: diaTxt(h), hora: horaTxt(h) });
