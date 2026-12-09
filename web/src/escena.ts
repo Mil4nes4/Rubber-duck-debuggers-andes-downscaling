@@ -16,7 +16,7 @@ import { clamp, facil, mix, suave } from "./motor/matematica";
 import type { Camara, Motor } from "./motor/motor";
 import { sonido as S } from "./sonido";
 import { BANDAS, claseTemp } from "./ui/leyendas";
-import { fondoCategoria, NIVEL_RIESGO, NIVEL_SEM, palabraTempI, prioridadPalabra, riesgoDetalle, riesgoPalabra, semPalabra } from "./ui/categorias";
+import { fondoCategoria, ICONO_NIVEL_SVG, NIVEL_RIESGO, NIVEL_SEM, palabraTempI, prioridadPalabra, riesgoDetalle, riesgoPalabra, semPalabra } from "./ui/categorias";
 import { corto, fmt, miles, textosHora } from "./ui/texto";
 import { categoriaCultivo, categoriasCeldas, umbralEnMapa } from "./datos/cultivosMapa";
 import { eleccionCultivo } from "./datos/eleccionCultivo";
@@ -901,7 +901,7 @@ export class Escena {
       const k = calcChacra(this.MV, e.pueblo, e.noche);
       const mp = pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
       this.distintivoCultivo(mp, k.m.T);
-      this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}°`, colorT(m.T), () => this.elegirPueblo(n, true)); });
+      this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}° · ${ta(m.T <= 0 ? "etq.helada" : "etq.no")}`, colorT(m.T), () => this.elegirPueblo(n, true)); });
       if (e.fria) this.marcaFria(); else this.marcaCopo();
     } else if (v === "subir") {
       const L = M.lugar(e.destino), d = M.enDestino(L, e.hora);
@@ -917,7 +917,7 @@ export class Escena {
         if (n === "Túnel Punta Olímpica") pin(n, `${fmt(p.T, 0)} °C`, ta("pin.tunel.sub"), false, 0.02);
         else if (n === this.hitoSel) this.marca(E.celda(p.f, p.c, 0.03), this.etDato(p, n), () => this.verHito(null));
         else if (M.lugares.some((l) => l.n === n)) chip(n, `${corto(n)} ${fmt(p.T, 0)}° · ${riesgoPalabra(p.riesgo, idiomaActual())}`, fondoCategoria(RIESGO_HEX[p.riesgo], NIVEL_RIESGO[p.riesgo]), () => this.verHito(n));
-        else { const m = this.marca(E.celda(p.f, p.c, 0.01), `<div class="chip-m chica"><i style="background:${fondoCategoria(RIESGO_HEX[p.riesgo], NIVEL_RIESGO[p.riesgo])}"></i>${fmt(p.T, 0)}°</div>`, () => this.verHito(n)); m.n = n; }
+        else { const m = this.marca(E.celda(p.f, p.c, 0.01), `<div class="chip-m chica"><i style="background:${fondoCategoria(RIESGO_HEX[p.riesgo], NIVEL_RIESGO[p.riesgo])}"></i>${ICONO_NIVEL_SVG[NIVEL_RIESGO[p.riesgo]]}${fmt(p.T, 0)}°</div>`, () => this.verHito(n)); m.n = n; }
       });
     } else if (v === "distrito") {
       const sc = this.MV.sectores(e.noche);

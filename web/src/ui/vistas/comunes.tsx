@@ -5,6 +5,7 @@ import { useEstado } from "../../estado";
 import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { Ico, type NombreIcono } from "../Iconos";
+import { Glosado } from "../Termino";
 import { fechaHoraPeruI } from "../texto";
 import { useModeloVista } from "./CasoHelada";
 
@@ -73,7 +74,7 @@ export function DatoBreve({ icono, etiqueta, valor }: { icono: NombreIcono; etiq
 
 export const ICONO_SEMAFORO = { verde: "bien", ambar: "cuidado", rojo: "peligro" } as const;
 
-export function Tarjeta({ children, titulo, extra, icono, respuesta }: { children: ReactNode; titulo?: string; extra?: ReactNode; icono?: NombreIcono; respuesta?: boolean }) {
+export function Tarjeta({ children, titulo, extra, icono, respuesta }: { children: ReactNode; titulo?: ReactNode; extra?: ReactNode; icono?: NombreIcono; respuesta?: boolean }) {
   return (
     <div className={respuesta ? "tarjeta tarjeta-respuesta" : "tarjeta"}>
       {titulo && <h2><span className={icono ? "tit-ico" : undefined}>{icono && <Ico n={icono} />}{titulo}</span>{extra && <span>{extra}</span>}</h2>}
@@ -88,7 +89,7 @@ export function AvisoEjemplo() {
   // del 11 al 12 de julio de 2025 · modelo …»), sin la fecha de hoy ni el rótulo de datos de ejemplo
   if (mv.caso && (vista === "chacra" || vista === "distrito")) return <p className="nota sello-pron">{selloPronostico(mv.M, idioma)}</p>;
   // fecha, vigencia y versión del modelo, siempre a la vista en la primera tarjeta
-  const sello = <p className="nota sello-pron">{selloPronostico(S.M, idioma)}</p>;
+  const sello = <p className="nota sello-pron"><Glosado texto={selloPronostico(S.M, idioma)} ids={["pronostico"]} /></p>;
   if (!S.M.ejemplo) {
     // en celular la barra no muestra el sello: fecha compacta (y rótulo del modelo) dentro de la tarjeta
     return (<>

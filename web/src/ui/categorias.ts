@@ -43,6 +43,13 @@ export const RAYADO = "repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 
 /** Puntos finos para «cuidado». */
 export const PUNTEADO = "radial-gradient(rgba(29,31,36,.35) 1px,transparent 1.4px) 0 0/4px 4px";
 
+/** Ícono de cada nivel (bien, cuidado, peligro) como SVG en texto, para los chips del mapa que se dibujan sin React. Mismos trazos que ui/Iconos.tsx; el color es currentColor (clase .ico-nivel). */
+export const ICONO_NIVEL_SVG = [
+  '<svg class="ico-nivel" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.7L16.2 9.5"/></svg>',
+  '<svg class="ico-nivel" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3zm0 6v5m0 3v.5"/></svg>',
+  '<svg class="ico-nivel" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 8 0 5 5v8l-5 5H8l-5-5V8zM12 7v6m0 3v.5"/></svg>',
+] as const;
+
 /** Fondo CSS de una categoría con su marca: liso (bien), punteado (cuidado) o rayado (peligro). */
 export function fondoCategoria(color: string, nivel: 0 | 1 | 2): string {
   return nivel === 2 ? `${RAYADO},${color}` : nivel === 1 ? `${PUNTEADO},${color}` : color;

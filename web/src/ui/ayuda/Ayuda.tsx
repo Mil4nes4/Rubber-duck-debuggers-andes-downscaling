@@ -2,8 +2,9 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "../../estilos/guia.css";
 import { useEstado } from "../../estado";
-import { useIdioma, useT } from "../../i18n/usar";
+import { fnT, useIdioma, useT } from "../../i18n/usar";
 import "../../estilos/senal.css";
+import { TERMINOS } from "../Termino";
 import { BotonEscuchar } from "../vistas/Escuchar";
 import { SeccionSin3d } from "../Interruptor3d";
 import { abrirGuia, tiendaGuia, useGuia } from "../guia/estadoGuia";
@@ -53,7 +54,7 @@ function PanelAyuda({ alCerrar }: { alCerrar: () => void }) {
   const vista = useEstado((e) => e.vista), idioma = useIdioma();
   const [consulta, setConsulta] = useState("");
   const id = useId(), panel = useRef<HTMLDivElement>(null), cerrar = useRef<HTMLButtonElement>(null);
-  const { T, PREGUNTAS, GLOSARIO } = useMemo(() => ({ T: rotulosAyuda(idioma), PREGUNTAS: preguntas(idioma), GLOSARIO: glosario(idioma) }), [idioma]);
+  const { T, PREGUNTAS, GLOSARIO, tg } = useMemo(() => ({ T: rotulosAyuda(idioma), PREGUNTAS: preguntas(idioma), GLOSARIO: glosario(idioma), tg: fnT(idioma) }), [idioma]);
   const terminos = filtrarGlosario(GLOSARIO, consulta);
   const alCerrarRef = useRef(alCerrar);
   alCerrarRef.current = alCerrar;
@@ -62,6 +63,8 @@ function PanelAyuda({ alCerrar }: { alCerrar: () => void }) {
   useEffect(() => {
     cerrar.current?.focus({ preventScroll: true });
     const tecla = (e: KeyboardEvent) => {
+      // con una explicación de palabra abierta (ui/Termino.tsx), Esc cierra solo esa burbuja
+      if (e.key === "Escape" && document.querySelector(".termino-globo")) return;
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); alCerrarRef.current(); return; }
       if (e.key !== "Tab" || !panel.current) return;
       const f = Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]),input,summary")).filter((el) => el.offsetParent !== null);
@@ -120,6 +123,18 @@ function PanelAyuda({ alCerrar }: { alCerrar: () => void }) {
               ))}
             </dl>
             {!terminos.length && <p className="nota">{T.ninguna}</p>}
+          </section>
+
+          <section className="ayuda-sec" aria-labelledby={`${id}-u`}>
+            <h3 id={`${id}-u`}>{tg("termino.ui.titulo")}</h3>
+            <dl className="ayuda-glosario">
+              {TERMINOS.map((x) => (
+                <div key={x} className="ayuda-termino">
+                  <dt>{tg(`termino.${x}.t`)}</dt>
+                  <dd><p>{tg(`termino.${x}.d`)}</p></dd>
+                </div>
+              ))}
+            </dl>
           </section>
         </div>
       </div>

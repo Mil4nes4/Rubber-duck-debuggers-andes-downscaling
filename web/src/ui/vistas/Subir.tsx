@@ -1,4 +1,5 @@
 import { Ico } from "../Iconos";
+import { Glosado } from "../Termino";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { DESTINOS, LUZ_FIN, LUZ_INI, esDeDia, horaSalidaDestino, isoceroCelda, ventana } from "../../datos/consultas";
 import { LAPSO, type Lugar, type Modelo } from "../../datos/modelo";
@@ -108,11 +109,11 @@ export function Subir() {
           <Buscador etiqueta={t("v.subir.buscar")} nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} conUbicacion={false} />
         </div>
         <BotonVolverGeneral />
-        <div className="respuesta-contexto"><span><Ico n="altura" />{miles(L.alt)} m</span><span><Ico n="area" />{t("v.respuesta.estimacion")}</span></div>
+        <div className="respuesta-contexto"><span><Ico n="altura" />{miles(L.alt)} m</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
         {f && <p className="respuesta-franja"><Ico n="reloj" />{t("sub.franja.corta", { tramo: tramo(f) })}</p>}
         {w.mejor && <p className="nota">{t("sub.lluvia.alcance")}</p>}
-        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" />{t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })}</span></div>
+        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" /><Glosado texto={t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })} ids={["sensacion"]} /></span></div>
         <div data-guia="pastilla">
           <span className={"etq " + d.sem} style={{ background: SEMC[d.sem] }}><Ico n={ICONO_SEMAFORO[d.sem]} />{semPalabra(d.sem, idioma)}</span>
         </div>
@@ -171,7 +172,7 @@ export function Subir() {
               S.ponerHora(w.horas[nk].h);
               e.currentTarget.parentElement?.querySelectorAll<HTMLElement>(":scope > i")[nk]?.focus();
             };
-            return <i key={q.h} role="button" tabIndex={enfocable ? 0 : -1} aria-pressed={q.h === hora} title={tip} aria-label={tip} className={[q.h === hora ? "ah" : "", noche ? "noche" : ""].join(" ").trim()} style={{ background: fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]) }} onClick={() => S.ponerHora(q.h)} onKeyDown={teclado} />;
+            return <i key={q.h} role="button" tabIndex={enfocable ? 0 : -1} aria-pressed={q.h === hora} title={tip} aria-label={tip} className={[q.h === hora ? "ah" : "", noche ? "noche" : "", q.sem].join(" ").trim()} style={{ background: fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]) }} onClick={() => S.ponerHora(q.h)} onKeyDown={teclado}><Ico n={ICONO_SEMAFORO[q.sem]} className="ico-celda" /></i>;
           })}
         </div>
         <div className="eje">{ejes.map((t, i) => <span key={i}>{t}</span>)}</div>
