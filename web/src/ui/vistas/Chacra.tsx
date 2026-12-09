@@ -1,5 +1,7 @@
-import { useMemo } from "react";
-import { accionesChacra, calcChacra, CERCA_CERO, comparacionGfs, cuadritoMasFrio, horaLimiteChacra, selloPronostico, sinHeladaEnTodas, textosNoHiela } from "../../datos/consultas";
+import { useMemo, useRef } from "react";
+import { accionesChacra, calcChacra, CERCA_CERO, comparacionGfs, cuadritoMasFrio, horaLimiteChacra, primeraHoraBajo, selloPronostico, sinHeladaEnTodas, textosNoHiela } from "../../datos/consultas";
+import { riesgoCultivo } from "../../datos/cultivos";
+import { useEleccionCultivo } from "../../datos/eleccionCultivo";
 import { colorT } from "../../escena";
 import { useEstado } from "../../estado";
 import { haciaLas, horaAP, type Clave } from "../../i18n/textos";
@@ -27,6 +29,9 @@ const ACCION_BREVE: Partial<Record<Clave, Clave>> = {
 
 /** Cortes de color de las barras (los de colorT), con su palabra. */
 const ESCALA_NOCHE: [number, Clave][] = [[-4, "cat.violeta"], [-1, "v.color.azul"], [2, "v.color.celeste"], [6, "v.color.beige"]];
+
+/** Umbral de cultivo con la misma cifra que la tarjeta de cultivo. */
+const fmtUmbral = (u: number) => fmt(u, Number.isInteger(u) ? 0 : 1);
 
 export function Chacra() {
   const S = useEscena(), { M, tx, noches, caso } = useModeloVista(), { t, idioma } = useT();
@@ -68,9 +73,37 @@ export function Chacra() {
   // «a. m.» ya trae punto: no se repite
   const cercaCero = !!nh && m.T <= CERCA_CERO;
   const acciones = acc.acciones.map((c) => t(c, { hora: limite != null ? horaConArt(limite) : "" }).replace(/\.\.$/, "."));
+  // cultivo elegido («Mi chacra» o la barra del mapa): su umbral (riesgoCultivo, el de la tarjeta de cultivo)
+  // y la hora en que la mínima de esta noche baja de ese umbral. Sin cultivo elegido, no hay línea.
+  const elec = useEleccionCultivo();
+  const cultivo = elec.mapa ? elec.cultivo : null;
+  const rc = cultivo ? riesgoCultivo(m.T, cultivo, elec.etapa) : null;
+  const umbralC = rc?.umbral;
+  const horaCult = rc && umbralC !== undefined && rc.riesgo ? primeraHoraBajo(horas, temps, umbralC) : null;
+  const cultBase = cultivo ? { cultivo: t(`cultivo.${cultivo}`), etapa: t(`cultivo.etapa.${elec.etapa}`).toLowerCase() } : null;
+  const cultTxt = !cultBase || !rc ? "" : umbralC === undefined
+    ? t("v.chacra.cult.sinUmbral", cultBase)
+    : !rc.riesgo
+      ? t("v.chacra.cult.sinRiesgo", { ...cultBase, minima: fmt(m.T, 0), umbral: fmtUmbral(umbralC) })
+      : `${t("v.chacra.cult.riesgo", { ...cultBase, minima: fmt(m.T, 0), umbral: fmtUmbral(umbralC) })} ${horaCult != null ? t("v.chacra.cult.proteja.hora", { hora: horaConArt(horaCult) }) : t("v.chacra.cult.proteja.noche")}`;
+  const cultVoz = !cultBase || !rc ? "" : umbralC === undefined
+    ? t("v.chacra.cult.voz.sinUmbral", cultBase)
+    : !rc.riesgo
+      ? t("v.chacra.cult.voz.sinRiesgo", { ...cultBase, grados: gradosHablados(m.T), umbral: gradosHablados(umbralC) })
+      : `${t("v.chacra.cult.voz.riesgo", { ...cultBase, grados: gradosHablados(m.T), umbral: gradosHablados(umbralC) })} ${horaCult != null ? t("v.chacra.cult.proteja.hora", { hora: idioma === "es" ? horaHablada(tx.hl(horaCult)) : horaAP(tx.hl(horaCult), idioma) }) : t("v.chacra.cult.proteja.noche")}`;
+  // sin cultivo elegido: enlace al selector de cultivo y etapa (más abajo en la página)
+  const cultivoRef = useRef<HTMLDivElement>(null);
+  const irACultivo = () => {
+    const el = cultivoRef.current;
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.querySelector("select")?.focus({ preventScroll: true });
+  };
   const consejo = (
     <>
+      {cultTxt && <p className="accion-limite con-ico"><Ico n={rc?.riesgo ? "cuidado" : "bien"} /><b>{cultTxt}</b></p>}
       <p className="accion-limite con-ico"><Ico n={acc.proteger ? "reloj" : "bien"} /><b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>
+      <p className="contexto cmp-linea">{t("v.chacra.cmp.linea", { g: fmt(cmp.gfs, 0), f: fmt(cmp.fino, 0) })} <b>{t(cmp.cambia ? "v.chacra.cmp.cambia" : "v.chacra.cmp.coinciden")}</b></p>
+      {!cultivo && <p><button type="button" className="btn claro" onClick={irACultivo}>{t("v.chacra.cult.revisar")}</button></p>}
       {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = ICONO_ACCION[a]; return <li key={a}>{ic && <Ico n={ic} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
       <Detalle titulo={t("v.detalle.porque")}>
         {acc.proteger && limite == null && <p className="nota">{fraseAccion}</p>}
@@ -82,7 +115,7 @@ export function Chacra() {
     </>
   );
   // la misma acción en el aviso copiable
-  const accionTxt = [fraseAccion, ...acciones.map((a) => `• ${a}`), acc.negra ? t("acc.negra") : "", !acc.proteger && nh ? nh.consejo : ""].filter(Boolean).join("\n");
+  const accionTxt = [cultTxt, fraseAccion, ...acciones.map((a) => `• ${a}`), acc.negra ? t("acc.negra") : "", !acc.proteger && nh ? nh.consejo : ""].filter(Boolean).join("\n");
   // el cuadrito agrícola más frío del distrito del pueblo, esa noche
   const fria = useMemo(() => cuadritoMasFrio(M, L.f, L.c, noche, M.distritos ?? S.M.distritos), [M, L, noche, S]);
   const friaOn = useEstado((e) => e.fria);
@@ -103,6 +136,7 @@ export function Chacra() {
   const hablado = [
     caso ? t("v.caso.voz", { caso }) : "",
     `${titulo}.`,
+    cultVoz,
     t("v.chacra.voz.minima", { grados: gradosHablados(m.T), hora: idioma === "es" ? horaHablada(tx.hl(m.h)) : horaAP(tx.hl(m.h), idioma) }),
     k.cat === "fuerte" ? t("v.chacra.voz.fuerte") : "",
     k.tipo === "negra" ? t("v.chacra.voz.negra") : "",
@@ -142,7 +176,7 @@ export function Chacra() {
           <CasoHelada />
         </div>
       </Tarjeta>
-      <Tarjeta><SelectorCultivo minima={m.T} /></Tarjeta>
+      <Tarjeta><div ref={cultivoRef}><SelectorCultivo minima={m.T} /></div></Tarjeta>
       {k.tipo && (
         <Tarjeta titulo={t("acc.tipo.titulo")} icono="copo">
           <div className="tipo-helada" aria-hidden="true">
