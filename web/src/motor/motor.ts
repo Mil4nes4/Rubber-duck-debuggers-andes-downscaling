@@ -447,7 +447,10 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
 
   /* --- tamaño --- */
   E.ajustar = () => {
-    E.dpr = Math.min(window.devicePixelRatio || 1, E.calidad >= 1 ? 1.75 : 1.0);
+    // densidad de píxeles con tope: 1,75 en pantallas grandes, 1,5 en celulares (lado corto ≤ 500 px,
+    // donde 3× multiplicaría por 4 el trabajo del procesador gráfico) y 1 en el modo ligero
+    const tope = E.calidad < 1 ? 1.0 : Math.min(innerWidth, innerHeight) <= 500 ? 1.5 : 1.75;
+    E.dpr = Math.min(window.devicePixelRatio || 1, tope);
     E.W = cv.clientWidth; E.H = cv.clientHeight;
     cv.width = Math.round(E.W * E.dpr); cv.height = Math.round(E.H * E.dpr);
   };

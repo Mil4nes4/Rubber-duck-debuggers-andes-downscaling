@@ -72,13 +72,20 @@ body.en-vista .ayuda-boton span{position:absolute;width:1px;height:1px;overflow:
 /* ---------- celular ---------- */
 @media (max-width:860px){
   /* en la portada, abajo a la derecha (al alcance del pulgar) */
-  .ayuda-boton{top:auto;right:14px;bottom:calc(16px + env(safe-area-inset-bottom))}
-  /* en las vistas, sobre el panel de respuesta, a la derecha (el reloj no se muestra en el celular) */
-  body.en-vista .ayuda-boton{top:auto;bottom:min(calc(84px + 56vh + 10px),calc(100dvh - 150px));right:10px;width:auto;height:40px;padding:0 14px 0 6px;border-radius:999px;background:var(--papel);box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
-  body.en-vista .ayuda-boton b{width:28px;height:28px;border-radius:50%;background:var(--tinta);color:var(--papel);font-size:16px}
-  body.en-vista .ayuda-boton span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .ayuda-boton{top:auto;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));height:44px}
+  /* en las vistas, redondo y arriba a la izquierda, a la altura del selector del mapa: sobre el panel
+     se montaba con el selector en celulares bajos (568 px) y, con el reloj de «Cómo funciona», con el reloj */
+  body.en-vista .ayuda-boton{top:calc(80px + env(safe-area-inset-top));bottom:auto;left:max(10px,env(safe-area-inset-left));right:auto;width:44px;height:44px;padding:0;justify-content:center;border-radius:999px;background:var(--papel);box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+  body.en-vista .ayuda-boton b{width:30px;height:30px;border-radius:50%;background:var(--tinta);color:var(--papel);font-size:17px}
   .ayuda-panel{top:auto;left:0;width:auto;max-height:88vh;max-height:88dvh;border-radius:18px 18px 0 0;box-shadow:0 -20px 50px -24px rgba(0,0,0,.6);animation-name:ayuda-abajo}
   @keyframes ayuda-abajo{from{transform:translateY(40px);opacity:0}}
   .guia-globo{padding:12px 14px}
+  .guia-saltar{min-height:44px;display:inline-flex;align-items:center;padding:0 8px;margin:-8px -8px -8px 0}
   .guia-globo p{font-size:15px}
+}
+
+/* celular acostado y ventanas bajas: en las vistas, debajo de los controles del mapa (⟲ ◎), a la derecha */
+@media (max-height:500px) and (orientation:landscape){
+  body.en-vista .ayuda-boton{top:calc(166px + env(safe-area-inset-top));bottom:auto;left:auto;right:max(10px,env(safe-area-inset-right));width:44px;height:44px;padding:0;justify-content:center;border-radius:11px}
+  .ayuda-panel{max-height:100vh;max-height:100dvh}
 }

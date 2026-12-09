@@ -8,6 +8,8 @@ export function BotonSonido() {
   const on = useEstado((e) => e.sonido), { t } = useT();
   return (
     <button className="sonido" aria-pressed={on} aria-label={`${t("barra.sonido")}: ${t(on ? "barra.sonido.on" : "barra.sonido.off")}`} title={on ? t("sonido.apagar") : t("sonido.encender")} onClick={alternarSonido}>
+      {/* parlante reconocible (con ondas o tachado); las barritas animadas solo cuando suena */}
+      <svg className="parlante" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{on ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="m17 9 5 6M22 9l-5 6" />}</svg>
       <span className="ondas" aria-hidden="true"><i /><i /><i /><i /></span><b>{t("barra.sonido")}<small className="son-estado">{t(on ? "barra.sonido.on" : "barra.sonido.off")}</small></b>
     </button>
   );

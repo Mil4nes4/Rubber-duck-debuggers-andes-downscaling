@@ -53,6 +53,18 @@ body.en-vista .grano,body.en-vista .vineta{opacity:0}
 .carga-num{font:200 92px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--tinta-o)}
 .carga-num span{font-size:28px;color:var(--tinta-o3);margin-left:4px}
 .carga-frase{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--tinta-o2);min-height:12px}
+/* aviso de error de la carga (sin WebGL o sin datos): legible, centrado y con salida */
+.carga-error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 32px));padding:20px 22px;border-radius:16px;
+  background:rgba(5,7,13,.92);border:1px solid rgba(255,180,74,.45);color:var(--tinta-o);font-size:15px;line-height:1.5;text-align:left;display:grid;gap:10px;justify-items:start}
+.carga-error-t{font:700 17px/1.35 var(--sans);color:var(--ambar-o)}
+/* celular: relieve ASCII más chico (35 columnas × 2 caracteres no cabían en 320 px) y frase con márgenes */
+@media (max-width:560px),(max-height:560px){
+  #ascii{font-size:5.4px;line-height:5.2px;transform:translateY(-8vh)}
+  .carga-num{font-size:64px}
+  .carga-frase{padding:0 16px;text-align:center;line-height:1.5;font-size:12px;letter-spacing:.14em}
+  .carga-pie{bottom:calc(5vh + env(safe-area-inset-bottom))}
+}
+@media (max-height:560px){ #ascii{font-size:3.9px;line-height:3.7px;transform:translateY(-14vh)} }
 .entrar{display:flex;gap:12px;margin-top:10px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s var(--ease-out);pointer-events:none}
 .entrar.si{opacity:1;transform:none;pointer-events:auto}
 
@@ -92,6 +104,12 @@ body.en-vista #barra .marca i,body.tema-dia.en-portada #barra .marca i{backgroun
 .sonido[aria-pressed=true] .ondas i:nth-child(2){animation-delay:.15s}.sonido[aria-pressed=true] .ondas i:nth-child(3){animation-delay:.3s}.sonido[aria-pressed=true] .ondas i:nth-child(4){animation-delay:.45s}
 @keyframes onditas{0%,100%{height:3px}50%{height:12px}}
 .ejemplo{font:500 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:rgba(255,180,74,.12);color:var(--ambar-o);white-space:nowrap;transition:background-color .9s,color .9s}
+/* barra en la portada: fondo oscuro translúcido con desenfoque, para que el título grande que pasa
+   debajo al bajar no choque con la marca ni con «Inicio» y las pestañas se lean sobre relieve claro */
+body.en-portada #barra{background:linear-gradient(180deg,rgba(5,7,13,.9),rgba(5,7,13,.66));-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border-bottom-color:rgba(255,255,255,.07)}
+/* botón de sonidos: ícono de parlante; las barritas solo se ven cuando suena */
+.sonido .parlante{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sonido[aria-pressed=false] .ondas{display:none}
 /* barra clara en las vistas */
 body.en-vista #barra{background:rgba(246,244,238,.78);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--tinta);border-bottom-color:rgba(29,31,36,.08)}
 body.en-vista .pestanas{background:rgba(29,31,36,.05);border-color:rgba(29,31,36,.08)}
@@ -442,13 +460,29 @@ body.ligero .tarjeta,body.ligero .riel,body.ligero .reloj{background:rgba(248,24
   .cifra-res{font-size:96px}
   .res-frase{font-size:15px}
   .leyenda-osc .pal{grid-template-columns:1fr}
-  .riel{left:0;right:0;top:auto;bottom:0;flex-direction:row;justify-content:space-around;border-radius:16px 16px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-  .riel button{width:auto;flex:1;padding:8px 2px}
+  /* zonas seguras: muesca arriba (vertical) o a los lados (acostado) */
+  #barra{padding-top:calc(12px + env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .riel{left:0;right:0;top:auto;bottom:0;flex-direction:row;justify-content:space-around;border-radius:16px 16px 0 0;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .riel button{width:auto;flex:1;min-width:0;padding:8px 2px}
+  .riel span{font-size:12px;letter-spacing:-.015em;max-width:100%;overflow-wrap:anywhere}
+  .riel button{padding-left:0;padding-right:0}
   .riel small{display:none}
-  .panel{left:10px;right:10px;width:auto;top:auto;bottom:84px;max-height:56vh}
-  .reloj{left:10px;right:10px;width:auto;bottom:calc(84px + 56vh + 8px);display:none}
+  /* el riel mide unos 86 px (íconos + nombre en dos líneas): el panel empieza justo encima, sin montarse;
+     56dvh sigue al alto visible del navegador del celular (56vh queda de respaldo) */
+  .panel{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto;top:auto;bottom:calc(90px + env(safe-area-inset-bottom));max-height:56vh;max-height:56dvh}
+  .reloj{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));width:auto;min-width:0;bottom:calc(90px + env(safe-area-inset-bottom));display:none}
+  /* «Cómo funciona» no tiene la hora en su tarjeta: ahí el reloj se ve, compacto, entre el panel y el riel */
+  body.con-reloj:not(.hora-en-tarjeta) .reloj{display:grid;gap:10px;padding:8px 10px}
+  body.con-reloj:not(.hora-en-tarjeta) .panel{bottom:calc(90px + 84px + env(safe-area-inset-bottom));max-height:calc(56vh - 84px);max-height:calc(56dvh - 84px)}
+  .reloj .play{width:44px;height:44px}
+  .hora-txt{min-width:0}
+  .hora-txt b{font-size:16px}
+  .ahora-reloj{min-height:32px;padding:0 12px}
+  .buscador input{min-height:44px}
+  /* iOS acerca la página al enfocar campos de menos de 16 px */
+  select{font-size:16px;min-height:44px}
   .leyenda,.mapa-ctrl{display:none}
-  .ver-mapa,body.en-vista .ver-mapa{top:76px;right:10px;bottom:auto;width:auto}
+  .ver-mapa,body.en-vista .ver-mapa{top:calc(76px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));bottom:auto;width:auto}
   .ver-mapa button{padding:7px 10px;font-size:11.5px}
   .cifra b{font-size:46px}
   .resp-t{font-size:25px}
@@ -456,14 +490,37 @@ body.ligero .tarjeta,body.ligero .riel,body.ligero .reloj{background:rgba(248,24
   .ver-mapa button,body.en-vista .ver-mapa button{min-height:44px;padding:0 14px;font-size:13px}
   .chips button{min-height:44px;padding:0 16px;font-size:14px}
   .btn{min-height:44px;padding:0 16px;font-size:14px}
-  .sonido{min-height:44px}
-  .paso button{width:44px;height:44px;border-radius:10px;font-size:19px}
+  .sonido{min-height:44px;min-width:44px;justify-content:center}
+  .paso button{flex:none;width:44px;height:44px;border-radius:10px;font-size:19px}
   details summary{min-height:44px;align-items:center}
   .tira-desliza{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:7px 0 6px;margin-top:2px;scrollbar-width:thin}
   .tira-in{width:calc(var(--n) * 28px)}
   .tira{height:44px;gap:2px;margin-top:0}
   .tira i{border-radius:4px}
+  /* objetivos táctiles de al menos 44 px y texto útil de al menos 12 px en la portada */
+  .btn-corte{min-height:44px}
+  .reloj-osc .play{width:44px;height:44px}
+  .ceja{font-size:12px;letter-spacing:.16em}
+  .res-nota,.cj-num,.leyenda-osc{font-size:12px}
+  .btn-corte.chico{font-size:12px}
+  .creditos{font-size:12px}
+  .explorar-ayuda{font-size:13.5px}
+  .baja{font-size:12px;letter-spacing:.18em}
+  /* «02 · El tiempo…» empieza debajo del selector Satelital/Mixta/Datos, que en ese paso está fijo arriba */
+  #s-ve{padding-top:calc(150px + env(safe-area-inset-top))}
+  /* tarjetas «¿Para qué lo va a usar?»: la explicación del dato baja bajo la cifra si no cabe al lado */
+  .op .dato{flex-wrap:wrap;row-gap:4px}
+  .op .dato span{flex:1 1 12em}
+  /* tabla de distritos: filas tocables de 44 px y desplazamiento lateral dentro de la tarjeta */
+  td{padding:11px 6px}
+  th{padding:9px 6px}
 }
+/* tabla de distritos (todas las anchuras): si no cabe, se desliza de lado dentro de la tarjeta y no
+   la página (solo CSS: la tabla pasa a bloque desplazable y sus filas siguen siendo una tabla) */
+table[data-guia="tabla"]{display:block;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+table[data-guia="tabla"]>thead,table[data-guia="tabla"]>tbody{display:table-row-group}
+table[data-guia="tabla"] td.num{white-space:nowrap}
+table[data-guia="tabla"] td:first-child{min-width:7.5em}
 
 /* Botón «Inicio»: siempre visible junto a la marca, lleva a los cuatro paneles */
 .btn-inicio{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-left:10px;padding:0 14px;border-radius:999px;font:600 13px/1 var(--texto);color:var(--tinta-o);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:background-color .2s,border-color .2s}
@@ -527,8 +584,19 @@ body.en-portada:not(.cargando):not(.saliendo) .explorar{opacity:1;visibility:vis
 body.explorando{overflow:hidden}
 body.explorando #portada > section,body.explorando #portada > .cinta-mov{opacity:0;pointer-events:none !important;visibility:hidden}
 body.explorando #portada > section *{pointer-events:none !important}
-body.explorando #lienzo{touch-action:none}
-@media (max-width:860px){ .explorar{right:10px;bottom:auto;top:128px} .explorar .btn-corte{min-height:40px;padding:8px 10px;font-size:10.5px} body.con-capa .explorar{top:130px} }
+/* el mapa toma los gestos (arrastrar y pellizcar) donde la página no se desplaza: explorando la portada y
+   en las vistas; en la portada normal el dedo sigue desplazando la página sobre el relieve */
+body.explorando #lienzo,body.en-vista #lienzo{touch-action:none}
+body.en-vista,body.explorando{overscroll-behavior:none}
+/* celular y tableta vertical: «Explorar el mapa» abajo a la izquierda, a la altura de la ayuda (zona del
+   pulgar). Arriba a la derecha tapaba los rótulos «01 · …/02 · …» al bajar y, abajo a la derecha, los
+   botones de la presentación; la ayuda del modo libre sale encima del botón. */
+@media (max-width:860px){
+  .explorar{top:auto;right:auto;left:max(10px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:flex-start;max-width:calc(100vw - 150px)}
+  body.con-capa .explorar{top:auto}
+  .explorar .btn-corte{min-height:44px;padding:8px 12px;font-size:12px;white-space:normal;text-align:left;line-height:1.25}
+  .explorar-ayuda{max-width:calc(100vw - 32px)}
+}
 /* control Día · Noche · Hora actual */
 .tema{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
 .tema button{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font:600 11.5px/1 var(--texto);color:var(--tinta-o2);transition:background-color .2s,color .2s}
@@ -588,19 +656,26 @@ body.tema-dia.en-portada .btn-inicio{background:rgba(29,31,36,.06);border-color:
 body.tema-dia.en-portada .pestanas{background:rgba(29,31,36,.05);border-color:rgba(29,31,36,.1)}
 body.tema-dia.en-portada .pestanas button.on{color:#f1eee7}
 body.tema-dia.en-portada .pestanas .pildora{background:#1d1f24}
-/* .btn.sec no hereda el alto de pantalla de las secciones .sec de la portada */
+/* .btn.sec no hereda el alto de pantalla de las secciones .sec de la portada (en el celular, 44 px táctiles) */
 .btn.sec{min-height:0}
+@media (max-width:860px){ .btn.sec{min-height:44px} }
 /* teléfonos: la barra cabe en una fila (aviso del quechua recortado, sonido y tema solo con ícono) */
 @media (max-width:560px){
+  #barra{gap:6px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .marca{min-width:44px;min-height:44px;justify-content:center}
   .barra-der{min-width:0;flex:1 1 auto;justify-content:flex-end;gap:5px}
-  .aviso-qu{min-width:0;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sonido{padding:6px 8px;min-height:40px}
+  .sonido{padding:6px 8px;min-height:44px;min-width:44px;justify-content:center}
   .sonido b{display:none}
   .tema button{min-width:30px;padding:6px 5px}
   .btn-inicio{padding-left:10px;padding-right:10px}
-  .explorar{top:auto;bottom:86px}
-  body.con-capa .explorar{top:136px;bottom:auto}
+  /* «Baje» (decorativo, aria-hidden) no cabe entre «Explorar» y la ayuda y se oculta */
+  .baja{display:none}
   h1 em{white-space:normal}
+}
+/* teléfonos muy angostos: «Inicio» queda solo con su ícono (su nombre sigue para lectores de pantalla) */
+@media (max-width:380px){
+  .btn-inicio{flex:none;width:44px;padding:0;justify-content:center}
+  .btn-inicio span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 /* con la tarjeta de un punto abierta, la ayuda de explorar se esconde para no taparla */
 body:has(#anot .punto) .explorar-ayuda{display:none}
@@ -610,4 +685,70 @@ body:has(#anot .punto) .explorar-ayuda{display:none}
 .barra-der{min-width:0;flex-shrink:1}
 .ejemplo{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1680px){ .sonido b{display:none} .sonido{padding:8px 10px} .ejemplo{letter-spacing:.06em} .barra-der{gap:10px} }
+/* aviso del quechua bajo 1680 px: el rótulo completo dejaba al sello del pronóstico en «DA…» (20 px) y en
+   el celular se recortaba a «RU…» sobre «Inicio». Ahora es una pastilla «QU !» que, al tocarla, muestra el
+   aviso completo (su nombre accesible y su globo de ayuda son el aviso entero) */
+@media (max-width:1680px){
+  #barra .aviso-qu{flex:none;min-width:44px;min-height:34px;padding:0 10px;font-size:0;letter-spacing:0;overflow:visible;display:inline-flex;align-items:center;justify-content:center}
+  #barra .aviso-qu::before{content:"QU !";font:700 12px/1 var(--mono);letter-spacing:.04em}
+}
+@media (max-width:560px){ #barra .aviso-qu{min-height:44px} }
 @media (max-width:1280px){ .marca span{display:none} .ejemplo{font-size:10.5px} }
+
+/* ---------- celular acostado y ventanas bajas (hasta 500 px de alto, p. ej. 844×390 o zoom al 200 %) ----------
+   Con el diseño vertical, el panel (56 % del alto) y el riel tapaban casi todo el mapa; con el de
+   escritorio, el riel vertical no cabía. Aquí: riel en una fila abajo, panel a la izquierda y mapa a la derecha. */
+@media (max-height:500px) and (orientation:landscape){
+  #barra{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
+  .riel{left:0;right:0;top:auto;bottom:0;flex-direction:row;justify-content:space-around;border-radius:14px 14px 0 0;
+    padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .riel button{width:auto;flex:1;min-width:0;min-height:44px;flex-direction:row;justify-content:center;gap:6px;padding:6px 4px}
+  .riel svg{width:20px;height:20px;flex:none}
+  .riel span{font-size:12px;text-align:left;align-items:flex-start}
+  .riel small{display:none}
+  .panel{left:max(10px,env(safe-area-inset-left));right:auto;top:calc(64px + env(safe-area-inset-top));bottom:calc(62px + env(safe-area-inset-bottom));width:min(430px,50vw);max-height:none}
+  body.con-reloj:not(.hora-en-tarjeta) .panel{bottom:calc(62px + env(safe-area-inset-bottom));max-height:none}
+  .reloj{left:calc(max(10px,env(safe-area-inset-left)) + min(430px,50vw) + 10px);right:max(10px,env(safe-area-inset-right));width:auto;min-width:0;bottom:calc(66px + env(safe-area-inset-bottom))}
+  .mapa-ctrl{display:flex;top:calc(64px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+  .mapa-ctrl button{width:44px;height:44px}
+  body.en-vista .ver-mapa,.ver-mapa{top:calc(64px + env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 52px);width:auto}
+  .leyenda{top:calc(122px + env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 52px);max-height:calc(100vh - 260px);overflow:auto}
+  .explorar{top:calc(64px + env(safe-area-inset-top));bottom:auto;left:auto;right:max(10px,env(safe-area-inset-right));flex-direction:column;align-items:flex-end;max-width:50vw}
+  body.con-capa .explorar{top:calc(122px + env(safe-area-inset-top))}
+}
+
+/* marcas de hora del reloj: sin partirse; si la pista es angosta se muestran menos (contenedor) */
+.marcas-h span{white-space:nowrap}
+.pista{container-type:inline-size}
+@container (max-width:420px){ .marcas-h span:nth-child(even){display:none} }
+@container (max-width:280px){ .marcas-h span:nth-child(3){display:none} }
+
+/* pantallas táctiles de cualquier ancho (tabletas y celulares acostados de más de 860 px):
+   controles de al menos 44 px de alto */
+@media (pointer:coarse){
+  .sonido,.btn-inicio,.ver-mapa button,body.en-vista .ver-mapa button,.chips button,.btn,.btn.sec,.btn-corte,.pestanas button{min-height:44px}
+  .mapa-ctrl button,.reloj .play,.reloj-osc .play,body.en-vista .ayuda-boton{width:44px;height:44px}
+  .paso button{width:44px;height:44px}
+  .ahora-reloj{min-height:36px;padding:0 12px}
+  .ayuda-boton{height:44px}
+  .ent-chip,.ent-pie button{min-height:44px}
+}
+/* táctil con diseño de escritorio: los controles más altos empujan la leyenda y la ayuda */
+@media (pointer:coarse) and (min-width:861px) and (min-height:501px){
+  .leyenda{top:148px}
+  body.en-vista .ayuda-boton{top:190px}
+}
+/* textos que dependen de si hay cursor («Pase el cursor…») o solo toque («Toque…») */
+.solo-tactil{display:none}
+@media (hover:none){ .solo-cursor{display:none} .solo-tactil{display:inline} }
+
+/* pantallas muy grandes (2560×1440 y más): la interfaz de las vistas y la barra se agrandan en bloque
+   (zoom escala también sus márgenes y posiciones, así que todo conserva la misma disposición que a 1920 px).
+   La guía no se agranda: su globo se coloca con medidas reales de la pantalla. */
+@media (min-width:2200px) and (min-height:1200px){
+  #barra,.riel,.panel,.reloj,.mapa-ctrl,.leyenda,.ver-mapa,.ayuda-boton,.ayuda-panel,.explorar{zoom:1.33}
+  .reloj{width:640px}
+  /* bloques de texto de la portada (no las secciones, cuyo alto sigue a la pantalla) */
+  .hero,.res-txt,.ve,.cj-txt,.elige,.baja{zoom:1.33}
+}
+@media (min-width:2200px) and (min-height:1200px){ #ascii{font-size:10px;line-height:9.7px} .carga-num{font-size:124px} .carga-frase{font-size:14px} }

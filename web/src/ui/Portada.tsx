@@ -132,7 +132,7 @@ export function Portada() {
         <div className="ve" data-obst>
           <p className="ceja">{t("portada.ve.ceja")}</p>
           <h2 className="t2" data-split><Partido texto={t("portada.ve.titulo")} /></h2>
-          <p className="bajada" data-rev>{t("portada.ve.bajada")}</p>
+          <p className="bajada" data-rev><span className="solo-cursor">{t("portada.ve.bajada")}</span><span className="solo-tactil">{t("portada.ve.bajada.tactil")}</span></p>
           <div className="vars" role="group" aria-label={t("portada.ve.grupo.aria")}>
             {([["var.temperatura", 1], ["var.humedad", 2], ["var.viento", 3], ["var.heladas", 4], ["var.altura", 6]] as const).map(([c, m]) => (
               <button key={m} className={`btn-corte chico${modo === m ? " on" : ""}`} aria-pressed={modo === m} data-magnet onClick={() => S.ponerModoOsc(m as number)}><span data-scr>{t(c)}</span></button>

@@ -54,6 +54,9 @@ function useClasesBody() {
     b.toggle("saliendo", e.saliendo);
     b.toggle("vista-lista", e.vistaLista);
     b.toggle("con-reloj", !!e.vista && CON_RELOJ.includes(e.vista));
+    // «Voy a subir» y «Voy a viajar» llevan la hora dentro de la tarjeta; en el celular el reloj
+    // de abajo solo se muestra en las demás vistas con reloj («Cómo funciona»)
+    b.toggle("hora-en-tarjeta", e.vista === "subir" || e.vista === "viajar");
     b.toggle("ligero", e.ligero);
     b.toggle("en-entrada", e.pantalla !== "pagina");
     b.toggle("mapa-listo", e.mapaListo);

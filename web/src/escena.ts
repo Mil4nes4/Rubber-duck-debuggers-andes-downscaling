@@ -321,7 +321,9 @@ export class Escena {
         `<span>${ta("lectura.altura")}</span> ${miles(E.altM(p[0], p[2]))} m<br><span>${ta("lectura.temp")}</span> ${fmt(d.T)} °C<br><span>${ta("lectura.humedad")}</span> ${Math.round(d.RH)} %<br>` +
         `<span>${ta("lectura.viento")}</span> ${Math.round(d.kmh)} km/h<br><span>${ta("lectura.minNoche")}</span> ${fmt(m.T)} °C`;
     }
-    el.style.left = `${this.ptr.x}px`; el.style.top = `${this.ptr.y}px`; el.classList.add("si");
+    // sin salirse de la pantalla (en un celular el dedo suele estar cerca del borde derecho)
+    const x = Math.max(4, Math.min(this.ptr.x, innerWidth - el.offsetWidth - 26)), y = Math.max(4, Math.min(this.ptr.y, innerHeight - el.offsetHeight - 22));
+    el.style.left = `${x}px`; el.style.top = `${y}px`; el.classList.add("si");
   }
 
   /* ---------- tarjetas «¿Para qué lo va a usar?» ---------- */
@@ -518,7 +520,7 @@ export class Escena {
       window.addEventListener(t, fn, o); this.limpiar.push(() => window.removeEventListener(t, fn, o));
     };
     let leerPend = false;
-    on("pointermove", (ev) => {
+    const alMover = (ev: PointerEvent) => {
       this.mx = ev.clientX; this.my = ev.clientY; this.ptr.x = ev.clientX; this.ptr.y = ev.clientY;
       const t = ev.target as HTMLElement | null;
       // sobre etiquetas con acción o la tarjeta del punto, el puntero normal
@@ -532,7 +534,10 @@ export class Escena {
         if (sp) sp.textContent = sob ? sob.getAttribute("data-cursor") ?? "" : this.ptr.enLienzo ? ta(tienda.get().seccion === "s-ve" ? "cursor.leer" : "cursor.explorar") : "";
       }
       if (!leerPend) { leerPend = true; requestAnimationFrame(() => { leerPend = false; this.leer(); }); }
-    }, { passive: true });
+    };
+    on("pointermove", alMover, { passive: true });
+    // en pantallas táctiles un toque no mueve el puntero: el toque también lee el dato del lugar
+    on("pointerdown", (ev) => { if (ev.pointerType !== "mouse") alMover(ev); }, { passive: true });
     const alSalir = () => { this.ptr.enLienzo = false; E.hover = 0; document.body.classList.remove("cursor-propio"); };
     document.addEventListener("pointerleave", alSalir);
     this.limpiar.push(() => document.removeEventListener("pointerleave", alSalir));

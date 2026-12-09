@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Escena } from "../escena";
 import { tienda, useEstado, VISTAS, type Vista } from "../estado";
 import { ta } from "../i18n/usar";
+import { ir } from "../navegacion";
 
 /* Claves del catálogo; el texto se pide en el idioma de ese momento. */
 const FRASES = ["carga.frase.relieve", "carga.frase.satelite", "carga.frase.gfs", "carga.frase.afinar", "carga.frase.listoCorto"] as const;
@@ -70,8 +71,17 @@ export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | nu
       <pre id="ascii" ref={asciiRef} aria-hidden="true" />
       <div className="carga-pie">
         <div className="carga-num"><b ref={numRef}>0</b><span>%</span></div>
-        <p className="carga-frase" ref={fraseRef}>{error ?? ta(FRASES[0])}</p>
+        <p className="carga-frase" ref={fraseRef}>{error ? "" : ta(FRASES[0])}</p>
       </div>
+      {/* si el relieve 3D no puede mostrarse (sin WebGL) o los datos no llegan: aviso legible con qué
+          hacer y salida a los paneles, en vez de un contador detenido sobre fondo negro */}
+      {error && (
+        <div className="carga-error" role="alert">
+          <p className="carga-error-t">{error}</p>
+          <p>{ta("carga.error.ayuda")}</p>
+          <button type="button" className="ent-btn lleno" onClick={() => ir("elegir")}>{ta("barra.inicio")}</button>
+        </div>
+      )}
     </div>
   );
 }
