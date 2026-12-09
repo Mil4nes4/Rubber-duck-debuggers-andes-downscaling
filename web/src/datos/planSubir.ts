@@ -2,7 +2,7 @@
  * tramo y lista de qué llevar. Funciones puras (sin DOM): se prueban en planSubir.test.ts.
  * Todo es aproximado: tiempos de marcha fijos (MARCHA_DESTINO), bajada estimada en 2/3 de la subida,
  * trazos aproximados (rutasMontana.ts) y la misma corrección por altura de «Voy a subir» (enDestino). */
-import { t, type Idioma } from "../i18n/textos";
+import { aLas, t, type Idioma } from "../i18n/textos";
 import { DESTINOS, LUZ_INI, MARCHA_DESTINO, esDeDia } from "./consultas";
 import type { Lugar, Modelo, Semaforo } from "./modelo";
 import { RUTAS_MONTANA, type LatLon } from "./rutasMontana";
@@ -195,6 +195,40 @@ export function trazoConSemaforo(M: Modelo, destino: string, h0: number): { lat:
     const h = Math.min(M.H - 1, h0 + Math.round((fs[i] * tm.subida) / 60));
     return { lat, lon, alt, h, sem: condicionEn(M, lat, lon, alt, h).sem };
   });
+}
+
+/* ---------------- franja principal y día único (solo «Voy a subir») ---------------- */
+
+export interface Franja { ini: number; fin: number; sensMin: number; kmhMax: number }
+
+/** Franja de 2 a 4 horas seguidas dentro de la ventana con más sensación térmica (menos frío; mismo
+    criterio que sensMin en compararDestinos) y, a igual sensación, menos viento. A igual condición,
+    gana la más corta y la más temprana. Con una sola hora, la franja es esa hora. */
+export function franjaCorta(horas: readonly { h: number; sens: number; kmh: number }[], ini: number, fin: number): Franja {
+  const dentro = horas.filter((x) => x.h >= ini && x.h <= fin);
+  const estad = (tr: typeof dentro): Franja => ({
+    ini: tr[0].h, fin: tr[tr.length - 1].h,
+    sensMin: Math.min(...tr.map((x) => x.sens)), kmhMax: Math.max(...tr.map((x) => x.kmh)),
+  });
+  let mejor: Franja | null = null;
+  for (let k = 2; k <= Math.min(4, dentro.length); k++) {
+    for (let s = 0; s + k <= dentro.length; s++) {
+      const c = estad(dentro.slice(s, s + k));
+      if (!mejor || c.sensMin > mejor.sensMin || (c.sensMin === mejor.sensMin && c.kmhMax < mejor.kmhMax)) mejor = c;
+    }
+  }
+  return mejor ?? estad(dentro.length ? dentro : [{ h: ini, sens: 0, kmh: 0 }]);
+}
+
+/** Franja principal de la mejor ventana del destino (null si no hay ventana verde). */
+export function franjaDe(w: { horas: readonly { h: number; sens: number; kmh: number }[]; mejor: { ini: number; fin: number } | null }): Franja | null {
+  return w.mejor ? franjaCorta(w.horas, w.mejor.ini, w.mejor.fin) : null;
+}
+
+/** Día y hora escritos para «Voy a subir»: la misma palabra para el día en toda la vista («hoy», «mañana»,
+    «pasado mañana» o la fecha) y nunca «esta madrugada». Las funciones compartidas (textosHoraIdioma) no cambian. */
+export function cuandoSubir(tx: { diaTxt(h: number): string; hl(h: number): number }, h: number, idioma: Idioma): string {
+  return t("cuando.dia", idioma, { dia: tx.diaTxt(h), aLas: aLas(tx.hl(h), idioma) });
 }
 
 /* ---------------- ¿qué destino conviene? ---------------- */

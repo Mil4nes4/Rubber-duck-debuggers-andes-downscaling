@@ -8,12 +8,13 @@ import { aLas, haciaLas, horaAP } from "../../i18n/textos";
 import { useT, type FnT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { fondoCategoria, NIVEL_SEM, semLeyenda, semPalabra } from "../categorias";
-import { cuandoHablado, gradosHablados, horaHablada, kmhHablados, limpiarParaVoz, metrosHablados } from "../hablar";
+import { gradosHablados, horaHablada, kmhHablados, limpiarParaVoz, metrosHablados } from "../hablar";
 import { corto, fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
 import { BotonVolverGeneral, AvisoEjemplo, BotonAhora, DatoBreve, Detalle, ICONO_SEMAFORO, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SubirPlan } from "./SubirPlan";
+import { cuandoSubir, franjaDe } from "../../datos/planSubir";
 
 const SEMAFOROS = ["verde", "ambar", "rojo"] as const;
 
@@ -53,13 +54,18 @@ export function Subir() {
       : tr("subir.tramo.otroDia", { diaIni: tx.diaTxt(t.ini), ini: tx.horaAP(t.ini), diaFin: tx.diaTxt(fin), fin: tx.horaAP(fin) });
   };
   const tr = t;
+  // franja principal (2–4 h con menos frío y viento dentro de la ventana verde); la ventana completa es secundaria
+  const f = franjaDe(w);
   const largo = w.mejor ? w.mejor.fin - w.mejor.ini + 1 : 0;
-  // hora de salida desde el punto de partida (tiempo de marcha fijo y aproximado), para llegar al inicio de la mejor ventana
-  const sal = w.mejor ? horaSalidaDestino(destino, tx.hl(w.mejor.ini), idioma) : null;
+  // hora de salida desde el punto de partida (tiempo de marcha fijo y aproximado), para llegar al inicio de la franja
+  const sal = f ? horaSalidaDestino(destino, tx.hl(f.ini), idioma) : null;
+  // día de la salida: el de la hora de inicio de la franja, o el día anterior si la marcha cruza la medianoche
+  const diaDep = f && sal ? M.horas[f.ini].dia - (tx.hl(f.ini) - sal.horas < 0 ? 1 : 0) : -1;
+  const diaSal = tx.diaTxt(Math.max(0, M.horas.findIndex((x) => x.dia === diaDep)));
   const horaLas = (hl: number) => (idioma === "es" ? aLas(hl, idioma).replace(/^a /, "") : horaAP(hl, idioma));
-  const salida = w.mejor && sal ? t("v.subir.salida", {
-    destino: corto(L.n), ini: horaLas(tx.hl(w.mejor.ini)), fin: horaLas(tx.hl(Math.min(M.H - 1, w.mejor.fin + 1))),
-    desde: sal.desde, salida: haciaLas(sal.salida, idioma), h: sal.horas,
+  const salida = f && sal ? t("v.subir.salida", {
+    destino: corto(L.n), ini: horaLas(tx.hl(f.ini)), fin: horaLas(tx.hl(Math.min(M.H - 1, f.fin + 1))),
+    desde: sal.desde, dia: diaSal, salida: haciaLas(sal.salida, idioma), h: sal.horas,
   }) + (sal.salida < LUZ_INI ? ` ${t("v.subir.salida.oscuro")}` : "") : "";
   const motivo = t(d.sem === "rojo" ? (d.kmh >= 43 ? "subir.motivo.rojoViento" : "subir.motivo.rojoFrio") : d.sem === "ambar" ? (d.kmh >= 29 ? "subir.motivo.ambarViento" : "subir.motivo.ambarFrio") : "subir.motivo.ok");
   // 0 °C en la celda del destino (el mismo que el perfil). Antes: M.isocero(hora), regresión de toda la grilla.
@@ -75,7 +81,8 @@ export function Subir() {
   // mensaje para oírse: titular, dato clave y consejo principal, sin símbolos
   // en quechua: horas del catálogo («tutapa 5 hora»); las cifras, en palabras castellanas
   const es = idioma === "es";
-  const cuandoH = (h: number) => (es ? cuandoHablado(tx.dia(h), tx.hl(h), tx.hl(0)) : tx.cuando(h));
+  // mismo día que en pantalla: «mañana a las tres de la madrugada» (nunca «esta madrugada»)
+  const cuandoH = (h: number) => (es ? `${tx.diaTxt(h)} a ${horaHablada(tx.hl(h))}` : cuandoSubir(tx, h, idioma));
   const horaH = (h: number) => (es ? horaHablada(tx.hl(h)) : horaAP(tx.hl(h), idioma));
   const tramoH = (q: { ini: number; fin: number }) => {
     const fin = Math.min(M.H - 1, q.fin + 1);
@@ -86,7 +93,7 @@ export function Subir() {
     : d.sem === "ambar" ? (d.kmh >= 29 ? "v.subir.voz.ambarViento" : "v.subir.voz.ambarFrio") : "v.subir.voz.ok");
   const hablado = [
     t("v.subir.voz.lugar", { lugar: limpiarParaVoz(corto(L.n)), metros: metrosHablados(L.alt) }),
-    w.mejor ? t("v.subir.voz.mejor", { tramo: tramoH(w.mejor) }) : t("v.subir.voz.noHay"),
+    f ? t("v.subir.voz.mejor", { tramo: tramoH(f) }) : t("v.subir.voz.noHay"),
     !w.mejor ? t("v.subir.voz.menosDura", { cuando: cuandoH(w.menosDura.h) }) : "",
     t("v.subir.voz.semaforo", { cuando: cuandoH(hora), sem: semPalabra(d.sem, idioma).toLowerCase(), motivo: motivoH }),
     t("v.subir.voz.sensacion", { grados: gradosHablados(d.sens), kmh: kmhHablados(d.kmh) }),
@@ -103,12 +110,13 @@ export function Subir() {
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="altura" />{miles(L.alt)} m</span><span><Ico n="area" />{t("v.respuesta.estimacion")}</span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
-        {w.mejor && <p className="respuesta-franja"><Ico n="reloj" />{tramo(w.mejor)}</p>}
-        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" />{t("subir.cifra", { cuando: tx.cuando(hora) })}</span></div>
+        {f && <p className="respuesta-franja"><Ico n="reloj" />{t("sub.franja.corta", { tramo: tramo(f) })}</p>}
+        {w.mejor && <p className="nota">{t("sub.lluvia.alcance")}</p>}
+        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" />{t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })}</span></div>
         <div data-guia="pastilla">
           <span className={"etq " + d.sem} style={{ background: SEMC[d.sem] }}><Ico n={ICONO_SEMAFORO[d.sem]} />{semPalabra(d.sem, idioma)}</span>
         </div>
-        {sal && w.mejor && <p className="respuesta-franja"><Ico n={sal.salida < LUZ_INI ? "luna" : "marcha"} />{t("v.respuesta.salirAprox", { dia: tx.diaTxt(w.mejor.ini), hora: haciaLas(sal.salida, idioma).replace(/^hacia /, "").replace(/^las? /, "") })}</p>}
+        {sal && f && <p className="respuesta-franja"><Ico n={sal.salida < LUZ_INI ? "luna" : "marcha"} />{t("v.respuesta.salirAprox", { dia: diaSal, hora: haciaLas(sal.salida, idioma).replace(/^hacia /, "").replace(/^las? /, "") })}</p>}
         <div className="respuesta-accion">
           <button className="btn" onClick={() => {
             const plan = document.getElementById("plan-subir");
@@ -122,7 +130,8 @@ export function Subir() {
           {!w.mejor && <p className="nota">{t("subir.resp.sin", { n: M.H })}</p>}
           <p className="nota">{t("v.subir.alcance", { destino: L.n })}</p>
           {salida && <p className="contexto salida-subir">{salida}</p>}
-          {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: tx.cuando(w.menosDura.h), sens: fmt(w.menosDura.sens, 0) })}</p>}
+          {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: cuandoSubir(tx, w.menosDura.h, idioma), sens: fmt(w.menosDura.sens, 0) })}</p>}
+          {f && w.mejor && (f.ini !== w.mejor.ini || f.fin !== w.mejor.fin) && <p className="nota">{t("sub.franja.completa", { tramo: tramo(w.mejor) })}</p>}
           {w.mejor && largo <= 2 && <p className="contexto">
             {t("subir.corta", { largo: largo === 1 ? t("subir.largo.uno") : t("subir.largo.varios", { n: largo }) })}
             {w.otra ? ` ${t("subir.otra", { tramo: tramo(w.otra).replace(/\.$/, "") })}` : ` ${t("subir.noOtra")}`}

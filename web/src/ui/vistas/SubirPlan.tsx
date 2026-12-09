@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { MARCHA_DESTINO, selloPronostico, ventana, type Ventana } from "../../datos/consultas";
 import type { Modelo } from "../../datos/modelo";
 import {
-  compararDestinos, diasConLuz, mensajeAviso, opcionesSalida, pideAclimatacion, planIdaVuelta, queLlevar, salidaElegida,
-  salidaPorDefecto, type Cosa, type Plan, type PuntoPlan,
+  compararDestinos, cuandoSubir, diasConLuz, franjaDe, mensajeAviso, opcionesSalida, pideAclimatacion, planIdaVuelta, queLlevar,
+  salidaElegida, salidaPorDefecto, type Cosa, type Plan, type PuntoPlan,
 } from "../../datos/planSubir";
 import { SEMC } from "../../escena";
 import { useEstado } from "../../estado";
@@ -101,7 +101,7 @@ export function usePlan(): { plan: Plan | null; w: Ventana; sugerida: number | n
   const S = useEscena(), M = S.M;
   const destino = useEstado((e) => e.destino), guardada = useEstado((e) => e.salidaSubir);
   return useMemo(() => {
-    const w = ventana(M, destino), ini = w.mejor ? w.mejor.ini : null;
+    const w = ventana(M, destino), f = franjaDe(w), ini = f ? f.ini : null;
     const h0 = salidaElegida(M, destino, guardada, ini);
     return { w, sugerida: salidaPorDefecto(M, destino, ini), plan: h0 == null ? null : planIdaVuelta(M, destino, h0) };
   }, [M, destino, guardada]);
@@ -223,11 +223,13 @@ export function QueLlevar({ plan, w }: { plan: Plan | null; w: Ventana }) {
 export function textoAviso(M: Modelo, tx: ReturnType<typeof useEscena>["tx"], t: FnT, idioma: Idioma, destino: string, plan: Plan | null, w: Ventana, enlace: string): string {
   const L = M.lugar(destino), m = MARCHA_DESTINO[destino];
   const pd = plan?.puntos.find((p) => p.clave === "destino"), pr = plan?.puntos.find((p) => p.clave === "regreso");
-  const ref = pd?.cond ? { ...pd.cond } : M.enDestino(L, w.mejor ? w.mejor.ini : w.menosDura.h);
+  const f = franjaDe(w);
+  const ref = pd?.cond ? { ...pd.cond } : M.enDestino(L, f ? f.ini : w.menosDura.h);
   const cond = t("sub.aviso.cond", { destino: corto(L.n), T: fmt(ref.T, 0), sens: fmt(ref.sens, 0), kmh: Math.round(ref.kmh), sem: semPalabra(ref.sem, idioma).toLowerCase() });
-  const reg = pr ? (idioma === "es" ? `${las(pr.local)} ${horaMin(pr.local, pr.minuto, idioma)}` : horaMin(pr.local, pr.minuto, idioma)) : null;
+  // el regreso lleva el mismo día que el resto de «Voy a subir» (puede ser otro día si la vuelta pasa de medianoche)
+  const reg = pr ? `${tx.diaTxt(pr.h)}${idioma === "es" ? `, ${las(pr.local)}` : ""} ${horaMin(pr.local, pr.minuto, idioma)}` : null;
   return mensajeAviso({
-    destino: corto(L.n), desde: m ? m.desde[idioma] : null, salida: plan ? tx.cuando(plan.salida) : null, regreso: reg,
+    destino: corto(L.n), desde: m ? m.desde[idioma] : null, salida: plan ? cuandoSubir(tx, plan.salida, idioma) : null, regreso: reg,
     condiciones: cond, sello: selloPronostico(M, idioma), enlace,
   }, idioma);
 }

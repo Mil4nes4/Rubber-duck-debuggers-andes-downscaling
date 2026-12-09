@@ -52,7 +52,10 @@ export const TEXTOS_SUBIR = {
   "sub.plan.sinSalida": { es: "El pronóstico cargado no tiene horas de salida (3 a. m. a 12 m.).", qu: "Pronósticochaw manam yarqunapaq horakuna kantsu (tutapa 3–12).", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: sin opciones de salida." },
   "sub.lluvia.texto": { es: "Esta página no pronostica lluvia, nieve ni tormentas. Antes de salir, revise también los avisos del SENAMHI.", qu: "Kay páginaqa manam tamyata, rahuta ni illapata willantsu. Manaraq yarquptiki, SENAMHI-pa willakuyninkunatapis rikay.", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: aviso fijo." },
   "sub.lluvia.enlace": { es: "Avisos del SENAMHI", qu: "SENAMHI-pa willakuyninkuna", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: enlace a senamhi.gob.pe." },
-  "sub.pin.inicio": { es: "Inicio · {desde}", qu: "Qallanan · {desde}", certeza: "baja", fuente: NUEVA, nota: "escena.ts: marca del punto de partida en el mapa." },
+  "sub.franja.corta": { es: "Franja más favorable: {tramo}", qu: "Mas allin franja: {tramo}", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: franja principal de 2 a 4 horas dentro de la ventana verde." },
+  "sub.franja.completa": { es: "Ventana completa de horas verdes: {tramo}.", qu: "Llapan allin horakuna: {tramo}.", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: dato secundario, ventana verde completa del día." },
+  "sub.lluvia.alcance": { es: "En temporada de lluvias suelen formarse tormentas por la tarde: este pronóstico solo mide frío y viento; revise los avisos del SENAMHI.", qu: "Tamya killakunapi chisi hora qipata illapakuna rurakun; kay pronóstico chiri wayrallatan yupan. SENAMHI-pa willakuyninkunata qawariy.", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: alcance junto a la ventana (tormentas no medidas)." },
+  "sub.pin.inicio":{ es: "Inicio · {desde}", qu: "Qallanan · {desde}", certeza: "baja", fuente: NUEVA, nota: "escena.ts: marca del punto de partida en el mapa." },
 
   /* ---------- Qué llevar ---------- */
   "sub.llevar.titulo": { es: "Qué llevar", qu: "Imata apakunayki", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: título de tarjeta." },

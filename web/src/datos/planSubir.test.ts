@@ -6,8 +6,9 @@ import type { Campo, MetaPronostico } from "./formato";
 import { LUGARES } from "./lugares";
 import { Modelo, semaforo } from "./modelo";
 import {
-  compararDestinos, condicionEn, diasConLuz, fraccionesTrazo, mensajeAviso, opcionesSalida, pideAclimatacion, planIdaVuelta,
-  puntoEnTrazo, queLlevar, salidaElegida, salidaPorDefecto, SENS_AMBAR, SENS_ROJO, tiemposMarcha, trazoConSemaforo, VIENTO_AMBAR, VIENTO_ROJO,
+  compararDestinos, condicionEn, cuandoSubir, diasConLuz, franjaCorta, franjaDe, fraccionesTrazo, mensajeAviso, opcionesSalida,
+  pideAclimatacion, planIdaVuelta, puntoEnTrazo, queLlevar, salidaElegida, salidaPorDefecto, SENS_AMBAR, SENS_ROJO, tiemposMarcha,
+  trazoConSemaforo, VIENTO_AMBAR, VIENTO_ROJO,
 } from "./planSubir";
 import { RUTAS_MONTANA } from "./rutasMontana";
 
@@ -186,5 +187,23 @@ describe("textos nuevos de «Voy a subir»", () => {
       expect(e.certeza, k).toBe("baja");
       if (e.qu !== e.es) expect(e.qu.replace(/\{\w+\}/g, ""), k).not.toMatch(ESP);
     }
+  });
+});
+
+describe("franja principal y día único de «Voy a subir»", () => {
+  it("la franja de 2 a 4 horas con más sensación (menos frío) y, a igual sensación, la más corta y temprana", () => {
+    // 6–8 h: frío; 9–11 h: templado; 12 en adelante: frío otra vez
+    const horas = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((h) => ({ h, sens: h < 9 ? -4 : h < 12 ? 1 : -2, kmh: 10 }));
+    expect(franjaCorta(horas, 6, 16)).toEqual({ ini: 9, fin: 10, sensMin: 1, kmhMax: 10 });
+    expect(franjaDe({ horas, mejor: { ini: 6, fin: 16 } })).toEqual({ ini: 9, fin: 10, sensMin: 1, kmhMax: 10 });
+  });
+  it("con una sola hora la franja es esa hora; sin ventana, no hay franja", () => {
+    expect(franjaCorta([{ h: 6, sens: 1, kmh: 5 }], 6, 6)).toEqual({ ini: 6, fin: 6, sensMin: 1, kmhMax: 5 });
+    expect(franjaDe({ horas: [], mejor: null })).toBeNull();
+  });
+  it("el día se nombra igual que en el resto de la vista y nunca como «esta madrugada»", () => {
+    const tx = { diaTxt: (h: number) => (h === 0 ? "hoy" : "mañana"), hl: (h: number) => (h === 0 ? 15 : 3) };
+    expect(cuandoSubir(tx, 1, "es")).toBe("mañana a las 3 a. m.");
+    expect(cuandoSubir(tx, 1, "es")).not.toMatch(/madrugada/);
   });
 });
