@@ -67,3 +67,12 @@ body.con-reloj .barra-cultivos{bottom:112px}
   .bc-mini{display:flex}
 }
 @media (prefers-reduced-transparency:reduce){ .bc-fila,.bc-aviso,.bc-mini{background:#f6f4ee;-webkit-backdrop-filter:none;backdrop-filter:none} }
+
+@media (max-width:860px) and (min-height:501px){
+  body.en-vista .barra-cultivos{top:calc(var(--controles-movil) + 42px);gap:3px}
+  .bc-fila{padding:3px 5px}
+  .bc-op{width:49px;gap:2px;padding:2px 0}
+  .bc-circ{width:31px;height:31px;padding:3px}
+  .bc-nom{max-width:100%;font-size:10px}
+  .bc-mini{display:none}
+}

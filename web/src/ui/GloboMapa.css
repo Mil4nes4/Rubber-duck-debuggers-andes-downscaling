@@ -84,3 +84,9 @@
   border:2px solid #fff;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);pointer-events:auto;cursor:pointer;transition:transform .15s}
 .copo-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (hover:hover){ .et.copo:hover .copo-m{transform:scale(1.1)} }
+
+@media (max-width:860px){
+  .globo-mapa.hoja{max-width:420px;margin-inline:auto;overflow-wrap:anywhere}
+  .globo-mapa.hoja .globo-acc{flex-wrap:wrap}
+  .globo-mapa.hoja .globo-acc .btn{white-space:normal;min-width:0}
+}

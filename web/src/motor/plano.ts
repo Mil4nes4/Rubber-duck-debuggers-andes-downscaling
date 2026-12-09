@@ -246,7 +246,8 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
     const cajaEscala = (x: number, y: number): Rect => [x - Math.max(ancho + 31, 85), y - 18, x + 10, y + 30];
     const izquierdaMovil = Math.max(132, ancho + 76);
     const sitios: [number, number][] = movil && claro
-      ? [[izquierdaMovil, arriba + 54], [izquierdaMovil, arriba], [derecha, arriba], [derecha, arriba + 54]]
+      ? [[izquierdaMovil, arriba + 54], [izquierdaMovil, arriba], [derecha, arriba], [derecha, arriba + 54],
+          [E.W - 24, arriba + 106], [izquierdaMovil, arriba + 106]]
       : [[derecha, arriba]];
     const [x, y] = sitios.find(([px, py]) => !choca(cajaEscala(px, py))) ?? sitios[0];
     const izquierda = x - ancho - 25;

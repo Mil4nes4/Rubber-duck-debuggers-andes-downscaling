@@ -609,6 +609,7 @@ body.en-vista,body.explorando{overscroll-behavior:none}
 .reloj input[type=range]::-moz-range-thumb{width:14px;height:30px;border-radius:7px;background:var(--tinta);border:0;box-shadow:0 0 0 3px rgba(250,249,245,.95),0 2px 8px rgba(0,0,0,.35);cursor:grab}
 .reloj input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--hielo)}
 .reloj-pista{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;font:600 11.5px/1 var(--texto);color:var(--papel);background:var(--tinta);padding:5px 9px;border-radius:999px;pointer-events:none;animation:pista 2.4s var(--ease-io) infinite}
+@keyframes pista-movil{0%,100%{transform:none}50%{transform:translateX(6px)}}
 @keyframes pista{0%,100%{transform:translateX(-50%)}50%{transform:translateX(calc(-50% + 6px))}}
 @media (prefers-reduced-motion:reduce){ .reloj-pista{animation:none} }
 .hora-txt{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
@@ -874,3 +875,65 @@ a.btn{text-decoration:none;cursor:pointer}
 .dato-breve dt { display: flex; align-items: center; gap: .35rem; font-size: .8125rem; line-height: 1.25; }
 .dato-breve dd { margin: .25rem 0 0; font-size: 1.05rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .distritos-tabla { overflow-x: auto; }
+
+/* Vista móvil alta: el mapa y el panel tienen un límite común. */
+@media (max-width:860px) and (min-height:501px){
+  body.en-vista{
+    --barra-movil:calc(50px + env(safe-area-inset-top));
+    --controles-movil:calc(var(--barra-movil) + 6px);
+    --panel-movil:58vh;
+    --panel-movil:58dvh;
+    --riel-movil:calc(68px + env(safe-area-inset-bottom));
+  }
+  body.en-vista #barra{
+    height:var(--barra-movil);
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:0;
+    gap:6px;
+  }
+  body.en-vista #barra :is(.marca,.btn-inicio,.sonido,.idioma-sel button,.aviso-qu){
+    min-height:36px;
+    min-width:36px;
+  }
+  body.en-vista #barra .btn-inicio{margin-left:0}
+  body.en-vista #barra .barra-der{gap:6px}
+  body.en-vista #barra .idioma-sel button{padding:0 9px}
+  body.en-vista .riel{height:var(--riel-movil);padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  body.en-vista .riel button{gap:4px;padding:5px 1px}
+  body.en-vista .riel svg{width:20px;height:20px;flex:none}
+  body.en-vista .riel span{font-size:11px}
+  body.en-vista #vistas .panel{
+    top:var(--panel-movil);bottom:var(--riel-movil);max-height:none;
+    padding:0;overflow-x:hidden;overflow-wrap:anywhere;
+    border-radius:16px 16px 0 0;background:var(--papel);
+  }
+  body.en-vista #vistas .panel .tarjeta{padding:14px}
+  body.en-vista .ver-mapa{
+    top:var(--controles-movil);
+    max-width:calc(100% - max(46px,env(safe-area-inset-left) + 36px) - max(10px,env(safe-area-inset-right)));
+    overflow-x:auto;scrollbar-width:none;
+  }
+  body.en-vista .ver-mapa button{min-height:32px;padding:0 clamp(6px,2.25vw,10px);font-size:12px}
+  body.en-vista #vistas .reloj{
+    bottom:calc(100% - var(--panel-movil) + 5px);
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:8px;padding:5px 8px;
+  }
+  body.en-vista .reloj .play{width:34px;height:34px}
+  body.en-vista .hora-txt small{font-size:10px}
+  body.en-vista .ahora-reloj{min-height:28px}
+  body.en-vista .reloj .hora-txt{max-width:118px}
+  body.en-vista .reloj .ahora-reloj{white-space:normal;text-align:center;line-height:1.15;padding:4px 8px;font-size:10.5px}
+  body.en-vista .reloj .marcas-h{display:none}
+  body.en-vista .reloj-pista{left:0;transform:none;white-space:nowrap;font-size:11px;animation-name:pista-movil}
+  body.en-vista .caso-mapa{top:calc(var(--controles-movil) + 102px);max-width:calc(100% - 24px);width:max-content;text-align:center}
+  body.en-vista #anot .chip-m{font-size:10.5px;padding:3px 6px}
+  body.en-vista #anot .et.oculta{visibility:hidden}
+  body.en-vista #anot .pin{max-width:min(220px,75vw);white-space:normal}
+  body.en-vista #anot .pin .rot{padding:4px 7px;overflow-wrap:anywhere}
+  body.en-vista #anot .pin .rot small{font-size:9px;letter-spacing:.04em}
+  body.en-vista #anot .pin .rot b{font-size:15px}
+  body.en-vista #anot .pin.cine .rot b{font-size:22px}
+  body.en-vista #anot .pin .haz{height:23px}
+  body.en-vista #anot .pin-cultivo{position:relative;top:auto;right:auto;width:24px;height:24px;margin:2px auto 0}
+}

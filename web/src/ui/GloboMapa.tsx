@@ -63,13 +63,15 @@ export function GloboMapa({ ancla, elev = 0, titulo, etiqueta, clase = "", foco,
         const panel = document.querySelector("#vistas .panel")?.getBoundingClientRect();
         // tope de arriba: la barra y, debajo de ella, el selector del mapa (Satelital / Mixta / 3D)
         const barra = document.getElementById("barra")?.getBoundingClientRect(), ver = document.querySelector(".ver-mapa")?.getBoundingClientRect();
-        const arriba = Math.max(barra?.bottom ?? 56, ver && ver.height > 0 && ver.top < innerHeight / 2 ? ver.bottom : 0);
+        const cultivos = document.querySelector(".barra-cultivos")?.getBoundingClientRect();
+        const arriba = Math.max(barra?.bottom ?? 56, ver && ver.height > 0 && ver.top < innerHeight / 2 ? ver.bottom : 0,
+          cultivos && cultivos.top < innerHeight / 2 ? cultivos.bottom : 0);
         const h = colocarHoja(innerHeight, panel && panel.height > 0 ? panel.top : null, arriba);
         el.style.bottom = `${h.bottom}px`; el.style.maxHeight = `${h.maxAlto}px`; el.style.transform = "";
         // anillo sobre el punto, si se ve por encima de la hoja
         const tope = innerHeight - h.bottom - el.offsetHeight;
         if (pt) {
-          const ver = visible && ay < tope - 6;
+          const ver = visible && ax >= 11 && ax <= innerWidth - 11 && ay > arriba + 11 && ay < tope - 11;
           pt.style.opacity = ver ? "1" : "0";
           if (ver) pt.style.transform = `translate(${ax.toFixed(1)}px,${ay.toFixed(1)}px)`;
         }

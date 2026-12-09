@@ -92,3 +92,8 @@ body.en-vista .ayuda-boton span{position:absolute;width:1px;height:1px;overflow:
   body.en-vista .ayuda-boton{top:calc(166px + env(safe-area-inset-top));bottom:auto;left:auto;right:max(10px,env(safe-area-inset-right));width:44px;height:44px;padding:0;justify-content:center;border-radius:11px}
   .ayuda-panel{max-height:100vh;max-height:100dvh}
 }
+
+@media (max-width:860px) and (min-height:501px){
+  body.en-vista .ayuda-boton{top:calc(var(--controles-movil) + 2px);width:34px;height:34px}
+  body.en-vista .ayuda-boton b{width:26px;height:26px;font-size:15px}
+}

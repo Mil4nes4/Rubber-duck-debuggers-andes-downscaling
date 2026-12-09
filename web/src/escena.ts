@@ -530,6 +530,13 @@ export class Escena {
     // zonas ocupadas: el texto del paso actual y las etiquetas ya puestas (no se tapan entre sí)
     const plano = rotulosPlano.get(E);
     const ocup: [number, number, number, number][] = [];
+    const vistaMovil = !!e.vista && !ESCRITORIO() && E.H > 500;
+    if (vistaMovil) {
+      document.querySelectorAll("#barra, .ver-mapa, #vistas .ayuda-boton, .barra-cultivos, .caso-mapa, #vistas .panel, #vistas .reloj, .globo-mapa.hoja").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.height) ocup.push([r.left, r.top, r.right, r.bottom]);
+      });
+    }
     if (!e.vista && e.seccion && e.seccion !== "s-elige") {
       const rango = document.createRange();
       document.querySelectorAll<HTMLElement>(`#${e.seccion} [data-obst] > *`).forEach((el) => {
@@ -545,7 +552,7 @@ export class Escena {
       const clases = m.el.firstElementChild?.classList;
       return m.pr || m.col || (clases?.contains("chip-m") && !clases.contains("sel"));
     };
-    const marcas = plano
+    const marcas = plano || vistaMovil
       ? [...this.marcas.filter((m) => !secundaria(m)), ...this.marcas.filter(secundaria)]
       : this.marcas;
     for (const m of marcas) {
@@ -553,17 +560,21 @@ export class Escena {
       if (E.res < 40) { const g = E.resG(p[0], p[2]); p = [p[0], mix(p[1], E.yGrueso(p[0], p[2]) + 0.02, g), p[2]]; }
       const s = E.proyectar(p), izq = !ESCRITORIO() ? -60 : e.vista ? 575 : -60;
       const lejos = plano && secundaria(m) && E.cam.d > (ESCRITORIO() ? 20 : 14);
-      const fuera = lejos || s[2] <= 0 || s[0] < izq || s[0] > E.W + 60 || s[1] < 70 || s[1] > E.H + 80;
+      const fuera = lejos || s[2] <= 0 || s[0] < izq || s[0] > E.W + 60 || s[1] < (vistaMovil ? 0 : 70) || s[1] > E.H + 80;
       let tapada = false;
-      if (!fuera && (plano ? m.el.style.opacity !== "0" : (m.pr && !e.vista) || (m.col && e.vista))) {
-        if (!m.w) { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }
-        const R: typeof ocup[number] = [s[0] - m.w / 2 - 4, s[1] - (m.h ?? 0) - 4, s[0] + m.w / 2 + 4, s[1] + 4];
-        if ((!plano || secundaria(m)) && ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1])) tapada = true;
+      if (!fuera && (vistaMovil || (plano ? m.el.style.opacity !== "0" : (m.pr && !e.vista) || (m.col && e.vista)))) {
+        if (vistaMovil || !m.w) { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }
+        const margen = vistaMovil ? 6 : 4;
+        const R: typeof ocup[number] = [s[0] - m.w / 2 - margen, s[1] - (m.h ?? 0) - margen, s[0] + m.w / 2 + margen, s[1] + margen];
+        if (
+          (vistaMovil && (R[0] < 0 || R[2] > E.W || R[1] < 0 || R[3] > E.H)) ||
+          ((vistaMovil || !plano || secundaria(m)) && ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1]))
+        ) tapada = true;
         else ocup.push(R);
       }
       const oculta = fuera || tapada || E.rev < 30;
       m.el.classList.toggle("oculta", oculta);
-      if (plano) m.el.inert = oculta || m.el.style.opacity === "0";
+      if (plano || m.el.inert || vistaMovil) m.el.inert = (plano || vistaMovil) && (oculta || m.el.style.opacity === "0");
       if (!fuera) m.el.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) translate(-50%,-100%)`;
     }
     plano?.(ocup);
@@ -802,8 +813,8 @@ export class Escena {
     }) as [number, number, number];
     const cx = W * (1 + this.corrVista()) / 2;
     const ancho = Math.max(W * 0.08, Math.min(cx - (movil ? 104 : 650), W - cx - 104));
-    const arriba = movil ? Math.min(128, H * 0.17) : 110;
-    const abajo = movil ? Math.max(arriba + H * 0.13, H * 0.44 - 100) : H - 85;
+    const arriba = movil ? (H > 500 ? Math.min(156, H * 0.23) : Math.min(128, H * 0.17)) : 110;
+    const abajo = movil ? Math.max(arriba + H * 0.13, H > 500 ? H * 0.55 : H * 0.44 - 100) : H - 85;
     const alto = movil ? (abajo - arriba) / 2 : Math.max(H * 0.1, Math.min(H / 2 - arriba, abajo - H / 2));
     const cy = movil ? (arriba + abajo) / 2 : H / 2;
     if (modo3d.get().sin3d) {
