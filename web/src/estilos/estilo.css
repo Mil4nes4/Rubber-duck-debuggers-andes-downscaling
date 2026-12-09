@@ -916,7 +916,7 @@ a.btn{text-decoration:none;cursor:pointer}
     gap:6px;
   }
   body.en-vista #barra :is(.marca,.btn-inicio,.sonido,.idioma-sel button,.aviso-qu){
-    min-height:36px;
+    min-height:44px;
     min-width:36px;
   }
   body.en-vista #barra .btn-inicio{margin-left:0}
@@ -1018,6 +1018,11 @@ a.btn{text-decoration:none;cursor:pointer}
   .texto-primero{max-height:calc(100% - 128px - env(safe-area-inset-bottom));padding:14px 12px 8px}
   #carga:has(.texto-primero) .carga-num{font-size:36px}
   #carga:has(.texto-primero) .carga-frase{font-size:11px}
+}
+/* celular de pie con la tarjeta «¿No carga el mapa?» (carga lenta) bajo el porcentaje: el texto primero
+   deja ese hueco y no la tapa (antes se montaba unos 100 px en 360×780 y 390×844) */
+@media (max-width:560px) and (min-height:561px){
+  #carga:has(.texto-primero):has(.carga-lenta) .texto-primero{max-height:calc(100% - 330px - env(safe-area-inset-bottom))}
 }
 /* sin señal: el pronóstico que se ve salió de lo guardado en el celular (ui/vistas/comunes.tsx) */
 .sello-offline{margin:6px 0 0;font-size:13px;font-weight:600;color:#8a5a10}

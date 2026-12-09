@@ -97,3 +97,7 @@ body.en-vista .ayuda-boton span{position:absolute;width:1px;height:1px;overflow:
   body.en-vista .ayuda-boton{top:calc(var(--controles-movil) + 2px);width:34px;height:34px}
   body.en-vista .ayuda-boton b{width:26px;height:26px;font-size:15px}
 }
+/* el botón «?» se ve de 34 px para no tapar el selector, pero su área táctil llega a 46 px en el celular */
+@media (pointer:coarse) and (max-width:860px){
+  body.en-vista .ayuda-boton::before{content:"";position:absolute;inset:-6px;border-radius:999px}
+}
