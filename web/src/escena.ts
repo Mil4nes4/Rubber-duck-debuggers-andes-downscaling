@@ -2,6 +2,7 @@
    27 a 3 km, reconfiguración del mapa), vuelo con amanecer hacia las vistas, etiquetas
    proyectadas sobre el relieve y efectos del puntero. React pinta los paneles; aquí vive todo
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
+import { modo3d } from "./sin3d";
 import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Globo, type Vista, type VistaMapa } from "./estado";
@@ -586,19 +587,38 @@ export class Escena {
     on("keyup", (ev) => { if (ev.code === "Space" && tienda.get().vista === "como") this.ver27(false); });
     // arrastre: en la portada gira un poco y vuelve; en las vistas (y explorando la portada) orbita y se queda
     const A = this.arrastre, dedos = new Map<number, [number, number]>();
-    let pinza: { d0: number; cam: number } | null = null;
+    let pinza: { d0: number; cam: number; m0: [number, number]; t0: [number, number, number] } | null = null;
     const libre = () => !!tienda.get().vista || tienda.get().explorar;
+    // desplazar el mapa: clic derecho, Mayús/Ctrl + arrastre, dos dedos, o arrastre simple en el modo sin 3D (norte arriba)
+    const plano = () => modo3d.get().sin3d;
+    let mover2: { x: number; y: number; t0: [number, number, number]; izq: boolean } | null = null;
+    const desplazar = (t0: [number, number, number], dx: number, dy: number) => {
+      const a = plano() ? 0 : E.camObj.a, k = E.camObj.d * 0.0016, ca = Math.cos(a), sa = Math.sin(a);
+      // derecha en pantalla = (cos a, 0, −sin a); hacia adelante = (−sin a, 0, −cos a): el terreno sigue al puntero
+      E.apuntar({ t: [t0[0] - (dx * ca + dy * sa) * k, t0[1], t0[2] - (-dx * sa + dy * ca) * k] });
+      if (E.vuelo) E.terminarVuelo();
+    };
+    cv.addEventListener("contextmenu", (ev) => { if (libre()) ev.preventDefault(); });
     const abajo = (ev: PointerEvent) => {
       A.activo = true; A.movio = false; A.x = ev.clientX; A.y = ev.clientY;
       dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
-      if (dedos.size === 2) { const [p, q] = [...dedos.values()]; pinza = { d0: Math.hypot(p[0] - q[0], p[1] - q[1]), cam: E.camObj.d }; A.movio = true; return; }
+      if (dedos.size === 2) { const [p, q] = [...dedos.values()]; pinza = { d0: Math.hypot(p[0] - q[0], p[1] - q[1]), cam: E.camObj.d, m0: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], t0: [...E.camObj.t] as [number, number, number] }; mover2 = null; A.movio = true; return; }
+      if (libre() && (ev.button === 2 || ev.button === 1 || ev.shiftKey || ev.ctrlKey || plano())) {
+        ev.preventDefault(); mover2 = { x: ev.clientX, y: ev.clientY, t0: [...E.camObj.t] as [number, number, number], izq: ev.button === 0 && !ev.shiftKey && !ev.ctrlKey }; tienda.set({ girar: false });
+        cv.setPointerCapture(ev.pointerId); return;
+      }
       if (libre()) { A.a0 = E.camObj.a; A.p0 = E.camObj.p; tienda.set({ girar: false }); } else { A.a0 = A.a; A.p0 = A.p; }
       cv.setPointerCapture(ev.pointerId);
     };
     const mover = (ev: PointerEvent) => {
       if (dedos.has(ev.pointerId)) dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
       // dos dedos: acercar o alejar
-      if (pinza && dedos.size === 2 && libre()) { const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); E.apuntar({ d: clamp(pinza.cam * pinza.d0 / Math.max(d, 1), 1.2, 22) }); return; }
+      if (pinza && dedos.size === 2 && libre()) {
+        const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        desplazar(pinza.t0, (p[0] + q[0]) / 2 - pinza.m0[0], (p[1] + q[1]) / 2 - pinza.m0[1]);
+        E.apuntar({ d: clamp(pinza.cam * pinza.d0 / Math.max(d, 1), 1.2, 22) }); return;
+      }
+      if (mover2) { const dx = ev.clientX - mover2.x, dy = ev.clientY - mover2.y; if (Math.abs(dx) + Math.abs(dy) > 4) A.movio = true; desplazar(mover2.t0, dx, dy); return; }
       if (!A.activo) return;
       const dx = ev.clientX - A.x, dy = ev.clientY - A.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) A.movio = true;
@@ -607,6 +627,7 @@ export class Escena {
     };
     const arriba = (ev: PointerEvent) => {
       dedos.delete(ev.pointerId); if (dedos.size < 2) pinza = null;
+      if (mover2) { const izq = mover2.izq; mover2 = null; if (A.movio || !izq) { A.activo = false; return; } }
       if (!A.activo) return;
       A.activo = false;
       if (A.movio) return;

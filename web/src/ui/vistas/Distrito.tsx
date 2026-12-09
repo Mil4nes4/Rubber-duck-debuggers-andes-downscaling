@@ -20,6 +20,8 @@ const listaY = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -
 /** Colores de prioridad del mapa (los mismos de la leyenda flotante). */
 const PRIORIDAD_COLORES: ["Alta" | "Media" | "Baja", string][] = [["Alta", "#d2483c"], ["Media", "#e3a032"], ["Baja", "#3f9d6b"]];
 
+const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const COLUMNAS: [Orden | null, Clave][] = [["n", "distrito.col.n"], ["pct", "distrito.col.pct"], ["tmin", "distrito.col.tmin"], ["area", "distrito.col.area"], [null, "distrito.col.prio"]];
 
 export function Distrito() {
@@ -46,8 +48,14 @@ export function Distrito() {
   const sel = sector ? sc.find((s) => s.n === sector) : undefined;
   const montado = useRef(false);
   useEffect(() => {
-    if (!montado.current) { montado.current = true; return; }
-    if (sector) document.getElementById("ficha-distrito-titulo")?.focus();
+    const primera = !montado.current;
+    montado.current = true;
+    if (!sector) return;
+    const titulo = document.getElementById("ficha-distrito-titulo");
+    // el foco no desplaza (preventScroll); luego la ficha se lleva arriba del panel, no centrada ni abajo
+    if (!primera) titulo?.focus({ preventScroll: true });
+    const ficha = titulo?.closest("section") ?? titulo;
+    ficha?.scrollIntoView({ block: "start", behavior: REDUCIDO ? "auto" : "smooth" });
   }, [sector]);
   const cerrarFicha = () => {
     const n = sector;

@@ -140,8 +140,8 @@ function GloboDistrito({ g, children }: { g: Globo; children?: ReactNode }) {
   const verFicha = () => {
     cerrar();
     S.irSector(s.n);
-    // la ficha del distrito elegido (si existe) o su fila en la tabla
-    enfocarEnPanel(["[data-ficha-distrito]", "tr.sel .fila-btn"]);
+    // la vista Distrito lleva la ficha arriba y le pasa el foco (Distrito.tsx); aquí no se mueve el scroll
+
   };
   return (
     <GloboMapa clase="distrito" ancla={() => S.anclaSector(s.n)} elev={30} foco={g.foco} alCerrar={cerrar}
