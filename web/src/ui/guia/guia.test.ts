@@ -4,7 +4,7 @@ import {
   pasosDeGuia, recortar, rellenar, siguienteMostrable, unirCajas, type Almacen,
 } from "./logica";
 import { T } from "../../i18n/textos";
-import { claveCampo, esVistaGuia, pasoEn, PASOS, TEXTOS_GUIA, textosGuiaEn, VISTAS_GUIA, type PasoGuia } from "./pasos";
+import { claveCampo, esVistaGuia, pasoEn, PASOS, PASOS_BREVES, TEXTOS_GUIA, textosGuiaEn, VISTAS_GUIA, type PasoGuia } from "./pasos";
 
 /** localStorage de mentira. */
 function almacen(): Almacen & { datos: Map<string, string> } {
@@ -115,6 +115,13 @@ describe("contenido de la guía", () => {
       expect(propios.length).toBeGreaterThanOrEqual(3);
       expect(propios.length).toBeLessThanOrEqual(6);
       for (const p of propios) { expect(ids.has(p.id)).toBe(false); ids.add(p.id); }
+    }
+  });
+  it("la guía automática tiene como máximo 4 pasos por vista, todos de la guía completa", () => {
+    for (const v of VISTAS_GUIA) {
+      expect(PASOS_BREVES[v].length, v).toBeGreaterThan(0);
+      expect(PASOS_BREVES[v].length, v).toBeLessThanOrEqual(4);
+      for (const p of PASOS_BREVES[v]) expect(PASOS[v], p.id).toContain(p);
     }
   });
   it("lo que lee la voz no tiene cifras ni símbolos", () => {

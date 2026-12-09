@@ -45,7 +45,7 @@ const g = (nombre: string) => `#vistas [data-guia="${nombre}"]`;
 const ESCUCHAR: PasoGuia = {
   id: "comun.escuchar", objetivo: [g("escuchar")], comun: true,
   titulo: "Escuchar",
-  texto: "¿Prefiere oír en vez de leer? Toque «Escuchar» y la página le leerá el aviso en voz alta. Tóquelo otra vez para que se calle.",
+  texto: "¿Prefiere oír? Toque «Escuchar» y la página le leerá el aviso en voz alta.",
 };
 
 const RELOJ: PasoGuia = {
@@ -86,19 +86,19 @@ const CHACRA: PasoGuia[] = [
   {
     id: "chacra.buscador", objetivo: [g("buscador")],
     titulo: "Su pueblo",
-    texto: "Primero elija su pueblo. Toque aquí y escriba el nombre (no importan las tildes), o toque «Usar mi ubicación» para que la página busque el lugar más cercano a usted.",
+    texto: "Elija su pueblo: escriba su nombre aquí o toque «Usar mi ubicación».",
   },
   {
     id: "chacra.respuesta", objetivo: [g("titular"), g("cifra")],
     titulo: "La respuesta",
-    texto: "La frase grande le dice si hiela en su pueblo la noche elegida arriba. El número grande es la mínima: lo más frío que hará en la noche, en grados. Al lado dice a qué hora. Si el número es 0 o menos (bajo cero), hiela.",
-    hablado: "La respuesta. La frase grande le dice si hiela en su pueblo la noche elegida arriba. El número grande es la mínima: lo más frío que hará en la noche, en grados. Al lado dice a qué hora. Si el número es cero o menos, bajo cero, hiela.",
+    texto: "La frase dice si hiela en su pueblo esa noche. El número grande es la temperatura más baja de la noche: si es 0 o menos, hiela.",
+    hablado: "La respuesta. La frase dice si hiela en su pueblo esa noche. El número grande es la temperatura más baja de la noche: si es cero o menos, hiela.",
   },
   {
     id: "chacra.pastilla", objetivo: [g("pastilla")],
     titulo: "¿Qué tan fuerte?",
-    texto: "Esta pastilla de color lo resume en una palabra: Sin helada, Cerca de 0 °C, Helada, o Helada fuerte (3 grados bajo cero o más frío). Al lado dice si es helada blanca, con escarcha, o negra, con aire seco.",
-    hablado: "¿Qué tan fuerte? Esta pastilla de color lo resume en una palabra: sin helada, cerca de cero grados, helada, o helada fuerte, que es tres grados bajo cero o más frío. Al lado dice si es helada blanca, con escarcha, o negra, con aire seco.",
+    texto: "Esta pastilla resume la helada en una palabra. «Helada fuerte» quiere decir 3 grados bajo cero o más frío.",
+    hablado: "¿Qué tan fuerte? Esta pastilla resume la helada en una palabra. Helada fuerte quiere decir tres grados bajo cero o más frío.",
   },
   {
     id: "chacra.barras", objetivo: [g("barras")],
@@ -109,7 +109,7 @@ const CHACRA: PasoGuia[] = [
   {
     id: "chacra.copiar", objetivo: [g("copiar")],
     titulo: "Avise a su grupo",
-    texto: "Toque «Copiar para WhatsApp». Luego abra WhatsApp, mantenga el dedo sobre el cuadro de mensaje, elija «Pegar» y envíelo a su grupo.",
+    texto: "Toque «Copiar para WhatsApp» y péguelo en su grupo.",
   },
 ];
 
@@ -117,13 +117,12 @@ const SUBIR: PasoGuia[] = [
   {
     id: "subir.buscador", objetivo: [g("buscador")],
     titulo: "¿A dónde va a subir?",
-    texto: "Elija el lugar al que va: un nevado, una laguna o un refugio. Toque aquí y escriba el nombre, o elíjalo de la lista.",
+    texto: "Elija el lugar al que va: un nevado, una laguna o un refugio.",
   },
   {
     id: "subir.titular", objetivo: [g("titular")],
     titulo: "La mejor hora",
-    texto: "Esta frase le dice la mejor ventana para subir: las horas seguidas de día con frío y viento manejables. Solo cuentan las horas de luz, de 6 de la mañana a 5 de la tarde.",
-    hablado: "La mejor hora. Esta frase le dice la mejor ventana para subir: las horas seguidas de día con frío y viento manejables. Solo cuentan las horas de luz, de seis de la mañana a cinco de la tarde.",
+    texto: "Esta frase dice la mejor ventana para subir: horas seguidas de día con frío y viento manejables.",
   },
   {
     id: "subir.cifra", objetivo: [g("cifra")],
@@ -133,8 +132,8 @@ const SUBIR: PasoGuia[] = [
   {
     id: "subir.pastilla", objetivo: [g("pastilla")],
     titulo: "El semáforo",
-    texto: "Verde · Bien: frío y viento manejables. Ámbar · Cuidado: se siente más frío que 5 bajo cero, o hay viento desde 29 km/h. Rojo · Peligro: más frío que 10 bajo cero, o viento desde 43 km/h. Al lado dice el motivo.",
-    hablado: "El semáforo. Verde, bien: frío y viento manejables. Ámbar, cuidado: se siente más frío que cinco grados bajo cero, o hay viento desde veintinueve kilómetros por hora. Rojo, peligro: más frío que diez grados bajo cero, o viento desde cuarenta y tres kilómetros por hora. Al lado dice el motivo.",
+    texto: "El color resume la hora elegida: Verde · Bien, Ámbar · Cuidado o Rojo · Peligro. Al lado dice el motivo.",
+    hablado: "El semáforo. El color resume la hora elegida: verde, bien; ámbar, cuidado; o rojo, peligro. Al lado dice el motivo.",
   },
   {
     id: "subir.semaforo", objetivo: [g("semaforo")],
@@ -150,19 +149,19 @@ const SUBIR: PasoGuia[] = [
 
 const VIAJAR: PasoGuia[] = [
   {
-    id: "viajar.sentido", objetivo: [g("sentido")],
+    id: "viajar.sentido", objetivo: [g("sentido"), g("salida")],
     titulo: "¿Ida o vuelta?",
-    texto: t("via.plan.guia.sentido", "es"),
+    texto: "Elija si va de ida o de vuelta. Abajo puede elegir la hora de salida.",
   },
   {
     id: "viajar.respuesta", objetivo: [g("cifra")],
     titulo: "¿Hay hielo en la carretera?",
-    texto: t("via.plan.guia.respuesta", "es"),
+    texto: "El riesgo dice si puede haber hielo a la hora elegida. Abajo están las horas de llegada y de paso por la cima.",
   },
   {
     id: "viajar.perfil", objetivo: [g("perfil")],
     titulo: "La carretera de costado",
-    texto: t("via.plan.guia.perfil", "es"),
+    texto: "Es la carretera vista de costado: sube al túnel y baja al otro lado. Los tramos en ámbar o rojo son los de riesgo.",
   },
   {
     id: "viajar.recorrer", objetivo: [g("recorrer")],
@@ -180,18 +179,23 @@ const DISTRITO: PasoGuia[] = [
   {
     id: "distrito.respuesta", objetivo: [g("titular"), g("cifra")],
     titulo: "El resumen",
-    texto: "La frase grande dice cuántos distritos tienen prioridad alta por helada. El número grande es del distrito más afectado: qué parte de su zona agrícola helaría.",
+    texto: "La frase dice cuántos distritos tienen prioridad alta por helada. El número grande es la parte de la zona agrícola del más afectado que helaría.",
   },
   {
     id: "distrito.tabla", objetivo: [g("tabla")],
     titulo: "Distrito por distrito",
-    texto: "Cada fila es un distrito. «Hiela»: qué parte de la zona agrícola helaría. «Mín.»: la temperatura más baja. «Prioridad»: alta, media o baja. Toque un distrito para verlo en el mapa, o el título de una columna para ordenar.",
-    hablado: "Distrito por distrito. Cada fila es un distrito. Hiela: qué parte de la zona agrícola helaría. Mínima: la temperatura más baja. Prioridad: alta, media o baja. Toque un distrito para verlo en el mapa, o el título de una columna para ordenar.",
+    texto: "Cada fila es un distrito, con su prioridad: alta, media o baja. Toque uno para verlo en el mapa.",
+    hablado: "Distrito por distrito. Cada fila es un distrito, con su prioridad: alta, media o baja. Toque uno para verlo en el mapa.",
+  },
+  {
+    id: "distrito.ficha", objetivo: [g("ficha")],
+    titulo: "La ficha del distrito",
+    texto: "Al tocar un distrito se abre su ficha: su prioridad, qué parte helaría y la temperatura mínima de cada noche.",
   },
   {
     id: "distrito.copiar", objetivo: [g("copiar")],
     titulo: "Comunicado listo",
-    texto: "Toque «Copiar comunicado» y péguelo en WhatsApp, en un correo o en un documento para avisar a los productores.",
+    texto: "Toque «Copiar comunicado» y péguelo en WhatsApp o en un correo para avisar a los productores.",
   },
 ];
 
@@ -201,6 +205,24 @@ export const PASOS: Record<VistaGuia, PasoGuia[]> = {
   subir: [...SUBIR, ...COMUNES],
   viajar: [...VIAJAR, ...COMUNES],
   distrito: [...DISTRITO, ...COMUNES],
+};
+
+/**
+ * Guía automática de la primera visita: como mucho 4 pasos por vista, los que más importan a
+ * esa persona (ids de arriba, en orden). Los demás pasos solo salen en la guía completa de «Ayuda».
+ */
+const BREVES: Record<VistaGuia, string[]> = {
+  chacra: ["chacra.buscador", "chacra.respuesta", "chacra.pastilla", "chacra.copiar"],
+  subir: ["subir.buscador", "subir.titular", "subir.pastilla", "comun.escuchar"],
+  viajar: ["viajar.sentido", "viajar.respuesta", "viajar.perfil", "comun.escuchar"],
+  distrito: ["distrito.respuesta", "distrito.tabla", "distrito.ficha", "distrito.copiar"],
+};
+const brevesDe = (v: VistaGuia): PasoGuia[] => BREVES[v].flatMap((id) => PASOS[v].filter((p) => p.id === id));
+export const PASOS_BREVES: Record<VistaGuia, PasoGuia[]> = {
+  chacra: brevesDe("chacra"),
+  subir: brevesDe("subir"),
+  viajar: brevesDe("viajar"),
+  distrito: brevesDe("distrito"),
 };
 
 /* ---------------- botones y rótulos de la guía ---------------- */
@@ -225,9 +247,6 @@ const CAMPOS = ["titulo", "texto", "hablado", "textoCentro", "habladoCentro"] as
 type Campo = (typeof CAMPOS)[number];
 /** Campos cuyo español ya está en el catálogo revisado con otra clave. */
 const REUSO: Record<string, Clave> = {
-  "viajar.sentido.texto": "via.plan.guia.sentido",
-  "viajar.respuesta.texto": "via.plan.guia.respuesta",
-  "viajar.perfil.texto": "via.plan.guia.perfil",
   "viajar.recorrer.texto": "via.plan.guia.recorrer",
   "chacra.barras.titulo": "chacra.horaxhora",
   "subir.antes.titulo": "subir.antes.titulo",

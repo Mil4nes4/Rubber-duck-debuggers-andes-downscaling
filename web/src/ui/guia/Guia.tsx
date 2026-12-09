@@ -9,7 +9,7 @@ import {
   pasosDeGuia, recortar, rellenar, siguienteMostrable, unirCajas, type Caja, type Lado,
 } from "./logica";
 import { useIdioma } from "../../i18n/usar";
-import { esVistaGuia, PASOS, pasoEn, textosGuiaEn, type PasoGuia, type VistaGuia } from "./pasos";
+import { esVistaGuia, PASOS, PASOS_BREVES, pasoEn, textosGuiaEn, type PasoGuia, type VistaGuia } from "./pasos";
 
 const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOLGURA = 6; // px alrededor del elemento resaltado
@@ -75,7 +75,7 @@ export function Guia() {
 interface Lugar { caja: Caja | null; x: number; y: number; lado: Lado }
 
 function Recorrido({ vista, completa }: { vista: VistaGuia; completa: boolean }) {
-  const pasos = useMemo(() => pasosDeGuia(PASOS[vista], completa, comunesVistos(almacenNavegador())), [vista, completa]);
+  const pasos = useMemo(() => pasosDeGuia(completa ? PASOS[vista] : PASOS_BREVES[vista], completa, comunesVistos(almacenNavegador())), [vista, completa]);
   // el idioma solo cambia los textos que se muestran (los pasos y su orden son los mismos)
   const idioma = useIdioma(), TEXTOS_GUIA = textosGuiaEn(idioma);
   const [i, setI] = useState(-1);
