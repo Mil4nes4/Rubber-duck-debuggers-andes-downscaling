@@ -38,7 +38,7 @@ function Idioma({ activa }: { activa: boolean }) {
   // cada mitad va en su idioma, sea cual sea el elegido; solo la etiqueta de la sección sigue al idioma
   return (
     <section ref={ref} tabIndex={-1} className={`ent-pantalla ent-idioma${activa ? "" : " oculta"}`} aria-label={t("ent.idioma.aria")} aria-hidden={!activa} inert={!activa}>
-      <div className="ent-marca"><span className="marca"><i />Cordillera a 3 km</span></div>
+      <div className="ent-marca"><span className="marca"><i />Tamya Willay<small className="marca-sub">Cordillera a 3 km</small></span></div>
       <div className="ent-mitad es" lang="es" style={{ "--fondo": fondoIdioma("idioma-es.jpg") } as React.CSSProperties}>
         <div className="ent-etiq">Español</div>
         <h2 className="ent-saludo">Bienvenido</h2>

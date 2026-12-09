@@ -171,3 +171,7 @@ body.en-vista .aviso-qu{color:#8a5a10;border-color:rgba(138,90,16,.35)}
   .ent-pantalla,.ent-pantalla *,.ent-pantalla *::before,.ent-pantalla *::after{transition:none !important;animation:none !important}
 }
 .ent-creditos-idioma{position:absolute;bottom:6px;left:0;right:0;z-index:10;text-align:center;font-size:10.5px;color:rgba(241,238,231,.55);margin:0;pointer-events:none}
+
+/* subtítulo junto al nombre en la pantalla de inicio */
+.ent-marca .marca-sub{margin-left:10px;padding-left:10px;border-left:1px solid rgba(255,255,255,.3);font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+@media (max-width:560px){ .ent-marca .marca-sub{display:none} }

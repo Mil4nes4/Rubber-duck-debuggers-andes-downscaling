@@ -33,7 +33,7 @@ import { TEXTOS_VISTAS } from "./textos-vistas";
 export const BASE = {
   /* ---------- index.html ---------- */
   // index.html:8 · certeza: alta — Nombre de la página: se deja igual.
-  "html.titulo": { es: "Cordillera a 3 km", qu: "Cordillera a 3 km", certeza: "alta", fuente: "index.html:8", nota: "Nombre de la página: se deja igual." },
+  "html.titulo": { es: "Tamya Willay · Cordillera a 3 km", qu: "Tamya Willay · Cordillera a 3 km", certeza: "alta", fuente: "index.html:8", nota: "Nombre de la página (quechua: «aviso del tiempo») y subtítulo: se dejan igual." },
   // index.html:7 · certeza: media
   "html.descripcion": { es: "Pronóstico del tiempo afinado a 3 km para la Cordillera Blanca: heladas, montaña, carretera y distritos.", qu: "Cordillera Blancapaq 3 km-man allichashqa pronóstico: qasakuna, hirka, carretera y distritokuna.", certeza: "media", fuente: "index.html:7" },
   "html.noscript": { es: "Esta página necesita JavaScript para mostrar el relieve y el pronóstico.", qu: "Kay páginaqa JavaScriptta munan hirkakunata y pronósticota rikatsinanpaq.", certeza: "media", fuente: "index.html:13", nota: "Parker: causativo -tsi- para mostrar." },
@@ -137,7 +137,7 @@ export const BASE = {
 
   /* ---------- ui/Barra.tsx ---------- */
   // ui/Barra.tsx:30 · certeza: alta — Nombre de la página.
-  "barra.marca": { es: "Cordillera a 3 km", qu: "Cordillera a 3 km", certeza: "alta", fuente: "ui/Barra.tsx:30", nota: "Nombre de la página." },
+  "barra.marca": { es: "Tamya Willay", qu: "Tamya Willay", certeza: "alta", fuente: "ui/Barra.tsx:30", nota: "Nombre de la página, en quechua: «aviso del tiempo»." },
   // ui/Barra.tsx:31 · certeza: media
   "barra.nav.aria": { es: "Secciones", qu: "Rakikuna", certeza: "media", fuente: "ui/Barra.tsx:31" },
   // ui/Barra.tsx:32 · certeza: media — «qallay» = empezar.
