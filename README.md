@@ -10,6 +10,8 @@ Tamya Willay toma el pronóstico mundial del tiempo (GFS, cuadros de ~27 km) y l
 
 *Tamya Willay* significa en quechua «aviso del tiempo».
 
+> **Para ver en 1 minuto:** abra la página, elija **Mi chacra** y toque **«Un caso real: 27 km frente a 3 km»**. Ahí se ve una noche de 2024 en la que el pronóstico mundial de 27 km mandaba proteger toda la noche y el afinado a 3 km mostraba que no hacía falta: la diferencia cambia la decisión del agricultor.
+
 | | |
 |---|---|
 | Página publicada | https://mil4nes4.github.io/Rubber-duck-debuggers-andes-downscaling/ |

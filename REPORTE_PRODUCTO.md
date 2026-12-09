@@ -26,6 +26,8 @@ Entradas: las 4 variables del GFS (RH, T, U, V) en la hora objetivo y horas prev
 
 El usuario principal es el **agricultor del Callejón de Huaylas** (Áncash). La helada es la principal amenaza para sus cultivos y animales, y el pronóstico que recibe hoy viene de modelos globales de ~27 km: un solo valor para un cuadro que mezcla el fondo del valle, las laderas y los nevados, con diferencias de altura de más de 3 000 m. Por eso decide a ojo si cubrir las plantas, regar antes del amanecer o guardar a los animales. Con la página ve, para su pueblo y su cuadrito de 3 km, si esta noche bajará de 0 °C, a qué hora será lo más frío y qué tan seguro es.
 
+El nivel de riesgo (helada fuerte, cerca de 0 °C, sin helada) se obtiene aplicando umbrales agronómicos a la temperatura mínima pronosticada a 3 km; todavía no está validado con estaciones locales del Callejón.
+
 La misma salida del modelo sirve a otros tres usuarios con decisiones concretas:
 - **Montañistas y guías:** a qué hora subir a una laguna o nevado según el frío y el viento en la altura.
 - **Conductores:** en qué tramos de la carretera Carhuaz – Punta Olímpica – Chacas puede haber hielo y a qué hora.
