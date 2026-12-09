@@ -33,6 +33,7 @@ import { TEXTOS_CULTIVOS } from "./textos-cultivos";
 import { TEXTOS_ACCIONES } from "./textos-acciones";
 import { TEXTOS_FICHA } from "./textos-ficha";
 import { TEXTOS_CULTIVOS_MAPA } from "./textos-cultivos-mapa";
+import { TEXTOS_GLOBOS } from "./textos-globos";
 
 /** Catálogo revisado (primera tanda, ver REVISION_QUECHUA.md). */
 export const BASE = {
@@ -491,8 +492,8 @@ export const BASE = {
 } as const satisfies Record<string, Entrada>;
 
 /** Catálogo completo: el revisado y las tandas nuevas (textos.test.ts comprueba que no se pisan claves). */
-export const T = { ...BASE, ...TEXTOS_UI, ...TEXTOS_VISTAS, ...TEXTOS_GUIA, ...TEXTOS_AYUDA, ...TEXTOS_SIN3D, ...TEXTOS_CULTIVOS, ...TEXTOS_ACCIONES, ...TEXTOS_FICHA, ...TEXTOS_CULTIVOS_MAPA };
-export const PARTES = { BASE, TEXTOS_UI, TEXTOS_VISTAS, TEXTOS_GUIA, TEXTOS_AYUDA, TEXTOS_SIN3D, TEXTOS_CULTIVOS, TEXTOS_ACCIONES, TEXTOS_FICHA, TEXTOS_CULTIVOS_MAPA } as const;
+export const T = { ...BASE, ...TEXTOS_UI, ...TEXTOS_VISTAS, ...TEXTOS_GUIA, ...TEXTOS_AYUDA, ...TEXTOS_SIN3D, ...TEXTOS_CULTIVOS, ...TEXTOS_ACCIONES, ...TEXTOS_FICHA, ...TEXTOS_CULTIVOS_MAPA, ...TEXTOS_GLOBOS };
+export const PARTES = { BASE, TEXTOS_UI, TEXTOS_VISTAS, TEXTOS_GUIA, TEXTOS_AYUDA, TEXTOS_SIN3D, TEXTOS_CULTIVOS, TEXTOS_ACCIONES, TEXTOS_FICHA, TEXTOS_CULTIVOS_MAPA, TEXTOS_GLOBOS } as const;
 
 export type Clave = keyof typeof T;
 export type Params = Record<string, string | number>;

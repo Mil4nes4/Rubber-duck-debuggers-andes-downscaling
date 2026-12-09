@@ -19,6 +19,7 @@ import { BotonAyuda } from "./ayuda/Ayuda";
 import { Guia } from "./guia/Guia";
 import { BarraCultivos, LeyendaCultivo } from "./CultivosMapa";
 import { modo3d, useSin3d } from "../sin3d";
+import { GlobosVista } from "./vistas/GlobosVista";
 
 export const CON_RELOJ: Vista[] = ["subir", "viajar", "como"];
 
@@ -112,6 +113,7 @@ export function Vistas() {
       {(vista === "chacra" || vista === "distrito") && <RotuloCasoMapa />}
       {vista === "chacra" && <BarraCultivos />}
       <div className="leyenda" data-guia="leyenda">{vista && <Leyenda vista={vista} />}</div>
+      <GlobosVista />
       <Guia /><BotonAyuda />
     </section>
   );

@@ -4,7 +4,7 @@
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
 import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
-import { tienda, VISTAS, type Vista, type VistaMapa } from "./estado";
+import { tienda, VISTAS, type Globo, type Vista, type VistaMapa } from "./estado";
 import { aLas, type Idioma } from "./i18n/textos";
 import { fnT, horasDe, idiomaActual, nocheDe, ta } from "./i18n/usar";
 import { clamp, facil, mix, suave } from "./motor/matematica";
@@ -16,6 +16,7 @@ import { corto, fmt, miles, textosHora } from "./ui/texto";
 import { categoriaCultivo, categoriasCeldas, umbralEnMapa } from "./datos/cultivosMapa";
 import { eleccionCultivo } from "./datos/eleccionCultivo";
 import { svgCultivo } from "./ui/IconosCultivos";
+import { COPO_HTML } from "./ui/IconosGlobo";
 const mayus = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 type V3 = [number, number, number];
@@ -783,8 +784,8 @@ export class Escena {
       const k = calcChacra(this.MV, e.pueblo, e.noche);
       const mp = pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
       this.distintivoCultivo(mp, k.m.T);
-      this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}°`, colorT(m.T), () => this.elegirPueblo(n)); });
-      if (e.fria) this.marcaFria();
+      this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}°`, colorT(m.T), () => this.elegirPueblo(n, true)); });
+      if (e.fria) this.marcaFria(); else this.marcaCopo();
     } else if (v === "subir") {
       const L = M.lugar(e.destino), d = M.enDestino(L, e.hora);
       pin(e.destino, corto(L.n), ta("pin.subir.sub", { alt: miles(L.alt), sens: fmt(d.sens, 0) }), true, 0.02);
@@ -811,8 +812,8 @@ export class Escena {
         // nombre con dato: capitales de la lista y el elegido; los demás, solo el nombre (si se ven los límites)
         if (CAPITALES.has(s.n) || sel || !s.limites) {
           const dato = s.pocos ? ta("v.prioridad.pocos") : `${Math.round(s.pct * 100)} % · ${ta(`prioridad.${s.prioridad}`)}`;
-          const m = this.marca(p, `<div class="chip-m${sel ? " sel" : ""}"><i style="background:${colorSector(s)}"></i>${s.n} ${dato}</div>`, () => this.irSector(s.n)); m.n = s.n; m.col = !sel;
-        } else if (e.limites) { const m = this.marca(p, `<div class="dis-nom">${s.n}</div>`, () => this.irSector(s.n)); m.n = s.n; m.col = true; }
+          const m = this.marca(p, `<div class="chip-m${sel ? " sel" : ""}"><i style="background:${colorSector(s)}"></i>${s.n} ${dato}</div>`, () => this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true })); m.n = s.n; m.col = !sel;
+        } else if (e.limites) { const m = this.marca(p, `<div class="dis-nom">${s.n}</div>`, () => this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true })); m.n = s.n; m.col = true; }
       });
       this.dibujarLimites();
       if (e.fria) this.marcaFria();
@@ -841,7 +842,30 @@ export class Escena {
   private marcaFria() {
     const q = this.cuadritoFrio();
     if (!q) return;
-    this.marca(this.E.celda(q.f, q.c, 0.02), `<div class="pin fria"><div class="rot"><small>${ta("pin.fria.sub", { alt: miles(q.z) })}</small><b>${fmt(q.T, 0)} °C</b></div><div class="haz"></div><div class="suelo"></div></div>`);
+    const n = tienda.get().vista === "distrito" ? tienda.get().sector ?? "" : tienda.get().pueblo;
+    this.marca(this.E.celda(q.f, q.c, 0.02), `<div class="pin fria"><div class="rot"><small>${ta("pin.fria.sub", { alt: miles(q.z) })}</small><b>${fmt(q.T, 0)} °C</b></div><div class="haz"></div><div class="suelo"></div></div>`, () => this.abrirGlobo({ tipo: "fria", n, foco: true }));
+  }
+  /** «Mi chacra»: marcador permanente (copo de nieve) en el cuadrito agrícola más frío del distrito del pueblo. */
+  private marcaCopo() {
+    const q = this.cuadritoFrio();
+    if (!q) return;
+    const n = tienda.get().pueblo;
+    const m = this.marca(this.E.celda(q.f, q.c, 0.02), `<div class="copo-m">${COPO_HTML}<span class="copo-txt">${ta("glb.copo.marca", { temp: fmt(q.T, 0) })}</span></div>`, () => this.abrirGlobo({ tipo: "fria", n, foco: true }));
+    m.el.classList.add("copo");
+  }
+
+  /* ---------- globos sobre el mapa (los pinta React: ui/GlobosVista.tsx) ---------- */
+  /** Abre un globo (cierra el que hubiera: uno a la vez). */
+  abrirGlobo(g: Globo) { tienda.set({ globo: g }); S.toque(); }
+  cerrarGlobo() { tienda.set({ globo: null }); }
+  /** Punto del mapa al que apunta el globo de un pueblo. */
+  anclaPueblo(n: string): V3 { return this.E.lugar(this.M.lugar(n), 0.01); }
+  /** Punto del mapa de una celda (f, c). */
+  anclaCelda(f: number, c: number): V3 { return this.E.celda(f, c, 0.02); }
+  /** Punto del mapa del distrito: la etiqueta de su columna (capital o centro de su zona agrícola). */
+  anclaSector(n: string): V3 | null {
+    const s = this.MV.sectores(tienda.get().noche).find((q) => q.n === n);
+    return s ? this.posSector(s, 0.12 + s.pct * 0.75) : null;
   }
   /** Marca (o quita) en el mapa el cuadrito más frío y lleva la cámara hacia él. */
   senalarFria() {
@@ -872,8 +896,9 @@ export class Escena {
     this.E.ponerNoche(this.nocheVista());
     this.refrescar(); S.toque();
   }
-  elegirPueblo(n: string) {
-    tienda.set({ pueblo: n, fria: false });
+  elegirPueblo(n: string, foco = false) {
+    // el globo del pueblo se abre junto a él (con foco si se tocó en el mapa)
+    tienda.set({ pueblo: n, fria: false, globo: { tipo: "pueblo", n, foco } });
     const c = this.mapa("chacra");
     this.limpiarMarcas();
     this.E.volar(c.cam, 1.4, () => this.marcasVista("chacra", true));
@@ -1058,14 +1083,20 @@ export class Escena {
   private tocarMapa(x: number, y: number) {
     const p = this.E.tocar(x, y), v = tienda.get().vista;
     if (!p) return;
-    if (v === "chacra") { const c = this.cercano(p, (n) => this.PUEBLOS.includes(n)); if (c.d < 0.6) this.elegirPueblo(c.L.n); }
+    if (v === "chacra") {
+      const c = this.cercano(p, (n) => this.PUEBLOS.includes(n));
+      if (c.d >= 0.6) { this.cerrarGlobo(); return; } // toque lejos de los pueblos: cierra el globo
+      if (c.L.n === tienda.get().pueblo) this.abrirGlobo({ tipo: "pueblo", n: c.L.n, foco: true }); else this.elegirPueblo(c.L.n, true);
+    }
     else if (v === "subir") { const d = this.cercano(p, (n) => DESTINOS.includes(n)); if (d.d < 0.6) this.elegirDestino(d.L.n); }
     else if (v === "distrito") {
       const M = this.MV, sc = M.sectores(tienda.get().noche), cf = this.E.aCelda(p[0], p[2]), i = Math.round(cf[1]) * M.C + Math.round(cf[0]);
       // con límites: el distrito que contiene el punto; sin ellos, la capital más cercana
       const d = M.distritos?.find((q) => q.celdas.includes(i)), s = d && sc.find((q) => q.ubigeo === d.ubigeo);
-      if (s) { this.irSector(s.n); return; }
-      const nombres = sc.map((q) => q.n), c = this.cercano(p, (n) => nombres.includes(n)); if (c.d < 0.6) this.irSector(c.L.n);
+      // tocar un distrito abre su globo; «Ver ficha completa» lo elige en el panel (irSector)
+      if (s) { this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true }); return; }
+      const nombres = sc.map((q) => q.n), c = this.cercano(p, (n) => nombres.includes(n));
+      if (c.d < 0.6) this.abrirGlobo({ tipo: "distrito", n: c.L.n, foco: true }); else this.cerrarGlobo();
     }
   }
 

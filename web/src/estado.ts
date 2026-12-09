@@ -47,7 +47,13 @@ export interface Estado {
   limites: boolean; // «Mi distrito»: dibujar los límites de los distritos
   explorar: boolean; // portada: cámara libre (sin volver sola al recorrido)
   fria: boolean; // «Mi chacra» / «Mi distrito»: marcar en el mapa el cuadrito más frío del distrito
+  /** Globo abierto sobre el mapa (uno a la vez) o null. */
+  globo: Globo | null;
 }
+
+/** Globo sobre el mapa: el de un pueblo («Mi chacra»), el del cuadrito más frío o el de un distrito.
+    foco: llevar el foco del teclado al globo al abrirlo (al tocar el mapa o una etiqueta). */
+export interface Globo { tipo: "pueblo" | "fria" | "distrito"; n: string; foco?: boolean }
 
 
 const GUARDADO = "cordillera3km";
@@ -66,7 +72,7 @@ function inicial(): Estado {
     recorrido: false, girar: false, mantener27: false, sonido: false, ligero: false,
     mapa: g.mapa && VISTAS_MAPA.includes(g.mapa) ? g.mapa : "mixta", aviso: null,
     pantalla: pantallaDe(destinoDeHash(hash, idioma, rapido)), idioma: idioma ?? "es", mapaListo: false,
-    limites: true, explorar: false, fria: false,
+    limites: true, explorar: false, fria: false, globo: null,
   };
 }
 
