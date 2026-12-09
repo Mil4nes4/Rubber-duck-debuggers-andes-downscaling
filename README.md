@@ -78,7 +78,7 @@ En Linux o macOS se ejecuta lo siguiente con el entorno activado.
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r app/requirements_web.txt
 python tools/verificar_modelo.py models/modelo_provisional.pt
-python app/generar_pronostico.py --modelo models/modelo_provisional.pt --estricto
+python app/generar_pronostico.py --estricto
 ```
 
 En PowerShell se ejecuta lo siguiente.
@@ -87,7 +87,7 @@ En PowerShell se ejecuta lo siguiente.
 .\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r app/requirements_web.txt
 .\.venv\Scripts\python.exe tools/verificar_modelo.py models/modelo_provisional.pt
-.\.venv\Scripts\python.exe app/generar_pronostico.py --modelo models/modelo_provisional.pt --estricto
+.\.venv\Scripts\python.exe app/generar_pronostico.py --estricto
 ```
 
 El verificador debe imprimir `OK`. Por defecto, el generador solicita 48 horas del GFS actual y escribe `web/public/datos/pronostico.json` y `web/public/datos/pronostico.bin`. Tras una ejecución exitosa, se comprueba que el JSON contiene `"ejemplo": false`. Con `--estricto`, un fallo de carga o descarga termina con error y evita generar datos simulados. Se puede abrir el resultado con el mismo servidor de desarrollo del primer recorrido.
