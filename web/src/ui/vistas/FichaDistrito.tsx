@@ -75,7 +75,9 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
         <span className="etq ficha-prio" style={{ background: color, color: TINTA_PRIO[color] ?? "#fff" }}><Ico n={s.pocos ? "cuidado" : !hay ? "bien" : s.prioridad === "Alta" ? "peligro" : s.prioridad === "Media" ? "cuidado" : "copo"} />{prio}</span>
         <button type="button" className="btn claro" onClick={() => S.irSector(s.n)}><Ico n="pin" />{t("ficha.mapa")}</button>
       </div>
-      <div className="cifra"><b>{pct} %</b><span>{hay ? t("ficha.cifra", { noche: nombreNoche, area: miles(s.area) }) : t("ficha.cifra.sin", { noche: nombreNoche })}</span></div>
+      <div className="cifra">{s.pocos
+        ? <b>{t("v.prioridad.pocos")}</b>
+        : <><b>{pct} %</b><span>{hay ? t("ficha.cifra", { noche: nombreNoche, area: miles(s.area) }) : t("ficha.cifra.sin", { noche: nombreNoche })}</span></>}</div>
       {s.pocos && <p className="nota aviso-ej">{t("ficha.pocos")}</p>}
 
       <ul className="ficha-datos">

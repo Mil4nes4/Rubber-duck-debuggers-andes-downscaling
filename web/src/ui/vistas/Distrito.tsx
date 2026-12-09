@@ -121,11 +121,10 @@ export function Distrito() {
       {sel && <FichaDistrito key={sel.n} sector={sel.n} noche={noche} alCerrar={cerrarFicha} />}
       <Tarjeta titulo={t("distrito.tabla.titulo")} extra={t("distrito.tabla.extra")} icono="lista">
         <p className="nota">{t("v.distrito.tabla.nota")}</p>
-        <p className="nota">{t("v.distrito.tabla.nota")}</p>
         <div className="distritos-tabla"><table data-guia="tabla" id="tabla-distritos" tabIndex={-1}>
           <thead>
             <tr>{COLUMNAS.map(([o, c]) => (
-              <th key={c} title={c === "distrito.col.pct" ? t("v.distrito.col.pct.title") : c === "distrito.col.area" ? t("v.distrito.col.area.title") : undefined} className={o && orden === o ? "ord" : ""} aria-sort={o && orden === o ? "descending" : undefined}>
+              <th key={c} title={c === "distrito.col.pct" ? t("v.distrito.col.pct.title") : c === "distrito.col.area" ? t("v.distrito.col.area.title") : undefined} className={o && orden === o ? "ord" : ""} aria-sort={o ? (orden === o ? (o === "n" || o === "tmin" ? "ascending" : "descending") : "none") : undefined}>
                 {o ? <button type="button" className="th-btn" title={t("v.distrito.ordenar", { col: t(c) })} onClick={() => tienda.set({ orden: o })}>{t(c)}</button> : t(c)}
               </th>
             ))}</tr>
@@ -134,7 +133,7 @@ export function Distrito() {
             {filas.map((s) => (
               <tr key={s.n} className={sector === s.n ? "sel" : ""} onClick={() => S.irSector(s.n)}>
                 <td><button type="button" className="fila-btn" data-n={s.n} aria-pressed={sector === s.n} title={t("v.distrito.verFila", { n: s.n })} onClick={(ev) => { ev.stopPropagation(); S.irSector(s.n); }}>{s.n}</button></td>
-                <td className="num"><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</td>
+                <td className="num">{s.pocos ? t("v.prioridad.pocos") : <><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</>}</td>
                 <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin)}°` : "—"}</td>
                 <td className="num">{s.area}</td>
                 <td className={s.pocos ? "p-pocos" : s.helada === 0 ? "p-sin" : `p-${s.prioridad}`}>{s.pocos ? t("v.prioridad.pocos") : s.helada === 0 ? t("etq.no") : t(`prioridad.${s.prioridad}`)}</td>

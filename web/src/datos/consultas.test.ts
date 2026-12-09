@@ -131,10 +131,10 @@ describe("Mi distrito sin helada", () => {
   it("comunicado con helada parcial y con prioridad alta", () => {
     const p = comunicadoDistrito([sector("Huari", -0.4, 7), ...sc], "esta noche", "pie");
     expect(p).toContain("Prioridad alta: ninguno.");
-    expect(p).toContain("Helada en parte de la zona agrícola: Huari (28 % de las celdas agrícolas con helada, mín. −0,4 °C).");
+    expect(p).toContain("Helada en parte de la zona agrícola: Huari (28 % de la zona bajo 4 300 m con helada, en celdas de 3 km; mín. −0,4 °C).");
     expect(p).toContain("Se recomienda avisar a los productores de esas zonas antes de las 6 p. m.");
     const a = comunicadoDistrito([sector("Chiquián", -4, 20)], "esta noche", "pie");
-    expect(a).toContain("Prioridad alta: Chiquián (80 % de las celdas agrícolas con helada, mín. −4,0 °C).");
+    expect(a).toContain("Prioridad alta: Chiquián (80 % de la zona bajo 4 300 m con helada, en celdas de 3 km; mín. −4,0 °C).");
     expect(a).toContain("Se recomienda avisar a los productores antes de las 6 p. m.");
   });
 });

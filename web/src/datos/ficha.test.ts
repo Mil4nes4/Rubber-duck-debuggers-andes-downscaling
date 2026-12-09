@@ -76,7 +76,7 @@ describe("ficha del distrito con límites oficiales", () => {
     const fi = fichaDistrito(M, s, 0, { distritos: dis, pueblos: [] });
     const a = avisoDistrito(fi, M, "esta noche", "Fuente: prueba", "es");
     expect(a.split("\n")[0]).toBe("AVISO DE HELADA · Prueba · esta noche");
-    expect(a).toContain("Se espera helada en el 50 % de la zona agrícola del distrito (unos 18 km²).");
+    expect(a).toContain("Se espera helada en el 50 % de la zona bajo 4 300 m del distrito (celdas de 3 km; unos 18 km²).");
     expect(a).toContain("Mínima más fría: −5,0 °C hacia las 3 a. m., en un cuadrito a unos 3 200 m.");
     expect(a.endsWith("Fuente: prueba")).toBe(true);
     expect(fi.gfs).toBeNull(); // sin la entrada GFS no hay comparación
