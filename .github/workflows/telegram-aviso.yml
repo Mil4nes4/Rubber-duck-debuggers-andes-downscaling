@@ -1,0 +1,52 @@
+# Aviso diario de helada en un canal público de Telegram (prototipo, opcional).
+# Todos los días a las 22:00 UTC (5 p. m. de Perú) lee el pronóstico publicado en la página y publica
+# en el canal el resumen de la noche siguiente para los pueblos de «Mi chacra» (es + quechua).
+# No guarda suscripciones: en Actions no hay disco persistente (ver app/bot_telegram/README.md).
+#
+# Para activarlo (Settings > Secrets and variables > Actions):
+#   - Secreto  TELEGRAM_TOKEN: el token que da @BotFather.
+#   - Variable TELEGRAM_CANAL: el canal, p. ej. @tamya_willay (el bot debe ser administrador del canal).
+# Si falta alguno, el trabajo termina bien y solo deja un aviso: el repo no queda en rojo.
+name: Telegram · aviso diario
+
+on:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-aviso
+  cancel-in-progress: false
+
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CANAL: ${{ vars.TELEGRAM_CANAL }}
+    steps:
+      - name: Revisar configuración
+        id: config
+        run: |
+          if [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CANAL" ]; then
+            echo "::notice::Falta el secreto TELEGRAM_TOKEN o la variable TELEGRAM_CANAL: no se envía nada."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.listo == 'si'
+      - uses: actions/setup-python@v5
+        if: steps.config.outputs.listo == 'si'
+        with:
+          python-version: "3.12"
+      - name: Dependencias
+        if: steps.config.outputs.listo == 'si'
+        run: pip install requests numpy
+      - name: Publicar el aviso en el canal
+        if: steps.config.outputs.listo == 'si'
+        run: python app/bot_telegram/bot.py --enviar --canal "$TELEGRAM_CANAL" --suscritos "$RUNNER_TEMP/suscritos.json"

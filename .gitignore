@@ -44,3 +44,6 @@ web/dist/
 web/scripts/_cache_teselas/
 web/public/datos/
 *.tsbuildinfo
+
+# Bot de Telegram: suscripciones locales (chat_id de personas, no se suben)
+app/bot_telegram/datos/
