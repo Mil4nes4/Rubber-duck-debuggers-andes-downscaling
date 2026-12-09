@@ -55,3 +55,8 @@ body.en-vista #portada-simple { visibility: hidden; opacity: 0 }
   .ps-caja { padding: 16px }
   .ps-mapa { height: 46vh; height: 46dvh }
 }
+
+/* selector 3D · 2D junto a Satelital · Mixta · Datos (en 2D queda solo el par 3D · 2D) */
+.ver-mapa .ver-mapa-sep { flex: none; width: 1px; margin: 5px 3px; background: currentColor; opacity: .25 }
+.ver-mapa button.modo-3d { flex: none; padding-left: 11px; padding-right: 11px; font-weight: 700; letter-spacing: .03em }
+body.en-vista .ver-mapa { width: auto }

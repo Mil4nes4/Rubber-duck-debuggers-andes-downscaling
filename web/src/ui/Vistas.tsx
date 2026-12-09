@@ -17,6 +17,7 @@ import { Subir } from "./vistas/Subir";
 import { Viajar } from "./vistas/Viajar";
 import { BotonAyuda } from "./ayuda/Ayuda";
 import { Guia } from "./guia/Guia";
+import { modo3d, useSin3d } from "../sin3d";
 
 export const CON_RELOJ: Vista[] = ["subir", "viajar", "como"];
 
@@ -46,12 +47,15 @@ const NOMBRES_MAPA = {
 
 /** Selector de la vista del mapa (satelital, mixta o datos): se ve en la portada y en las vistas. */
 export function SelectorMapa() {
-  const mapa = useEstado((e) => e.mapa), { t } = useT();
+  const mapa = useEstado((e) => e.mapa), { t } = useT(), { sin3d } = useSin3d();
   return (
     <div className="ver-mapa" data-guia="ver-mapa" role="group" aria-label={t("mapa.aria")}>
-      {VISTAS_MAPA.map((m) => (
+      {!sin3d && VISTAS_MAPA.map((m) => (
         <button key={m} className={mapa === m ? "on" : ""} aria-pressed={mapa === m} title={t(NOMBRES_MAPA[m].d)} onClick={() => tienda.set({ mapa: m })}>{t(NOMBRES_MAPA[m].t)}</button>
       ))}
+      {!sin3d && <span className="ver-mapa-sep" aria-hidden="true" />}
+      <button className={`modo-3d ${!sin3d ? "on" : ""}`} aria-pressed={!sin3d} title={t("sin3d.ver3d.title")} onClick={() => sin3d && modo3d.elegir(false)}>3D</button>
+      <button className={`modo-3d ${sin3d ? "on" : ""}`} aria-pressed={sin3d} title={t("sin3d.ver2d.title")} onClick={() => !sin3d && modo3d.elegir(true)}>2D</button>
     </div>
   );
 }

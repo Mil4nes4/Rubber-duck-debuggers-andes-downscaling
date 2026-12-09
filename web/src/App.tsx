@@ -217,7 +217,7 @@ export function App() {
             <Barra />
             {sin3d ? <PortadaSimple /> : <Portada />}
             <Vistas />
-            {!sin3d && <SelectorMapa />}
+            <SelectorMapa />
           </EscenaCtx.Provider>
         )}
         <AvisoMapa />
