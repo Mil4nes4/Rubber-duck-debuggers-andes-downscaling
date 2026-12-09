@@ -69,7 +69,7 @@ export interface Motor {
 /* ---------- luz por momento del día (0 = noche, 0,5 = amanecer, 1 = día) ---------- */
 interface Fase { k: number; top: number[]; mid: number[]; hor: number[]; luz: number[]; amb: number[]; est: number; luna: number; solA: number; solC: number[]; niebla: number[]; dens: number }
 const FASES: Fase[] = [
-  { k: 0.00, top: [0.008, 0.012, 0.032], mid: [0.016, 0.026, 0.062], hor: [0.045, 0.068, 0.130], luz: [0.30, 0.38, 0.62], amb: [0.030, 0.042, 0.085], est: 1.0, luna: 1.0, solA: 0.0, solC: [0, 0, 0], niebla: [0.035, 0.05, 0.10], dens: 0.020 },
+  { k: 0.00, top: [0.004, 0.012, 0.045], mid: [0.010, 0.030, 0.090], hor: [0.035, 0.075, 0.170], luz: [0.30, 0.38, 0.62], amb: [0.030, 0.042, 0.085], est: 1.0, luna: 1.0, solA: 0.0, solC: [0, 0, 0], niebla: [0.035, 0.05, 0.10], dens: 0.020 },
   { k: 0.30, top: [0.030, 0.050, 0.120], mid: [0.090, 0.110, 0.210], hor: [0.300, 0.250, 0.340], luz: [0.55, 0.50, 0.66], amb: [0.070, 0.080, 0.130], est: 0.4, luna: 0.4, solA: 0.2, solC: [1.0, 0.5, 0.3], niebla: [0.16, 0.15, 0.22], dens: 0.022 },
   { k: 0.55, top: [0.180, 0.300, 0.540], mid: [0.700, 0.560, 0.560], hor: [1.000, 0.700, 0.480], luz: [1.05, 0.70, 0.50], amb: [0.170, 0.170, 0.220], est: 0.0, luna: 0.0, solA: 1.0, solC: [1.0, 0.62, 0.32], niebla: [0.78, 0.66, 0.60], dens: 0.020 },
   { k: 1.00, top: [0.250, 0.480, 0.820], mid: [0.560, 0.720, 0.920], hor: [0.860, 0.910, 0.960], luz: [1.06, 1.02, 0.96], amb: [0.300, 0.330, 0.380], est: 0.0, luna: 0.0, solA: 0.35, solC: [1.0, 0.95, 0.8], niebla: [0.84, 0.89, 0.95], dens: 0.016 },

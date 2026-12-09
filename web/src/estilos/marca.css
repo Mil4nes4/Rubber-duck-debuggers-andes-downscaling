@@ -1,0 +1,12 @@
+/* Colores de la marca (logo Tamya Willay) sobre la portada oscura: azul marino #011443 y celeste #93e2fd.
+   Solo cambia tonos; la composición y los efectos de la portada quedan igual. */
+:root{--noche:#030b22;--cian:#93e2fd;--marino:#011443}
+html{scrollbar-color:#1c2c55 transparent}
+/* tarjetas y paneles de la portada con el azul del logo y borde celeste */
+.op{background:rgba(1,20,67,.42);border-color:rgba(147,226,253,.16)}
+.op.principal{background:rgba(8,44,110,.46)}
+@media (hover:hover) and (pointer:fine){ .op:hover{background:rgba(10,40,100,.55);border-color:rgba(147,226,253,.42)} }
+.reloj-osc{background:rgba(1,20,67,.5);border-color:rgba(147,226,253,.22)}
+.lectura{background:rgba(1,16,52,.84);border-color:rgba(147,226,253,.36)}
+/* la barra oscura de la portada lleva un leve velo azul marino */
+body.en-portada #barra{background:linear-gradient(180deg,rgba(1,14,46,.72),rgba(1,14,46,0))}
