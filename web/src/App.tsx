@@ -115,6 +115,7 @@ export function App() {
         if (!vivo) return;
         const M = new Modelo(p, c);
         M.ponerDistritos(dis);
+        tienda.set({ pronosticoGuardado: !!p.desdeCache });
         setCeldas(c);
         setDatos({ c, M });
       } catch (err) {
@@ -211,7 +212,7 @@ export function App() {
       <div className="vineta" aria-hidden="true" />
       <div id="alba" aria-hidden="true" />
       <div id="cursor" aria-hidden="true"><i /><span /></div>
-      {pantalla === "pagina" && <Carga escena={escena} dem={celdas?.dem ?? null} filas={celdas?.filas ?? 70} cols={celdas?.cols ?? 35} error={error} alSin3d={falla?.webgl ? () => modo3d.elegir(true) : undefined} />}
+      {pantalla === "pagina" && <Carga escena={escena} M={datos?.M ?? null} dem={celdas?.dem ?? null} filas={celdas?.filas ?? 70} cols={celdas?.cols ?? 35} error={error} alSin3d={falla?.webgl ? () => modo3d.elegir(true) : undefined} />}
       <div id="pagina" inert={pantalla !== "pagina"}>
         {escena && (
           <EscenaCtx.Provider value={escena}>

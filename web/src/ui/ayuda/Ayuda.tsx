@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "../../estilos/guia.css";
 import { useEstado } from "../../estado";
+import { t as tr } from "../../i18n/textos";
 import { fnT, useIdioma, useT } from "../../i18n/usar";
 import "../../estilos/senal.css";
 import { TERMINOS } from "../Termino";
@@ -93,6 +94,13 @@ function PanelAyuda({ alCerrar }: { alCerrar: () => void }) {
           </section>
           <SeccionSin3d />
           <SeccionPocaSenal />
+
+          {/* uso sin señal (public/sw.js guarda la página y el último pronóstico) y acceso desde el inicio del celular */}
+          <section className="ayuda-sec" aria-labelledby={`${id}-o`}>
+            <h3 id={`${id}-o`}>{tr("offline.ayuda.t", idioma)}</h3>
+            <p>{tr("offline.ayuda.guardado", idioma)}</p>
+            <p>{tr("offline.ayuda.inicio", idioma)}</p>
+          </section>
 
           <section className="ayuda-sec" aria-labelledby={`${id}-p`}>
             <h3 id={`${id}-p`}>{T.preguntas}</h3>

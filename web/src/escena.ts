@@ -5,23 +5,24 @@
 import { modo3d } from "./sin3d";
 import { rotulosPlano } from "./motor/plano";
 import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, ventana, type CasoCuadro } from "./datos/consultas";
-import { datosPaso, planViaje, posicionVehiculo, rutasCubiertas, type RutaModelo, type Viaje } from "./datos/plan-viajar";
+import { posicionVehiculo, type RutaModelo, type Viaje } from "./datos/plan-viajar";
 import { MARCHA_DESTINO } from "./datos/consultas";
 import { salidaElegida, trazoConSemaforo } from "./datos/planSubir";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
 import { tienda, VISTAS, type Globo, type Vista, type VistaMapa } from "./estado";
 import { aLas, type Idioma } from "./i18n/textos";
-import { fnT, horasDe, idiomaActual, nocheDe, ta } from "./i18n/usar";
+import { horasDe, idiomaActual, nocheDe, ta } from "./i18n/usar";
 import { clamp, facil, mix, suave } from "./motor/matematica";
 import type { Camara, Motor } from "./motor/motor";
 import { sonido as S } from "./sonido";
 import { BANDAS, claseTemp } from "./ui/leyendas";
-import { fondoCategoria, ICONO_NIVEL_SVG, NIVEL_RIESGO, NIVEL_SEM, palabraTempI, prioridadPalabra, riesgoDetalle, riesgoPalabra, semPalabra } from "./ui/categorias";
+import { fondoCategoria, ICONO_NIVEL_SVG, NIVEL_RIESGO, NIVEL_SEM, palabraTempI, riesgoDetalle, riesgoPalabra, semPalabra } from "./ui/categorias";
 import { corto, fmt, miles, textosHora } from "./ui/texto";
 import { categoriaCultivo, categoriasCeldas, umbralEnMapa } from "./datos/cultivosMapa";
 import { eleccionCultivo } from "./datos/eleccionCultivo";
 import { svgCultivo } from "./ui/IconosCultivos";
 import { COPO_HTML } from "./ui/IconosGlobo";
+import { colorT, PRIC, RIESGO_HEX, SEMC, type Resumen, resumenesDe } from "./resumenes";
 const mayus = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 type V3 = [number, number, number];
@@ -29,26 +30,16 @@ interface Toma { t: V3; d: number; a: number; p: number; cx: number }
 /** pr: etiqueta de la portada que no debe tapar el texto ni a otra etiqueta (w, h: tamaño medido). */
 interface Marca { p: V3; el: HTMLElement; n?: string; pr?: boolean; w?: number; h?: number; /** en las vistas: se oculta si choca con una etiqueta más importante */ col?: boolean }
 interface ConfigVista { cam: Camara; modo: number; op: number; viento: number }
-/** Categoría de un resumen: palabra, color y marca (0 liso, 1 punteado, 2 rayado); claro = color de fondo claro. */
-export interface CatResumen { t: string; c: string; nivel: 0 | 1 | 2; claro: boolean }
-/** Respuesta corta de cada vista (tarjetas de la portada y paneles de la entrada). */
-export interface Resumen { lugar: string; b: string; s: string; cat?: CatResumen; /** «Hoy: …» si el pronóstico trae algo que atender (paneles de la entrada). */ alerta?: string }
-
-export const SEMC = { verde: "#3f9d6b", ambar: "#e3a032", rojo: "#d2483c" } as const;
-export const PRIC = { Alta: "#d2483c", Media: "#e3a032", Baja: "#3f9d6b" } as const;
+/* Resúmenes del día y sus colores: viven en resumenes.ts (solo necesitan el Modelo, no el mapa). */
+export { colorT, PRIC, RIESGO_HEX, SEMC, type CatResumen, type Resumen } from "./resumenes";
 /** Columnas y leyenda de «Mi distrito»: gris si no hiela, blanco si hay pocos datos. */
 export const DIS_GRIS = "#9a9890", DIS_POCOS = "#f4f2ec";
 export const colorSector = (s: Pick<Sector, "prioridad" | "helada" | "pocos">) => (s.pocos ? DIS_POCOS : s.helada === 0 ? DIS_GRIS : PRIC[s.prioridad]);
 const CAPITALES = new Set(["Huaraz", "Carhuaz", "Marcará", "Mancos", "Yungay", "Caraz", "Recuay", "Cátac", "Aija", "Chacas", "Yanama", "Huari", "Chiquián", "Piscobamba"]);
 /** Colores del hielo en la vía (los de la leyenda de «Voy a viajar»). */
-/** Peligro en rojo, como en «Voy a subir» (mismo color = mismo nivel). */
-export const RIESGO_HEX = { bajo: "#40a06b", medio: "#e3a032", alto: "#d2483c" } as const;
 export const RIESGOC = { bajo: [0.25, 0.62, 0.42, 0.9], medio: [0.89, 0.63, 0.2, 0.95], alto: [0.82, 0.28, 0.24, 1] } as const;
 /** Colores del semáforo para la cinta de la ruta de «Voy a subir» (los de SEMC, en 0–1). */
 export const SEMCR = { verde: [0.25, 0.62, 0.42, 0.95], ambar: [0.89, 0.63, 0.2, 0.95], rojo: [0.82, 0.28, 0.24, 1] } as const;
-/** Color de las cuatro palabras de la mínima (Helada fuerte, Helada, Cerca de 0 °C, Sin helada): los de la escala
-    de temperatura del mapa (BANDAS.temp, la leyenda −8…18) para esos mismos rangos. */
-export const colorT = (t: number) => BANDAS.temp.colores[t <= -3 ? 1 : t <= 0 ? 2 : t <= 3 ? 3 : 4];
 /** Color de una temperatura en la escala completa de la leyenda (−8…18). */
 export const colorTemp = (t: number) => BANDAS.temp.colores[claseTemp(t)];
 const hex = (c: string, a: number) => [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255, a];
@@ -113,7 +104,7 @@ export class Escena {
   /** Resúmenes de las tarjetas y paneles, en el idioma elegido (se recalculan al cambiarlo). */
   get resumen(): Record<string, Resumen> {
     const i = idiomaActual();
-    if (this.resCache?.idioma !== i) this.resCache = { idioma: i, R: this.resumenes(i) };
+    if (this.resCache?.idioma !== i) this.resCache = { idioma: i, R: resumenesDe(this.M, i) };
     return this.resCache.R;
   }
   private casos = new Map<number, CasoCuadro | null>();
@@ -377,44 +368,6 @@ export class Escena {
   }
 
   /* ---------- tarjetas «¿Para qué lo va a usar?» ---------- */
-  private resumenes(i: Idioma) {
-    const M = this.M, tx = horasDe(M, i), t = fnT(i), R: Record<string, Resumen> = {};
-    const L = M.lugar("Recuay"), m = M.minimaNoche(L.f, L.c, 0);
-    const nivT: 0 | 1 | 2 = m.T <= -3 ? 2 : m.T <= 0 ? 1 : 0, noche0 = nocheDe(M.noches[0], i, false, t("noche.1")).toLowerCase();
-    // pueblo más frío de los que hielan esta noche (mismos cortes que calcChacra)
-    const hielan = this.PUEBLOS.map((n) => calcChacra(M, n, 0)).filter((k) => k.cat !== "no").sort((a, b) => a.m.T - b.m.T);
-    R.chacra = m.T <= 0
-      ? { lugar: "Recuay", b: `${fmt(m.T, 0)}°`, s: t("resumen.chacra.s", { lugar: "Recuay", noche: noche0, hora: tx.horaAP(m.h) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: nivT, claro: false } }
-      : { lugar: "Recuay", b: t("ui.res.chacra.nohiela.b"), s: t("ui.res.chacra.nohiela.s", { noche: noche0, lugar: "Recuay", temp: fmt(m.T, 0) }), cat: { t: palabraTempI(m.T, i), c: colorT(m.T), nivel: 0, claro: true } };
-    const Noche0 = noche0.charAt(0).toUpperCase() + noche0.slice(1);
-    if (hielan.length) R.chacra.alerta = t("ui.res.chacra.alerta", { Noche: Noche0, lugar: corto(hielan[0].L.n) });
-    const v = ventana(M, "Laguna 69");
-    const semV = v.mejor ? "verde" : v.horas.some((d) => d.sem === "ambar") ? "ambar" : "rojo";
-    R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? t("resumen.subir.s", { lugar: "Laguna 69", dia: tx.diaTxt(v.mejor.ini) }) : t("resumen.subir.sin", { n: M.H, lugar: "Laguna 69" }), cat: { t: semPalabra(semV, i), c: SEMC[semV], nivel: NIVEL_SEM[semV], claro: semV === "ambar" } };
-    if (!v.mejor) R.subir.alerta = t("ui.res.subir.alerta", { lugar: "Laguna 69" });
-    // mismo cálculo que la vista «Voy a viajar» al abrir: ruta del túnel, salida de la madrugada, sentido ida
-    const hm = horaMadrugada(M), rutaT = rutasCubiertas(M).find((r) => r.id === "olimpica");
-    const tr = (rutaT ? planViaje(rutaT, hm, "ida", datosPaso(M)).tramos : []).filter((p) => p.riesgo === "alto" || p.riesgo === "medio"), n = tr.length;
-    const rV = tr.some((p) => p.riesgo === "alto") ? "alto" : n ? "medio" : "bajo";
-    // «probable» solo para Peligro y «posible» para Cuidado (como el titular de «Voy a viajar»)
-    const nP = tr.filter((p) => p.riesgo === "alto").length, nC = n - nP;
-    // la hora de la madrugada con el nombre de esa noche («esta madrugada a las 5 a. m.»), como en «Mi chacra»
-    const cuandoV = M.noches[0]?.horas.includes(hm) ? `${noche0} ${aLas(tx.hl(hm), i)}` : tx.cuando(hm);
-    const hieloS = nP && nC ? t("v.res.viajar.ambos", { p: nP, c: nC, cuando: cuandoV }) : nC ? t("v.res.viajar.posible", { cuando: cuandoV }) : t("resumen.viajar.s", { cuando: cuandoV });
-    R.viajar = { lugar: "Túnel Punta Olímpica", b: t(n === 1 ? "resumen.viajar.b.uno" : "resumen.viajar.b.varios", { n }), s: hieloS, cat: { t: riesgoPalabra(rV, i), c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
-    if (n) R.viajar.alerta = t("ui.res.viajar.alerta", { Noche: Noche0 });
-    const sc = M.sectores(0), al = sc.filter((s) => s.prioridad === "Alta").length;
-    const pD = al ? "Alta" : sc.some((s) => s.prioridad === "Media") ? "Media" : "Baja";
-    const conHelada = sc.filter((s) => s.helada > 0).length;
-    const catD: CatResumen = { t: prioridadPalabra(pD, i), c: PRIC[pD], nivel: pD === "Alta" ? 2 : pD === "Media" ? 1 : 0, claro: pD === "Media" };
-    R.distrito = al
-      ? { lugar: "Carhuaz", b: `${al}`, s: t(al === 1 ? "resumen.distrito.s.uno" : "resumen.distrito.s.varios", { noche: noche0 }), cat: catD, alerta: t(al === 1 ? "ui.res.distrito.alerta.uno" : "ui.res.distrito.alerta.varios", { Noche: Noche0, n: al }) }
-      : conHelada
-        ? { lugar: "Carhuaz", b: `${conHelada}`, s: t(conHelada === 1 ? "ui.res.distrito.helada.uno" : "ui.res.distrito.helada.varios", { noche: noche0 }), cat: catD }
-        : { lugar: "Carhuaz", b: t("etq.no"), s: t("ui.res.distrito.ninguno", { noche: noche0 }), cat: catD };
-    R.como = { lugar: "Huaraz", b: "27→3", s: t("resumen.como.s") };
-    return R;
-  }
   /** Al pasar por una tarjeta, la cámara va al lugar de su respuesta. */
   previsualizar(v: string | null) {
     if (tienda.get().vista || !matchMedia("(hover:hover)").matches) return;

@@ -85,11 +85,16 @@ export function Tarjeta({ children, titulo, extra, icono, respuesta }: { childre
 
 export function AvisoEjemplo() {
   const S = useEscena(), { t, idioma } = useT(), vista = useEstado((e) => e.vista), mv = useModeloVista();
+  const guardado = useEstado((e) => e.pronosticoGuardado);
   // «Mi chacra» y «Mi distrito» con el caso pasado activo: solo el sello del caso («Caso pasado: noche
   // del 11 al 12 de julio de 2025 · modelo …»), sin la fecha de hoy ni el rótulo de datos de ejemplo
   if (mv.caso && (vista === "chacra" || vista === "distrito")) return <p className="nota sello-pron">{selloPronostico(mv.M, idioma)}</p>;
   // fecha, vigencia y versión del modelo, siempre a la vista en la primera tarjeta
-  const sello = <p className="nota sello-pron"><Glosado texto={selloPronostico(S.M, idioma)} ids={["pronostico"]} /></p>;
+  // sin señal: los datos salieron de lo guardado en el celular (public/sw.js); se avisa junto al sello
+  const sello = <>
+    <p className="nota sello-pron"><Glosado texto={selloPronostico(S.M, idioma)} ids={["pronostico"]} /></p>
+    {guardado && <p className="sello-offline" role="status">{t("offline.sello", { fecha: fechaHoraPeruI(S.M.meta.generado_utc, idioma) })}</p>}
+  </>;
   if (!S.M.ejemplo) {
     // en celular la barra no muestra el sello: fecha compacta (y rótulo del modelo) dentro de la tarjeta
     return (<>

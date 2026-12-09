@@ -1,0 +1,16 @@
+{
+  "name": "Tamya Willay · Cordillera a 3 km",
+  "short_name": "Tamya Willay",
+  "description": "Pronóstico de heladas afinado a 3 km para el Callejón de Huaylas y la Cordillera Blanca.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05070d",
+  "theme_color": "#011443",
+  "icons": [
+    { "src": "logo/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "logo/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

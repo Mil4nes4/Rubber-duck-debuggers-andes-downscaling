@@ -6,6 +6,8 @@ import { ir } from "../navegacion";
 import { modo3d } from "../sin3d";
 import { useEnLinea } from "./red";
 import "../estilos/senal.css";
+import type { Modelo } from "../datos/modelo";
+import { TextoPrimero } from "./TextoPrimero";
 
 /* Claves del catálogo; el texto se pide en el idioma de ese momento. */
 const FRASES = ["carga.frase.relieve", "carga.frase.satelite", "carga.frase.gfs", "carga.frase.afinar", "carga.frase.listoCorto"] as const;
@@ -16,7 +18,7 @@ const RAMPA = " .·:-=+*#%@";
     la página antes de que esté lista y entra sola. A una vista (#chacra…) entra en cuanto llegan los
     datos del pronóstico, aunque el mapa 3D siga cargando; a la portada (#inicio), cuando el mapa
     está completo, porque la portada es el mapa. */
-export function Carga({ escena, dem, filas, cols, error, alSin3d }: { escena: Escena | null; dem: number[] | null; filas: number; cols: number; error: string | null; /** Sin WebGL: salida al pronóstico en el mapa plano. */ alSin3d?: () => void }) {
+export function Carga({ escena, M, dem, filas, cols, error, alSin3d }: { escena: Escena | null; /** Datos del pronóstico ya listos (antes que el mapa): bloque «texto primero». */ M?: Modelo | null; dem: number[] | null; filas: number; cols: number; error: string | null; /** Sin WebGL: salida al pronóstico en el mapa plano. */ alSin3d?: () => void }) {
   const asciiRef = useRef<HTMLPreElement>(null), numRef = useRef<HTMLElement>(null), fraseRef = useRef<HTMLParagraphElement>(null);
   const cargando = useEstado((e) => e.cargando);
   // si se monta cuando la página ya entró, no hay nada que mostrar
@@ -102,6 +104,7 @@ export function Carga({ escena, dem, filas, cols, error, alSin3d }: { escena: Es
           </div>
         )}
       </div>
+      {!error && <TextoPrimero M={M ?? null} />}
       {/* si el relieve 3D no puede mostrarse (sin WebGL) o los datos no llegan: aviso legible con qué
           hacer y salida a los paneles, en vez de un contador detenido sobre fondo negro. Sin conexión,
           el mensaje dice qué revisar y ofrece reintentar (y la versión liviana, que no necesita red) */}

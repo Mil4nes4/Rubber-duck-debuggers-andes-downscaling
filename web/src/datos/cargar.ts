@@ -6,7 +6,12 @@ export interface PronosticoCrudo {
   fino: Campo[];
   gfs: Campo[];
   origen: string; // carpeta de la que se leyó
+  /** Sin red: el service worker (public/sw.js) respondió con lo guardado en el celular. */
+  desdeCache?: boolean;
 }
+
+/** Cabecera que pone public/sw.js en las respuestas que salen de su caché por falta de red. */
+export const CABECERA_CACHE = "X-Desde-Cache";
 
 const VARS = ["RH", "T", "U", "V"] as const;
 
@@ -36,13 +41,19 @@ export function decodificar(meta: MetaPronostico, buf: ArrayBuffer): { fino: Cam
   return { fino: bloque(0, nF), gfs: bloque(H * 4 * nF, nG) };
 }
 
+/** Dirección del binario de una corrida: ?v=<generado_utc> (el servidor estático ignora la consulta). */
+export const urlBinario = (carpeta: string, meta: Pick<MetaPronostico, "binario" | "generado_utc">) =>
+  `${carpeta}/${meta.binario.archivo}?v=${encodeURIComponent(meta.generado_utc)}`;
+
 async function intentar(carpeta: string): Promise<PronosticoCrudo> {
   const r = await fetch(`${carpeta}/pronostico.json`, { cache: "no-cache" });
   if (!r.ok) throw new Error(`${carpeta}: ${r.status}`);
   const meta = (await r.json()) as MetaPronostico;
-  const b = await fetch(`${carpeta}/${meta.binario.archivo}`, { cache: "no-cache" });
+  // el binario se pide con la fecha de generación en la dirección: el service worker lo guarda por
+  // versión, así sin red nunca se junta un pronostico.json con el binario de otra corrida
+  const b = await fetch(urlBinario(carpeta, meta), { cache: "no-cache" });
   if (!b.ok) throw new Error(`${carpeta}/${meta.binario.archivo}: ${b.status}`);
-  return { meta, ...decodificar(meta, await b.arrayBuffer()), origen: carpeta };
+  return { meta, ...decodificar(meta, await b.arrayBuffer()), origen: carpeta, desdeCache: r.headers.get(CABECERA_CACHE) === "1" };
 }
 
 /** Lee el pronóstico publicado; si no hay, el de ejemplo que viene con la página. */
