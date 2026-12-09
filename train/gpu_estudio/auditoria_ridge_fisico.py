@@ -1,4 +1,5 @@
-"""auditoria_especialistas.py con el ridge físico de Piero (f1_2_3_6_fisico) en lugar de f1_2_3_6 (mismos argumentos)."""
+"""auditoria_especialistas.py con el ridge físico (variable de entorno RIDGE_TAG; por defecto f1_2_3_6_fisico) en lugar de f1_2_3_6."""
+import os
 import runpy
 
 import mascara_viento
@@ -8,7 +9,7 @@ if __name__ == "__main__":
     original = pr.patch_ridge
 
     def patch_ridge():
-        pr.RIDGE = "f1_2_3_6_fisico"
+        pr.RIDGE = os.environ.get("RIDGE_TAG", "f1_2_3_6_fisico")
         original()
 
     pr.patch_ridge = patch_ridge

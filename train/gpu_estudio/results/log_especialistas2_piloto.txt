@@ -1,0 +1,2 @@
+udv_oro_wv abr30_calibracion_0 score=0.4154 RH=11.48 T=1.167 U=1.648 V=1.472 126s
+udv_oro_w3 abr30_calibracion_0 score=0.4768 RH=8.72 T=0.895 U=1.632 V=1.473 124s

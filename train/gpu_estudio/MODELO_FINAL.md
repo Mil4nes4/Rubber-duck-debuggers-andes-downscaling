@@ -203,3 +203,22 @@ python corregir_sesgo_cruzado_final.py --nombre final_equipo_wf --factor 0.3
 python especialista_00utc.py --auditoria $S --nombre final_equipo_wf --tope 0 1 1 1
 python prueba_rh00_factor.py $S final_equipo_wf 0.8
 ```
+
+## Experimento en curso (8 de diciembre, 22:05): `udv_oro_w3` — pasos para continuar
+
+Ganó el piloto de abr30 (registro #131). Se mide como miembro extra de la mezcla con el ridge físico (receta de las 21:45, base 0,51474). Desde `train/gpu_estudio`, con `S`=archivo de auditoría y `M` como arriba:
+
+```bash
+# 1. Matriz de validación (GPU, ~30 min; salta las corridas que ya tienen metricas.json)
+python unet_dirvel_especialistas2.py --variante udv_oro_w3 --semillas 0 37 73
+# 2. Medir en la mezcla (CPU, ~2 min): adoptar solo si la media sube y no baja en ningún corte
+RIDGE_TAG=f1_2_3_6_fisico python auditoria_ridge_fisico.py --guardar $S --unet $M oro_v2=0,37,73 udv_oro=0,37,73 udv_oro_w=0,37,73 udv_oro_w3=0,37,73
+python medir_receta_final.py $S
+# 3. Solo si sube: modelos con todo train (GPU, ~20 min) y CSV
+python entrenar_finales.py --variante udv_oro_w3 --semillas 0 37 73 11 23
+python ajustar_final_ridge_fisico.py --nombre final_equipo_wf3 --ridge f1_2_3_6_fisico --unet $M oro_v2=0,17,37,73,101 udv_oro=0,37,73,11,23 udv_oro_w=0,37,73,11,23 udv_oro_w3=0,37,73,11,23
+python corregir_sesgo_cruzado_final.py --nombre final_equipo_wf3 --factor 0.3
+python especialista_00utc.py --auditoria $S --nombre final_equipo_wf3 --tope 0 1 1 1
+python prueba_rh00_factor.py $S final_equipo_wf3 0.8
+```
+Nota: `udv_oro_w3` ya está registrado en `unet_dirvel_especialistas.py`, así que `entrenar_finales.py` y `ajustar_final_ridge_fisico.py` lo reconocen sin cambios. `udv_oro_wv` solo existe en `unet_dirvel_especialistas2.py`.
