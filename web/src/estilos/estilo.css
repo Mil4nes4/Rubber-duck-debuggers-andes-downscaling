@@ -546,6 +546,15 @@ body.en-vista .et.accion:focus-visible{outline-color:var(--hielo)}
 .chip-m.sel{box-shadow:0 0 0 2px var(--hielo),0 6px 16px -8px rgba(0,0,0,.4)}
 .chip-m.chica{font-size:10.5px;padding:3px 6px;opacity:.92}
 .chip-m i{flex:none}
+/* etiquetas del mapa en las vistas de usuario: fondo translúcido para ver el relieve detrás */
+body.en-vista .chip-m,
+body.en-vista .pin:not(.cine):not(.fria) .rot{background:rgba(250,249,245,.6);-webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2);text-shadow:0 0 6px rgba(255,255,255,.8)}
+body.en-vista .chip-m{box-shadow:0 6px 16px -8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.5)}
+body.en-vista .pin:not(.cine):not(.fria) .rot{box-shadow:0 10px 30px -10px rgba(20,20,10,.45),inset 0 0 0 1px rgba(255,255,255,.5)}
+body.en-vista .chip-m.sel,body.en-vista .chip-m:focus-visible{background:rgba(250,249,245,.9)}
+body.en-vista .chip-m.sel{box-shadow:0 0 0 2px var(--hielo),0 6px 16px -8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.5)}
+@media (hover:hover){ body.en-vista .chip-m:hover{background:rgba(250,249,245,.9)} }
+@media (prefers-reduced-transparency:reduce){ body.en-vista .chip-m,body.en-vista .pin:not(.cine):not(.fria) .rot{background:rgba(250,249,245,.9);-webkit-backdrop-filter:none;backdrop-filter:none} }
 .dis-nom{font:600 10.5px/1 var(--texto);color:#fff;padding:2px 5px;border-radius:4px;background:rgba(20,22,26,.42);text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
 .et.accion .dis-nom:hover{background:rgba(20,22,26,.7)}
 .pin.rec .rot{max-width:250px;white-space:normal}
