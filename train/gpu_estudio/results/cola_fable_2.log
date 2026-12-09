@@ -1,0 +1,17 @@
+ures_e45_ps may16_0 score=0.5147 desfase=0.3809 RH=8.83 T=0.792 U=1.518 V=1.342 142s
+ures_e45_ps jun01_0 score=0.5013 desfase=0.3231 RH=8.68 T=0.854 U=1.539 V=1.387 185s
+ures_e45_ps jun16_0 score=0.4865 desfase=0.3184 RH=8.92 T=0.843 U=1.559 V=1.486 194s
+ures_e45_ps may16_37 score=0.5155 desfase=0.3778 RH=8.80 T=0.790 U=1.519 V=1.339 140s
+ures_e45_ps jun01_37 score=0.5004 desfase=0.3240 RH=8.68 T=0.855 U=1.545 V=1.388 161s
+ures_e45_ps jun16_37 score=0.4866 desfase=0.3170 RH=8.86 T=0.842 U=1.561 V=1.490 180s
+ures_e45_ps may16_73 score=0.5155 desfase=0.3816 RH=8.79 T=0.789 U=1.518 V=1.342 137s
+ures_e45_ps jun01_73 score=0.5004 desfase=0.3193 RH=8.74 T=0.851 U=1.543 V=1.390 161s
+ures_e45_ps jun16_73 score=0.4873 desfase=0.3189 RH=8.84 T=0.845 U=1.556 V=1.487 180s
+useq_e45_d3 abr30_calibracion_11 score=0.4643 desfase=0.2722 RH=8.70 T=0.919 U=1.691 V=1.510 141s
+useq_e45_d3 may16_11 score=0.4935 desfase=0.3225 RH=8.99 T=0.846 U=1.557 V=1.420 174s
+useq_e45_d3 jun01_11 score=0.4669 desfase=0.2772 RH=9.43 T=0.920 U=1.664 V=1.448 206s
+useq_e45_d3 jun16_11 score=0.4696 desfase=0.2936 RH=9.10 T=0.875 U=1.592 V=1.554 239s
+useq_e45_d3 abr30_calibracion_23 score=0.4619 desfase=0.2605 RH=8.83 T=0.929 U=1.690 V=1.510 138s
+useq_e45_d3 may16_23 score=0.4944 desfase=0.3168 RH=9.16 T=0.841 U=1.557 V=1.403 174s
+useq_e45_d3 jun01_23 score=0.4690 desfase=0.2904 RH=9.36 T=0.909 U=1.672 V=1.441 207s
+useq_e45_d3 jun16_23 score=0.4730 desfase=0.2958 RH=8.83 T=0.863 U=1.596 V=1.557 240s

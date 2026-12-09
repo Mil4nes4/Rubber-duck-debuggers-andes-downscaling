@@ -1,0 +1,2 @@
+ures_e45_fp32 jun01_37 score=0.4693 desfase=0.2873 RH=9.57 T=0.888 U=1.645 V=1.463 187s
+ures_e45_dia_fp32 jun01_0 score=0.4667 desfase=0.2704 RH=9.51 T=0.909 U=1.652 V=1.464 193s

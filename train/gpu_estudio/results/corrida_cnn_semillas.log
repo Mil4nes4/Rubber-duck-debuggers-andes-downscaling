@@ -1,0 +1,672 @@
+2026-12-05 00:02:45 hora_peso abr30_calibracion_11 Inicio entrenamiento=1496 validación=384
+2026-12-05 00:02:50 abr30_calibracion_11 época=1/25 pérdida=0.991206 s=1.7
+2026-12-05 00:02:51 abr30_calibracion_11 época=2/25 pérdida=0.859762 s=1.1
+2026-12-05 00:02:52 abr30_calibracion_11 época=3/25 pérdida=0.761155 s=1.2
+2026-12-05 00:02:53 abr30_calibracion_11 época=4/25 pérdida=0.703168 s=1.1
+2026-12-05 00:02:54 abr30_calibracion_11 época=5/25 pérdida=0.665359 s=1.1
+2026-12-05 00:02:55 abr30_calibracion_11 época=6/25 pérdida=0.636542 s=1.1
+2026-12-05 00:02:56 abr30_calibracion_11 época=7/25 pérdida=0.609122 s=1.2
+2026-12-05 00:02:58 abr30_calibracion_11 época=8/25 pérdida=0.593818 s=1.1
+2026-12-05 00:02:59 abr30_calibracion_11 época=9/25 pérdida=0.571618 s=1.1
+2026-12-05 00:03:00 abr30_calibracion_11 época=10/25 pérdida=0.555319 s=1.2
+2026-12-05 00:03:01 abr30_calibracion_11 época=11/25 pérdida=0.542660 s=1.2
+2026-12-05 00:03:02 abr30_calibracion_11 época=12/25 pérdida=0.520155 s=1.2
+2026-12-05 00:03:03 abr30_calibracion_11 época=13/25 pérdida=0.516755 s=1.1
+2026-12-05 00:03:05 abr30_calibracion_11 época=14/25 pérdida=0.505407 s=1.2
+2026-12-05 00:03:06 abr30_calibracion_11 época=15/25 pérdida=0.491169 s=1.2
+2026-12-05 00:03:07 abr30_calibracion_11 época=16/25 pérdida=0.479682 s=1.1
+2026-12-05 00:03:08 abr30_calibracion_11 época=17/25 pérdida=0.472026 s=1.1
+2026-12-05 00:03:09 abr30_calibracion_11 época=18/25 pérdida=0.466414 s=1.1
+2026-12-05 00:03:10 abr30_calibracion_11 época=19/25 pérdida=0.458650 s=1.1
+2026-12-05 00:03:11 abr30_calibracion_11 época=20/25 pérdida=0.450681 s=1.2
+2026-12-05 00:03:13 abr30_calibracion_11 época=21/25 pérdida=0.446597 s=1.1
+2026-12-05 00:03:14 abr30_calibracion_11 época=22/25 pérdida=0.443673 s=1.2
+2026-12-05 00:03:15 abr30_calibracion_11 época=23/25 pérdida=0.440699 s=1.2
+2026-12-05 00:03:16 abr30_calibracion_11 época=24/25 pérdida=0.439493 s=1.1
+2026-12-05 00:03:17 abr30_calibracion_11 época=25/25 pérdida=0.439215 s=1.2
+2026-12-05 00:03:19 hora_peso abr30_calibracion_11 todas score=0.436313 desfase=0.322857
+2026-12-05 00:03:19 hora_peso abr30_calibracion_11 cada3h score=0.453684 desfase=0.338085
+2026-12-05 00:03:19 hora_peso may16_11 Inicio entrenamiento=1880 validación=359
+2026-12-05 00:03:21 may16_11 época=1/25 pérdida=0.982985 s=1.4
+2026-12-05 00:03:23 may16_11 época=2/25 pérdida=0.861677 s=1.4
+2026-12-05 00:03:24 may16_11 época=3/25 pérdida=0.768428 s=1.4
+2026-12-05 00:03:26 may16_11 época=4/25 pérdida=0.723294 s=1.4
+2026-12-05 00:03:27 may16_11 época=5/25 pérdida=0.689260 s=1.5
+2026-12-05 00:03:29 may16_11 época=6/25 pérdida=0.651331 s=1.5
+2026-12-05 00:03:30 may16_11 época=7/25 pérdida=0.623514 s=1.4
+2026-12-05 00:03:32 may16_11 época=8/25 pérdida=0.608276 s=1.5
+2026-12-05 00:03:33 may16_11 época=9/25 pérdida=0.579765 s=1.4
+2026-12-05 00:03:34 may16_11 época=10/25 pérdida=0.567009 s=1.4
+2026-12-05 00:03:36 may16_11 época=11/25 pérdida=0.547419 s=1.4
+2026-12-05 00:03:37 may16_11 época=12/25 pérdida=0.541665 s=1.5
+2026-12-05 00:03:39 may16_11 época=13/25 pérdida=0.523192 s=1.5
+2026-12-05 00:03:40 may16_11 época=14/25 pérdida=0.507774 s=1.4
+2026-12-05 00:03:42 may16_11 época=15/25 pérdida=0.503770 s=1.5
+2026-12-05 00:03:43 may16_11 época=16/25 pérdida=0.492670 s=1.4
+2026-12-05 00:03:45 may16_11 época=17/25 pérdida=0.482105 s=1.4
+2026-12-05 00:03:46 may16_11 época=18/25 pérdida=0.473727 s=1.5
+2026-12-05 00:03:47 may16_11 época=19/25 pérdida=0.465311 s=1.5
+2026-12-05 00:03:49 may16_11 época=20/25 pérdida=0.459031 s=1.4
+2026-12-05 00:03:50 may16_11 época=21/25 pérdida=0.455595 s=1.5
+2026-12-05 00:03:52 may16_11 época=22/25 pérdida=0.449868 s=1.4
+2026-12-05 00:03:53 may16_11 época=23/25 pérdida=0.447738 s=1.5
+2026-12-05 00:03:55 may16_11 época=24/25 pérdida=0.445665 s=1.5
+2026-12-05 00:03:56 may16_11 época=25/25 pérdida=0.445177 s=1.5
+2026-12-05 00:03:58 hora_peso may16_11 todas score=0.449212 desfase=0.318096
+2026-12-05 00:03:58 hora_peso may16_11 cada3h score=0.466479 desfase=0.334235
+2026-12-05 00:03:58 hora_peso jun01_11 Inicio entrenamiento=2239 validación=360
+2026-12-05 00:04:01 jun01_11 época=1/25 pérdida=0.987037 s=1.8
+2026-12-05 00:04:02 jun01_11 época=2/25 pérdida=0.836069 s=1.7
+2026-12-05 00:04:04 jun01_11 época=3/25 pérdida=0.730672 s=1.7
+2026-12-05 00:04:06 jun01_11 época=4/25 pérdida=0.670750 s=1.7
+2026-12-05 00:04:08 jun01_11 época=5/25 pérdida=0.629764 s=1.7
+2026-12-05 00:04:09 jun01_11 época=6/25 pérdida=0.607636 s=1.7
+2026-12-05 00:04:11 jun01_11 época=7/25 pérdida=0.574495 s=1.7
+2026-12-05 00:04:13 jun01_11 época=8/25 pérdida=0.553725 s=1.7
+2026-12-05 00:04:14 jun01_11 época=9/25 pérdida=0.542003 s=1.7
+2026-12-05 00:04:16 jun01_11 época=10/25 pérdida=0.521741 s=1.7
+2026-12-05 00:04:18 jun01_11 época=11/25 pérdida=0.506629 s=1.7
+2026-12-05 00:04:20 jun01_11 época=12/25 pérdida=0.495899 s=1.8
+2026-12-05 00:04:21 jun01_11 época=13/25 pérdida=0.485370 s=1.7
+2026-12-05 00:04:23 jun01_11 época=14/25 pérdida=0.473408 s=1.7
+2026-12-05 00:04:25 jun01_11 época=15/25 pérdida=0.463047 s=1.7
+2026-12-05 00:04:26 jun01_11 época=16/25 pérdida=0.454295 s=1.7
+2026-12-05 00:04:28 jun01_11 época=17/25 pérdida=0.444576 s=1.6
+2026-12-05 00:04:29 jun01_11 época=18/25 pérdida=0.438776 s=1.6
+2026-12-05 00:04:31 jun01_11 época=19/25 pérdida=0.431041 s=1.7
+2026-12-05 00:04:33 jun01_11 época=20/25 pérdida=0.425769 s=1.6
+2026-12-05 00:04:34 jun01_11 época=21/25 pérdida=0.421224 s=1.7
+2026-12-05 00:04:36 jun01_11 época=22/25 pérdida=0.417552 s=1.5
+2026-12-05 00:04:38 jun01_11 época=23/25 pérdida=0.415018 s=1.7
+2026-12-05 00:04:39 jun01_11 época=24/25 pérdida=0.413800 s=1.7
+2026-12-05 00:04:41 jun01_11 época=25/25 pérdida=0.412194 s=1.7
+2026-12-05 00:04:44 hora_peso jun01_11 todas score=0.419598 desfase=0.301592
+2026-12-05 00:04:44 hora_peso jun01_11 cada3h score=0.433674 desfase=0.319484
+2026-12-05 00:04:44 hora_peso jun16_11 Inicio entrenamiento=2599 validación=336
+2026-12-05 00:04:47 jun16_11 época=1/25 pérdida=0.965785 s=2.0
+2026-12-05 00:04:49 jun16_11 época=2/25 pérdida=0.778832 s=2.0
+2026-12-05 00:04:50 jun16_11 época=3/25 pérdida=0.676037 s=2.0
+2026-12-05 00:04:53 jun16_11 época=4/25 pérdida=0.619319 s=2.0
+2026-12-05 00:04:55 jun16_11 época=5/25 pérdida=0.577888 s=2.0
+2026-12-05 00:04:57 jun16_11 época=6/25 pérdida=0.551851 s=2.0
+2026-12-05 00:04:58 jun16_11 época=7/25 pérdida=0.528171 s=2.0
+2026-12-05 00:05:00 jun16_11 época=8/25 pérdida=0.510034 s=2.0
+2026-12-05 00:05:02 jun16_11 época=9/25 pérdida=0.494614 s=2.0
+2026-12-05 00:05:04 jun16_11 época=10/25 pérdida=0.484976 s=2.0
+2026-12-05 00:05:06 jun16_11 época=11/25 pérdida=0.468766 s=2.0
+2026-12-05 00:05:08 jun16_11 época=12/25 pérdida=0.454489 s=2.0
+2026-12-05 00:05:10 jun16_11 época=13/25 pérdida=0.442362 s=2.0
+2026-12-05 00:05:12 jun16_11 época=14/25 pérdida=0.433457 s=2.0
+2026-12-05 00:05:14 jun16_11 época=15/25 pérdida=0.424781 s=2.0
+2026-12-05 00:05:16 jun16_11 época=16/25 pérdida=0.417769 s=2.0
+2026-12-05 00:05:18 jun16_11 época=17/25 pérdida=0.407132 s=2.0
+2026-12-05 00:05:20 jun16_11 época=18/25 pérdida=0.401030 s=2.0
+2026-12-05 00:05:22 jun16_11 época=19/25 pérdida=0.393673 s=2.0
+2026-12-05 00:05:24 jun16_11 época=20/25 pérdida=0.388717 s=2.0
+2026-12-05 00:05:26 jun16_11 época=21/25 pérdida=0.383919 s=2.0
+2026-12-05 00:05:28 jun16_11 época=22/25 pérdida=0.381007 s=2.0
+2026-12-05 00:05:30 jun16_11 época=23/25 pérdida=0.379220 s=2.0
+2026-12-05 00:05:32 jun16_11 época=24/25 pérdida=0.377941 s=2.0
+2026-12-05 00:05:34 jun16_11 época=25/25 pérdida=0.376279 s=2.0
+2026-12-05 00:05:36 hora_peso jun16_11 todas score=0.424431 desfase=0.276980
+2026-12-05 00:05:36 hora_peso jun16_11 cada3h score=0.436788 desfase=0.288241
+2026-12-05 00:05:36 peso_mayjun abr30_calibracion_11 Inicio entrenamiento=1496 validación=384
+2026-12-05 00:05:38 abr30_calibracion_11 época=1/25 pérdida=0.975889 s=1.2
+2026-12-05 00:05:39 abr30_calibracion_11 época=2/25 pérdida=0.822244 s=1.2
+2026-12-05 00:05:40 abr30_calibracion_11 época=3/25 pérdida=0.741490 s=1.2
+2026-12-05 00:05:42 abr30_calibracion_11 época=4/25 pérdida=0.679287 s=1.2
+2026-12-05 00:05:43 abr30_calibracion_11 época=5/25 pérdida=0.653582 s=1.2
+2026-12-05 00:05:44 abr30_calibracion_11 época=6/25 pérdida=0.630505 s=1.2
+2026-12-05 00:05:45 abr30_calibracion_11 época=7/25 pérdida=0.603527 s=1.2
+2026-12-05 00:05:46 abr30_calibracion_11 época=8/25 pérdida=0.585722 s=1.2
+2026-12-05 00:05:47 abr30_calibracion_11 época=9/25 pérdida=0.565794 s=1.1
+2026-12-05 00:05:49 abr30_calibracion_11 época=10/25 pérdida=0.548369 s=1.2
+2026-12-05 00:05:50 abr30_calibracion_11 época=11/25 pérdida=0.540223 s=1.2
+2026-12-05 00:05:51 abr30_calibracion_11 época=12/25 pérdida=0.517727 s=1.2
+2026-12-05 00:05:52 abr30_calibracion_11 época=13/25 pérdida=0.511501 s=1.2
+2026-12-05 00:05:53 abr30_calibracion_11 época=14/25 pérdida=0.505911 s=1.2
+2026-12-05 00:05:55 abr30_calibracion_11 época=15/25 pérdida=0.488382 s=1.2
+2026-12-05 00:05:56 abr30_calibracion_11 época=16/25 pérdida=0.478555 s=1.2
+2026-12-05 00:05:57 abr30_calibracion_11 época=17/25 pérdida=0.470046 s=1.2
+2026-12-05 00:05:58 abr30_calibracion_11 época=18/25 pérdida=0.464472 s=1.2
+2026-12-05 00:05:59 abr30_calibracion_11 época=19/25 pérdida=0.458538 s=1.2
+2026-12-05 00:06:00 abr30_calibracion_11 época=20/25 pérdida=0.450638 s=1.2
+2026-12-05 00:06:02 abr30_calibracion_11 época=21/25 pérdida=0.446645 s=1.2
+2026-12-05 00:06:03 abr30_calibracion_11 época=22/25 pérdida=0.443895 s=1.2
+2026-12-05 00:06:04 abr30_calibracion_11 época=23/25 pérdida=0.440814 s=1.2
+2026-12-05 00:06:05 abr30_calibracion_11 época=24/25 pérdida=0.439732 s=1.2
+2026-12-05 00:06:06 abr30_calibracion_11 época=25/25 pérdida=0.439429 s=1.2
+2026-12-05 00:06:08 peso_mayjun abr30_calibracion_11 todas score=0.439008 desfase=0.338529
+2026-12-05 00:06:08 peso_mayjun abr30_calibracion_11 cada3h score=0.456006 desfase=0.352306
+2026-12-05 00:06:08 peso_mayjun may16_11 Inicio entrenamiento=1880 validación=359
+2026-12-05 00:06:10 may16_11 época=1/25 pérdida=0.967008 s=1.5
+2026-12-05 00:06:12 may16_11 época=2/25 pérdida=0.833981 s=1.5
+2026-12-05 00:06:13 may16_11 época=3/25 pérdida=0.749064 s=1.5
+2026-12-05 00:06:15 may16_11 época=4/25 pérdida=0.697988 s=1.5
+2026-12-05 00:06:16 may16_11 época=5/25 pérdida=0.659979 s=1.5
+2026-12-05 00:06:18 may16_11 época=6/25 pérdida=0.629244 s=1.5
+2026-12-05 00:06:19 may16_11 época=7/25 pérdida=0.610822 s=1.5
+2026-12-05 00:06:21 may16_11 época=8/25 pérdida=0.592204 s=1.5
+2026-12-05 00:06:22 may16_11 época=9/25 pérdida=0.573545 s=1.5
+2026-12-05 00:06:24 may16_11 época=10/25 pérdida=0.560922 s=1.5
+2026-12-05 00:06:25 may16_11 época=11/25 pérdida=0.539608 s=1.5
+2026-12-05 00:06:27 may16_11 época=12/25 pérdida=0.531606 s=1.5
+2026-12-05 00:06:28 may16_11 época=13/25 pérdida=0.516427 s=1.5
+2026-12-05 00:06:30 may16_11 época=14/25 pérdida=0.502700 s=1.5
+2026-12-05 00:06:31 may16_11 época=15/25 pérdida=0.497612 s=1.5
+2026-12-05 00:06:33 may16_11 época=16/25 pérdida=0.491250 s=1.5
+2026-12-05 00:06:34 may16_11 época=17/25 pérdida=0.481207 s=1.5
+2026-12-05 00:06:36 may16_11 época=18/25 pérdida=0.470556 s=1.5
+2026-12-05 00:06:37 may16_11 época=19/25 pérdida=0.462804 s=1.5
+2026-12-05 00:06:39 may16_11 época=20/25 pérdida=0.457268 s=1.5
+2026-12-05 00:06:40 may16_11 época=21/25 pérdida=0.453877 s=1.5
+2026-12-05 00:06:42 may16_11 época=22/25 pérdida=0.448397 s=1.5
+2026-12-05 00:06:43 may16_11 época=23/25 pérdida=0.446593 s=1.5
+2026-12-05 00:06:44 may16_11 época=24/25 pérdida=0.444407 s=1.5
+2026-12-05 00:06:46 may16_11 época=25/25 pérdida=0.443858 s=1.5
+2026-12-05 00:06:48 peso_mayjun may16_11 todas score=0.443110 desfase=0.368001
+2026-12-05 00:06:48 peso_mayjun may16_11 cada3h score=0.458681 desfase=0.381350
+2026-12-05 00:06:48 peso_mayjun jun01_11 Inicio entrenamiento=2239 validación=360
+2026-12-05 00:06:50 jun01_11 época=1/25 pérdida=0.969060 s=1.8
+2026-12-05 00:06:52 jun01_11 época=2/25 pérdida=0.810154 s=1.8
+2026-12-05 00:06:54 jun01_11 época=3/25 pérdida=0.707344 s=1.7
+2026-12-05 00:06:55 jun01_11 época=4/25 pérdida=0.652159 s=1.8
+2026-12-05 00:06:57 jun01_11 época=5/25 pérdida=0.607489 s=1.8
+2026-12-05 00:06:59 jun01_11 época=6/25 pérdida=0.586308 s=1.8
+2026-12-05 00:07:01 jun01_11 época=7/25 pérdida=0.567082 s=1.8
+2026-12-05 00:07:03 jun01_11 época=8/25 pérdida=0.550977 s=1.8
+2026-12-05 00:07:04 jun01_11 época=9/25 pérdida=0.534856 s=1.7
+2026-12-05 00:07:06 jun01_11 época=10/25 pérdida=0.515220 s=1.8
+2026-12-05 00:07:08 jun01_11 época=11/25 pérdida=0.501023 s=1.8
+2026-12-05 00:07:10 jun01_11 época=12/25 pérdida=0.490580 s=1.8
+2026-12-05 00:07:11 jun01_11 época=13/25 pérdida=0.479648 s=1.8
+2026-12-05 00:07:13 jun01_11 época=14/25 pérdida=0.469153 s=1.8
+2026-12-05 00:07:15 jun01_11 época=15/25 pérdida=0.459573 s=1.8
+2026-12-05 00:07:17 jun01_11 época=16/25 pérdida=0.451549 s=1.8
+2026-12-05 00:07:18 jun01_11 época=17/25 pérdida=0.442568 s=1.8
+2026-12-05 00:07:20 jun01_11 época=18/25 pérdida=0.436853 s=1.8
+2026-12-05 00:07:22 jun01_11 época=19/25 pérdida=0.429077 s=1.8
+2026-12-05 00:07:24 jun01_11 época=20/25 pérdida=0.423871 s=1.8
+2026-12-05 00:07:25 jun01_11 época=21/25 pérdida=0.419790 s=1.7
+2026-12-05 00:07:27 jun01_11 época=22/25 pérdida=0.416546 s=1.8
+2026-12-05 00:07:29 jun01_11 época=23/25 pérdida=0.414054 s=1.8
+2026-12-05 00:07:31 jun01_11 época=24/25 pérdida=0.412963 s=1.8
+2026-12-05 00:07:32 jun01_11 época=25/25 pérdida=0.411444 s=1.8
+2026-12-05 00:07:34 peso_mayjun jun01_11 todas score=0.419880 desfase=0.328384
+2026-12-05 00:07:34 peso_mayjun jun01_11 cada3h score=0.427538 desfase=0.338852
+2026-12-05 00:07:34 peso_mayjun jun16_11 Inicio entrenamiento=2599 validación=336
+2026-12-05 00:07:37 jun16_11 época=1/25 pérdida=0.943384 s=2.0
+2026-12-05 00:07:39 jun16_11 época=2/25 pérdida=0.751415 s=2.1
+2026-12-05 00:07:41 jun16_11 época=3/25 pérdida=0.655021 s=2.0
+2026-12-05 00:07:43 jun16_11 época=4/25 pérdida=0.595016 s=2.1
+2026-12-05 00:07:45 jun16_11 época=5/25 pérdida=0.564985 s=2.0
+2026-12-05 00:07:47 jun16_11 época=6/25 pérdida=0.538364 s=2.0
+2026-12-05 00:07:49 jun16_11 época=7/25 pérdida=0.521969 s=1.9
+2026-12-05 00:07:51 jun16_11 época=8/25 pérdida=0.500365 s=1.9
+2026-12-05 00:07:53 jun16_11 época=9/25 pérdida=0.490780 s=2.1
+2026-12-05 00:07:55 jun16_11 época=10/25 pérdida=0.473749 s=2.0
+2026-12-05 00:07:57 jun16_11 época=11/25 pérdida=0.466357 s=2.1
+2026-12-05 00:07:59 jun16_11 época=12/25 pérdida=0.453995 s=2.0
+2026-12-05 00:08:01 jun16_11 época=13/25 pérdida=0.442271 s=2.1
+2026-12-05 00:08:03 jun16_11 época=14/25 pérdida=0.431312 s=2.0
+2026-12-05 00:08:06 jun16_11 época=15/25 pérdida=0.424187 s=2.0
+2026-12-05 00:08:08 jun16_11 época=16/25 pérdida=0.417114 s=2.1
+2026-12-05 00:08:10 jun16_11 época=17/25 pérdida=0.407991 s=2.1
+2026-12-05 00:08:12 jun16_11 época=18/25 pérdida=0.402947 s=2.0
+2026-12-05 00:08:14 jun16_11 época=19/25 pérdida=0.394414 s=2.1
+2026-12-05 00:08:16 jun16_11 época=20/25 pérdida=0.390527 s=2.1
+2026-12-05 00:08:18 jun16_11 época=21/25 pérdida=0.385692 s=2.1
+2026-12-05 00:08:20 jun16_11 época=22/25 pérdida=0.382891 s=2.1
+2026-12-05 00:08:22 jun16_11 época=23/25 pérdida=0.381338 s=2.0
+2026-12-05 00:08:24 jun16_11 época=24/25 pérdida=0.379995 s=2.1
+2026-12-05 00:08:26 jun16_11 época=25/25 pérdida=0.378374 s=2.1
+2026-12-05 00:08:28 peso_mayjun jun16_11 todas score=0.435081 desfase=0.305499
+2026-12-05 00:08:28 peso_mayjun jun16_11 cada3h score=0.444895 desfase=0.316918
+2026-12-05 00:08:28 residuo_gfs_hora_peso abr30_calibracion_11 Inicio entrenamiento=1496 validación=384
+2026-12-05 00:08:30 abr30_calibracion_11 época=1/25 pérdida=3.069009 s=1.3
+2026-12-05 00:08:31 abr30_calibracion_11 época=2/25 pérdida=2.258099 s=1.2
+2026-12-05 00:08:32 abr30_calibracion_11 época=3/25 pérdida=1.379968 s=1.2
+2026-12-05 00:08:33 abr30_calibracion_11 época=4/25 pérdida=1.170630 s=1.2
+2026-12-05 00:08:35 abr30_calibracion_11 época=5/25 pérdida=1.028111 s=1.2
+2026-12-05 00:08:36 abr30_calibracion_11 época=6/25 pérdida=0.891095 s=1.2
+2026-12-05 00:08:37 abr30_calibracion_11 época=7/25 pérdida=0.798329 s=1.3
+2026-12-05 00:08:38 abr30_calibracion_11 época=8/25 pérdida=0.755644 s=1.2
+2026-12-05 00:08:40 abr30_calibracion_11 época=9/25 pérdida=0.706592 s=1.2
+2026-12-05 00:08:41 abr30_calibracion_11 época=10/25 pérdida=0.675563 s=1.2
+2026-12-05 00:08:42 abr30_calibracion_11 época=11/25 pérdida=0.655193 s=1.2
+2026-12-05 00:08:43 abr30_calibracion_11 época=12/25 pérdida=0.631760 s=1.2
+2026-12-05 00:08:45 abr30_calibracion_11 época=13/25 pérdida=0.613930 s=1.2
+2026-12-05 00:08:46 abr30_calibracion_11 época=14/25 pérdida=0.596143 s=1.3
+2026-12-05 00:08:47 abr30_calibracion_11 época=15/25 pérdida=0.582950 s=1.2
+2026-12-05 00:08:48 abr30_calibracion_11 época=16/25 pérdida=0.572371 s=1.2
+2026-12-05 00:08:50 abr30_calibracion_11 época=17/25 pérdida=0.562402 s=1.2
+2026-12-05 00:08:51 abr30_calibracion_11 época=18/25 pérdida=0.553094 s=1.2
+2026-12-05 00:08:52 abr30_calibracion_11 época=19/25 pérdida=0.545611 s=1.2
+2026-12-05 00:08:53 abr30_calibracion_11 época=20/25 pérdida=0.537718 s=1.3
+2026-12-05 00:08:55 abr30_calibracion_11 época=21/25 pérdida=0.531870 s=1.2
+2026-12-05 00:08:56 abr30_calibracion_11 época=22/25 pérdida=0.528514 s=1.2
+2026-12-05 00:08:57 abr30_calibracion_11 época=23/25 pérdida=0.524968 s=1.2
+2026-12-05 00:08:58 abr30_calibracion_11 época=24/25 pérdida=0.523740 s=1.3
+2026-12-05 00:09:00 abr30_calibracion_11 época=25/25 pérdida=0.523290 s=1.2
+2026-12-05 00:09:02 residuo_gfs_hora_peso abr30_calibracion_11 todas score=0.433897 desfase=0.276771
+2026-12-05 00:09:02 residuo_gfs_hora_peso abr30_calibracion_11 cada3h score=0.451649 desfase=0.292833
+2026-12-05 00:09:02 residuo_gfs_hora_peso may16_11 Inicio entrenamiento=1880 validación=359
+2026-12-05 00:09:04 may16_11 época=1/25 pérdida=3.013489 s=1.6
+2026-12-05 00:09:05 may16_11 época=2/25 pérdida=1.986485 s=1.5
+2026-12-05 00:09:07 may16_11 época=3/25 pérdida=1.302116 s=1.6
+2026-12-05 00:09:08 may16_11 época=4/25 pérdida=1.131846 s=1.6
+2026-12-05 00:09:10 may16_11 época=5/25 pérdida=0.965792 s=1.6
+2026-12-05 00:09:12 may16_11 época=6/25 pérdida=0.858808 s=1.6
+2026-12-05 00:09:13 may16_11 época=7/25 pérdida=0.771340 s=1.5
+2026-12-05 00:09:15 may16_11 época=8/25 pérdida=0.732562 s=1.6
+2026-12-05 00:09:16 may16_11 época=9/25 pérdida=0.691519 s=1.6
+2026-12-05 00:09:18 may16_11 época=10/25 pérdida=0.665207 s=1.6
+2026-12-05 00:09:19 may16_11 época=11/25 pérdida=0.638754 s=1.6
+2026-12-05 00:09:21 may16_11 época=12/25 pérdida=0.634556 s=1.6
+2026-12-05 00:09:22 may16_11 época=13/25 pérdida=0.607549 s=1.6
+2026-12-05 00:09:24 may16_11 época=14/25 pérdida=0.592080 s=1.6
+2026-12-05 00:09:26 may16_11 época=15/25 pérdida=0.583569 s=1.6
+2026-12-05 00:09:27 may16_11 época=16/25 pérdida=0.571973 s=1.5
+2026-12-05 00:09:29 may16_11 época=17/25 pérdida=0.561121 s=1.6
+2026-12-05 00:09:30 may16_11 época=18/25 pérdida=0.556420 s=1.6
+2026-12-05 00:09:32 may16_11 época=19/25 pérdida=0.545704 s=1.6
+2026-12-05 00:09:33 may16_11 época=20/25 pérdida=0.540077 s=1.6
+2026-12-05 00:09:35 may16_11 época=21/25 pérdida=0.536069 s=1.6
+2026-12-05 00:09:37 may16_11 época=22/25 pérdida=0.530375 s=1.6
+2026-12-05 00:09:38 may16_11 época=23/25 pérdida=0.527819 s=1.5
+2026-12-05 00:09:40 may16_11 época=24/25 pérdida=0.525578 s=1.6
+2026-12-05 00:09:41 may16_11 época=25/25 pérdida=0.525091 s=1.6
+2026-12-05 00:09:44 residuo_gfs_hora_peso may16_11 todas score=0.449963 desfase=0.278555
+2026-12-05 00:09:44 residuo_gfs_hora_peso may16_11 cada3h score=0.468167 desfase=0.296448
+2026-12-05 00:09:44 residuo_gfs_hora_peso jun01_11 Inicio entrenamiento=2239 validación=360
+2026-12-05 00:09:46 jun01_11 época=1/25 pérdida=2.851199 s=1.9
+2026-12-05 00:09:48 jun01_11 época=2/25 pérdida=1.749312 s=1.8
+2026-12-05 00:09:50 jun01_11 época=3/25 pérdida=1.228609 s=1.8
+2026-12-05 00:09:51 jun01_11 época=4/25 pérdida=1.033888 s=1.8
+2026-12-05 00:09:53 jun01_11 época=5/25 pérdida=0.861574 s=1.9
+2026-12-05 00:09:55 jun01_11 época=6/25 pérdida=0.761166 s=1.9
+2026-12-05 00:09:57 jun01_11 época=7/25 pérdida=0.705384 s=1.8
+2026-12-05 00:09:59 jun01_11 época=8/25 pérdida=0.668309 s=1.9
+2026-12-05 00:10:01 jun01_11 época=9/25 pérdida=0.635186 s=1.6
+2026-12-05 00:10:02 jun01_11 época=10/25 pérdida=0.613624 s=1.7
+2026-12-05 00:10:04 jun01_11 época=11/25 pérdida=0.589527 s=1.7
+2026-12-05 00:10:06 jun01_11 época=12/25 pérdida=0.574201 s=1.7
+2026-12-05 00:10:07 jun01_11 época=13/25 pérdida=0.566644 s=1.7
+2026-12-05 00:10:09 jun01_11 época=14/25 pérdida=0.550486 s=1.7
+2026-12-05 00:10:11 jun01_11 época=15/25 pérdida=0.536449 s=1.7
+2026-12-05 00:10:12 jun01_11 época=16/25 pérdida=0.528612 s=1.7
+2026-12-05 00:10:14 jun01_11 época=17/25 pérdida=0.520007 s=1.7
+2026-12-05 00:10:16 jun01_11 época=18/25 pérdida=0.512472 s=1.7
+2026-12-05 00:10:17 jun01_11 época=19/25 pérdida=0.503698 s=1.7
+2026-12-05 00:10:19 jun01_11 época=20/25 pérdida=0.498208 s=1.7
+2026-12-05 00:10:21 jun01_11 época=21/25 pérdida=0.493516 s=1.7
+2026-12-05 00:10:22 jun01_11 época=22/25 pérdida=0.489823 s=1.7
+2026-12-05 00:10:24 jun01_11 época=23/25 pérdida=0.487166 s=1.7
+2026-12-05 00:10:26 jun01_11 época=24/25 pérdida=0.485750 s=1.7
+2026-12-05 00:10:27 jun01_11 época=25/25 pérdida=0.484092 s=1.7
+2026-12-05 00:10:30 residuo_gfs_hora_peso jun01_11 todas score=0.432730 desfase=0.241373
+2026-12-05 00:10:30 residuo_gfs_hora_peso jun01_11 cada3h score=0.452059 desfase=0.261448
+2026-12-05 00:10:30 residuo_gfs_hora_peso jun16_11 Inicio entrenamiento=2599 validación=336
+2026-12-05 00:10:32 jun16_11 época=1/25 pérdida=2.550827 s=1.9
+2026-12-05 00:10:34 jun16_11 época=2/25 pérdida=1.486511 s=2.0
+2026-12-05 00:10:36 jun16_11 época=3/25 pérdida=1.103612 s=2.0
+2026-12-05 00:10:38 jun16_11 época=4/25 pérdida=0.916250 s=2.0
+2026-12-05 00:10:40 jun16_11 época=5/25 pérdida=0.762200 s=2.0
+2026-12-05 00:10:42 jun16_11 época=6/25 pérdida=0.680598 s=2.0
+2026-12-05 00:10:44 jun16_11 época=7/25 pérdida=0.633949 s=1.9
+2026-12-05 00:10:46 jun16_11 época=8/25 pérdida=0.594864 s=1.9
+2026-12-05 00:10:48 jun16_11 época=9/25 pérdida=0.566978 s=2.0
+2026-12-05 00:10:50 jun16_11 época=10/25 pérdida=0.550948 s=2.0
+2026-12-05 00:10:52 jun16_11 época=11/25 pérdida=0.534033 s=2.0
+2026-12-05 00:10:54 jun16_11 época=12/25 pérdida=0.518844 s=1.8
+2026-12-05 00:10:55 jun16_11 época=13/25 pérdida=0.505821 s=1.8
+2026-12-05 00:10:57 jun16_11 época=14/25 pérdida=0.493979 s=1.9
+2026-12-05 00:10:59 jun16_11 época=15/25 pérdida=0.490225 s=1.9
+2026-12-05 00:11:01 jun16_11 época=16/25 pérdida=0.478099 s=2.0
+2026-12-05 00:11:03 jun16_11 época=17/25 pérdida=0.467038 s=2.0
+2026-12-05 00:11:05 jun16_11 época=18/25 pérdida=0.461339 s=1.9
+2026-12-05 00:11:07 jun16_11 época=19/25 pérdida=0.453540 s=1.9
+2026-12-05 00:11:09 jun16_11 época=20/25 pérdida=0.449210 s=2.0
+2026-12-05 00:11:11 jun16_11 época=21/25 pérdida=0.444224 s=1.9
+2026-12-05 00:11:13 jun16_11 época=22/25 pérdida=0.440948 s=1.9
+2026-12-05 00:11:15 jun16_11 época=23/25 pérdida=0.439339 s=1.9
+2026-12-05 00:11:17 jun16_11 época=24/25 pérdida=0.437499 s=2.0
+2026-12-05 00:11:19 jun16_11 época=25/25 pérdida=0.435615 s=2.0
+2026-12-05 00:11:21 residuo_gfs_hora_peso jun16_11 todas score=0.432380 desfase=0.253744
+2026-12-05 00:11:21 residuo_gfs_hora_peso jun16_11 cada3h score=0.445666 desfase=0.266494
+2026-12-05 00:11:21 hora_peso abr30_calibracion_23 Inicio entrenamiento=1496 validación=384
+2026-12-05 00:11:22 abr30_calibracion_23 época=1/25 pérdida=0.990852 s=1.1
+2026-12-05 00:11:23 abr30_calibracion_23 época=2/25 pérdida=0.867345 s=1.0
+2026-12-05 00:11:24 abr30_calibracion_23 época=3/25 pérdida=0.765608 s=1.0
+2026-12-05 00:11:25 abr30_calibracion_23 época=4/25 pérdida=0.697614 s=1.0
+2026-12-05 00:11:26 abr30_calibracion_23 época=5/25 pérdida=0.670163 s=1.0
+2026-12-05 00:11:27 abr30_calibracion_23 época=6/25 pérdida=0.640539 s=1.0
+2026-12-05 00:11:28 abr30_calibracion_23 época=7/25 pérdida=0.610306 s=1.0
+2026-12-05 00:11:29 abr30_calibracion_23 época=8/25 pérdida=0.586362 s=1.0
+2026-12-05 00:11:30 abr30_calibracion_23 época=9/25 pérdida=0.576223 s=1.0
+2026-12-05 00:11:31 abr30_calibracion_23 época=10/25 pérdida=0.548944 s=1.0
+2026-12-05 00:11:33 abr30_calibracion_23 época=11/25 pérdida=0.544300 s=1.0
+2026-12-05 00:11:34 abr30_calibracion_23 época=12/25 pérdida=0.528155 s=1.0
+2026-12-05 00:11:35 abr30_calibracion_23 época=13/25 pérdida=0.517282 s=1.1
+2026-12-05 00:11:36 abr30_calibracion_23 época=14/25 pérdida=0.495949 s=1.0
+2026-12-05 00:11:37 abr30_calibracion_23 época=15/25 pérdida=0.488094 s=1.0
+2026-12-05 00:11:38 abr30_calibracion_23 época=16/25 pérdida=0.480264 s=1.0
+2026-12-05 00:11:39 abr30_calibracion_23 época=17/25 pérdida=0.470526 s=1.0
+2026-12-05 00:11:40 abr30_calibracion_23 época=18/25 pérdida=0.460523 s=1.0
+2026-12-05 00:11:41 abr30_calibracion_23 época=19/25 pérdida=0.453477 s=1.1
+2026-12-05 00:11:42 abr30_calibracion_23 época=20/25 pérdida=0.448673 s=1.1
+2026-12-05 00:11:43 abr30_calibracion_23 época=21/25 pérdida=0.443872 s=1.1
+2026-12-05 00:11:44 abr30_calibracion_23 época=22/25 pérdida=0.439975 s=1.1
+2026-12-05 00:11:45 abr30_calibracion_23 época=23/25 pérdida=0.437307 s=1.0
+2026-12-05 00:11:46 abr30_calibracion_23 época=24/25 pérdida=0.436464 s=1.0
+2026-12-05 00:11:47 abr30_calibracion_23 época=25/25 pérdida=0.435406 s=1.0
+2026-12-05 00:11:50 hora_peso abr30_calibracion_23 todas score=0.439913 desfase=0.318519
+2026-12-05 00:11:50 hora_peso abr30_calibracion_23 cada3h score=0.456557 desfase=0.334797
+2026-12-05 00:11:50 hora_peso may16_23 Inicio entrenamiento=1880 validación=359
+2026-12-05 00:11:51 may16_23 época=1/25 pérdida=0.985139 s=1.3
+2026-12-05 00:11:53 may16_23 época=2/25 pérdida=0.865066 s=1.3
+2026-12-05 00:11:54 may16_23 época=3/25 pérdida=0.765351 s=1.3
+2026-12-05 00:11:55 may16_23 época=4/25 pérdida=0.708091 s=1.3
+2026-12-05 00:11:57 may16_23 época=5/25 pérdida=0.668581 s=1.3
+2026-12-05 00:11:58 may16_23 época=6/25 pérdida=0.635863 s=1.3
+2026-12-05 00:11:59 may16_23 época=7/25 pérdida=0.618375 s=1.3
+2026-12-05 00:12:01 may16_23 época=8/25 pérdida=0.588134 s=1.3
+2026-12-05 00:12:02 may16_23 época=9/25 pérdida=0.579905 s=1.3
+2026-12-05 00:12:03 may16_23 época=10/25 pérdida=0.553970 s=1.3
+2026-12-05 00:12:05 may16_23 época=11/25 pérdida=0.547809 s=1.3
+2026-12-05 00:12:06 may16_23 época=12/25 pérdida=0.529340 s=1.3
+2026-12-05 00:12:07 may16_23 época=13/25 pérdida=0.515866 s=1.3
+2026-12-05 00:12:09 may16_23 época=14/25 pérdida=0.498853 s=1.3
+2026-12-05 00:12:10 may16_23 época=15/25 pérdida=0.491941 s=1.3
+2026-12-05 00:12:11 may16_23 época=16/25 pérdida=0.478954 s=1.3
+2026-12-05 00:12:12 may16_23 época=17/25 pérdida=0.472068 s=1.3
+2026-12-05 00:12:14 may16_23 época=18/25 pérdida=0.462444 s=1.3
+2026-12-05 00:12:15 may16_23 época=19/25 pérdida=0.455315 s=1.3
+2026-12-05 00:12:16 may16_23 época=20/25 pérdida=0.448560 s=1.3
+2026-12-05 00:12:18 may16_23 época=21/25 pérdida=0.444114 s=1.3
+2026-12-05 00:12:19 may16_23 época=22/25 pérdida=0.439941 s=1.3
+2026-12-05 00:12:20 may16_23 época=23/25 pérdida=0.437049 s=1.3
+2026-12-05 00:12:22 may16_23 época=24/25 pérdida=0.435265 s=1.3
+2026-12-05 00:12:23 may16_23 época=25/25 pérdida=0.434670 s=1.3
+2026-12-05 00:12:25 hora_peso may16_23 todas score=0.447471 desfase=0.382104
+2026-12-05 00:12:25 hora_peso may16_23 cada3h score=0.463449 desfase=0.397503
+2026-12-05 00:12:25 hora_peso jun01_23 Inicio entrenamiento=2239 validación=360
+2026-12-05 00:12:27 jun01_23 época=1/25 pérdida=0.984580 s=1.6
+2026-12-05 00:12:29 jun01_23 época=2/25 pérdida=0.833610 s=1.6
+2026-12-05 00:12:30 jun01_23 época=3/25 pérdida=0.731018 s=1.6
+2026-12-05 00:12:32 jun01_23 época=4/25 pérdida=0.672799 s=1.6
+2026-12-05 00:12:34 jun01_23 época=5/25 pérdida=0.624177 s=1.5
+2026-12-05 00:12:35 jun01_23 época=6/25 pérdida=0.590677 s=1.5
+2026-12-05 00:12:37 jun01_23 época=7/25 pérdida=0.581652 s=1.6
+2026-12-05 00:12:38 jun01_23 época=8/25 pérdida=0.557840 s=1.6
+2026-12-05 00:12:40 jun01_23 época=9/25 pérdida=0.526889 s=1.6
+2026-12-05 00:12:41 jun01_23 época=10/25 pérdida=0.515859 s=1.6
+2026-12-05 00:12:43 jun01_23 época=11/25 pérdida=0.504122 s=1.6
+2026-12-05 00:12:45 jun01_23 época=12/25 pérdida=0.488716 s=1.6
+2026-12-05 00:12:46 jun01_23 época=13/25 pérdida=0.482238 s=1.5
+2026-12-05 00:12:48 jun01_23 época=14/25 pérdida=0.467510 s=1.6
+2026-12-05 00:12:49 jun01_23 época=15/25 pérdida=0.456275 s=1.6
+2026-12-05 00:12:51 jun01_23 época=16/25 pérdida=0.449641 s=1.6
+2026-12-05 00:12:52 jun01_23 época=17/25 pérdida=0.439733 s=1.6
+2026-12-05 00:12:54 jun01_23 época=18/25 pérdida=0.432275 s=1.6
+2026-12-05 00:12:56 jun01_23 época=19/25 pérdida=0.426449 s=1.6
+2026-12-05 00:12:57 jun01_23 época=20/25 pérdida=0.420196 s=1.6
+2026-12-05 00:12:59 jun01_23 época=21/25 pérdida=0.416250 s=1.6
+2026-12-05 00:13:00 jun01_23 época=22/25 pérdida=0.412109 s=1.6
+2026-12-05 00:13:02 jun01_23 época=23/25 pérdida=0.409595 s=1.6
+2026-12-05 00:13:03 jun01_23 época=24/25 pérdida=0.408329 s=1.6
+2026-12-05 00:13:05 jun01_23 época=25/25 pérdida=0.407246 s=1.6
+2026-12-05 00:13:07 hora_peso jun01_23 todas score=0.425444 desfase=0.330028
+2026-12-05 00:13:07 hora_peso jun01_23 cada3h score=0.437656 desfase=0.344161
+2026-12-05 00:13:07 hora_peso jun16_23 Inicio entrenamiento=2599 validación=336
+2026-12-05 00:13:10 jun16_23 época=1/25 pérdida=0.965923 s=1.8
+2026-12-05 00:13:11 jun16_23 época=2/25 pérdida=0.775844 s=1.8
+2026-12-05 00:13:13 jun16_23 época=3/25 pérdida=0.672910 s=1.8
+2026-12-05 00:13:15 jun16_23 época=4/25 pérdida=0.611604 s=1.8
+2026-12-05 00:13:17 jun16_23 época=5/25 pérdida=0.576442 s=1.7
+2026-12-05 00:13:19 jun16_23 época=6/25 pérdida=0.554976 s=1.8
+2026-12-05 00:13:20 jun16_23 época=7/25 pérdida=0.543652 s=1.8
+2026-12-05 00:13:22 jun16_23 época=8/25 pérdida=0.505751 s=1.8
+2026-12-05 00:13:24 jun16_23 época=9/25 pérdida=0.493431 s=1.8
+2026-12-05 00:13:26 jun16_23 época=10/25 pérdida=0.481751 s=1.8
+2026-12-05 00:13:28 jun16_23 época=11/25 pérdida=0.470211 s=1.8
+2026-12-05 00:13:29 jun16_23 época=12/25 pérdida=0.451366 s=1.8
+2026-12-05 00:13:31 jun16_23 época=13/25 pérdida=0.441963 s=1.8
+2026-12-05 00:13:33 jun16_23 época=14/25 pérdida=0.433603 s=1.8
+2026-12-05 00:13:35 jun16_23 época=15/25 pérdida=0.424899 s=1.8
+2026-12-05 00:13:37 jun16_23 época=16/25 pérdida=0.413495 s=1.8
+2026-12-05 00:13:38 jun16_23 época=17/25 pérdida=0.404718 s=1.8
+2026-12-05 00:13:40 jun16_23 época=18/25 pérdida=0.401219 s=1.8
+2026-12-05 00:13:42 jun16_23 época=19/25 pérdida=0.392397 s=1.8
+2026-12-05 00:13:44 jun16_23 época=20/25 pérdida=0.386333 s=1.8
+2026-12-05 00:13:46 jun16_23 época=21/25 pérdida=0.382451 s=1.8
+2026-12-05 00:13:48 jun16_23 época=22/25 pérdida=0.379400 s=1.8
+2026-12-05 00:13:49 jun16_23 época=23/25 pérdida=0.376256 s=1.6
+2026-12-05 00:13:51 jun16_23 época=24/25 pérdida=0.375398 s=1.7
+2026-12-05 00:13:53 jun16_23 época=25/25 pérdida=0.374063 s=1.8
+2026-12-05 00:13:55 hora_peso jun16_23 todas score=0.435351 desfase=0.292979
+2026-12-05 00:13:55 hora_peso jun16_23 cada3h score=0.446820 desfase=0.306187
+2026-12-05 00:13:55 peso_mayjun abr30_calibracion_23 Inicio entrenamiento=1496 validación=384
+2026-12-05 00:13:56 abr30_calibracion_23 época=1/25 pérdida=0.981172 s=1.1
+2026-12-05 00:13:57 abr30_calibracion_23 época=2/25 pérdida=0.851957 s=1.1
+2026-12-05 00:13:58 abr30_calibracion_23 época=3/25 pérdida=0.743413 s=1.1
+2026-12-05 00:13:59 abr30_calibracion_23 época=4/25 pérdida=0.684054 s=1.1
+2026-12-05 00:14:00 abr30_calibracion_23 época=5/25 pérdida=0.658044 s=1.1
+2026-12-05 00:14:02 abr30_calibracion_23 época=6/25 pérdida=0.633606 s=1.1
+2026-12-05 00:14:03 abr30_calibracion_23 época=7/25 pérdida=0.617550 s=1.1
+2026-12-05 00:14:04 abr30_calibracion_23 época=8/25 pérdida=0.589484 s=1.1
+2026-12-05 00:14:05 abr30_calibracion_23 época=9/25 pérdida=0.571925 s=1.1
+2026-12-05 00:14:06 abr30_calibracion_23 época=10/25 pérdida=0.548389 s=1.1
+2026-12-05 00:14:07 abr30_calibracion_23 época=11/25 pérdida=0.544976 s=1.1
+2026-12-05 00:14:08 abr30_calibracion_23 época=12/25 pérdida=0.528019 s=1.1
+2026-12-05 00:14:09 abr30_calibracion_23 época=13/25 pérdida=0.524486 s=1.1
+2026-12-05 00:14:10 abr30_calibracion_23 época=14/25 pérdida=0.506687 s=1.1
+2026-12-05 00:14:11 abr30_calibracion_23 época=15/25 pérdida=0.495113 s=1.1
+2026-12-05 00:14:12 abr30_calibracion_23 época=16/25 pérdida=0.486858 s=1.1
+2026-12-05 00:14:13 abr30_calibracion_23 época=17/25 pérdida=0.478894 s=1.1
+2026-12-05 00:14:14 abr30_calibracion_23 época=18/25 pérdida=0.469527 s=1.1
+2026-12-05 00:14:16 abr30_calibracion_23 época=19/25 pérdida=0.463919 s=1.1
+2026-12-05 00:14:17 abr30_calibracion_23 época=20/25 pérdida=0.459130 s=1.1
+2026-12-05 00:14:18 abr30_calibracion_23 época=21/25 pérdida=0.453016 s=1.1
+2026-12-05 00:14:19 abr30_calibracion_23 época=22/25 pérdida=0.449771 s=1.1
+2026-12-05 00:14:20 abr30_calibracion_23 época=23/25 pérdida=0.447105 s=1.1
+2026-12-05 00:14:21 abr30_calibracion_23 época=24/25 pérdida=0.446435 s=1.1
+2026-12-05 00:14:22 abr30_calibracion_23 época=25/25 pérdida=0.445391 s=1.1
+2026-12-05 00:14:24 peso_mayjun abr30_calibracion_23 todas score=0.434521 desfase=0.327910
+2026-12-05 00:14:24 peso_mayjun abr30_calibracion_23 cada3h score=0.451562 desfase=0.341854
+2026-12-05 00:14:24 peso_mayjun may16_23 Inicio entrenamiento=1880 validación=359
+2026-12-05 00:14:26 may16_23 época=1/25 pérdida=0.976777 s=1.3
+2026-12-05 00:14:27 may16_23 época=2/25 pérdida=0.852114 s=1.3
+2026-12-05 00:14:29 may16_23 época=3/25 pérdida=0.759450 s=1.3
+2026-12-05 00:14:30 may16_23 época=4/25 pérdida=0.699076 s=1.4
+2026-12-05 00:14:31 may16_23 época=5/25 pérdida=0.662930 s=1.3
+2026-12-05 00:14:33 may16_23 época=6/25 pérdida=0.632318 s=1.4
+2026-12-05 00:14:34 may16_23 época=7/25 pérdida=0.612265 s=1.4
+2026-12-05 00:14:35 may16_23 época=8/25 pérdida=0.586531 s=1.3
+2026-12-05 00:14:37 may16_23 época=9/25 pérdida=0.576230 s=1.3
+2026-12-05 00:14:38 may16_23 época=10/25 pérdida=0.555781 s=1.4
+2026-12-05 00:14:39 may16_23 época=11/25 pérdida=0.546228 s=1.3
+2026-12-05 00:14:41 may16_23 época=12/25 pérdida=0.531448 s=1.3
+2026-12-05 00:14:42 may16_23 época=13/25 pérdida=0.518819 s=1.3
+2026-12-05 00:14:43 may16_23 época=14/25 pérdida=0.506558 s=1.3
+2026-12-05 00:14:45 may16_23 época=15/25 pérdida=0.495438 s=1.4
+2026-12-05 00:14:46 may16_23 época=16/25 pérdida=0.486468 s=1.4
+2026-12-05 00:14:47 may16_23 época=17/25 pérdida=0.477748 s=1.3
+2026-12-05 00:14:49 may16_23 época=18/25 pérdida=0.469964 s=1.4
+2026-12-05 00:14:50 may16_23 época=19/25 pérdida=0.462402 s=1.4
+2026-12-05 00:14:52 may16_23 época=20/25 pérdida=0.457155 s=1.3
+2026-12-05 00:14:53 may16_23 época=21/25 pérdida=0.451830 s=1.4
+2026-12-05 00:14:54 may16_23 época=22/25 pérdida=0.448827 s=1.4
+2026-12-05 00:14:56 may16_23 época=23/25 pérdida=0.445753 s=1.3
+2026-12-05 00:14:57 may16_23 época=24/25 pérdida=0.443786 s=1.4
+2026-12-05 00:14:58 may16_23 época=25/25 pérdida=0.443262 s=1.3
+2026-12-05 00:15:00 peso_mayjun may16_23 todas score=0.446410 desfase=0.367074
+2026-12-05 00:15:00 peso_mayjun may16_23 cada3h score=0.459369 desfase=0.376968
+2026-12-05 00:15:00 peso_mayjun jun01_23 Inicio entrenamiento=2239 validación=360
+2026-12-05 00:15:03 jun01_23 época=1/25 pérdida=0.981434 s=1.6
+2026-12-05 00:15:04 jun01_23 época=2/25 pérdida=0.830938 s=1.6
+2026-12-05 00:15:06 jun01_23 época=3/25 pérdida=0.722618 s=1.6
+2026-12-05 00:15:07 jun01_23 época=4/25 pérdida=0.654597 s=1.6
+2026-12-05 00:15:09 jun01_23 época=5/25 pérdida=0.615276 s=1.6
+2026-12-05 00:15:11 jun01_23 época=6/25 pérdida=0.582417 s=1.6
+2026-12-05 00:15:12 jun01_23 época=7/25 pérdida=0.566590 s=1.6
+2026-12-05 00:15:14 jun01_23 época=8/25 pérdida=0.553909 s=1.6
+2026-12-05 00:15:15 jun01_23 época=9/25 pérdida=0.530451 s=1.6
+2026-12-05 00:15:17 jun01_23 época=10/25 pérdida=0.514406 s=1.6
+2026-12-05 00:15:19 jun01_23 época=11/25 pérdida=0.503523 s=1.6
+2026-12-05 00:15:20 jun01_23 época=12/25 pérdida=0.489922 s=1.6
+2026-12-05 00:15:22 jun01_23 época=13/25 pérdida=0.480183 s=1.6
+2026-12-05 00:15:23 jun01_23 época=14/25 pérdida=0.469816 s=1.5
+2026-12-05 00:15:25 jun01_23 época=15/25 pérdida=0.458903 s=1.5
+2026-12-05 00:15:26 jun01_23 época=16/25 pérdida=0.455384 s=1.6
+2026-12-05 00:15:28 jun01_23 época=17/25 pérdida=0.444356 s=1.6
+2026-12-05 00:15:30 jun01_23 época=18/25 pérdida=0.436894 s=1.6
+2026-12-05 00:15:31 jun01_23 época=19/25 pérdida=0.431309 s=1.6
+2026-12-05 00:15:33 jun01_23 época=20/25 pérdida=0.425301 s=1.6
+2026-12-05 00:15:34 jun01_23 época=21/25 pérdida=0.421406 s=1.6
+2026-12-05 00:15:36 jun01_23 época=22/25 pérdida=0.417513 s=1.6
+2026-12-05 00:15:38 jun01_23 época=23/25 pérdida=0.415438 s=1.6
+2026-12-05 00:15:39 jun01_23 época=24/25 pérdida=0.414091 s=1.6
+2026-12-05 00:15:41 jun01_23 época=25/25 pérdida=0.413043 s=1.6
+2026-12-05 00:15:43 peso_mayjun jun01_23 todas score=0.427703 desfase=0.325336
+2026-12-05 00:15:43 peso_mayjun jun01_23 cada3h score=0.436468 desfase=0.335057
+2026-12-05 00:15:43 peso_mayjun jun16_23 Inicio entrenamiento=2599 validación=336
+2026-12-05 00:15:46 jun16_23 época=1/25 pérdida=0.953122 s=1.9
+2026-12-05 00:15:48 jun16_23 época=2/25 pérdida=0.774947 s=1.9
+2026-12-05 00:15:50 jun16_23 época=3/25 pérdida=0.661032 s=1.9
+2026-12-05 00:15:51 jun16_23 época=4/25 pérdida=0.597376 s=1.9
+2026-12-05 00:15:53 jun16_23 época=5/25 pérdida=0.566812 s=1.9
+2026-12-05 00:15:55 jun16_23 época=6/25 pérdida=0.542078 s=1.9
+2026-12-05 00:15:57 jun16_23 época=7/25 pérdida=0.528739 s=1.8
+2026-12-05 00:15:59 jun16_23 época=8/25 pérdida=0.502945 s=1.9
+2026-12-05 00:16:01 jun16_23 época=9/25 pérdida=0.491000 s=1.9
+2026-12-05 00:16:03 jun16_23 época=10/25 pérdida=0.475731 s=1.9
+2026-12-05 00:16:04 jun16_23 época=11/25 pérdida=0.464689 s=1.8
+2026-12-05 00:16:06 jun16_23 época=12/25 pérdida=0.450119 s=1.8
+2026-12-05 00:16:08 jun16_23 época=13/25 pérdida=0.438964 s=1.9
+2026-12-05 00:16:10 jun16_23 época=14/25 pérdida=0.433210 s=1.8
+2026-12-05 00:16:12 jun16_23 época=15/25 pérdida=0.429381 s=1.9
+2026-12-05 00:16:14 jun16_23 época=16/25 pérdida=0.413185 s=1.9
+2026-12-05 00:16:16 jun16_23 época=17/25 pérdida=0.407056 s=1.9
+2026-12-05 00:16:17 jun16_23 época=18/25 pérdida=0.403184 s=1.8
+2026-12-05 00:16:19 jun16_23 época=19/25 pérdida=0.395650 s=1.9
+2026-12-05 00:16:21 jun16_23 época=20/25 pérdida=0.389814 s=1.9
+2026-12-05 00:16:23 jun16_23 época=21/25 pérdida=0.386773 s=1.9
+2026-12-05 00:16:25 jun16_23 época=22/25 pérdida=0.383920 s=1.8
+2026-12-05 00:16:27 jun16_23 época=23/25 pérdida=0.380469 s=1.9
+2026-12-05 00:16:29 jun16_23 época=24/25 pérdida=0.379851 s=1.9
+2026-12-05 00:16:31 jun16_23 época=25/25 pérdida=0.378493 s=1.8
+2026-12-05 00:16:33 peso_mayjun jun16_23 todas score=0.431002 desfase=0.292080
+2026-12-05 00:16:33 peso_mayjun jun16_23 cada3h score=0.441032 desfase=0.305393
+2026-12-05 00:16:33 residuo_gfs_hora_peso abr30_calibracion_23 Inicio entrenamiento=1496 validación=384
+2026-12-05 00:16:34 abr30_calibracion_23 época=1/25 pérdida=3.054676 s=1.1
+2026-12-05 00:16:35 abr30_calibracion_23 época=2/25 pérdida=2.264925 s=1.1
+2026-12-05 00:16:36 abr30_calibracion_23 época=3/25 pérdida=1.374431 s=1.1
+2026-12-05 00:16:38 abr30_calibracion_23 época=4/25 pérdida=1.158563 s=1.1
+2026-12-05 00:16:39 abr30_calibracion_23 época=5/25 pérdida=1.014997 s=1.1
+2026-12-05 00:16:40 abr30_calibracion_23 época=6/25 pérdida=0.902224 s=1.0
+2026-12-05 00:16:41 abr30_calibracion_23 época=7/25 pérdida=0.825720 s=1.1
+2026-12-05 00:16:42 abr30_calibracion_23 época=8/25 pérdida=0.764278 s=1.0
+2026-12-05 00:16:43 abr30_calibracion_23 época=9/25 pérdida=0.722425 s=1.1
+2026-12-05 00:16:44 abr30_calibracion_23 época=10/25 pérdida=0.683900 s=1.1
+2026-12-05 00:16:45 abr30_calibracion_23 época=11/25 pérdida=0.664710 s=1.1
+2026-12-05 00:16:46 abr30_calibracion_23 época=12/25 pérdida=0.642537 s=1.1
+2026-12-05 00:16:47 abr30_calibracion_23 época=13/25 pérdida=0.622406 s=1.1
+2026-12-05 00:16:48 abr30_calibracion_23 época=14/25 pérdida=0.605710 s=1.1
+2026-12-05 00:16:50 abr30_calibracion_23 época=15/25 pérdida=0.593824 s=1.2
+2026-12-05 00:16:51 abr30_calibracion_23 época=16/25 pérdida=0.582121 s=1.1
+2026-12-05 00:16:52 abr30_calibracion_23 época=17/25 pérdida=0.574102 s=1.1
+2026-12-05 00:16:53 abr30_calibracion_23 época=18/25 pérdida=0.561290 s=1.1
+2026-12-05 00:16:54 abr30_calibracion_23 época=19/25 pérdida=0.552995 s=1.1
+2026-12-05 00:16:55 abr30_calibracion_23 época=20/25 pérdida=0.547204 s=1.1
+2026-12-05 00:16:56 abr30_calibracion_23 época=21/25 pérdida=0.541594 s=1.2
+2026-12-05 00:16:57 abr30_calibracion_23 época=22/25 pérdida=0.536531 s=1.1
+2026-12-05 00:16:59 abr30_calibracion_23 época=23/25 pérdida=0.532983 s=1.2
+2026-12-05 00:17:00 abr30_calibracion_23 época=24/25 pérdida=0.532114 s=1.2
+2026-12-05 00:17:01 abr30_calibracion_23 época=25/25 pérdida=0.530921 s=1.1
+2026-12-05 00:17:03 residuo_gfs_hora_peso abr30_calibracion_23 todas score=0.431276 desfase=0.277108
+2026-12-05 00:17:03 residuo_gfs_hora_peso abr30_calibracion_23 cada3h score=0.449192 desfase=0.295827
+2026-12-05 00:17:03 residuo_gfs_hora_peso may16_23 Inicio entrenamiento=1880 validación=359
+2026-12-05 00:17:05 may16_23 época=1/25 pérdida=2.998630 s=1.4
+2026-12-05 00:17:07 may16_23 época=2/25 pérdida=1.970658 s=1.4
+2026-12-05 00:17:08 may16_23 época=3/25 pérdida=1.310912 s=1.4
+2026-12-05 00:17:10 may16_23 época=4/25 pérdida=1.109756 s=1.4
+2026-12-05 00:17:11 may16_23 época=5/25 pérdida=0.956843 s=1.4
+2026-12-05 00:17:12 may16_23 época=6/25 pérdida=0.871121 s=1.4
+2026-12-05 00:17:14 may16_23 época=7/25 pérdida=0.816613 s=1.4
+2026-12-05 00:17:15 may16_23 época=8/25 pérdida=0.743230 s=1.4
+2026-12-05 00:17:17 may16_23 época=9/25 pérdida=0.708050 s=1.4
+2026-12-05 00:17:18 may16_23 época=10/25 pérdida=0.680081 s=1.4
+2026-12-05 00:17:19 may16_23 época=11/25 pérdida=0.654494 s=1.4
+2026-12-05 00:17:21 may16_23 época=12/25 pérdida=0.636420 s=1.4
+2026-12-05 00:17:22 may16_23 época=13/25 pérdida=0.620629 s=1.4
+2026-12-05 00:17:24 may16_23 época=14/25 pérdida=0.606008 s=1.4
+2026-12-05 00:17:25 may16_23 época=15/25 pérdida=0.594414 s=1.4
+2026-12-05 00:17:27 may16_23 época=16/25 pérdida=0.578667 s=1.4
+2026-12-05 00:17:28 may16_23 época=17/25 pérdida=0.570787 s=1.4
+2026-12-05 00:17:29 may16_23 época=18/25 pérdida=0.562213 s=1.4
+2026-12-05 00:17:31 may16_23 época=19/25 pérdida=0.555440 s=1.4
+2026-12-05 00:17:32 may16_23 época=20/25 pérdida=0.546326 s=1.4
+2026-12-05 00:17:34 may16_23 época=21/25 pérdida=0.541936 s=1.4
+2026-12-05 00:17:35 may16_23 época=22/25 pérdida=0.537863 s=1.4
+2026-12-05 00:17:36 may16_23 época=23/25 pérdida=0.534663 s=1.4
+2026-12-05 00:17:38 may16_23 época=24/25 pérdida=0.532254 s=1.4
+2026-12-05 00:17:39 may16_23 época=25/25 pérdida=0.531729 s=1.4
+2026-12-05 00:17:41 residuo_gfs_hora_peso may16_23 todas score=0.448130 desfase=0.297096
+2026-12-05 00:17:41 residuo_gfs_hora_peso may16_23 cada3h score=0.467285 desfase=0.316433
+2026-12-05 00:17:41 residuo_gfs_hora_peso jun01_23 Inicio entrenamiento=2239 validación=360
+2026-12-05 00:17:44 jun01_23 época=1/25 pérdida=2.835938 s=1.6
+2026-12-05 00:17:45 jun01_23 época=2/25 pérdida=1.693370 s=1.7
+2026-12-05 00:17:47 jun01_23 época=3/25 pérdida=1.217811 s=1.7
+2026-12-05 00:17:49 jun01_23 época=4/25 pérdida=1.014515 s=1.7
+2026-12-05 00:17:50 jun01_23 época=5/25 pérdida=0.888838 s=1.6
+2026-12-05 00:17:52 jun01_23 época=6/25 pérdida=0.799284 s=1.6
+2026-12-05 00:17:54 jun01_23 época=7/25 pérdida=0.736338 s=1.8
+2026-12-05 00:17:56 jun01_23 época=8/25 pérdida=0.701781 s=1.8
+2026-12-05 00:17:57 jun01_23 época=9/25 pérdida=0.655115 s=1.8
+2026-12-05 00:17:59 jun01_23 época=10/25 pérdida=0.632592 s=1.8
+2026-12-05 00:18:01 jun01_23 época=11/25 pérdida=0.610137 s=1.9
+2026-12-05 00:18:03 jun01_23 época=12/25 pérdida=0.595145 s=1.8
+2026-12-05 00:18:05 jun01_23 época=13/25 pérdida=0.577523 s=1.9
+2026-12-05 00:18:07 jun01_23 época=14/25 pérdida=0.562053 s=1.9
+2026-12-05 00:18:08 jun01_23 época=15/25 pérdida=0.551610 s=1.8
+2026-12-05 00:18:10 jun01_23 época=16/25 pérdida=0.540797 s=1.9
+2026-12-05 00:18:12 jun01_23 época=17/25 pérdida=0.535623 s=1.9
+2026-12-05 00:18:14 jun01_23 época=18/25 pérdida=0.522783 s=1.8
+2026-12-05 00:18:16 jun01_23 época=19/25 pérdida=0.515144 s=1.8
+2026-12-05 00:18:18 jun01_23 época=20/25 pérdida=0.509228 s=1.8
+2026-12-05 00:18:20 jun01_23 época=21/25 pérdida=0.505295 s=1.8
+2026-12-05 00:18:21 jun01_23 época=22/25 pérdida=0.501316 s=1.8
+2026-12-05 00:18:23 jun01_23 época=23/25 pérdida=0.498872 s=1.9
+2026-12-05 00:18:25 jun01_23 época=24/25 pérdida=0.497501 s=1.8
+2026-12-05 00:18:27 jun01_23 época=25/25 pérdida=0.496360 s=1.9
+2026-12-05 00:18:29 residuo_gfs_hora_peso jun01_23 todas score=0.431963 desfase=0.247785
+2026-12-05 00:18:29 residuo_gfs_hora_peso jun01_23 cada3h score=0.449727 desfase=0.261169
+2026-12-05 00:18:29 residuo_gfs_hora_peso jun16_23 Inicio entrenamiento=2599 validación=336
+2026-12-05 00:18:32 jun16_23 época=1/25 pérdida=2.523988 s=2.1
+2026-12-05 00:18:34 jun16_23 época=2/25 pérdida=1.462178 s=2.1
+2026-12-05 00:18:36 jun16_23 época=3/25 pérdida=1.092136 s=2.1
+2026-12-05 00:18:38 jun16_23 época=4/25 pérdida=0.888866 s=2.1
+2026-12-05 00:18:41 jun16_23 época=5/25 pérdida=0.781835 s=2.2
+2026-12-05 00:18:43 jun16_23 época=6/25 pérdida=0.710183 s=2.1
+2026-12-05 00:18:45 jun16_23 época=7/25 pérdida=0.654434 s=2.1
+2026-12-05 00:18:47 jun16_23 época=8/25 pérdida=0.614984 s=2.2
+2026-12-05 00:18:49 jun16_23 época=9/25 pérdida=0.584055 s=2.1
+2026-12-05 00:18:51 jun16_23 época=10/25 pérdida=0.561656 s=2.2
+2026-12-05 00:18:53 jun16_23 época=11/25 pérdida=0.549249 s=2.2
+2026-12-05 00:18:56 jun16_23 época=12/25 pérdida=0.528867 s=2.1
+2026-12-05 00:18:58 jun16_23 época=13/25 pérdida=0.515815 s=2.2
+2026-12-05 00:19:00 jun16_23 época=14/25 pérdida=0.503723 s=2.1
+2026-12-05 00:19:02 jun16_23 época=15/25 pérdida=0.495750 s=2.2
+2026-12-05 00:19:04 jun16_23 época=16/25 pérdida=0.483698 s=2.2
+2026-12-05 00:19:06 jun16_23 época=17/25 pérdida=0.475020 s=2.2
+2026-12-05 00:19:09 jun16_23 época=18/25 pérdida=0.469635 s=2.2
+2026-12-05 00:19:11 jun16_23 época=19/25 pérdida=0.461413 s=2.1
+2026-12-05 00:19:13 jun16_23 época=20/25 pérdida=0.455404 s=2.1
+2026-12-05 00:19:15 jun16_23 época=21/25 pérdida=0.452523 s=2.1
+2026-12-05 00:19:17 jun16_23 época=22/25 pérdida=0.449211 s=2.1
+2026-12-05 00:19:19 jun16_23 época=23/25 pérdida=0.445432 s=2.2
+2026-12-05 00:19:21 jun16_23 época=24/25 pérdida=0.444321 s=2.2
+2026-12-05 00:19:24 jun16_23 época=25/25 pérdida=0.443182 s=2.1
+2026-12-05 00:19:25 residuo_gfs_hora_peso jun16_23 todas score=0.426251 desfase=0.250953
+2026-12-05 00:19:25 residuo_gfs_hora_peso jun16_23 cada3h score=0.440416 desfase=0.267305

@@ -1,0 +1,15 @@
++ ../../../andes-gpu-venv/Scripts/python.exe -u unet_variantes2.py ures_e60 ures_e45_dia ures_e45_w112 ures_e45_lr2 --cortes abr30_calibracion
+ures_e60 abr30_calibracion_0 score=0.4703 desfase=0.2883 RH=8.74 T=0.900 U=1.662 V=1.499 162s
+ures_e60 abr30_calibracion_37 score=0.4735 desfase=0.2975 RH=8.69 T=0.893 U=1.652 V=1.491 254s
+ures_e60 abr30_calibracion_73 score=0.4747 desfase=0.2998 RH=8.63 T=0.893 U=1.652 V=1.486 226s
+ures_e45_dia abr30_calibracion_0 score=0.4702 desfase=0.2733 RH=8.65 T=0.900 U=1.680 V=1.492 92s
+ures_e45_dia abr30_calibracion_37 score=0.4649 desfase=0.2528 RH=8.79 T=0.897 U=1.704 V=1.509 92s
+ures_e45_dia abr30_calibracion_73 score=0.4711 desfase=0.2584 RH=8.73 T=0.894 U=1.662 V=1.499 91s
+ures_e45_w112 abr30_calibracion_0 score=0.4717 desfase=0.2865 RH=8.66 T=0.903 U=1.660 V=1.492 143s
+ures_e45_w112 abr30_calibracion_37 score=0.4739 desfase=0.2826 RH=8.73 T=0.897 U=1.653 V=1.478 143s
+ures_e45_w112 abr30_calibracion_73 score=0.4741 desfase=0.2940 RH=8.67 T=0.894 U=1.648 V=1.489 143s
+ures_e45_lr2 abr30_calibracion_0 score=0.4748 desfase=0.2972 RH=8.69 T=0.890 U=1.650 V=1.485 92s
+ures_e45_lr2 abr30_calibracion_37 score=0.4682 desfase=0.2960 RH=8.78 T=0.905 U=1.675 V=1.496 91s
+ures_e45_lr2 abr30_calibracion_73 score=0.4721 desfase=0.2871 RH=8.83 T=0.901 U=1.654 V=1.480 91s
++ echo COLA2_FIN
+COLA2_FIN

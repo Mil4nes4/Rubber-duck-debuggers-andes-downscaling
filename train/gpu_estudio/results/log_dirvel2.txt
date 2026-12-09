@@ -1,0 +1,8 @@
+udv_e45 abr30_calibracion_11 score=0.4767 RH=8.58 T=0.886 U=1.650 V=1.481 129s
+udv_e45 may16_11 score=0.4913 RH=9.44 T=0.824 U=1.554 V=1.425 161s
+udv_e45 jun01_11 score=0.4834 RH=9.12 T=0.881 U=1.593 V=1.431 193s
+udv_e45 jun16_11 score=0.4801 RH=9.12 T=0.844 U=1.565 V=1.517 222s
+udv_e45 abr30_calibracion_23 score=0.4791 RH=8.63 T=0.891 U=1.621 V=1.474 126s
+udv_e45 may16_23 score=0.4908 RH=9.27 T=0.836 U=1.569 V=1.420 162s
+udv_e45 jun01_23 score=0.4779 RH=9.10 T=0.893 U=1.618 V=1.447 198s
+udv_e45 jun16_23 score=0.4802 RH=9.05 T=0.850 U=1.562 V=1.518 230s

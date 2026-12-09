@@ -65,3 +65,100 @@ Un oráculo que elimina todo el error de escala ≥30 km queda en ~0,58–0,59, 
 - `ridge_futuro.py`: ridge con GFS de horas posteriores.
 - `mezcla_unet.py`, `prueba_mas_semillas.py`, `prueba_stacking.py`: carga de fuentes y pesos por variable (simplex).
 - `resumen_pilotos.py`: compara variantes por semilla en un tramo.
+
+## Actualización del 8 de diciembre: secuencia diaria y corrección de sesgo reciente
+
+**Validación: 0,50981** (0,5236 / 0,5085 / 0,4973). En Kaggle, `final_r6d12` dio 0,51147 y la versión con la corrección simple (`sesgo04`) dio 0,51253.
+
+Qué se añadió sobre la mezcla anterior:
+
+| Paso | Validación | Archivo |
+|---|---:|---|
+| Mezcla anterior (`final_r6d12`) | 0,50715 | — |
+| + `useq_e45_d3`: U-Net que predice el día WRF completo, con pesos compartidos entre horas, convolución temporal y 3 h de GFS posterior; 5 semillas | 0,50781 | `unet_secuencia.py` |
+| + corrección de sesgo reciente, dentro de muestra (factor 0,4) | 0,50879 | `sesgo_reciente.py`, `corregir_sesgo_final.py` |
+| + corrección de sesgo reciente por ajuste cruzado (factor 0,3) | 0,50981 | `sesgo_cruzado.py`, `corregir_sesgo_cruzado_final.py` |
+
+Hallazgo que motiva la corrección: los modelos pierden ~0,04 de score por cada 2 semanas que se alejan de su fecha de ajuste, y esa caída es un sesgo lento por celda y hora, común a todas las fuentes y persistente durante semanas. El test llega a 5 semanas después del ajuste y la validación solo cubre 2. Ese sesgo no se predice con el GFS ni con la tendencia previa (registro #79–#88); lo único que ayuda es medirlo en las últimas 2 semanas de ajuste y restarlo.
+
+Cómo reproducir, después de los pasos de arriba:
+
+```bash
+python unet_secuencia.py useq_e45_d3 --semillas 0 37 73 11 23
+python ajustar_final_fable.py --nombre final_fable_s5 --ridge f1_2_3_6   --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11 useq_e45_d3=0,37,73,11,23
+python sesgo_cruzado.py --generar --corte todo
+python corregir_sesgo_cruzado_final.py --nombre final_fable_s5 --factor 0.3
+```
+
+No mejoraron: pseudo-etiquetas, búsqueda de hiperparámetros de la secuencia, código de régimen por quincena, pesos de mezcla según el alejamiento y amortiguar la corrección. El detalle está en el registro, #68–#90.
+
+
+## Actualización del 8 de diciembre (tarde): miembros del equipo en la mezcla
+
+Validación 0,50977 → **0,51224** (may16 0,5241 / jun01 0,5117 / jun16 0,5009), con la corrección de sesgo aplicada a la mezcla completa.
+
+| Paso | Validación |
+|---|---|
+| Mezcla con secuencia y sesgo cruzado (sección anterior) | 0,50977 |
+| + `udv_e45`: `ures_e45` con el viento como velocidad y dirección (idea y piloto del equipo, `x_dirvel.py`; módulo `unet_dirvel.py`), 5 semillas | 0,51129 |
+| + `oro_v2`: modelo orográfico V2 del equipo (`train/modelo_orografico_v2.py`, vía `orografico_fuente.py`), 3 semillas en validación | **0,51224** |
+
+Pesos finales (RH, T, U, V): `udv_e45` 0,136 / 0,228 / 0,460 / 0,325; `oro_v2` 0,348 / 0,313 / 0,138 / 0,135; `ures_e45_dia` 0,051 / 0,073 / 0,134 / 0,134;
+`useq_e45_d3` 0,205 / 0 / 0,074 / 0,067; `ures_e45` 0 / 0 / 0 / 0,078; `residuo_gfs_hora_peso` 0,145 / 0,076 / 0,073 / 0,127; ridge 0,116 / 0,165 / 0,115 / 0,119;
+`hora_peso` 0 / 0,145 / 0,005 / 0; `peso_mayjun` 0 / 0 / 0 / 0,016.
+
+Cómo reproducirlo (después de los pasos de la sección anterior):
+
+```bash
+python unet_dirvel.py --semillas 0 37 73 11 23        # udv_e45 en los 4 tramos
+python orografico_fuente.py --semillas 0 37 73        # oro_v2 en los 4 tramos
+python sesgo_cruzado_miembros.py --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 \
+  ures_w48=0,37,73,11 useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23 oro_v2=0,37,73          # tabla de validación
+python ajustar_final_apilado.py --nombre final_fable_udv_oro --ridge f1_2_3_6 \
+  --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11 \
+  useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23 oro_v2=0,17,37,73,101
+python corregir_sesgo_cruzado_final.py --nombre final_fable_udv_oro --factor 0.3
+```
+
+Para el test, `oro_v2` usa el modelo que su autor ajustó con todo train (5 semillas: 0, 17, 37, 73, 101; `modelo_orografico_v2_final.pt`), separado en
+`results/ajuste_exploracion/modelos_finales/oro_v2_<semilla>/modelo.pt`. Si esos archivos no existen, `ajustar_final_apilado.py` lo reentrena con `fit_v2`.
+
+Probado y descartado en esta tanda (registro #97–#103): recencia en el ridge, U-Net apilada sobre el ridge, entrenar sin autocast.
+
+### Cuarta fuente del equipo: `udv_oro` (validación 0,51224 → **0,51304**; may16 0,5254 / jun01 0,5124 / jun16 0,5013)
+
+`udv_oro` es la arquitectura orográfica V2 con la salida de velocidad y dirección (`orografico_dirvel.py` de la rama `modelo/mezcla-orografico-dirvel`;
+equivale a `python unet_dirvel.py --variante udv_oro`). La entrenó el equipo en otra máquina; `importar_udv_oro.py` copia sus predicciones de validación
+(tras comprobar índices y score) y arma los checkpoints de test, que reproducen sus predicciones (diferencia media 0,0003).
+
+Pesos finales (RH, T, U, V): `udv_oro` 0,264 / 0,402 / 0,165 / 0,190; `udv_e45` 0,098 / 0,159 / 0,368 / 0,202; `oro_v2` 0,189 / 0,058 / 0,076 / 0,062;
+`useq_e45_d3` 0,184 / 0 / 0,071 / 0,068; `ures_e45_dia` 0 / 0 / 0,099 / 0,090; `ures_e45` 0 / 0 / 0,032 / 0,145; el resto, CNN previas y ridge.
+
+```bash
+python importar_udv_oro.py <carpeta_validacion> <carpeta_test>      # o: python unet_dirvel.py --variante udv_oro --semillas 0 37 73
+python ajustar_final_apilado.py --nombre final_equipo_udv_oro --ridge f1_2_3_6   --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11   useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23 oro_v2=0,17,37,73,101 udv_oro=0,37,73,11,23
+python corregir_sesgo_cruzado_final.py --nombre final_equipo_udv_oro --factor 0.3
+```
+
+**CSV final: `results/ajuste_exploracion/final_equipo_udv_oro/submission_final_equipo_udv_oro_cruzado03.csv`.**
+Descartado después (registro #108): la salida de velocidad y dirección sobre el miembro diario (`udv_e45_dia`) mejora suelta pero no aporta a la mezcla.
+
+## Especialista de las 00 UTC (8 de diciembre, noche)
+
+La auditoría de la mezcla (`auditoria_mezcla_final.py`) mostró que a las 00 UTC el error es 4–6 veces menor que en el resto del día: el WRF se reinicia cada día a esa hora desde el GFS, así que el campo WRF de las 00 es casi una interpolación fija del GFS. Las U-Net no aprovechan del todo esa estructura (RMSE/REF de T/U/V a las 00: 0,13 / 0,10 / 0,12).
+
+`especialista_00utc.py` ajusta un ridge por celda solo con las filas de las 00 UTC. Entradas: el GFS interpolado en la celda y las 4 variables en los 9 nodos GFS más cercanos. La configuración (9 nodos, λ = 0,3, sin componentes principales) se eligió en el tramo interno abr30. En las filas de las 00 UTC la predicción final es `(1 − w)·mezcla + w·especialista`, con `w` por variable ajustado en las 00 UTC de los tramos anteriores (origen móvil). RH se deja sin tocar porque el especialista de RH empeora con semanas de adelanto (`especialista_00utc_adelanto.py`); T, U y V se mantienen estables.
+
+| Receta | may16 | jun01 | jun16 | media |
+|---|---:|---:|---:|---:|
+| Mezcla #107 con sesgo cruzado ×0,3 | 0,52543 | 0,51241 | 0,50129 | 0,51304 |
+| + especialista de las 00 UTC (T, U, V) | 0,52615 | 0,51345 | 0,50185 | **0,51381** |
+
+Comandos (CPU, unos 2 minutos):
+
+```bash
+python auditoria_mezcla_final.py --guardar auditoria.pt
+python especialista_00utc.py --auditoria auditoria.pt --nombre final_equipo_udv_oro --tope 0 1 1 1
+```
+
+CSV: `results/ajuste_exploracion/final_equipo_udv_oro/submission_final_equipo_udv_oro_cruzado03_h00.csv`. Solo cambian las 80 850 filas de las 00 UTC; el resto es idéntico al CSV anterior. Solo usa entradas GFS; no usa WRF de test.

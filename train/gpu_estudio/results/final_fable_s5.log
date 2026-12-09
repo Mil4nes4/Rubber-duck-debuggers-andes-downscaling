@@ -1,0 +1,51 @@
+validación origen móvil: [0.52144 0.50748 0.49452] media=0.50781
+pesos finales (RH T U V):
+  ures_e45                 [0.037 0.19  0.277 0.273]
+  ures_e45_dia             [0.357 0.388 0.3   0.266]
+  ures_w48                 [0. 0. 0. 0.]
+  useq_e45_d3              [0.304 0.    0.117 0.101]
+  hora_peso                [0.007 0.146 0.018 0.004]
+  peso_mayjun              [0.    0.    0.    0.027]
+  residuo_gfs_hora_peso    [0.161 0.097 0.154 0.197]
+  ridge05                  [0.134 0.178 0.134 0.132]
+ures_e45_0 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_0\modelo.pt)
+ures_e45_37 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_37\modelo.pt)
+ures_e45_73 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_73\modelo.pt)
+ures_e45_11 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_11\modelo.pt)
+ures_e45_23 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_23\modelo.pt)
+ures_e45_dia_0 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_0\modelo.pt)
+ures_e45_dia_37 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_37\modelo.pt)
+ures_e45_dia_73 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_73\modelo.pt)
+ures_e45_dia_11 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_11\modelo.pt)
+ures_e45_dia_23 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_23\modelo.pt)
+ures_e45_dia_5 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_5\modelo.pt)
+ures_e45_dia_61 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_61\modelo.pt)
+ures_e45_dia_97 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_97\modelo.pt)
+ures_e45_dia_3 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_3\modelo.pt)
+ures_e45_dia_17 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_17\modelo.pt)
+ures_e45_dia_29 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_29\modelo.pt)
+ures_e45_dia_41 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\ures_e45_dia_41\modelo.pt)
+ures_w48: peso ~0, se omite
+useq_e45_d3_0 290s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\useq_e45_d3_0\modelo.pt)
+useq_e45_d3_37 311s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\useq_e45_d3_37\modelo.pt)
+useq_e45_d3_73 291s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\useq_e45_d3_73\modelo.pt)
+useq_e45_d3_11 297s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\useq_e45_d3_11\modelo.pt)
+useq_e45_d3_23 270s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\modelos_finales\useq_e45_d3_23\modelo.pt)
+hora_peso_0 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\hora_peso_0\modelo.pt)
+hora_peso_37 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\hora_peso_37\modelo.pt)
+hora_peso_73 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\hora_peso_73\modelo.pt)
+peso_mayjun_0 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\peso_mayjun_0\modelo.pt)
+peso_mayjun_37 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\peso_mayjun_37\modelo.pt)
+peso_mayjun_73 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\peso_mayjun_73\modelo.pt)
+residuo_gfs_hora_peso_0 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\residuo_gfs_hora_peso_0\modelo.pt)
+residuo_gfs_hora_peso_37 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\residuo_gfs_hora_peso_37\modelo.pt)
+residuo_gfs_hora_peso_73 1s  (C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\unet_residual\residuo_gfs_hora_peso_73\modelo.pt)
+C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\train\gpu_estudio\results\ajuste_exploracion\final_fable_s5\submission_final_fable_s5.csv (646800, 5) [ 54.652634  281.84674    -1.0853137  -0.5983406] [22.074791   5.7233386  2.8045788  2.3962803]
+Archivo: results/ajuste_exploracion/final_fable_s5/submission_final_fable_s5.csv
+Referencia: C:\Users\ASUS\Desktop\Prompt\Rubber-duck-debuggers-andes-downscaling\tools\..\data\sample_submission.csv
+  RH: min     0.000 | media    54.653 | max   100.000 | desv   22.077
+  T: min   263.929 | media   282.010 | max   299.829 | desv    5.722
+  U: min   -16.092 | media    -1.085 | max    17.064 | desv    2.805
+  V: min   -16.782 | media    -0.598 | max    10.797 | desv    2.397
+AVISO: RH: 1165 valores fuera del rango habitual [1.0, 100.0]
+RESULTADO: VÁLIDO

@@ -1,0 +1,6 @@
+ures_w80 abr30_calibracion_5 score=0.4728 desfase=0.2870 RH=8.81 T=0.893 U=1.651 V=1.488 200s
+ures_w80 may16_5 score=0.4904 desfase=0.3324 RH=9.62 T=0.836 U=1.555 V=1.407 247s
+ures_w80 jun01_5 score=0.4779 desfase=0.2992 RH=9.23 T=0.893 U=1.617 V=1.436 293s
+ures_w80 jun16_5 score=0.4823 desfase=0.3098 RH=9.04 T=0.848 U=1.572 V=1.496 341s
+ures_dia abr30_calibracion_5 score=0.4684 desfase=0.2685 RH=8.74 T=0.908 U=1.672 V=1.498 197s
+ures_dia may16_5 score=0.4911 desfase=0.3204 RH=9.11 T=0.834 U=1.585 V=1.421 247s

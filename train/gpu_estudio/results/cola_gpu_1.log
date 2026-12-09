@@ -1,0 +1,25 @@
++ ../../../andes-gpu-venv/Scripts/python.exe -u unet_variantes2.py ures_e45 --cortes may16 jun01 jun16
+ures_e45 may16_0 score=0.4894 desfase=0.3227 RH=9.43 T=0.822 U=1.572 V=1.431 119s
+ures_e45 jun01_0 score=0.4798 desfase=0.3073 RH=9.09 T=0.880 U=1.627 V=1.438 136s
+ures_e45 jun16_0 score=0.4825 desfase=0.3093 RH=9.05 T=0.841 U=1.570 V=1.502 160s
+ures_e45 may16_37 score=0.4828 desfase=0.3193 RH=9.49 T=0.844 U=1.612 V=1.427 115s
+ures_e45 jun01_37 score=0.4684 desfase=0.2911 RH=9.41 T=0.883 U=1.662 V=1.476 136s
+ures_e45 jun16_37 score=0.4785 desfase=0.3038 RH=9.07 T=0.856 U=1.568 V=1.520 159s
+ures_e45 may16_73 score=0.4870 desfase=0.3273 RH=9.55 T=0.834 U=1.588 V=1.417 114s
+ures_e45 jun01_73 score=0.4736 desfase=0.3069 RH=9.23 T=0.895 U=1.649 V=1.445 136s
+ures_e45 jun16_73 score=0.4809 desfase=0.3058 RH=9.02 T=0.854 U=1.568 V=1.507 159s
++ ../../../andes-gpu-venv/Scripts/python.exe -u unet_residual.py ures_dia --semillas 23 5 --horas 3
+ures_dia jun16_23 score=0.4728 desfase=0.2792 RH=9.34 T=0.848 U=1.588 V=1.537 108s
+ures_dia jun01_5 score=0.4700 desfase=0.2818 RH=9.41 T=0.897 U=1.633 V=1.471 91s
+ures_dia jun16_5 score=0.4657 desfase=0.2895 RH=9.49 T=0.869 U=1.600 V=1.555 106s
++ ../../../andes-gpu-venv/Scripts/python.exe -u unet_variantes2.py ures_e45 --semillas 11 23
+ures_e45 abr30_calibracion_11 score=0.4762 desfase=0.2940 RH=8.62 T=0.894 U=1.639 V=1.483 93s
+ures_e45 may16_11 score=0.4853 desfase=0.3312 RH=9.48 T=0.835 U=1.589 V=1.433 114s
+ures_e45 jun01_11 score=0.4760 desfase=0.3077 RH=9.30 T=0.889 U=1.626 V=1.445 136s
+ures_e45 jun16_11 score=0.4755 desfase=0.2940 RH=9.24 T=0.852 U=1.586 V=1.521 158s
+ures_e45 abr30_calibracion_23 score=0.4691 desfase=0.2824 RH=8.83 T=0.901 U=1.667 V=1.496 91s
+ures_e45 may16_23 score=0.4899 desfase=0.3320 RH=9.41 T=0.834 U=1.569 V=1.419 114s
+ures_e45 jun01_23 score=0.4730 desfase=0.2995 RH=9.22 T=0.892 U=1.649 V=1.455 136s
+ures_e45 jun16_23 score=0.4833 desfase=0.3178 RH=9.02 T=0.840 U=1.562 V=1.505 158s
++ echo COLA1_FIN
+COLA1_FIN

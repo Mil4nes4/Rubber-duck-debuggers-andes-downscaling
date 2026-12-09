@@ -1,0 +1,6 @@
+udv_oro_w may16_0 score=0.3838 RH=14.40 T=1.331 U=1.555 V=1.402 155s
+udv_oro_w jun01_0 score=0.3503 RH=17.06 T=1.341 U=1.581 V=1.433 180s
+udv_oro_w jun16_0 score=0.3781 RH=13.07 T=1.369 U=1.568 V=1.511 210s
+udv_oro_w abr30_calibracion_37 score=0.4076 RH=11.39 T=1.237 U=1.639 V=1.481 142s
+udv_oro_w may16_37 score=0.3869 RH=14.48 T=1.273 U=1.573 V=1.415 152s
+udv_oro_w jun01_37 score=0.3610 RH=16.06 T=1.304 U=1.597 V=1.451 180s
