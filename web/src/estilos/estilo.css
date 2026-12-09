@@ -75,8 +75,8 @@ body.en-vista .grano,body.en-vista .vineta{opacity:0}
 #barra{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:22px;padding:16px 26px;transition:background-color .9s var(--ease-io),color .9s,box-shadow .9s,border-color .9s,opacity .6s,transform .6s var(--ease-out);border-bottom:1px solid transparent}
 body.cargando #barra{opacity:0;transform:translateY(-10px)}
 .marca{display:flex;align-items:center;gap:10px;font:700 15px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap}
-.marca i{width:22px;height:22px;display:inline-block;transform:rotate(45deg) scale(.78);border-radius:4px;
-  background:conic-gradient(from 45deg,currentColor 0 25%,#8fd8f0 0 50%,currentColor 0 75%,#ffb867 0)}
+.marca i{width:26px;height:26px;flex:none;display:inline-block;border-radius:6px;
+  background:url("../recursos/logo-icono.svg") center/contain no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .pestanas{position:relative;display:flex;gap:2px;margin-left:8px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:background-color .9s,border-color .9s}
 .pestanas button{position:relative;z-index:1;padding:8px 14px;border-radius:999px;font:600 12.5px/1 var(--texto);letter-spacing:.01em;color:var(--tinta-o2);transition:color .3s;white-space:nowrap}
 .pestanas button.on{color:var(--noche)}
