@@ -149,7 +149,7 @@ export function App() {
           interp: (a: ArrayLike<number>, col: number, fila: number) => M.interp(a, col, fila),
         };
         let E: Motor;
-        if (sin3d) E = iniciarMotorPlano(cv, terrenoDe(c, M), { ...op, dem: c.dem, claro: () => tienda.get().enVista });
+        if (sin3d) E = iniciarMotorPlano(cv, terrenoDe(c, M), { ...op, dem: c.dem, claro: () => tienda.get().enVista, idioma: () => tienda.get().idioma });
         else {
           const { iniciarMotor } = await import("./motor/motor");
           if (!vivo) return;

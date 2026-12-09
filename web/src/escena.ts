@@ -3,6 +3,7 @@
    proyectadas sobre el relieve y efectos del puntero. React pinta los paneles; aquí vive todo
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
 import { modo3d } from "./sin3d";
+import { rotulosPlano } from "./motor/plano";
 import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
 import { posicionVehiculo, type RutaModelo, type Viaje } from "./datos/plan-viajar";
 import { MARCHA_DESTINO } from "./datos/consultas";
@@ -527,7 +528,8 @@ export class Escena {
   private pasoMarcas() {
     const e = tienda.get(), E = this.E;
     // zonas ocupadas: el texto del paso actual y las etiquetas ya puestas (no se tapan entre sí)
-    const ocup: number[][] = [];
+    const plano = rotulosPlano.get(E);
+    const ocup: [number, number, number, number][] = [];
     if (!e.vista && e.seccion && e.seccion !== "s-elige") {
       const rango = document.createRange();
       document.querySelectorAll<HTMLElement>(`#${e.seccion} [data-obst] > *`).forEach((el) => {
@@ -539,20 +541,32 @@ export class Escena {
       const barra = $("barra")?.getBoundingClientRect();
       if (barra) ocup.push([barra.left, -1e4, barra.right, barra.bottom + 4]);
     }
-    for (const m of this.marcas) {
+    const secundaria = (m: Marca) => {
+      const clases = m.el.firstElementChild?.classList;
+      return m.pr || m.col || (clases?.contains("chip-m") && !clases.contains("sel"));
+    };
+    const marcas = plano
+      ? [...this.marcas.filter((m) => !secundaria(m)), ...this.marcas.filter(secundaria)]
+      : this.marcas;
+    for (const m of marcas) {
       let p = m.p;
       if (E.res < 40) { const g = E.resG(p[0], p[2]); p = [p[0], mix(p[1], E.yGrueso(p[0], p[2]) + 0.02, g), p[2]]; }
       const s = E.proyectar(p), izq = !ESCRITORIO() ? -60 : e.vista ? 575 : -60;
-      const fuera = s[2] <= 0 || s[0] < izq || s[0] > E.W + 60 || s[1] < 70 || s[1] > E.H + 80;
+      const lejos = plano && secundaria(m) && E.cam.d > (ESCRITORIO() ? 20 : 14);
+      const fuera = lejos || s[2] <= 0 || s[0] < izq || s[0] > E.W + 60 || s[1] < 70 || s[1] > E.H + 80;
       let tapada = false;
-      if (!fuera && ((m.pr && !e.vista) || (m.col && e.vista))) {
+      if (!fuera && (plano ? m.el.style.opacity !== "0" : (m.pr && !e.vista) || (m.col && e.vista))) {
         if (!m.w) { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }
-        const R = [s[0] - m.w / 2 - 4, s[1] - (m.h ?? 0) - 4, s[0] + m.w / 2 + 4, s[1] + 4];
-        if (ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1])) tapada = true; else ocup.push(R);
+        const R: typeof ocup[number] = [s[0] - m.w / 2 - 4, s[1] - (m.h ?? 0) - 4, s[0] + m.w / 2 + 4, s[1] + 4];
+        if ((!plano || secundaria(m)) && ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1])) tapada = true;
+        else ocup.push(R);
       }
-      m.el.classList.toggle("oculta", fuera || tapada || E.rev < 30);
+      const oculta = fuera || tapada || E.rev < 30;
+      m.el.classList.toggle("oculta", oculta);
+      if (plano) m.el.inert = oculta || m.el.style.opacity === "0";
       if (!fuera) m.el.style.transform = `translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) translate(-50%,-100%)`;
     }
+    plano?.(ocup);
   }
 
   /* ================= puntero ================= */

@@ -1,10 +1,14 @@
-/* Motor plano (modo sin 3D): la misma interfaz que el motor WebGL (motor.ts) dibujada con canvas 2D,
-   vista desde arriba con el norte hacia arriba. Así escena.ts y las vistas funcionan sin cambios:
-   la cámara solo aporta el centro (t) y el acercamiento (d); la capa del pronóstico se pinta celda
-   por celda sobre la grilla de 3 km (70 × 35) y el relieve es un sombreado de la altura media de
-   cada celda (celdas.json). No descarga alto.png ni sat.jpg y solo redibuja cuando algo cambia. */
+/* Motor 2D cenital con el norte arriba. Comparte cámara e interfaz con WebGL. */
 import { clamp, facil, mix } from "./matematica";
 import type { Camara, CamaraParcial, CampoMotor, Columna, Motor, NocheMotor, PuntoCinta, Terreno } from "./motor";
+
+import { CARRETERA_CALLEJON, NEVADOS, RIO_SANTA } from "../datos/geografia";
+import { t, type Idioma } from "../i18n/textos";
+import { miles } from "../ui/texto";
+import { prepararRelievePlano } from "./relieve-plano";
+
+type Rect = readonly [number, number, number, number];
+export const rotulosPlano = new WeakMap<Motor, (ocupados: readonly Rect[]) => void>();
 
 type V3 = [number, number, number];
 type AlCuadro = (dt: number, E: Motor) => void;
@@ -33,6 +37,7 @@ export interface OpcionesPlano {
   dem: ArrayLike<number>;
   /** ¿Página clara (vistas)? Cambia el fondo y el tono del relieve. */
   claro: () => boolean;
+  idioma: () => Idioma;
 }
 
 export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: OpcionesPlano): Motor {
@@ -74,23 +79,40 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
   E.resG = () => 0;
   E.yGrueso = yEn;
 
-  /* --- imágenes de la grilla (una celda = un píxel; fila de arriba = norte) --- */
-  const lienzoGrilla = () => { const c = document.createElement("canvas"); c.width = C; c.height = F; return c; };
-  const imRelieve = lienzoGrilla(), imCapa = lienzoGrilla();
+  const [x0, zN] = deCelda(-0.5, F - 0.5), [x1, zS] = deCelda(C - 0.5, -0.5);
+  const imCapa = document.createElement("canvas");
+  imCapa.width = C; imCapa.height = F;
   const pix = (f: number, c: number) => ((F - 1 - f) * C + c) * 4;
-  function pintarRelieve() {
-    const x = imRelieve.getContext("2d")!, im = x.createImageData(C, F), d = im.data, dem = op.dem;
-    const h = (f: number, c: number) => dem[clamp(f, 0, F - 1) * C + clamp(c, 0, C - 1)];
-    for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) {
-      // sombreado con luz del noroeste (3 km entre celdas) y tono según la altura: valle gris cálido, nevado casi blanco
-      const dx = (h(f, c + 1) - h(f, c - 1)) / 6000, dy = (h(f + 1, c) - h(f - 1, c)) / 6000;
-      const luz = clamp(0.78 + (-dx + dy) * 1.1, 0.35, 1.12), z = clamp((h(f, c) - 1500) / 4500, 0, 1);
-      const k = pix(f, c), base = mix(178, 236, z);
-      d[k] = clamp(base * luz + 6, 0, 255); d[k + 1] = clamp(base * luz + 2, 0, 255); d[k + 2] = clamp(base * luz - 6, 0, 255); d[k + 3] = 255;
+  let imRelieve: HTMLCanvasElement | undefined;
+  const cumbres = NEVADOS.map((q) => ({ ...q, p: E.geo(q.lat, q.lon) }));
+  let ocupados: readonly Rect[] = [], firmaRotulos = "";
+  rotulosPlano.set(E, (rects) => {
+    ocupados = rects;
+    firmaRotulos = rects.map((r) => r.map(Math.round).join(",")).join(";");
+  });
+
+  // El contorno de cobertura 0,5 delimita la máscara. El color se desvanece por dentro.
+  const imHelada = document.createElement("canvas");
+  imHelada.width = C * 7; imHelada.height = F * 7;
+  const gHelada = imHelada.getContext("2d")!;
+  let mascara: ImageData | undefined, agricola: NocheMotor["agricola"] | undefined;
+  function recortarHelada(n: NocheMotor) {
+    const { width: w, height: h } = imHelada;
+    if (agricola !== n.agricola) {
+      agricola = n.agricola;
+      const zona = Uint8Array.from(agricola, (a) => a ? 1 : 0);
+      mascara = gHelada.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const c = (x + 0.5) / 7 - 0.5, f = F - 0.5 - (y + 0.5) / 7;
+        mascara.data[(y * w + x) * 4 + 3] = 255 * clamp((op.interp(zona, c, f) - 0.5) / 0.25, 0, 1);
+      }
     }
-    x.putImageData(im, 0, 0);
+    gHelada.putImageData(mascara!, 0, 0);
+    gHelada.globalCompositeOperation = "source-in";
+    gHelada.imageSmoothingQuality = "low";
+    gHelada.drawImage(imCapa, 0, 0, w, h);
+    gHelada.globalCompositeOperation = "source-over";
   }
-  pintarRelieve();
 
   let fino: CampoMotor | null = null, noche: NocheMotor | null = null, modoPintado = -1, version = 0;
   function pintarCapa() {
@@ -99,7 +121,7 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
     const x = imCapa.getContext("2d")!, im = x.createImageData(C, F), d = im.data;
     for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) {
       const i = f * C + c, k = pix(f, c);
-      let col: V3 | null = null, a = 1;
+      let col: V3 | null = null;
       if (m === 1 && fino) col = bandaT(fino.T[i]);
       else if (m === 2 && fino) col = bandaRH(fino.RH[i]);
       else if (m === 3 && fino) col = bandaV(Math.hypot(fino.U[i], fino.V[i]) * 3.6);
@@ -113,10 +135,11 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
         // semáforo de montaña: solo sobre 3 500 m, como en el relieve 3D
         if (op.dem[i] >= 3500) col = SEM[clamp(Math.round(fino.sem[i]), 0, 2)];
       } else if (m === 6) col = altura(op.dem[i]);
-      if (!col) { a = 0; col = [0, 0, 0]; }
-      d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = a * 255;
+      if (!col) continue;
+      d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255;
     }
     x.putImageData(im, 0, 0);
+    if (m === 4 && noche) recortarHelada(noche);
   }
   E.ponerCampos = (f, _g, iso) => { fino = f; E.iso = iso; modoPintado = -1; };
   E.ponerNoche = (n) => { noche = n; modoPintado = -1; };
@@ -129,7 +152,22 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
   E.lineas = (l) => { lineas = l; version++; };
   E.columnas = (l) => { columnas = l; version++; };
 
-  E.cargar = async () => { op.progreso?.(1); E.listo = true; };
+  let carga: Promise<void> | undefined;
+  E.cargar = () => carga ??= (async () => {
+    op.progreso?.(0.15);
+    imRelieve = await prepararRelievePlano(T, [
+      cLon + x0 / (KLON * ESC), cLat - zN / (KLAT * ESC),
+      cLon + x1 / (KLON * ESC), cLat - zS / (KLAT * ESC),
+    ], (x1 - x0) * 1000 / ESC, (zS - zN) * 1000 / ESC,
+    (lon, lat) => altM(...geoXZ(lat, lon)), [
+      { puntos: CARRETERA_CALLEJON, color: "rgba(66,66,61,.62)", ancho: 4.2 },
+      { puntos: CARRETERA_CALLEJON, color: "#f8f4ea", ancho: 2.5 },
+      { puntos: RIO_SANTA, color: "#3883a1", ancho: 3.4 },
+    ]);
+    if (!vivo) return;
+    op.progreso?.(1);
+    E.listo = true;
+  })();
 
   /* --- cámara (mismo comportamiento que el motor 3D, sin giro ni inclinación) --- */
   interface Vuelo { de: Camara; a: Camara; t0: number; dur: number; fin?: () => void; salto: number }
@@ -190,34 +228,102 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
   window.addEventListener("resize", alRedimensionar);
 
   /* --- dibujo --- */
+  function dibujarRotulos(s: number) {
+    const idioma = op.idioma(), claro = op.claro(), movil = E.W <= 860;
+    const arriba = (document.getElementById("barra")?.getBoundingClientRect().bottom ?? 64) + 24;
+    const km = [50, 20, 10, 5, 2, 1].find((d) => d * s * ESC <= 95) ?? 1;
+    const selector = document.querySelector(".ver-mapa")?.getBoundingClientRect();
+    const derecha = claro && selector?.width ? selector.left - 16 : E.W - 22;
+    const ancho = km * s * ESC;
+    const visibles: Rect[] = [...ocupados];
+    if (claro) {
+      document.querySelectorAll(".panel, .leyenda:not(:empty), .mapa-ctrl, .ver-mapa, .reloj, .ayuda-boton").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height) visibles.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
+      });
+    }
+    const choca = (c: Rect) => visibles.some(([l, t, r, b]) => c[0] < r && c[2] > l && c[1] < b && c[3] > t);
+    const cajaEscala = (x: number, y: number): Rect => [x - Math.max(ancho + 31, 85), y - 18, x + 10, y + 30];
+    const izquierdaMovil = Math.max(132, ancho + 76);
+    const sitios: [number, number][] = movil && claro
+      ? [[izquierdaMovil, arriba + 54], [izquierdaMovil, arriba], [derecha, arriba], [derecha, arriba + 54]]
+      : [[derecha, arriba]];
+    const [x, y] = sitios.find(([px, py]) => !choca(cajaEscala(px, py))) ?? sitios[0];
+    const izquierda = x - ancho - 25;
+    visibles.push(cajaEscala(x, y));
+    const fuente = "system-ui, sans-serif";
+    g.textBaseline = "middle";
+    g.textAlign = "center";
+    g.lineJoin = "round";
+    g.fillStyle = claro ? "#252c29" : "#f7f5eb";
+    g.strokeStyle = claro ? "#f7f5eb" : "#222a28";
+    g.lineWidth = 3;
+    g.font = `650 11px ${fuente}`;
+    const texto = (valor: string, tx: number, ty: number) => {
+      g.strokeText(valor, tx, ty);
+      g.fillText(valor, tx, ty);
+    };
+    const triangulo = (px: number, py: number, w: number, h: number) => {
+      g.beginPath();
+      g.moveTo(px, py); g.lineTo(px - w, py + h); g.lineTo(px + w, py + h);
+      g.closePath(); g.stroke(); g.fill();
+    };
+    texto(t("plano.norte", idioma), x, y - 9);
+    triangulo(x, y, 5, 14);
+    texto(t("plano.escala", idioma, { km }), izquierda + ancho / 2, y - 1);
+    g.beginPath();
+    g.moveTo(izquierda, y + 8); g.lineTo(izquierda, y + 13);
+    g.lineTo(izquierda + ancho, y + 13); g.lineTo(izquierda + ancho, y + 8);
+    g.stroke();
+    g.save();
+    g.strokeStyle = g.fillStyle; g.lineWidth = 1.25; g.stroke();
+    g.restore();
+    g.font = `500 9px ${fuente}`;
+    g.textAlign = "right";
+    texto(t("plano.credito", idioma), x + 5, y + 24);
+    g.textAlign = "center";
+
+    let n = 0;
+    const limite = movil ? (E.cam.d > 10 ? 2 : 4) : 7;
+    for (const cumbre of cumbres) {
+      if (E.cam.d > cumbre.distancia || n >= limite) continue;
+      const [px, py] = E.proyectar(cumbre.p);
+      const nombre = t(cumbre.clave, idioma);
+      g.font = `650 12px ${fuente}`;
+      const nombreW = g.measureText(nombre).width;
+      g.font = `500 10px ${fuente}`;
+      const metros = t("plano.altura", idioma, { m: miles(cumbre.altura) });
+      const medio = Math.max(nombreW, g.measureText(metros).width) / 2 + 6;
+      const caja: Rect = [px - medio, py - 8, px + medio, py + 34];
+      if (caja[0] < 9 || caja[1] < arriba - 7 || caja[2] > E.W - 9 || caja[3] > E.H - 10 || choca(caja)) continue;
+      visibles.push(caja);
+      n++;
+      triangulo(px, py - 4, 4, 7);
+      texto(metros, px, py + 26);
+      g.font = `650 12px ${fuente}`;
+      texto(nombre, px, py + 14);
+    }
+  }
+
   function dibujar() {
     const s = escala(), claro = op.claro();
     g.setTransform(E.dpr, 0, 0, E.dpr, 0, 0);
     g.fillStyle = claro ? "#e7e4dc" : "#11151c";
     g.fillRect(0, 0, E.W, E.H);
-    // esquinas de la grilla en el mundo: columna −0,5…C−0,5 (oeste→este), fila F−0,5 (norte) … −0,5 (sur)
-    const [x0, zN] = deCelda(-0.5, F - 0.5), [x1, zS] = deCelda(C - 0.5, -0.5);
     const P0 = E.proyectar([x0, 0, zN]), P1 = E.proyectar([x1, 0, zS]);
     const w = P1[0] - P0[0], h = P1[1] - P0[1];
     g.imageSmoothingEnabled = true;
-    g.globalAlpha = claro ? 1 : 0.55;
-    g.drawImage(imRelieve, P0[0], P0[1], w, h);
+    g.imageSmoothingQuality = "high";
+    g.globalAlpha = claro ? 1 : 0.69;
+    if (imRelieve) g.drawImage(imRelieve, P0[0], P0[1], w, h);
     g.globalAlpha = 1;
-    if (modoPintado !== Math.round(E.modoB)) pintarCapa();
-    if (Math.round(E.modoB) > 0) {
-      g.imageSmoothingEnabled = false; // celdas de 3 km bien marcadas
-      g.globalAlpha = claro ? 0.82 : 0.72;
-      g.drawImage(imCapa, P0[0], P0[1], w, h);
+    const modo = Math.round(E.modoB);
+    if (modoPintado !== modo) pintarCapa();
+    if (modo > 0) {
+      g.imageSmoothingQuality = "low"; // filtrado bilineal entre los centros de celda
+      g.globalAlpha = 0.63;
+      g.drawImage(modo === 4 && noche ? imHelada : imCapa, P0[0], P0[1], w, h);
       g.globalAlpha = 1;
-    }
-    // líneas de la grilla cuando la celda se ve grande (cada celda = 3 km)
-    const tc = w / C;
-    if (tc >= 16) {
-      g.strokeStyle = claro ? "rgba(29,31,36,.10)" : "rgba(255,255,255,.08)"; g.lineWidth = 1;
-      g.beginPath();
-      for (let c = 0; c <= C; c++) { const x = P0[0] + c * tc; if (x >= -1 && x <= E.W + 1) { g.moveTo(x, Math.max(0, P0[1])); g.lineTo(x, Math.min(E.H, P1[1])); } }
-      for (let f = 0; f <= F; f++) { const y = P0[1] + f * (h / F); if (y >= -1 && y <= E.H + 1) { g.moveTo(Math.max(0, P0[0]), y); g.lineTo(Math.min(E.W, P1[0]), y); } }
-      g.stroke();
     }
     g.strokeStyle = claro ? "rgba(29,31,36,.35)" : "rgba(255,255,255,.25)"; g.lineWidth = 1;
     g.strokeRect(P0[0], P0[1], w, h);
@@ -248,6 +354,7 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
       g.fillStyle = css(q.c); g.strokeStyle = "rgba(20,22,28,.7)"; g.lineWidth = 1.5;
       g.beginPath(); g.arc(p[0], p[1], r, 0, PI * 2); g.fill(); g.stroke();
     }
+    dibujarRotulos(s);
   }
 
   /* --- bucle: los avisos de cada cuadro siempre; el dibujo solo si algo cambió --- */
@@ -268,10 +375,10 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
     E.dia = E.diaObj;
     pasoCam(dt);
     if (E.listo && !E.pausado) {
-      const c = E.cam;
-      const f = `${c.t[0].toFixed(3)},${c.t[2].toFixed(3)},${c.d.toFixed(3)},${E.corrX.toFixed(3)},${Math.round(E.modoB)},${modoPintado},${version},${op.claro()}`;
-      if (f !== firma) { firma = f; dibujar(); }
       for (let i = 0; i < alDibujo.length; i++) alDibujo[i](dt, E);
+      const c = E.cam;
+      const f = `${c.t[0].toFixed(3)},${c.t[2].toFixed(3)},${c.d.toFixed(3)},${E.corrX.toFixed(3)},${Math.round(E.modoB)},${modoPintado},${version},${op.claro()},${op.idioma()},${firmaRotulos}`;
+      if (f !== firma) { firma = f; dibujar(); }
     }
     raf = requestAnimationFrame(cuadro);
   }
