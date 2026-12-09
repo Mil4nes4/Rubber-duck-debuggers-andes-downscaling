@@ -219,6 +219,8 @@ El cuaderno [`train/submission_notebook_plantilla.ipynb`](train/submission_noteb
 
 ## Fuentes y créditos
 
+**Artículo base del reto.** Carhuancho, C., Villanueva, E., Yarleque, C., Principe, R. y Castromonte, M. (2025). *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model*. Artificial Intelligence in Geosciences, 6. https://doi.org/10.1016/j.aiig.2025.100143. El reto parte de ese trabajo del equipo IA-PUCP (downscaling del GFS a 3 km en los Andes como alternativa liviana al WRF); este proyecto usa los datos oficiales derivados de él y lo lleva a un producto para usuarios concretos.
+
 - Pronóstico GFS: NOAA, a través de Open-Meteo.
 - Relieve: AWS Terrain Tiles. Imagen satelital: EOX Sentinel-2 cloudless (CC BY-NC-SA 4.0).
 - Límites distritales: IGN / INEI, Plataforma Nacional de Datos Abiertos (ODC-By 1.0).

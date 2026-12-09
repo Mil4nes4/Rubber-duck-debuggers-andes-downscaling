@@ -77,3 +77,7 @@ La página usa relieve AWS Terrain Tiles e imagen satelital EOX Sentinel-2 para 
 - **No pronostica lluvia** ni reemplaza a SENAMHI ni a las alertas oficiales.
 
 Con más tiempo: validar con estaciones meteorológicas locales, avisos por WhatsApp o SMS para quien no tiene internet estable, más rutas y destinos, reentrenar con datos de todo el año, y pruebas con usuarios reales en el Callejón de Huaylas.
+
+## Referencia
+
+**Artículo base del reto.** Carhuancho, C., Villanueva, E., Yarleque, C., Principe, R. y Castromonte, M. (2025). *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model*. Artificial Intelligence in Geosciences, 6. https://doi.org/10.1016/j.aiig.2025.100143. El reto parte de ese trabajo del equipo IA-PUCP (downscaling del GFS a 3 km en los Andes como alternativa liviana al WRF); este proyecto usa los datos oficiales derivados de él y lo lleva a un producto para usuarios concretos.
