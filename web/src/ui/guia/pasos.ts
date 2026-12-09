@@ -58,8 +58,8 @@ const RELOJ: PasoGuia = {
 const MAPA: PasoGuia = {
   id: "comun.mapa", objetivo: [g("mapa-ctrl")], comun: true, centrarSiFalta: true,
   titulo: "El mapa en 3D",
-  texto: "Detrás está el mapa en 3D de la cordillera, con sus cerros y quebradas. Arrástrelo con el dedo o con el ratón para girarlo. Con la rueda del ratón se acerca o se aleja. Con estos botones el mapa gira solo (⟲) o vuelve a su lugar (◎).",
-  hablado: "El mapa en tres D. Detrás está el mapa en tres D de la cordillera, con sus cerros y quebradas. Arrástrelo con el dedo o con el ratón para girarlo. Con la rueda del ratón se acerca o se aleja. Con estos botones el mapa gira solo, o vuelve a su lugar.",
+  texto: "Detrás está el mapa en 3D de la cordillera, con sus cerros y quebradas. Arrástrelo con el dedo o con el ratón para girarlo. Con la rueda del ratón se acerca o se aleja, y con el clic derecho se desplaza hacia los lados. Con estos botones el mapa gira solo (⟲) o vuelve a su lugar (◎).",
+  hablado: "El mapa en tres D. Detrás está el mapa en tres D de la cordillera, con sus cerros y quebradas. Arrástrelo con el dedo o con el ratón para girarlo. Con la rueda del ratón se acerca o se aleja, y con el clic derecho se desplaza hacia los lados. Con estos botones el mapa gira solo, o vuelve a su lugar.",
   textoCentro: "Detrás de esta hoja está el mapa en 3D de la cordillera, con sus cerros y quebradas. Arrástrelo con el dedo para girarlo y mirarlo desde otro lado.",
   habladoCentro: "El mapa en tres D. Detrás de esta hoja está el mapa en tres D de la cordillera, con sus cerros y quebradas. Arrástrelo con el dedo para girarlo y mirarlo desde otro lado.",
 };
