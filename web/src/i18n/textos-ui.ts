@@ -71,8 +71,8 @@ export const TEXTOS_UI = {
   "barra.marca.title": { es: "Volver a las cuatro opciones", qu: "Chusku opcionman kutiy", certeza: "media", fuente: "traducción nueva, sin revisar", nota: "Barra.tsx. «chusku» = 4 (portada.ve.titulo)." },
   "barra.inicio.title": { es: "Las cuatro opciones: chacra, viaje, montaña y distrito", qu: "Chusku opcion: chakra, aywakuy, hirka y distrito", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Barra.tsx. Sin plural tras número." },
   "barra.cordillera3d": { es: "Cordillera 3D", qu: "Cordillera 3D", certeza: "alta", fuente: "traducción nueva, sin revisar", nota: "Barra.tsx: nombre de la sección; se deja igual." },
-  "sonido.apagar": { es: "Apagar el sonido", qu: "Sonidota upallatsiy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "BotonSonido.tsx. «upalla» = callado + causativo -tsi-." },
-  "sonido.encender": { es: "Encender el sonido", qu: "Sonidota uyarikatsiy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "BotonSonido.tsx. «uyariy» = oír + causativo; validar." },
+  "sonido.apagar": { es: "Apagar los sonidos de fondo (ambiente y música)", qu: "Qipa sonidokunata upallatsiy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "BotonSonido.tsx. «upalla» = callado + causativo -tsi-." },
+  "sonido.encender": { es: "Encender los sonidos de fondo (ambiente y música; no lee las respuestas)", qu: "Qipa sonidokunata uyarikatsiy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "BotonSonido.tsx. «uyariy» = oír + causativo; validar." },
   /* ---------- ui/Carga.tsx y App.tsx ---------- */
   "carga.frase.listoCorto": { es: "Listo.", qu: "Listunam.", certeza: "media", fuente: "traducción nueva, sin revisar", nota: "Carga.tsx: última frase (la versión larga es carga.frase.listo)." },
   "app.aviso.mapa": { es: "Cargando el mapa 3D… {pct} %", qu: "3D mapata cargaykan… {pct} %", certeza: "media", fuente: "traducción nueva, sin revisar", nota: "App.tsx AvisoMapa. Préstamo «cargay» (carga.aria)." },

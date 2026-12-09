@@ -37,7 +37,9 @@ async function activar(base: Modelo) {
   poner({ fase: "cargando" });
   try {
     const p = await cargarCasoHelada();
-    poner({ M: new Modelo(p, { filas: base.F, cols: base.C, dem: Array.from(base.dem) }), meta: p.meta, fase: "activo" });
+    const M = new Modelo(p, { filas: base.F, cols: base.C, dem: Array.from(base.dem) });
+    M.ponerDistritos(base.distritos);
+    poner({ M, meta: p.meta, fase: "activo" });
   } catch {
     poner({ fase: "error" });
   }

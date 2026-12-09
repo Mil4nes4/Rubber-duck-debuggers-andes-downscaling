@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { decodificar } from "./cargar";
 import type { MetaPronostico } from "./formato";
 import {
-  calcularNoches, diaLocalDe, horaLocalDe, isoceroRegresion, prioridad, riesgoHielo, semaforo, sensacion, tipoHelada,
+  calcularNoches, diaLocalDe, horaLocalDe, isoceroRegresion, normalizar, prioridad, riesgoHielo, sectoresConLimites, semaforo, sensacion, tipoHelada,
+  type DistritoCeldas,
 } from "./modelo";
 
 const horas = (desdeUtc: string, n: number) => {
@@ -89,5 +90,44 @@ describe("binario del pronóstico", () => {
     expect(fino[1].RH[0]).toBeCloseTo((24 - 50) * 0.01);
     expect(gfs[0].RH[1]).toBeCloseTo((48 + 1 - 50) * 0.01);
     expect(() => decodificar(meta, new ArrayBuffer(4))).toThrow();
+  });
+});
+
+describe("prioridad con límites oficiales", () => {
+  // nombres como en distritos_celdas.json (Huaraz en mayúsculas, como el archivo oficial, para probar el cruce)
+  // grilla de 3 x 4 (C = 4): Huaraz (capital de la lista) y Jangas (provincia Huaraz, sin capital en la lista)
+  const C = 4;
+  const dem = [3000, 3000, 3000, 5000, 3000, 3000, 3000, 5000, 3000, 3000, 3000, 3000];
+  const lugares = [{ n: "Huaraz", f: 0, c: 0, alt: 3052 }];
+  const T = [-5, -4, -6, -20, -4, -5, 2, -20, 5, 5, 5, 5];
+  const dis: DistritoCeldas[] = [
+    { ubigeo: "020101", distrito: "HUARAZ", provincia: "HUARAZ", celdas: [0, 1, 2, 3, 4, 5, 7], anillo: [] },
+    { ubigeo: "020106", distrito: "Jangas", provincia: "Huaraz", celdas: [6], anillo: [] },
+    { ubigeo: "020102", distrito: "Cochabamba", provincia: "Huaraz", celdas: [8, 9, 10, 11], anillo: [] },
+    { ubigeo: "021001", distrito: "HUARI", provincia: "HUARI", celdas: [], anillo: [] }, // sin celdas y fuera del Callejón: no entra
+    { ubigeo: "020201", distrito: "AIJA", provincia: "AIJA", celdas: [], anillo: [] },
+  ];
+  const sc = sectoresConLimites(dis, C, dem, (i) => T[i], lugares);
+  it("usa solo las celdas agrícolas dentro del distrito y los mismos umbrales", () => {
+    const hz = sc.find((s) => s.n === "Huaraz")!;
+    expect(hz.celdas).toBe(5); // las celdas 3 y 7 están sobre 4 300 m
+    expect(hz.pct).toBe(1);
+    expect(hz.tmin).toBe(-6);
+    expect(hz.prioridad).toBe("Alta");
+    expect(hz.limites).toBe(true);
+    expect([hz.f, hz.c]).toEqual([0, 0]); // la marca va en la capital
+  });
+  it("incluye distritos del Callejón sin capital en la lista y marca los de pocos datos", () => {
+    const co = sc.find((s) => s.n === "Cochabamba")!;
+    expect(co.prioridad).toBe("Baja");
+    expect(co.helada).toBe(0);
+    const ja = sc.find((s) => s.n === "Jangas")!;
+    expect(ja.pocos).toBe(true);
+    expect(sc[sc.length - 1].n).toBe("Jangas"); // los de pocos datos van al final
+    expect(sc.some((s) => s.n === "Huari" || s.n === "Aija")).toBe(false);
+  });
+  it("normaliza nombres sin tildes", () => {
+    expect(normalizar("Marcará")).toBe("MARCARA");
+    expect(normalizar("Cátac")).toBe(normalizar("CATAC"));
   });
 });

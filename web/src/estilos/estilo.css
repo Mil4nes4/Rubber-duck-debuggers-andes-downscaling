@@ -40,7 +40,8 @@ body.en-vista .grano,body.en-vista .vineta{opacity:0}
 #cursor span{position:absolute;left:22px;top:-7px;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cian);white-space:nowrap;opacity:0;transition:opacity .2s}
 #cursor.sobre i{transform:scale(1.7);background:rgba(94,230,255,.08);border-color:var(--cian)}
 #cursor.sobre span{opacity:1}
-@media (hover:hover) and (pointer:fine){ body.en-portada:not(.cargando) #cursor{opacity:1} body.en-portada:not(.cargando),body.en-portada:not(.cargando) button,body.en-portada:not(.cargando) a{cursor:none} }
+/* el cursor propio solo sobre el relieve: sobre botones, paneles, ayuda o guía se ve el puntero normal */
+@media (hover:hover) and (pointer:fine){ body.en-portada.cursor-propio:not(.cargando) #cursor{opacity:1} body.en-portada.cursor-propio:not(.cargando){cursor:none} }
 
 /* ---------- carga ---------- */
 #carga{position:fixed;inset:0;z-index:80;background:var(--noche);display:grid;place-items:center;clip-path:circle(150% at 50% 42%);transition:clip-path 1.3s var(--ease-io),opacity .4s 1.1s}
@@ -381,7 +382,7 @@ body.vista-lista .leyenda:not(:empty){opacity:1}
 .ver-mapa button.on{background:var(--tinta-o);color:var(--noche)}
 .ver-mapa button:active{transform:scale(.96)}
 @media (hover:hover){ .ver-mapa button:not(.on):hover{color:var(--tinta-o)} }
-body.en-portada:not(.cargando):not(.saliendo) .ver-mapa,body.vista-lista .ver-mapa{opacity:1;visibility:visible;transition:opacity .4s .3s,visibility 0s}
+body.en-portada.con-capa:not(.cargando):not(.saliendo) .ver-mapa,body.vista-lista .ver-mapa{opacity:1;visibility:visible;transition:opacity .4s .3s,visibility 0s}
 body.en-vista .ver-mapa{top:88px;right:72px;bottom:auto;width:230px;background:var(--papel-v);border-color:rgba(29,31,36,.08)}
 body.en-vista .ver-mapa button{color:#5b5850}
 body.en-vista .ver-mapa button.on{background:var(--tinta);color:var(--papel)}
@@ -468,3 +469,136 @@ body.ligero .tarjeta,body.ligero .riel,body.ligero .reloj{background:rgba(248,24
 @media (hover:hover){ .btn-inicio:hover{background:rgba(255,255,255,.16)} body.en-vista .btn-inicio:hover{background:rgba(29,31,36,.1)} }
 body.en-vista .btn-inicio{color:var(--tinta);background:rgba(29,31,36,.05);border-color:rgba(29,31,36,.14)}
 @media (max-width:860px){ .btn-inicio{min-height:44px;padding:0 14px;margin-left:6px} .marca span{display:none} }
+
+/* ================= arreglos de la revisión (sonido, etiquetas, distritos, explorar, tema, reloj) ================= */
+/* botón de sonidos de fondo con su estado */
+.sonido b{display:flex;flex-direction:column;gap:3px;text-align:left}
+.son-estado{font-size:9px;letter-spacing:.1em;opacity:.72}
+@media (max-width:860px){ .sonido{padding:6px 10px;letter-spacing:.06em;font-size:10px} .son-estado{font-size:8.5px} }
+
+/* etiquetas del mapa: solo las que hacen algo llevan la mano */
+.et:not(.accion) .chip-m,.et:not(.accion) .pin{pointer-events:none;cursor:default}
+.et.accion{cursor:pointer;border-radius:999px}
+.et.accion:focus-visible{outline:2px solid var(--cian);outline-offset:3px}
+body.en-vista .et.accion:focus-visible{outline-color:var(--hielo)}
+.chip-m.sel{box-shadow:0 0 0 2px var(--hielo),0 6px 16px -8px rgba(0,0,0,.4)}
+.chip-m.chica{font-size:10.5px;padding:3px 6px;opacity:.92}
+.chip-m i{flex:none}
+.dis-nom{font:600 10.5px/1 var(--texto);color:#fff;padding:2px 5px;border-radius:4px;background:rgba(20,22,26,.42);text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
+.et.accion .dis-nom:hover{background:rgba(20,22,26,.7)}
+.pin.rec .rot{max-width:250px;white-space:normal}
+.pin.rec .rot small{letter-spacing:.04em;text-transform:none;font-size:11px}
+.rec-est{display:block;margin-top:5px;padding:3px 8px;border-radius:999px;font:700 11.5px/1.2 var(--texto)}
+/* recorrido por el Callejón: pronóstico junto al pueblo; la parada actual, grande */
+.cj-et{display:inline-flex;align-items:center;gap:6px}
+.cj-et i{width:10px;height:10px;border-radius:2px;flex:none;border:1px solid rgba(255,255,255,.4)}
+.cj-et-mas{display:none;font:400 11px/1.35 var(--texto);letter-spacing:0;color:var(--tinta-o2);margin-top:4px;white-space:normal;max-width:230px}
+.et.activa .et-o .caja{font-size:12px;padding:8px 11px;background:rgba(5,9,18,.82)}
+.et.activa .et-o .caja b{font-size:19px}
+.et.activa .cj-et-mas{display:block}
+.et.activa{z-index:2}
+/* tarjeta del punto tocado en la portada */
+.et.punto{z-index:5}
+.punto-t{position:relative;width:250px;white-space:normal;padding:12px 14px 12px;border-radius:12px;background:rgba(8,12,22,.9);color:var(--tinta-o);border:1px solid rgba(94,230,255,.35);box-shadow:0 14px 40px -12px rgba(0,0,0,.6);font:400 13px/1.45 var(--texto);margin-bottom:10px}
+.punto-t h4{font:700 15px/1.2 var(--sans);margin:0 22px 6px 0;color:#fff}
+.punto-t p{margin:4px 0}
+.punto-t b{font-size:17px;color:#fff}
+.punto-t .cerrar{position:absolute;right:6px;top:4px;width:30px;height:30px;border-radius:8px;font-size:18px;color:var(--tinta-o2)}
+.punto-t .ir{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(94,230,255,.16);color:#fff;font:600 12.5px/1.2 var(--texto);text-align:left}
+@media (hover:hover){ .punto-t .ir:hover{background:rgba(94,230,255,.3)} .punto-t .cerrar:hover{background:rgba(255,255,255,.1)} }
+/* leyenda por clases: los números en los cortes entre colores */
+.ext.cortes{position:relative;display:block;height:1.2em}
+.ext.cortes span{position:absolute;top:0;transform:translateX(-50%)}
+.pal i{flex:none}
+.leyenda .pal{list-style:none;display:grid;gap:4px;margin-top:8px;font-size:12px}
+.leyenda .pal li{display:flex;align-items:center;gap:6px}
+.leyenda .pal i{width:12px;height:10px;border-radius:2px}
+/* distritos */
+.p-pocos{color:var(--gris);font-style:italic}.p-sin{color:#6d6a62;font-weight:700}
+.btn.claro.on{background:rgba(61,116,212,.12);border-color:var(--hielo);color:#24508f}
+/* portada: explorar el mapa libremente */
+.explorar{position:fixed;right:22px;bottom:76px;z-index:12;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+body.en-portada:not(.cargando):not(.saliendo) .explorar{opacity:1;visibility:visible;transition:opacity .4s .3s,visibility 0s}
+.explorar .btn-corte{background:rgba(5,9,18,.72)}
+.explorar.on .btn-corte{background:rgba(94,230,255,.22);color:#fff}
+.explorar-ayuda{max-width:300px;font:400 12.5px/1.45 var(--texto);color:var(--tinta-o2);background:rgba(5,9,18,.72);padding:8px 10px;border-radius:8px}
+body.explorando{overflow:hidden}
+body.explorando #portada > section,body.explorando #portada > .cinta-mov{opacity:0;pointer-events:none !important;visibility:hidden}
+body.explorando #portada > section *{pointer-events:none !important}
+body.explorando #lienzo{touch-action:none}
+@media (max-width:860px){ .explorar{right:10px;bottom:auto;top:128px} .explorar .btn-corte{min-height:40px;padding:8px 10px;font-size:10.5px} body.con-capa .explorar{top:130px} }
+/* control Día · Noche · Hora actual */
+.tema{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+.tema button{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font:600 11.5px/1 var(--texto);color:var(--tinta-o2);transition:background-color .2s,color .2s}
+.tema button span{font-size:13px}
+.tema button.on{background:var(--tinta-o);color:var(--noche)}
+body.en-vista .tema{border-color:rgba(29,31,36,.18)}
+body.en-vista .tema button{color:#5b5850}
+body.en-vista .tema button.on{background:var(--tinta);color:var(--papel)}
+@media (hover:hover){ .tema button:not(.on):hover{background:rgba(255,255,255,.12);color:var(--tinta-o)} body.en-vista .tema button:not(.on):hover{background:rgba(29,31,36,.08);color:var(--tinta)} }
+@media (max-width:1100px){ .tema button b{display:none} .tema button{padding:6px 8px} }
+@media (max-width:860px){ .tema button{min-width:36px;min-height:40px;justify-content:center} .barra-der{gap:6px} }
+/* reloj de las vistas: asa visible, arrastre y «Ahora» */
+.reloj input[type=range]{cursor:grab}
+.reloj input[type=range]:active{cursor:grabbing}
+.reloj input[type=range]::-webkit-slider-thumb{width:14px;height:30px;border-radius:7px;background:var(--tinta);box-shadow:0 0 0 3px rgba(250,249,245,.95),0 2px 8px rgba(0,0,0,.35);cursor:grab}
+.reloj input[type=range]::-moz-range-thumb{width:14px;height:30px;border-radius:7px;background:var(--tinta);border:0;box-shadow:0 0 0 3px rgba(250,249,245,.95),0 2px 8px rgba(0,0,0,.35);cursor:grab}
+.reloj input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--hielo)}
+.reloj-pista{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;font:600 11.5px/1 var(--texto);color:var(--papel);background:var(--tinta);padding:5px 9px;border-radius:999px;pointer-events:none;animation:pista 2.4s var(--ease-io) infinite}
+@keyframes pista{0%,100%{transform:translateX(-50%)}50%{transform:translateX(calc(-50% + 6px))}}
+@media (prefers-reduced-motion:reduce){ .reloj-pista{animation:none} }
+.hora-txt{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.ahora-reloj{margin-top:3px;padding:4px 9px;border-radius:999px;font:700 11px/1 var(--texto);background:var(--hielo);color:#fff}
+.btn.claro.ahora{margin-top:0}
+/* respuesta al pasar el mouse o con el teclado (portada y controles del mapa) */
+.btn-corte,.ver-mapa button,.mapa-ctrl button,.op,.tema button,.explorar .btn-corte{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .btn-corte:hover{background:rgba(94,230,255,.22);transform:translateY(-1px)}
+  .ver-mapa button:not(.on):hover{background:rgba(94,230,255,.2);color:#fff}
+  .mapa-ctrl button:hover{background:#fff;border-color:var(--hielo);box-shadow:0 4px 14px -6px rgba(29,31,36,.4);transform:translateY(-1px)}
+  .op:hover{box-shadow:0 0 0 1px var(--cian),0 18px 40px -18px rgba(94,230,255,.45)}
+}
+.btn-corte:focus-visible,.ver-mapa button:focus-visible,.tema button:focus-visible{outline:2px solid var(--cian);outline-offset:3px;background:rgba(94,230,255,.24);color:#fff}
+.btn-corte:focus-visible::before{opacity:1}
+.mapa-ctrl button:focus-visible{outline:2px solid var(--hielo);outline-offset:2px;background:#fff}
+.op:focus-visible{outline:2px solid var(--cian);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){ .btn-corte:hover,.mapa-ctrl button:hover{transform:none} }
+
+/* ---------- tema de día en la portada (control Día · Noche · Hora actual) ---------- */
+body.tema-dia.en-portada{--tinta-o:#1d1f24;--tinta-o2:#33363d;--tinta-o3:#5a5f6b;--noche:#e9eef3;--cian:#0b7fa3}
+body.tema-dia.en-portada .vineta{background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(233,238,243,.45) 100%),linear-gradient(90deg,rgba(241,243,245,.82),rgba(241,243,245,.35) 42%,transparent 62%)}
+body.tema-dia.en-portada .grano{opacity:.03}
+body.tema-dia.en-portada h1,body.tema-dia.en-portada .t2,body.tema-dia.en-portada .cifra-res{color:#14161a;text-shadow:0 0 40px rgba(241,243,245,.9)}
+body.tema-dia.en-portada .bajada,body.tema-dia.en-portada .res-frase{text-shadow:0 1px 18px rgba(241,243,245,.95)}
+body.tema-dia.en-portada .cinta-mov div{color:rgba(29,31,36,.5);text-shadow:none}
+body.tema-dia.en-portada .btn-corte{background:rgba(255,255,255,.6);color:#14161a}
+body.tema-dia.en-portada .btn-corte.on,body.tema-dia.en-portada .explorar.on .btn-corte{background:rgba(11,127,163,.2);color:#06303e}
+@media (hover:hover) and (pointer:fine){ body.tema-dia.en-portada .btn-corte:hover{background:rgba(11,127,163,.18);color:#06303e} body.tema-dia.en-portada .ver-mapa button:not(.on):hover{background:rgba(11,127,163,.16);color:#14161a} }
+body.tema-dia.en-portada .reloj-osc,body.tema-dia.en-portada .cj-txt,body.tema-dia.en-portada .explorar-ayuda{background:rgba(250,250,248,.72)}
+body.tema-dia.en-portada .ver-mapa{background:rgba(250,250,248,.8);border-color:rgba(29,31,36,.12)}
+body.tema-dia.en-portada .ver-mapa button.on{background:#1d1f24;color:#f1eee7}
+body.tema-dia.en-portada .et-o .caja{background:rgba(250,250,248,.86);color:#1d1f24}
+body.tema-dia.en-portada .et-o .caja b{color:#14161a}
+body.tema-dia.en-portada .tema{border-color:rgba(29,31,36,.18)}
+body.tema-dia.en-portada .tema button.on{background:#1d1f24;color:#f1eee7}
+body.tema-dia.en-portada .sonido{border-color:rgba(29,31,36,.2)}
+body.tema-dia.en-portada .btn-inicio{background:rgba(29,31,36,.06);border-color:rgba(29,31,36,.16)}
+body.tema-dia.en-portada .pestanas{background:rgba(29,31,36,.05);border-color:rgba(29,31,36,.1)}
+body.tema-dia.en-portada .pestanas button.on{color:#f1eee7}
+body.tema-dia.en-portada .pestanas .pildora{background:#1d1f24}
+/* .btn.sec no hereda el alto de pantalla de las secciones .sec de la portada */
+.btn.sec{min-height:0}
+/* teléfonos: la barra cabe en una fila (aviso del quechua recortado, sonido y tema solo con ícono) */
+@media (max-width:560px){
+  .barra-der{min-width:0;flex:1 1 auto;justify-content:flex-end;gap:5px}
+  .aviso-qu{min-width:0;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sonido{padding:6px 8px;min-height:40px}
+  .sonido b{display:none}
+  .tema button{min-width:30px;padding:6px 5px}
+  .btn-inicio{padding-left:10px;padding-right:10px}
+  .explorar{top:auto;bottom:86px}
+  body.con-capa .explorar{top:136px;bottom:auto}
+  h1 em{white-space:normal}
+}
+/* con la tarjeta de un punto abierta, la ayuda de explorar se esconde para no taparla */
+body:has(#anot .punto) .explorar-ayuda{display:none}

@@ -1,4 +1,6 @@
 import { casoDistrito, comunicadoDistrito, masFrios, textoMasFrios } from "../../datos/consultas";
+import { useState } from "react";
+import { DIS_GRIS, DIS_POCOS } from "../../escena";
 import { useEstado, tienda, type Orden } from "../../estado";
 import { horaAP, type Clave } from "../../i18n/textos";
 import { nocheDe, useT } from "../../i18n/usar";
@@ -20,9 +22,12 @@ const COLUMNAS: [Orden | null, Clave][] = [["n", "distrito.col.n"], ["pct", "dis
 
 export function Distrito() {
   const S = useEscena(), { M, noches, caso } = useModeloVista(), { t, idioma } = useT(), es = idioma === "es";
-  const noche = useEstado((e) => e.noche), orden = useEstado((e) => e.orden), sector = useEstado((e) => e.sector);
+  const noche = useEstado((e) => e.noche), orden = useEstado((e) => e.orden), sector = useEstado((e) => e.sector), limites = useEstado((e) => e.limites);
+  const [todos, setTodos] = useState(false), conLimites = !!M.distritos || !!S.M.distritos;
   const sc = M.sectores(noche), al = sc.filter((s) => s.prioridad === "Alta"), situacion = casoDistrito(sc);
-  const ord = sc.slice().sort((a, b) => orden === "tmin" ? a.tmin - b.tmin : orden === "n" ? a.n.localeCompare(b.n, "es") : orden === "area" ? b.area - a.area : b.pct - a.pct);
+  // los de pocos datos siempre al final; en la tabla, los primeros 12 (con «Ver los N distritos» para el resto)
+  const ord = sc.slice().sort((a, b) => Number(!!a.pocos) - Number(!!b.pocos) || (orden === "tmin" ? a.tmin - b.tmin : orden === "n" ? a.n.localeCompare(b.n, "es") : orden === "area" ? b.area - a.area : b.pct - a.pct));
+  const VISIBLES = 12, filas = todos ? ord : ord.slice(0, VISIBLES).concat(ord.slice(VISIBLES).filter((s) => s.n === sector));
   const top = sc[0], nombreNoche = nocheDe(noches[noche], idioma, false, t("noche.1")).toLowerCase();
   const frios = masFrios(sc), txtFrios = textoMasFrios(frios, idioma);
   const pie = t("aviso.pie", { ejemplo: M.ejemplo ? t("aviso.pie.ejemplo") : caso ? t("v.caso.pie", { caso }) : "" });
@@ -67,20 +72,27 @@ export function Distrito() {
             ))}</tr>
           </thead>
           <tbody>
-            {ord.map((s) => (
+            {filas.map((s) => (
               <tr key={s.n} className={sector === s.n ? "sel" : ""} onClick={() => S.irSector(s.n)}>
                 <td>{s.n}</td>
                 <td className="num"><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</td>
-                <td className="num">{fmt(s.tmin, 0)}°</td>
+                <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin, 0)}°` : "—"}</td>
                 <td className="num">{s.area}</td>
-                <td className={`p-${s.prioridad}`}>{t(`prioridad.${s.prioridad}`)}</td>
+                <td className={s.pocos ? "p-pocos" : s.helada === 0 ? "p-sin" : `p-${s.prioridad}`}>{s.pocos ? t("v.prioridad.pocos") : t(`prioridad.${s.prioridad}`)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        {ord.length > VISIBLES && <button className="btn claro" onClick={() => setTodos(!todos)}>{todos ? t("v.distrito.verMenos") : t("v.distrito.verTodos", { n: ord.length })}</button>}
         {/* leyenda del mapa dentro de la tarjeta (en celular la leyenda flotante no se muestra) */}
-        <div className="ley-cat">{PRIORIDAD_COLORES.map(([p, c]) => <span key={p}><i style={{ background: c }} />{prioridadLeyenda(p, idioma)}</span>)}</div>
-        <p className="nota">{t("v.distrito.mapa.nota")}</p>
+        <div className="ley-cat">
+          {PRIORIDAD_COLORES.map(([p, c]) => <span key={p}><i style={{ background: c }} />{prioridadLeyenda(p, idioma)}</span>)}
+          <span><i style={{ background: DIS_GRIS }} />{t("v.leyenda.distrito.gris")}</span>
+          {sc.some((s) => s.pocos) && <span><i style={{ background: DIS_POCOS, border: "1px solid #bbb" }} />{t("v.leyenda.distrito.pocos")}</span>}
+        </div>
+        {conLimites && <button className={`btn claro${limites ? " on" : ""}`} aria-pressed={limites} onClick={() => S.alternarLimites()}>{t("v.distrito.limites.btn")}</button>}
+        <p className="nota">{t(conLimites ? "v.distrito.zona" : "v.distrito.zona.b")} {t("v.distrito.mapa.nota")}</p>
+        {conLimites && <p className="nota">{t("v.limites.fuente")}</p>}
       </Tarjeta>
       <Tarjeta titulo={t("distrito.com.tarjeta")}>
         <div className="aviso">{com}</div>

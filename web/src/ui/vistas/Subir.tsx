@@ -10,7 +10,7 @@ import { fondoCategoria, NIVEL_SEM, semLeyenda, semPalabra } from "../categorias
 import { cuandoHablado, gradosHablados, horaHablada, kmhHablados, limpiarParaVoz, metrosHablados } from "../hablar";
 import { corto, fmt, miles } from "../texto";
 import { Buscador } from "./Buscador";
-import { AvisoEjemplo, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonAhora, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 
 const SEMAFOROS = ["verde", "ambar", "rojo"] as const;
@@ -119,12 +119,13 @@ export function Subir() {
           <p className="nota">{t("subir.altura.nota", { z: miles(d.z), alt: miles(L.alt) })}</p>
         </details>
       </Tarjeta>
-      <Tarjeta titulo={t("subir.semaforo.titulo", { n: M.H })} extra={
+      <Tarjeta titulo={t("subir.semaforo.titulo", { n: M.H })} extra={<>
         <span className="paso">
           <button aria-label={t("subir.antes.aria")} disabled={hora <= 0} onClick={() => S.ponerHora(hora - 1)}>−</button>
           <b className="paso-h">{tx.etiqueta(hora)}</b>
           <button aria-label={t("subir.despues.aria")} disabled={hora >= M.H - 1} onClick={() => S.ponerHora(hora + 1)}>+</button>
-        </span>}>
+        </span>
+        <BotonAhora clase="ahora-reloj" /></>}>
         <div className="tira-desliza" ref={tiraRef}>
         <div className="tira-in" style={{ ["--n" as string]: M.H }}>
         <div className="tira" data-guia="semaforo" style={{ gridTemplateColumns: `repeat(${M.H},1fr)` }}>

@@ -18,6 +18,13 @@ export function ChipsNoche({ noches }: { noches?: { etiqueta: string; corta: str
   );
 }
 
+/** «Ahora»: vuelve a la hora del pronóstico más cercana a la hora actual (solo si no está en ella). */
+export function BotonAhora({ clase = "btn claro ahora" }: { clase?: string }) {
+  const S = useEscena(), hora = useEstado((e) => e.hora), { t } = useT();
+  if (hora === S.horaAhora) return null;
+  return <button className={clase} title={t("v.reloj.ahora.title")} onClick={() => S.irAhora()}>{t("v.reloj.ahora")}</button>;
+}
+
 /** Muestra un globo con el texto de `data-tip` del elemento bajo el puntero. */
 export function tipMover(e: RPointerEvent<HTMLElement>) {
   const tip = document.getElementById("tip"), el = (e.target as HTMLElement).closest<HTMLElement>("[data-tip]");

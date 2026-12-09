@@ -44,8 +44,8 @@ function Idioma({ activa }: { activa: boolean }) {
         <h2 className="ent-saludo">Bienvenido</h2>
         <p className="ent-bajada">El pronóstico de su chacra, su camino y su montaña, afinado quebrada por quebrada en el Callejón de Huaylas.</p>
         <div className="ent-entradas">
-          <button className="ent-btn lleno" onClick={() => elegirIdioma("es", true)}>{I_SON} Entrar con sonido</button>
-          <button className="ent-btn" onClick={() => elegirIdioma("es", false)}>{I_MUDO} Entrar sin sonido</button>
+          <button className="ent-btn lleno" onClick={() => elegirIdioma("es", true)}>{I_SON} {tr("carga.btn.sonido", "es")}</button>
+          <button className="ent-btn" onClick={() => elegirIdioma("es", false)}>{I_MUDO} {tr("carga.btn.silencio", "es")}</button>
         </div>
       </div>
       <div className="ent-mitad qu" lang="qu" style={{ "--fondo": fondoIdioma("idioma-qu.jpg") } as React.CSSProperties}>

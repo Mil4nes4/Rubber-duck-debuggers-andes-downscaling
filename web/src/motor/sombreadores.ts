@@ -42,34 +42,51 @@ uniform float uVer; // vista del mapa: 0 satelital, 1 mixta, 2 datos (se interpo
 uniform vec2 uCen, uHua, uCur;
 varying vec3 vP; varying float vG; varying float vHm;
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
-vec3 rampaT(float t){
-  vec3 a = vec3(0.24,0.10,0.48), b = vec3(0.16,0.42,0.86), c = vec3(0.55,0.86,0.96), d = vec3(0.98,0.93,0.62), e = vec3(0.98,0.55,0.22), f = vec3(0.82,0.16,0.20);
-  float x = clamp((t+14.0)/36.0,0.0,1.0)*5.0;
-  if (x<1.0) return mix(a,b,x); if (x<2.0) return mix(b,c,x-1.0); if (x<3.0) return mix(c,d,x-2.0); if (x<4.0) return mix(d,e,x-3.0); return mix(e,f,x-4.0);
+/* Colores de las capas por clases (los mismos de las leyendas: ui/leyendas.ts). Clases y no rampa
+   continua: así un color del mapa es un rango de la leyenda, también sobre nevados y en sombra. */
+vec3 bandaT(float t){
+  if (t <= -8.0) return vec3(0.18,0.07,0.31); if (t <= -3.0) return vec3(0.36,0.18,0.54); if (t <= 0.0) return vec3(0.24,0.45,0.83);
+  if (t <= 3.0) return vec3(0.56,0.72,0.92); if (t <= 8.0) return vec3(0.95,0.89,0.63); if (t <= 13.0) return vec3(0.96,0.73,0.34);
+  if (t <= 18.0) return vec3(0.93,0.48,0.20); return vec3(0.78,0.19,0.18);
 }
-vec4 capa(float m, vec4 D, vec4 N, float hm){
+vec3 bandaRH(float h){ if (h < 40.0) return vec3(0.93,0.76,0.48); if (h < 60.0) return vec3(0.62,0.82,0.78); if (h < 80.0) return vec3(0.31,0.60,0.85); return vec3(0.10,0.33,0.69); }
+vec3 bandaV(float k){ if (k < 15.0) return vec3(0.75,0.90,0.83); if (k < 29.0) return vec3(0.25,0.62,0.42); if (k < 43.0) return vec3(0.89,0.63,0.20); return vec3(0.82,0.28,0.24); }
+/* marcas de categoría sobre el relieve (como fondoCategoria): 1 puntos (cuidado), 2 rayas (peligro) */
+float marcaCat(float nivel, vec2 p){
+  if (nivel > 1.5) { float r = abs(fract((p.x + p.y) * 14.0) - 0.5); return 1.0 - smoothstep(0.12, 0.2, r); }
+  if (nivel > 0.5) { vec2 g = fract(p * 22.0) - 0.5; return 1.0 - smoothstep(0.12, 0.2, length(g)); }
+  return 0.0;
+}
+vec4 capa(float m, vec4 D, vec4 N, float hm, vec2 xz){
   float T = D.r*50.0-20.0;
   if (m < 0.5) return vec4(0.0);
-  if (m < 1.5) return vec4(rampaT(T), 1.0);
-  if (m < 2.5) { vec3 c = mix(vec3(0.95,0.80,0.52), vec3(0.10,0.42,0.80), smoothstep(0.2,0.98,D.g)); return vec4(c, 0.95); }
-  if (m < 3.5) { float k = clamp(D.b,0.0,1.0); return vec4(mix(vec3(0.30,0.85,0.75), vec3(0.98,0.38,0.62), k), 0.25+0.75*smoothstep(0.08,0.7,k)); }
+  if (m < 1.5) return vec4(bandaT(T), 1.0);
+  if (m < 2.5) return vec4(bandaRH(D.g*100.0), 1.0);
+  if (m < 3.5) return vec4(bandaV(D.b*54.0), 1.0);
   if (m < 4.5) {
-    float tm = N.r*50.0-20.0; float a = smoothstep(1.5,-0.5,tm) * N.b;
-    vec3 bl = mix(vec3(0.38,0.66,0.98), vec3(0.62,0.86,1.0), smoothstep(0.0,-3.0,tm));
-    vec3 ng = mix(vec3(0.42,0.20,0.62), vec3(0.24,0.07,0.38), smoothstep(-1.0,-4.0,tm));
-    vec3 c = N.g > 0.75 ? ng : bl; if (tm > 0.0) c = vec3(0.45,0.62,0.85);
-    return vec4(c, a*(tm>0.0?0.22:0.85));
+    // heladas de la noche, solo en la zona agrícola: blanca, negra o cerca de 0 °C; sin color = sin helada
+    float tm = N.r*50.0-20.0;
+    vec3 c = tm > 0.0 ? vec3(0.56,0.72,0.92) : (N.g > 0.75 ? vec3(0.29,0.12,0.45) : vec3(0.84,0.93,1.0));
+    return vec4(c, step(0.5, N.b) * step(tm, 3.0));
   }
   if (m < 5.5) {
-    float s = D.a; vec3 c = s < 0.25 ? vec3(0.20,0.75,0.42) : (s < 0.75 ? vec3(0.98,0.70,0.15) : vec3(0.92,0.22,0.22));
-    return vec4(c, smoothstep(uIso-60.0, uIso+60.0, hm));
+    // semáforo de montaña corregido a la altura de cada punto (igual que enDestino en datos/modelo.ts)
+    float zc = N.a*7000.0, dz = hm - zc;
+    float t = T - 6.5*dz/1000.0, kmh = D.b*54.0*(dz > 0.0 ? 1.0 + dz/3000.0*0.6 : 1.0);
+    float pk = pow(max(kmh, 0.01), 0.16);
+    float se = (t > 10.0 || kmh < 4.8) ? t : 13.12 + 0.6215*t - 11.37*pk + 0.3965*t*pk;
+    float niv = (se < -10.0 || kmh >= 43.0) ? 2.0 : (se < -5.0 || kmh >= 29.0) ? 1.0 : 0.0;
+    vec3 c = niv > 1.5 ? vec3(0.82,0.28,0.24) : niv > 0.5 ? vec3(0.89,0.63,0.20) : vec3(0.25,0.62,0.42);
+    float mk = marcaCat(niv, xz);
+    c = niv > 1.5 ? mix(c, vec3(1.0), mk*0.55) : mix(c, vec3(0.11,0.12,0.14), mk*0.35);
+    return vec4(c, smoothstep(3400.0, 3700.0, hm));
   }
   if (m < 6.5) {
     // altura del terreno (m): valle verde, ladera amarilla, puna ocre, roca marrón, nevado violeta
     vec3 a = vec3(0.12,0.42,0.23), b = vec3(0.56,0.75,0.29), c = vec3(0.88,0.72,0.35), d = vec3(0.66,0.39,0.23), e = vec3(0.48,0.25,0.63);
     float x = hm;
     vec3 k = x < 2800.0 ? mix(a, b, clamp((x-2000.0)/800.0,0.0,1.0)) : x < 3800.0 ? mix(b, c, (x-2800.0)/1000.0) : x < 4500.0 ? mix(c, d, (x-3800.0)/700.0) : mix(d, e, clamp((x-4500.0)/700.0,0.0,1.0));
-    return vec4(k, 0.95);
+    return vec4(k, 1.0);
   }
   return vec4(0.0);
 }
@@ -82,7 +99,6 @@ void main(){
   vec3 nd = normalize(cross(dFdx(vP), dFdy(vP)));
   vec3 n = normalize(mix(nf, nd, vG*0.85));
   vec3 sat = texture2D(uSat, uv).rgb; sat = pow(sat, vec3(1.08));
-  vec3 pmed = vec3(0.0);
   float lum = dot(sat, vec3(0.3,0.59,0.11));
   float ndl = max(dot(n, uLuzD), 0.0);
   vec3 dia = sat * (uAmb*1.6 + uLuz*(0.35+0.75*ndl));
@@ -95,36 +111,35 @@ void main(){
   vec4 D = mix(texture2D(uDat,du), texture2D(uDatG,du), vG); vec4 N = texture2D(uNoc,du);
   float dc = length(vP.xz-uCen);
   float m = (uFr > 0.0 && dc > uFr) ? uModoA : uModoB;
-  vec4 L = capa(m, D, N, hm) * dentro;
+  vec4 L = capa(m, D, N, hm, vP.xz) * dentro;
   // vista del mapa: kCap apaga la capa (satelital), kDat cambia la imagen por relieve gris (datos)
   float kCap = clamp(uVer, 0.0, 1.0), kDat = clamp(uVer-1.0, 0.0, 1.0);
-  float op = uOp * L.a * kCap;
-  vec3 sobre = mix(L.rgb*(0.30+0.7*(0.35+0.65*ndl)), L.rgb*(0.55+0.45*ndl)*vec3(1.0), uDia);
-  // donde la imagen es muy clara (nieve), se oscurece la base bajo la capa y la capa pesa más,
-  // para que los colores de los datos no se pierdan en el blanco (no cambia la vista satelital: op = 0)
-  float claro = smoothstep(0.45, 0.85, dot(col, vec3(0.3,0.59,0.11)));
-  vec3 base = col * mix(1.0, 0.4, claro * min(op*1.6, 1.0));
-  float opM = clamp(op * (1.0 + 0.7*claro), 0.0, 1.0);
-  vec3 tinte = mix(base*0.45 + sobre*0.7, base*(0.30+L.rgb*0.9) + sobre*0.32, 0.5);
-  vec3 mixta = mix(col, mix(base*0.35 + L.rgb*0.9, tinte, uDia), opM);
+  float hayCapa = step(0.5, m) * kCap;
+  // color de los datos plano y saturado; el relieve solo como sombreado suave (de noche apenas más oscuro)
+  vec3 pleno = L.rgb * (0.74 + 0.30*ndl) * mix(0.82, 1.0, uDia);
+  // mixta: la foto atenuada y desaturada, para que no compita con los colores
+  vec3 apagada = mix(vec3(lum), sat, 0.35) * (uAmb*1.4 + uLuz*(0.30+0.45*ndl)) * mix(0.55, 0.75, uDia);
+  apagada = mix(noc*0.8, apagada, uDia);
+  vec3 fondoM = mix(col, apagada, hayCapa*0.85);
+  float aM = L.a * kCap * clamp(0.45 + uOp*0.5, 0.0, 0.85); // deja ver un poco la textura de la foto
+  vec3 mixta = mix(fondoM, pleno, aM);
   if (kDat > 0.0) {
-    // relieve neutro con sombreado por la normal (de día cálido claro, de noche gris azulado de luna)
+    // relieve neutro con sombreado por la normal (de día gris claro, de noche gris azulado de luna)
     float hs = 0.18 + 0.80*ndl;
-    vec3 grisD = vec3(0.70,0.69,0.66) * (uAmb + uLuz*hs);
+    vec3 grisD = vec3(0.62,0.61,0.58) * (uAmb + uLuz*hs);
     vec3 grisN = vec3(0.50,0.56,0.68) * (0.12 + 0.60*ndl) * uLuz*1.4;
     vec3 gris = mix(grisN, grisD, uDia);
-    // capa con color pleno, sombreada lo justo para que se lea la forma del cerro
-    vec3 pleno = L.rgb * mix(0.45+0.65*ndl, 0.40+0.72*ndl, uDia);
-    vec3 datos = mix(gris, pleno, clamp(L.a*0.95, 0.0, 1.0));
+    vec3 datos = mix(gris, pleno, clamp(L.a, 0.0, 1.0));
     col = mix(mixta, datos, kDat);
   } else col = mixta;
+  float aCapa = L.a * kCap;
   if (uFr > 0.0) { float e = exp(-pow((dc-uFr)/0.12,2.0)); col += mix(vec3(0.35,0.95,1.0), vec3(0.15,0.45,0.9), uDia) * e * 0.9 * kCap; }
   float wi = max(fwidth(hm)*1.2, 8.0); float iso = (1.0 - smoothstep(0.0, wi, abs(hm-uIso))) * dentro * uCurvas * kCap;
   vec3 isoC = mix(mix(vec3(0.55,0.97,1.0), vec3(0.98,0.98,1.0), uDia), vec3(0.08,0.30,0.62), kDat*uDia);
   col = mix(col, isoC, iso * step(4.5, max(uModoB, 0.0)) * step(uModoB, 5.5) * mix(0.9, 0.75, uDia));
   float cl = abs(fract(hm/250.0 + 0.5) - 0.5) * 250.0; float w = fwidth(hm)*1.1;
   float curva = 1.0 - smoothstep(0.0, w+1.0, cl);
-  col = mix(col, mix(col+vec3(0.10,0.22,0.30), col*0.82, uDia), curva * 0.30 * uCurvas * (1.0-vG));
+  col = mix(col, mix(col+vec3(0.10,0.22,0.30), col*0.82, uDia), curva * 0.30 * uCurvas * (1.0-vG) * (1.0 - 0.6*aCapa));
   vec2 gb = vec2(cf.x*uGfs.x + uGfs.y, cf.y*uGfs.z + uGfs.w); vec2 gg = abs(fract(gb)-0.5); float wb = fwidth(gb.x)*1.4;
   float lin = 1.0 - smoothstep(0.5-wb*1.5, 0.5, max(gg.x, gg.y));
   col = mix(col, mix(vec3(1.0,0.66,0.22), vec3(0.95,0.45,0.10), uDia), lin * uMalla27 * dentro * 0.85);
@@ -134,7 +149,7 @@ void main(){
   col += mix(vec3(0.25,0.75,0.95)*0.55, vec3(0.20,0.25,0.30)*-0.25, uDia) * marco;
   float dcur = length(vP.xz-uCur); col += vec3(0.4,0.95,1.0) * exp(-pow((dcur-0.32)/0.025,2.0)) * uHover * 0.9;
   if (uRev < 60.0) { float eg = exp(-pow((dh-uRev)/0.25,2.0)); col += vec3(0.4,0.9,1.0)*eg*1.2; }
-  float dist = length(vP-uOjo); float fo = 1.0 - exp(-dist*uDens);
+  float dist = length(vP-uOjo); float fo = (1.0 - exp(-dist*uDens)) * (1.0 - 0.5*aCapa);
   col = mix(col, uNiebla, clamp(fo,0.0,1.0));
   gl_FragColor = vec4(col,1.0);
 }`;

@@ -55,9 +55,8 @@ export const BASE = {
   "carga.frase.gfs": { es: "Abriendo el pronóstico global de 27 km…", qu: "Llapan pachapaq 27 km pronósticota kichaykaa…", certeza: "media", fuente: "ui/Carga.tsx:5", nota: "«llapan pachapaq» = «para todo el mundo» como equivalente de «global»." },
   "carga.frase.afinar": { es: "Afinando a 3 km, quebrada por quebrada…", qu: "3 km-man allichaykaa, raqra raqra…", certeza: "baja", fuente: "ui/Carga.tsx:5", nota: "Validar raqra como accidente topográfico y la longitud en la forma progresiva." },
   "carga.frase.listo": { es: "Listo. Elija cómo entrar.", qu: "Listunam. Akray imanaw yaykunaykipaq.", certeza: "baja", fuente: "ui/Carga.tsx:5", nota: "Validar una instrucción directa para elegir cómo entrar y revisar el valor de finalidad de -naykipaq." },
-  "carga.btn.sonido": { es: "Entrar con sonido", qu: "Sonidowan yaykuy", certeza: "media", fuente: "ui/Carga.tsx:69", nota: "Validar que el botón se entienda como entrada con el sonido de la página activado." },
-  "carga.btn.silencio": { es: "Entrar en silencio", qu: "Mana sonidoyuq yaykuy", certeza: "media", fuente: "ui/Carga.tsx:70", nota: "Validar que el botón controle el sonido de la página." },
-
+  "carga.btn.sonido": { es: "Entrar con sonidos de fondo", qu: "Qipa sonidokunawan yaykuy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Entrada.tsx. Solo ambiente y música de fondo (no lee las respuestas). «qipa» = detrás, fondo (como «qipanchaw», en segundo plano)." },
+  "carga.btn.silencio": { es: "Entrar sin sonidos de fondo", qu: "Mana qipa sonidokunayuq yaykuy", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Entrada.tsx. Ver carga.btn.sonido." },
   /* ---------- ui/Portada.tsx ---------- */
   // ui/Portada.tsx:39 · certeza: alta — Solo nombres propios.
   "portada.ceja": { es: "Cordillera Blanca · Callejón de Huaylas · Áncash", qu: "Cordillera Blanca · Callejón de Huaylas · Áncash", certeza: "alta", fuente: "ui/Portada.tsx:39", nota: "Solo nombres propios." },
@@ -144,7 +143,7 @@ export const BASE = {
   // ui/Barra.tsx:32 · certeza: media — «qallay» = empezar.
   "barra.inicio": { es: "Inicio", qu: "Qallay", certeza: "media", fuente: "ui/Barra.tsx:32", nota: "«qallay» = empezar." },
   // ui/Barra.tsx:39, ui/Barra.tsx:40 · certeza: alta — Préstamo.
-  "barra.sonido": { es: "Sonido", qu: "Sonido", certeza: "alta", fuente: "ui/Barra.tsx:39, ui/Barra.tsx:40", nota: "Préstamo." },
+  "barra.sonido": { es: "Sonidos de fondo", qu: "Qipa sonidokuna", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "BotonSonido.tsx: ambiente y música de fondo." },
   "barra.sello.ejemplo": { es: "Datos de ejemplo", qu: "Datos de ejemplo", certeza: "baja", fuente: "ui/Barra.tsx:25", nota: "Validar el rótulo para datos de demostración." },
   // ui/Barra.tsx:26 · certeza: alta — {fecha}: para qu conviene formato numérico (8/12 14:30) en vez de nombre de mes en español.
   "barra.sello.real": { es: "Pronóstico · {fecha}", qu: "Pronóstico · {fecha}", certeza: "alta", fuente: "ui/Barra.tsx:26", nota: "{fecha}: para qu conviene formato numérico (8/12 14:30) en vez de nombre de mes en español." },
@@ -166,7 +165,7 @@ export const BASE = {
   // ui/Vistas.tsx:24 · certeza: media
   "leyenda.chacra.nota": { es: "Solo zona agrícola y poblada (bajo 4 300 m).", qu: "Chakrakunalla y markakunalla (4 300 m-pita uraypa).", certeza: "media", fuente: "ui/Vistas.tsx:24" },
   // ui/Vistas.tsx:25 · certeza: baja — El sentido del español es ambiguo; revisar junto con el equipo.
-  "leyenda.subir.meta": { es: "Semáforo sobre el 0 °C", qu: "0 °C-pa hananchaw semáforo", certeza: "baja", fuente: "ui/Vistas.tsx:25", nota: "El sentido del español es ambiguo; revisar junto con el equipo." },
+  "leyenda.subir.meta": { es: "Semáforo de montaña · corregido por altura", qu: "Hirkapaq semáforo · alturaman allichashqa", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Vistas.tsx: el mapa pinta el semáforo sobre 3 400 m, con la temperatura corregida a la altura de cada punto." },
   "sem.verde": { es: "Verde", qu: "Qumir", certeza: "baja", fuente: "ui/Vistas.tsx:25, ui/vistas/Subir.tsx:65", nota: "Validar qumir como nombre del nivel verde en Huaylas." },
   "sem.ambar": { es: "Ámbar", qu: "Qillu (ámbar)", certeza: "baja", fuente: "ui/Vistas.tsx:25, ui/vistas/Subir.tsx:65", nota: "Carranza: qillu, amarillo. Validar el nombre local del nivel ámbar." },
   // ui/Vistas.tsx:25, ui/vistas/Subir.tsx:65 · certeza: alta
@@ -180,13 +179,13 @@ export const BASE = {
   "leyenda.riesgo.medio": { es: "Medio", qu: "Chawpi", certeza: "media", fuente: "ui/Vistas.tsx:26" },
   // ui/Vistas.tsx:26 · certeza: media
   "leyenda.riesgo.alto": { es: "Alto", qu: "Hatun", certeza: "media", fuente: "ui/Vistas.tsx:26" },
-  "leyenda.viajar.nota": { es: "Trazo aproximado de la carretera. Fondo: temperatura.", qu: "Carreteraqa yaqallam dibujashqa. Fondo del mapa: temperatura.", certeza: "baja", fuente: "ui/Vistas.tsx:26", nota: "Minedu: qipa es la grafía trivocálica. Validar una expresión para la capa de fondo del mapa." },
+  "leyenda.viajar.nota": { es: "Trazo aproximado de la carretera. El mapa queda neutro para ver solo la ruta.", qu: "Carreteraqa yaqallam dibujashqa. Mapaqa mana colorniyuqmi, carreterallata rikanaykipaq.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Vistas.tsx: leyenda de «Voy a viajar» (sin capa de temperatura de fondo)." },
   // ui/Vistas.tsx:27 · certeza: media
   "leyenda.distrito.meta": { es: "Prioridad por distrito", qu: "Distrito distritopa prioridadnin", certeza: "media", fuente: "ui/Vistas.tsx:27" },
   "prioridad.Alta": { es: "Alta", qu: "Hatun", certeza: "baja", fuente: "ui/Vistas.tsx:27, ui/vistas/Distrito.tsx:39", nota: "Validar hatun como nivel alto en la escala de prioridad municipal." },
   "prioridad.Media": { es: "Media", qu: "Chawpi", certeza: "baja", fuente: "ui/Vistas.tsx:27, ui/vistas/Distrito.tsx:39", nota: "Validar chawpi como nivel medio en la escala de prioridad municipal." },
   "prioridad.Baja": { es: "Baja", qu: "Ichik", certeza: "baja", fuente: "ui/Vistas.tsx:27, ui/vistas/Distrito.tsx:39", nota: "Validar ichik como nivel bajo en la escala de prioridad municipal." },
-  "leyenda.distrito.nota": { es: "Altura de la columna: parte de la zona agrícola que hiela.", qu: "Columnapa hatun kaynin: chakrakunapita ayka qasanqan.", certeza: "baja", fuente: "ui/Vistas.tsx:27", nota: "Pendiente de hablante nativo (Codex): Validar que la altura de la columna represente proporción de superficie y no cantidad de chacras." },
+  "leyenda.distrito.nota": { es: "Altura de la columna: parte de la zona agrícola del distrito que hiela. Líneas blancas: límites de distritos.", qu: "Columnapa hatun kaynin: distritopa chakrankunapita ayka qasanqan. Yuraq rayakuna: distritokunapa límitenkuna.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Vistas.tsx: leyenda de «Mi distrito»." },
   // ui/Vistas.tsx:42 · certeza: media
   "mapa.aria": { es: "Vista del mapa", qu: "Mapata imanaw rikay", certeza: "media", fuente: "ui/Vistas.tsx:42" },
   // ui/Vistas.tsx:33 · certeza: alta
@@ -367,7 +366,7 @@ export const BASE = {
   "viajar.btn.recorrer": { es: "Recorrer la ruta en 3D", qu: "3D-chaw carreterata puriy", certeza: "media", fuente: "ui/vistas/Viajar.tsx:61", nota: "Carranza: naani para camino. Se emplea carretera para la vía vehicular." },
   "viajar.btn.detener": { es: "Detener el recorrido", qu: "Puriyta sayatsiy", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:61", nota: "Parker: causativo -tsi-. Validar el verbo para detener el recorrido 3D." },
   "viajar.perfil.titulo": { es: "Perfil de la ruta", qu: "Carreterapa perfilnin", certeza: "media", fuente: "ui/vistas/Viajar.tsx:64", nota: "Carretera distingue la vía vehicular." },
-  "viajar.perfil.nota": { es: "{orden}. Sombreado: tramos con hielo probable. La temperatura se corrige a la altura de la vía.", qu: "{orden}. Llantushqa: chullunku kanman tramokuna. Temperaturataqa ñanpa alturanman allichakun.", certeza: "baja", fuente: "ui/vistas/Viajar.tsx:66", nota: "«llantu» = sombra. Pendiente de hablante nativo (Codex): Validar el término vial, el sombreado y la corrección de temperatura a la altura de la calzada." },
+  "viajar.perfil.nota": { es: "{orden}. Sombreado: tramos con hielo posible (ámbar) o probable (violeta). La temperatura se corrige a la altura de la vía.", qu: "{orden}. Llantushqa: chullunku kanman tramokuna (qillu o kulli). Temperaturataqa ñanpa alturanman allichakun.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Viajar.tsx: nota del perfil cuando hay tramos sombreados. «llantu» = sombra." },
   // ui/vistas/Viajar.tsx:70 · certeza: media
   "viajar.tramoXtramo": { es: "Tramo por tramo", qu: "Tramo tramo", certeza: "media", fuente: "ui/vistas/Viajar.tsx:70" },
   // ui/vistas/Viajar.tsx:73 · certeza: alta
@@ -480,7 +479,7 @@ export const BASE = {
   "marca.huaraz": { es: "luces del valle", qu: "qichwapa achkinkuna", certeza: "baja", fuente: "escena.ts:313", nota: "Minedu: qichwa, valle interandino. Validar achki para las luces del valle." },
   "cursor.leer": { es: "Leer", qu: "Rikay", certeza: "baja", fuente: "escena.ts:346", nota: "Validar rikay como instrucción para consultar un valor del mapa." },
   // escena.ts:346 · certeza: baja
-  "cursor.explorar": { es: "Explorar", qu: "Purikachay", certeza: "baja", fuente: "escena.ts:346" },
+  "cursor.explorar": { es: "Ver pronóstico aquí", qu: "Kaychaw pronósticota rikay", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts: anillo del cursor; al hacer clic la cámara va al punto y muestra su pronóstico." },
   "pin.chacra.sub": { es: "{lugar} · mínima", qu: "{lugar} · mas chiri", certeza: "baja", fuente: "escena.ts:522", nota: "Pendiente de hablante nativo (Codex): Rótulo de mínima en el punto del mapa." },
   "pin.subir.sub": { es: "{alt} m · {sens}° sens.", qu: "{alt} m · {sens}° musyakun", certeza: "baja", fuente: "escena.ts:526", nota: "Pendiente de hablante nativo (Codex): Validar el rótulo de sensación térmica en el pin." },
   // escena.ts:532 · certeza: alta

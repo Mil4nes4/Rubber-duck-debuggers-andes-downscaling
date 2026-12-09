@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { tienda, useEstado, VISTAS } from "../estado";
+import { TEMAS, tienda, useEstado, VISTAS, type Tema } from "../estado";
 import { useT } from "../i18n/usar";
 import { ir } from "../navegacion";
 import { AVISO_QUECHUA, BotonSonido } from "./BotonSonido";
@@ -8,6 +8,21 @@ import { nombreVista } from "./Iconos";
 import { fechaHoraPeruI } from "./texto";
 import { modeloProvisional } from "../datos/consultas";
 import { RotuloProvisional } from "./vistas/comunes";
+
+const ICONO_TEMA: Record<Tema, string> = { hora: "◷", dia: "☀", noche: "☾" };
+/** Día · Noche · Hora actual: aspecto del mapa y de la portada (se guarda en el navegador). */
+export function SelectorTema() {
+  const tema = useEstado((e) => e.tema), { t } = useT();
+  return (
+    <div className="tema" role="group" aria-label={t("tema.aria")} title={t("tema.aria")}>
+      {TEMAS.map((m) => (
+        <button key={m} type="button" className={tema === m ? "on" : ""} aria-pressed={tema === m} title={t(`tema.${m}`)} onClick={() => tienda.set({ tema: m })}>
+          <span aria-hidden="true">{ICONO_TEMA[m]}</span><b>{t(`tema.${m}`)}</b>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Barra superior: oscura en la portada, clara en las vistas. «Inicio» y la marca llevan a los
     cuatro paneles de la entrada; «Cordillera 3D» a la portada con el relieve (#inicio). */
@@ -49,6 +64,7 @@ export function Barra() {
             {t("aviso.quechua.corto")}
           </button>
         )}
+        <SelectorTema />
         <BotonSonido />
         <span className={`ejemplo${M.ejemplo ? "" : " real"}${modeloProvisional(M.meta) ? " con-prov" : ""}`} title={M.meta.modelo.descripcion ?? ""}>
           {sello}{modeloProvisional(M.meta) && <><br /><RotuloProvisional /></>}

@@ -16,6 +16,16 @@ export function modeloProvisional(meta: Pick<MetaPronostico, "ejemplo" | "modelo
 
 export type Sentido = "ida" | "vuelta";
 
+/** Índice de la hora del pronóstico más cercana a `ahora` (ms UTC); horas 'YYYYMMDDHH' UTC. */
+export function horaMasCercana(horasUtc: string[], ahora = Date.now()): number {
+  let mejor = 0, bd = Infinity;
+  horasUtc.forEach((h, i) => {
+    const t = Date.UTC(+h.slice(0, 4), +h.slice(4, 6) - 1, +h.slice(6, 8), +h.slice(8, 10)), d = Math.abs(t - ahora);
+    if (d < bd) { bd = d; mejor = i; }
+  });
+  return mejor;
+}
+
 export const DESTINOS = ["Huascarán", "Alpamayo (cumbre)", "Laguna 69", "Lagunas de Llanganuco", "Laguna Churup", "Refugio Ishinca", "Glaciar Pastoruri"];
 
 /** Pueblos con chacras: capitales y zonas agrícolas por debajo de 4 000 m. */

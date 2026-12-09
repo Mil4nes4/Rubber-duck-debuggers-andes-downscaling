@@ -1,10 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { calcChacra, CERCA_CERO } from "../datos/consultas";
-import { colorT, PARADAS, SEMC } from "../escena";
+import { colorT, PARADAS } from "../escena";
 import { tienda, useEstado, type Vista } from "../estado";
 import { aLas, t as tr, type Clave } from "../i18n/textos";
 import { nocheDe, useT } from "../i18n/usar";
 import { palabraTempI } from "./categorias";
+import { BANDAS, gradienteBandas, HELADA } from "./leyendas";
 import { useEscena } from "./contexto";
 import { Icono, nombreVista } from "./Iconos";
 import { Partido } from "./Partido";
@@ -12,27 +13,29 @@ import { fmt, miles } from "./texto";
 
 /** Palabra de la escala con su color y el rango (mismos cortes que usa la página).
     `t` es una clave del catálogo o, si empieza con «=», la palabra de esa temperatura (palabraTempI). */
-interface Palabra { t: string; c: string; r: Clave }
-/* `t` y los extremos que no son cifras son claves del catálogo. */
-const LEYENDAS: Record<number, { t: Clave; g: string; ext: string[]; pal?: Palabra[] }> = {
+interface Palabra { t: string; c: string; r?: Clave; borde?: boolean }
+/** Leyenda de una capa: barra por clases (mismos colores y cortes que el sombreador, ver ui/leyendas.ts)
+    o barra continua (altura), y las palabras con sus colores. */
+interface Leyenda { t: Clave; bandas?: { colores: readonly string[]; cortes: readonly string[] }; g?: string; ext?: string[]; pal?: Palabra[] }
+const LEYENDAS: Record<number, Leyenda> = {
   1: {
-    t: "leyenda.temp", g: "linear-gradient(90deg,#3d1a7a,#296bdb,#8cdcf5,#faed9e,#fa8c38,#d12933)", ext: ["−14", "4", "22"],
-    // cortes de palabraTemp (categorias.ts) con los colores del mapa
-    pal: [{ t: "=-3", c: "#33309a", r: "leyenda.pal.temp.fuerte" }, { t: "=0", c: "#3f83df", r: "leyenda.pal.temp.helada" }, { t: "=3", c: "#8cdcf5", r: "leyenda.pal.temp.cerca" }, { t: "=4", c: "#faed9e", r: "leyenda.pal.temp.no" }],
+    t: "leyenda.temp", bandas: BANDAS.temp,
+    // cortes de palabraTemp (categorias.ts): los mismos colores del mapa
+    pal: [{ t: "=-3", c: BANDAS.temp.colores[1], r: "leyenda.pal.temp.fuerte" }, { t: "=0", c: BANDAS.temp.colores[2], r: "leyenda.pal.temp.helada" }, { t: "=3", c: BANDAS.temp.colores[3], r: "leyenda.pal.temp.cerca" }, { t: "=4", c: BANDAS.temp.colores[4], r: "leyenda.pal.temp.no" }],
   },
   2: {
-    t: "leyenda.humedad", g: "linear-gradient(90deg,#f2cc85,#1a6bcc)", ext: ["15", "100"],
+    t: "leyenda.humedad", bandas: BANDAS.humedad,
     // 80 %: el corte entre helada blanca (escarcha) y negra (aire seco)
-    pal: [{ t: "leyenda.pal.seco", c: "#f2cc85", r: "leyenda.pal.seco.r" }, { t: "leyenda.pal.humedo", c: "#1a6bcc", r: "leyenda.pal.humedo.r" }],
+    pal: [{ t: "leyenda.pal.seco", c: BANDAS.humedad.colores[0], r: "leyenda.pal.seco.r" }, { t: "leyenda.pal.humedo", c: BANDAS.humedad.colores[3], r: "leyenda.pal.humedo.r" }],
   },
   3: {
-    t: "leyenda.viento", g: "linear-gradient(90deg,#4cd9bf,#fa619e)", ext: ["0", "54"],
+    t: "leyenda.viento", bandas: BANDAS.viento,
     // cortes del semáforo de «Voy a subir»
-    pal: [{ t: "leyenda.pal.suave", c: SEMC.verde, r: "leyenda.pal.suave.r" }, { t: "leyenda.pal.fuerte", c: SEMC.ambar, r: "leyenda.pal.fuerte.r" }, { t: "leyenda.pal.muyFuerte", c: SEMC.rojo, r: "leyenda.pal.muyFuerte.r" }],
+    pal: [{ t: "leyenda.pal.suave", c: BANDAS.viento.colores[1], r: "leyenda.pal.suave.r" }, { t: "leyenda.pal.fuerte", c: BANDAS.viento.colores[2], r: "leyenda.pal.fuerte.r" }, { t: "leyenda.pal.muyFuerte", c: BANDAS.viento.colores[3], r: "leyenda.pal.muyFuerte.r" }],
   },
   4: {
-    t: "leyenda.helada", g: "linear-gradient(90deg,#8cb8f0,#f2f8ff 50%,#6b3399 50%,#3d1260)", ext: ["leyenda.helada.blanca", "leyenda.helada.negra"],
-    pal: [{ t: "leyenda.pal.sinColor", c: "transparent", r: "leyenda.pal.sinColor.r" }, { t: "leyenda.pal.conColor", c: "#6b3399", r: "leyenda.pal.conColor.r" }],
+    t: "leyenda.helada", bandas: { colores: [HELADA.negra, HELADA.blanca, HELADA.cerca, HELADA.sin], cortes: [] },
+    pal: [{ t: "leyenda.helada.negra", c: HELADA.negra }, { t: "leyenda.helada.blanca", c: HELADA.blanca, borde: true }, { t: "leyenda.chacra.cerca0", c: HELADA.cerca }, { t: "etq.no", c: HELADA.sin, r: "v.leyenda.sinHelada.r", borde: true }],
   },
   6: {
     t: "leyenda.altura", g: "linear-gradient(90deg,#1f6b3a,#8fbf4a 23%,#e0b85a 51%,#a8643a 71%,#7a3fa0 91%)", ext: ["2 000", "3 800", "leyenda.altura.max"],
@@ -44,13 +47,16 @@ const LEYENDAS: Record<number, { t: Clave; g: string; ext: string[]; pal?: Palab
 export function LeyendaVariable({ modo, clase }: { modo: number; clase: string }) {
   const L = LEYENDAS[modo] ?? LEYENDAS[1], { idioma } = useT();
   const txt = (x: string) => (x.startsWith("=") ? palabraTempI(Number(x.slice(1)), idioma) : /^[a-z]/.test(x) ? tr(x as Clave, idioma) : x);
+  const n = L.bandas?.colores.length ?? 0;
   return (
     <div className={clase}>
       <div className={clase === "leyenda-osc" ? "" : "meta"}>{txt(L.t)}</div>
-      <div className="barra" style={{ background: L.g }} />
-      <div className="ext">{L.ext.map((x) => <span key={x}>{txt(x)}</span>)}</div>
-      {clase === "leyenda-osc" && L.pal && (
-        <ul className="pal">{L.pal.map((p) => <li key={p.t}><i style={{ background: p.c }} /><b>{txt(p.t)}</b> {txt(p.r)}</li>)}</ul>
+      <div className="barra" style={{ background: L.bandas ? gradienteBandas(L.bandas.colores) : L.g }} />
+      {L.bandas
+        ? L.bandas.cortes.length > 0 && <div className="ext cortes">{L.bandas.cortes.map((x, k) => <span key={x} style={{ left: `${((k + 1) / n) * 100}%` }}>{x}</span>)}</div>
+        : <div className="ext">{(L.ext ?? []).map((x) => <span key={x}>{txt(x)}</span>)}</div>}
+      {(clase === "leyenda-osc" || modo === 4) && L.pal && (
+        <ul className="pal">{L.pal.map((p) => <li key={p.t}><i style={{ background: p.c, border: p.borde ? "1px solid rgba(128,128,128,.6)" : undefined }} /><b>{txt(p.t)}</b> {p.r ? txt(p.r) : ""}</li>)}</ul>
       )}
     </div>
   );
@@ -61,7 +67,7 @@ const OPCIONES: Vista[] = ["chacra", "subir", "viajar", "distrito", "como"];
 /** Portada oscura con desplazamiento: presentación, afinado de 27 a 3 km, variables, recorrido y opciones. */
 export function Portada() {
   const S = useEscena(), M = S.M, { t, idioma } = useT(), tx = S.tx;
-  const modo = useEstado((e) => e.modoOsc), hOsc = useEstado((e) => e.hOsc), rep = useEstado((e) => e.reproduciendoOsc);
+  const modo = useEstado((e) => e.modoOsc), hOsc = useEstado((e) => e.hOsc), rep = useEstado((e) => e.reproduciendoOsc), explorar = useEstado((e) => e.explorar);
   useEffect(() => { S.medir(); }, [S]);
   const etq = tx.etiqueta(hOsc).toUpperCase();
   const fuente = M.ejemplo ? t("portada.fuente.ejemplo") : t("portada.fuente.real", { modelo: M.meta.modelo.descripcion ?? "ensamble" });
@@ -86,6 +92,11 @@ export function Portada() {
 
   return (
     <main id="portada">
+      {/* cámara libre: girar, acercar y tocar un lugar; «Volver al recorrido» devuelve la cámara guiada */}
+      <div className={`explorar${explorar ? " on" : ""}`}>
+        <button type="button" className="btn-corte chico" aria-pressed={explorar} onClick={() => S.explorar(!explorar)}><span>{explorar ? `← ${t("v.explorar.volver")}` : t("v.explorar.btn")}</span></button>
+        {explorar && <p className="explorar-ayuda">{t("v.explorar.ayuda")}</p>}
+      </div>
       <section className="sec" id="s-inicio">
         <div className="hero" data-obst>
           <p className="ceja">{t("portada.ceja")}</p>
@@ -178,7 +189,7 @@ export function Portada() {
               );
             })}
           </ul>
-          <p className="creditos">{t("portada.creditos", { fuente })}</p>
+          <p className="creditos">{t("portada.creditos", { fuente })}{M.distritos ? ` ${t("v.limites.fuente")}` : ""}</p>
         </div>
       </section>
     </main>

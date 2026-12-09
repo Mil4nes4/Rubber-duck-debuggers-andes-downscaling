@@ -3,12 +3,12 @@ import { T } from "../i18n/textos";
 import { useT } from "../i18n/usar";
 import { alternarSonido } from "../navegacion";
 
-/** Botón de sonido con ondas animadas (barra de la página y barra de los paneles). */
+/** Botón de los sonidos de fondo (ambiente y música; no lee las respuestas), con ondas animadas y su estado. */
 export function BotonSonido() {
   const on = useEstado((e) => e.sonido), { t } = useT();
   return (
     <button className="sonido" aria-pressed={on} title={on ? t("sonido.apagar") : t("sonido.encender")} onClick={alternarSonido}>
-      <span className="ondas" aria-hidden="true"><i /><i /><i /><i /></span><b>{t("barra.sonido")}</b>
+      <span className="ondas" aria-hidden="true"><i /><i /><i /><i /></span><b>{t("barra.sonido")}<small className="son-estado">{t(on ? "barra.sonido.on" : "barra.sonido.off")}</small></b>
     </button>
   );
 }

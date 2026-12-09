@@ -154,10 +154,85 @@ export interface PuntoRutaH extends PuntoRuta { T: number; RH: number; riesgo: R
 
 const SECTORES = ["Huaraz", "Carhuaz", "Marcará", "Mancos", "Yungay", "Caraz", "Recuay", "Cátac", "Aija",
   "Chacas", "Yanama", "Huari", "Chiquián", "Piscobamba"];
+/** Provincia de cada capital de la lista (para no confundirla con un distrito homónimo). */
+const PROVINCIA_DE: Record<string, string> = {
+  Huaraz: "Huaraz", Carhuaz: "Carhuaz", Marcará: "Carhuaz", Mancos: "Yungay", Yungay: "Yungay", Caraz: "Huaylas", Recuay: "Recuay",
+  Cátac: "Recuay", Aija: "Aija", Chacas: "Asunción", Yanama: "Yungay", Huari: "Huari", Chiquián: "Bolognesi", Piscobamba: "Mariscal Luzuriaga",
+};
+/** Provincias del Callejón de Huaylas: de ellas se muestran también los distritos sin capital en la lista. */
+export const PROVINCIAS_CALLEJON = ["Huaraz", "Carhuaz", "Yungay", "Huaylas", "Recuay"];
+/** Menos celdas agrícolas que esto dentro del distrito: «pocos datos» (no se calcula prioridad). */
+export const MIN_CELDAS_DISTRITO = 3;
+
+/** Límite oficial de un distrito ya cruzado con la grilla (public/terreno/distritos_celdas.json). */
+export interface DistritoCeldas {
+  ubigeo: string; distrito: string; provincia: string;
+  /** Índices fila*cols+col de las celdas cuyo centro cae dentro del distrito. */
+  celdas: number[];
+  /** Anillo exterior simplificado en coordenadas de grilla [col, fila]. */
+  anillo: [number, number][];
+}
 
 export interface Sector {
   n: string; f: number; c: number; alt: number; celdas: number; helada: number; pct: number; tmin: number;
   prioridad: "Alta" | "Media" | "Baja"; area: number;
+  /** Menos de MIN_CELDAS_DISTRITO celdas agrícolas: la prioridad no es confiable. */
+  pocos?: boolean;
+  ubigeo?: string; provincia?: string;
+  /** true si la zona es el distrito oficial; false si es el cuadrado alrededor de la capital (sin límites). */
+  limites?: boolean;
+}
+
+/** Sin tildes y en mayúsculas, para cruzar nombres del archivo oficial con los de la página. */
+export const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().trim();
+
+/**
+ * Prioridad por distrito con los límites oficiales: celdas agrícolas (bajo 4 300 m) dentro de
+ * cada distrito. Entran los distritos de las capitales de la lista y los de las provincias del
+ * Callejón con al menos una celda agrícola en el dominio. Función pura (se prueba aparte).
+ * `minima(i)` = mínima de la noche en la celda i; `dem[i]` = relieve medio de la celda.
+ */
+export function sectoresConLimites(
+  distritos: DistritoCeldas[], C: number, dem: ArrayLike<number>, minima: (i: number) => number,
+  lugares: { n: string; f: number; c: number; alt: number }[],
+): Sector[] {
+  const capitales = new Map(SECTORES.map((n) => [normalizar(n), n]));
+  const callejon = new Set(PROVINCIAS_CALLEJON.map(normalizar));
+  const usados = new Set<string>();
+  const out: Sector[] = [];
+  for (const d of distritos) {
+    const nd = normalizar(d.distrito), cap = capitales.get(nd);
+    const L = cap ? lugares.find((l) => l.n === cap) : undefined;
+    // mismo nombre y misma provincia (evita homónimos de otra provincia)
+    const esCapital = !!L && !!cap && normalizar(PROVINCIA_DE[cap] ?? "") === normalizar(d.provincia);
+    const agri = d.celdas.filter((i) => dem[i] < ZONA_AGRICOLA_M);
+    if (!esCapital && !(callejon.has(normalizar(d.provincia)) && agri.length > 0)) continue;
+    let helada = 0, tmin = 99;
+    for (const i of agri) {
+      const T = minima(i);
+      if (T <= 0) helada++;
+      if (T < tmin) tmin = T;
+    }
+    const pocos = agri.length < MIN_CELDAS_DISTRITO, pct = agri.length ? helada / agri.length : 0;
+    // nombre con tildes de la página si coincide con un lugar; si no, el del archivo
+    const conocido = lugares.find((l) => normalizar(l.n) === nd);
+    let n = cap ?? conocido?.n ?? d.distrito;
+    if (usados.has(n)) n = `${n} (${d.provincia})`;
+    usados.add(n);
+    const todas = agri.length ? agri : d.celdas;
+    const f = L && esCapital ? L.f : todas.length ? Math.round(todas.reduce((a, i) => a + Math.floor(i / C), 0) / todas.length) : 0;
+    const c = L && esCapital ? L.c : todas.length ? Math.round(todas.reduce((a, i) => a + (i % C), 0) / todas.length) : 0;
+    out.push({
+      n, f, c, alt: L?.alt ?? Math.round(dem[f * C + c] ?? 0), celdas: agri.length, helada, pct, tmin: agri.length ? tmin : NaN,
+      prioridad: pocos ? "Baja" : prioridad(pct, tmin), area: helada * 9, pocos, ubigeo: d.ubigeo, provincia: d.provincia, limites: true,
+    });
+  }
+  return ordenarSectores(out);
+}
+
+/** Orden de la tabla: los de pocos datos al final; luego más helada y mínima más baja. */
+export function ordenarSectores(sc: Sector[]): Sector[] {
+  return sc.sort((x, y) => Number(!!x.pocos) - Number(!!y.pocos) || y.pct - x.pct || x.tmin - y.tmin);
 }
 
 export interface Hora {
@@ -298,14 +373,14 @@ export class Modelo {
   }
 
   /** Datos de la noche n para la capa de heladas del mapa. */
-  nocheCampo(n: number): { T: Float32Array; tipo: Uint8Array; agricola: Uint8Array } {
+  nocheCampo(n: number): { T: Float32Array; tipo: Uint8Array; agricola: Uint8Array; z: Float32Array } {
     const T = new Float32Array(this.N), tipo = new Uint8Array(this.N), agricola = new Uint8Array(this.N);
     for (let f = 0; f < this.F; f++) for (let c = 0; c < this.C; c++) {
       const i = f * this.C + c, m = this.minimaNoche(f, c, n);
       T[i] = m.T; tipo[i] = m.helada === "negra" ? 2 : m.helada === "blanca" ? 1 : 0;
       agricola[i] = this.dem[i] < ZONA_AGRICOLA_M ? 1 : 0;
     }
-    return { T, tipo, agricola };
+    return { T, tipo, agricola, z: this.dem };
   }
 
   /** Condiciones en un lugar alto: corrige la celda por la diferencia de altura (estimación). */
@@ -348,8 +423,21 @@ export class Modelo {
     });
   }
 
-  /** Prioridad por distrito: celdas agrícolas (bajo 4 300 m) en 5 x 5 celdas alrededor de la capital. */
+  /** Límites oficiales de los distritos cruzados con la grilla (null mientras no se cargan o si faltan). */
+  distritos: DistritoCeldas[] | null = null;
+  private cacheSec = new Map<number, Sector[]>();
+  ponerDistritos(d: DistritoCeldas[] | null) { this.distritos = d; this.cacheSec.clear(); }
+
+  /** Prioridad por distrito: celdas agrícolas (bajo 4 300 m) dentro del límite oficial de cada distrito.
+      Sin el archivo de límites, plan B: 5 x 5 celdas (unos 15 x 15 km) alrededor de la capital. */
   sectores(noche: number): Sector[] {
+    const enCache = this.cacheSec.get(noche);
+    if (enCache) return enCache;
+    if (this.distritos) {
+      const C = this.C, sc = sectoresConLimites(this.distritos, C, this.dem, (i) => this.minimaNoche(Math.floor(i / C), i % C, noche).T, this.lugares);
+      this.cacheSec.set(noche, sc);
+      return sc;
+    }
     const out: Sector[] = [];
     for (const nm of SECTORES) {
       const L = this.lugares.find((l) => l.n === nm);
@@ -365,9 +453,11 @@ export class Modelo {
         if (m.T < tmin) tmin = m.T;
       }
       const pct = celdas ? helada / celdas : 0;
-      out.push({ n: nm, f: L.f, c: L.c, alt: L.alt, celdas, helada, pct, tmin, prioridad: prioridad(pct, tmin), area: helada * 9 });
+      out.push({ n: nm, f: L.f, c: L.c, alt: L.alt, celdas, helada, pct, tmin, prioridad: prioridad(pct, tmin), area: helada * 9, limites: false });
     }
-    return out.sort((x, y) => y.pct - x.pct || x.tmin - y.tmin);
+    const sc = ordenarSectores(out);
+    this.cacheSec.set(noche, sc);
+    return sc;
   }
 
   /** Interpolación bilineal (x = columna, y = fila, en celdas). */

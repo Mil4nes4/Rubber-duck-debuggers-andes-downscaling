@@ -6,7 +6,8 @@ import { useEscena } from "../contexto";
 import { RAYADO, riesgoDetalle, riesgoLeyenda, riesgoPalabra } from "../categorias";
 import { cuandoHablado, gradosHablados, limpiarParaVoz, numeroEnPalabras } from "../hablar";
 import { fmt, miles } from "../texto";
-import { AvisoEjemplo, Tarjeta } from "./comunes";
+import { RIESGO_HEX } from "../../escena";
+import { AvisoEjemplo, BotonAhora, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 
 const MONO = "Cascadia Mono,Consolas,monospace";
@@ -28,10 +29,12 @@ function PerfilRuta({ r, t }: { r: PuntoRutaH[]; t: FnT }) {
         if (a.riesgo === "bajo") return null;
         const d = `M${X(a.km)},${H - 20} L${X(a.km)},${Y(a.z)} L${X(b.km)},${Y(b.z)} L${X(b.km)},${H - 20}Z`;
         return <g key={i}>
-          <path d={d} fill={a.riesgo === "alto" ? "rgba(91,45,138,.55)" : "rgba(227,160,50,.5)"} />
+          <path d={d} fill={a.riesgo === "alto" ? "rgba(140,51,191,.72)" : "rgba(227,160,50,.72)"} />
           {a.riesgo === "alto" && <path d={d} fill="url(#rayas-hielo)" />}
         </g>;
       })}
+      {/* línea de la vía coloreada por tramo (mismos colores que la cinta del mapa) */}
+      {r.slice(0, -1).map((a, i) => a.riesgo !== "bajo" && <line key={`l${i}`} x1={X(a.km)} y1={Y(a.z)} x2={X(r[i + 1].km)} y2={Y(r[i + 1].z)} stroke={RIESGO_HEX[a.riesgo]} strokeWidth={5} strokeLinecap="round" />)}
       <polyline fill="none" stroke="#1d1f24" strokeWidth={1.6} points={r.map((p) => `${X(p.km).toFixed(1)},${Y(p.z).toFixed(1)}`).join(" ")} />
       {r.filter((p) => p.hito && /Carhuaz|Túnel|Chacas/.test(p.hito)).map((p) => (
         <g key={p.hito}>
@@ -88,6 +91,7 @@ export function Viajar() {
             <b aria-live="polite">{tx.etiqueta(hora)}</b>
             <button aria-label={t("v.viajar.salida.despues")} disabled={hora >= M.H - 1} onClick={() => S.ponerHora(hora + 1)}>+</button>
           </span>
+          <BotonAhora clase="ahora-reloj" />
           {salida != null && <button className="btn claro" onClick={() => S.ponerHora(salida)}>{t("v.viajar.salida.btn", { cuando: tx.cuando(salida) })}</button>}
         </div>
         <p className="meta">{t("vista.viajar.t")}</p>
@@ -106,11 +110,16 @@ export function Viajar() {
       </Tarjeta>
       <Tarjeta titulo={t("viajar.perfil.titulo")} extra={`${Math.round(r[r.length - 1].km)} km`}>
         <PerfilRuta r={r} t={t} />
-        <div className="ley-cat">
-          <span><i style={{ background: "rgba(227,160,50,.5)" }} />{riesgoLeyenda("medio", idioma)}</span>
-          <span><i style={{ background: `${RAYADO},rgba(91,45,138,.75)` }} />{t("v.viajar.ley.violeta")}</span>
-        </div>
-        <p className="nota">{t("viajar.perfil.nota", { orden })}</p>
+        {/* leyenda solo si hay tramos sombreados, y solo con los colores que aparecen */}
+        {tr.length
+          ? <>
+              <div className="ley-cat">
+                {nCuidado > 0 && <span><i style={{ background: "rgba(227,160,50,.72)" }} />{riesgoLeyenda("medio", idioma)}</span>}
+                {nPeligro > 0 && <span><i style={{ background: `${RAYADO},rgba(140,51,191,.85)` }} />{t("v.viajar.ley.violeta")}</span>}
+              </div>
+              <p className="nota">{t("viajar.perfil.nota", { orden })}</p>
+            </>
+          : <p className="nota"><b>{t("v.viajar.perfil.sinHielo")}</b> {t("v.viajar.perfil.notaSin", { orden })}</p>}
       </Tarjeta>
       <Tarjeta>
         <details>

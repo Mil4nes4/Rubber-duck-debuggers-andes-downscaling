@@ -18,7 +18,8 @@ export interface Terreno {
 }
 
 export interface CampoMotor { T: ArrayLike<number>; RH: ArrayLike<number>; U: ArrayLike<number>; V: ArrayLike<number>; sem: ArrayLike<number> }
-export interface NocheMotor { T: ArrayLike<number>; tipo: ArrayLike<number>; agricola: ArrayLike<number> }
+/** z: relieve medio de cada celda (m), para corregir el semáforo por altura en el sombreador. */
+export interface NocheMotor { T: ArrayLike<number>; tipo: ArrayLike<number>; agricola: ArrayLike<number>; z?: ArrayLike<number> }
 export interface Camara { t: V3; d: number; a: number; p: number }
 export interface CamaraParcial { t?: V3 | number[]; d?: number; a?: number; p?: number }
 export interface PuntoCinta { x: number; y: number; z: number; c: readonly number[] }
@@ -46,6 +47,8 @@ export interface Motor {
   proyectar(p: readonly number[]): [number, number, number];
   tocar(sx: number, sy: number): V3 | null;
   cinta(pts: PuntoCinta[], ancho?: number): void;
+  /** Líneas sobre el relieve (límites de distritos): cintas finas que siguen el terreno; [x, z] en unidades del mapa. */
+  lineas(lista: { pts: [number, number][]; c: readonly number[]; ancho: number }[]): void;
   columnas(lista: Columna[]): void;
   geo(lat: number, lon: number, extra?: number): V3;
   lugar(L: { lat: number; lon: number }, extra?: number): V3;
@@ -268,7 +271,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
       a[i * 4] = clamp((n.T[i] + 20) / 50, 0, 1) * 255;
       a[i * 4 + 1] = n.tipo[i] === 2 ? 255 : n.tipo[i] === 1 ? 128 : 0;
       a[i * 4 + 2] = n.agricola[i] ? 255 : 0;
-      a[i * 4 + 3] = 255;
+      a[i * 4 + 3] = n.z ? clamp(n.z[i] / 7000, 0, 1) * 255 : 255;
     }
     subir(tNoc, a);
   };
@@ -342,6 +345,28 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
     nCinta = arr.length / 7;
     gl.bindBuffer(gl.ARRAY_BUFFER, bufCinta); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW);
   };
+  const bufLin = gl.createBuffer();
+  let nLin = 0;
+  E.lineas = (lista) => {
+    const arr: number[] = [];
+    for (const L of lista) {
+      // se densifica cada ~0,04 unidades (400 m) para que la línea siga el relieve
+      const den: [number, number, number][] = [];
+      for (let i = 0; i < L.pts.length - 1; i++) {
+        const a = L.pts[i], b = L.pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.04));
+        for (let k = 0; k < n; k++) { const x = mix(a[0], b[0], k / n), z = mix(a[1], b[1], k / n); den.push([x, yEn(x, z) + 0.012, z]); }
+      }
+      const u = L.pts[L.pts.length - 1];
+      if (u) den.push([u[0], yEn(u[0], u[1]) + 0.012, u[1]]);
+      for (let i = 0; i < den.length - 1; i++) {
+        const a = den[i], b = den[i + 1], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * L.ancho, nz = (dx / l) * L.ancho;
+        const p1 = [a[0] + nx, a[1], a[2] + nz], p2 = [a[0] - nx, a[1], a[2] - nz], p3 = [b[0] + nx, b[1], b[2] + nz], p4 = [b[0] - nx, b[1], b[2] - nz];
+        [p1, p2, p3, p3, p2, p4].forEach((p) => arr.push(p[0], p[1], p[2], L.c[0], L.c[1], L.c[2], L.c[3]));
+      }
+    }
+    nLin = arr.length / 7;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufLin); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.DYNAMIC_DRAW);
+  };
   E.columnas = (lista) => {
     const arr: number[] = [], S = 14;
     lista.forEach((q) => {
@@ -385,7 +410,8 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
       const v = vuelo, u = clamp((E.t - v.t0) / v.dur, 0, 1), e = facil(u), arco = Math.sin(PI * clamp(u * 1.05, 0, 1));
       E.cam.t = [mix(v.de.t[0], v.a.t[0], e), mix(v.de.t[1], v.a.t[1], e), mix(v.de.t[2], v.a.t[2], e)];
       E.cam.d = mix(v.de.d, v.a.d, e) + arco * v.salto;
-      E.cam.a = mix(v.de.a, v.a.a, e); E.cam.p = mix(v.de.p, v.a.p, e) + arco * 0.12;
+      // el leve cabeceo del vuelo es proporcional al salto (un vuelo corto no «salta»)
+      E.cam.a = mix(v.de.a, v.a.a, e); E.cam.p = mix(v.de.p, v.a.p, e) + arco * 0.12 * Math.min(1, v.salto / 1.2);
       if (u >= 1) { vuelo = null; E.vuelo = null; v.fin?.(); }
       return;
     }
@@ -504,6 +530,12 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       gl.useProgram(PL.p); atr(A(PL, "aP"), bufCinta, 3, 7, 0); atr(A(PL, "aC"), bufCinta, 4, 7, 3); gl.uniformMatrix4fv(U(PL, "uMVP"), false, MVP);
       gl.drawArrays(gl.TRIANGLES, 0, nCinta); apagar([A(PL, "aP"), A(PL, "aC")]); gl.depthMask(true);
+    }
+    // límites (por encima del relieve, sin tapar los datos: cintas finas)
+    if (nLin) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.useProgram(PL.p); atr(A(PL, "aP"), bufLin, 3, 7, 0); atr(A(PL, "aC"), bufLin, 4, 7, 3); gl.uniformMatrix4fv(U(PL, "uMVP"), false, MVP);
+      gl.drawArrays(gl.TRIANGLES, 0, nLin); apagar([A(PL, "aP"), A(PL, "aC")]); gl.depthMask(true);
     }
     // viento
     moverParticulas(dt);

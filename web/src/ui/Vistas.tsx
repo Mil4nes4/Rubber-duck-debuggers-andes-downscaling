@@ -1,9 +1,12 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BotonAhora } from "./vistas/comunes";
 import { tienda, useEstado, VISTAS, VISTAS_MAPA, type Vista, type VistaMapa } from "../estado";
 import { horaAP } from "../i18n/textos";
 import { useT } from "../i18n/usar";
 import { fondoCategoria, prioridadLeyenda, riesgoLeyenda, semLeyenda } from "./categorias";
 import { useEscena } from "./contexto";
+import { HELADA } from "./leyendas";
+import { DIS_GRIS } from "../escena";
 import { Icono, nombreVista } from "./Iconos";
 import { LeyendaVariable } from "./Portada";
 import { Chacra } from "./vistas/Chacra";
@@ -26,10 +29,10 @@ function Leyenda({ vista }: { vista: Vista }) {
     <div className="items">{lista.map(([c, t, borde]) => <span key={t}><i style={{ background: c, border: borde }} />{t}</span>)}</div>
   );
   switch (vista) {
-    case "chacra": return <><div className="meta">{t("leyenda.chacra.meta")}</div>{items([["#eef6ff", t("ui.leyenda.chacra.blanca"), "1px solid #9ab"], ["#4a1f73", t("ui.leyenda.chacra.negra")], ["#8fb7ea", t("leyenda.chacra.cerca0")]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.chacra.nota")}</div></>;
+    case "chacra": return <><div className="meta">{t("leyenda.chacra.meta")}</div>{items([[HELADA.blanca, t("ui.leyenda.chacra.blanca"), "1px solid #9ab"], [HELADA.negra, t("ui.leyenda.chacra.negra")], [HELADA.cerca, t("leyenda.chacra.cerca0")], [HELADA.sin, `${t("etq.no")} · ${t("v.leyenda.sinHelada.r")}`, "1px solid #9ab"]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.chacra.nota")}</div></>;
     case "subir": return <><div className="meta">{t("leyenda.subir.meta")}</div>{items([[fondoCategoria("#3f9d6b", 0), semLeyenda("verde", i)], [fondoCategoria("#e3a032", 1), semLeyenda("ambar", i)], [fondoCategoria("#d2483c", 2), semLeyenda("rojo", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.subir.nota")}</div></>;
     case "viajar": return <><div className="meta">{t("leyenda.viajar.meta")}</div>{items([["#40a06b", riesgoLeyenda("bajo", i)], ["#e3a032", riesgoLeyenda("medio", i)], ["#8c33bf", riesgoLeyenda("alto", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.viajar.nota")}</div></>;
-    case "distrito": return <><div className="meta">{t("leyenda.distrito.meta")}</div>{items([["#d2483c", prioridadLeyenda("Alta", i)], ["#e3a032", prioridadLeyenda("Media", i)], ["#3f9d6b", prioridadLeyenda("Baja", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.distrito.nota")}</div></>;
+    case "distrito": return <><div className="meta">{t("leyenda.distrito.meta")}</div>{items([["#d2483c", prioridadLeyenda("Alta", i)], ["#e3a032", prioridadLeyenda("Media", i)], ["#3f9d6b", prioridadLeyenda("Baja", i)], [DIS_GRIS, t("v.leyenda.distrito.gris")]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.distrito.nota")}</div></>;
     case "como": return <LeyendaVariable modo={1} clase="leyenda-int" />;
   }
 }
@@ -58,16 +61,21 @@ const cieloDe = (hl: number) => (hl >= 19 || hl <= 4 ? "#2b3247" : hl <= 6 ? "#8
 function Reloj() {
   const S = useEscena(), M = S.M, { t, idioma } = useT();
   const hora = useEstado((e) => e.hora), rep = useEstado((e) => e.reproduciendo);
+  // pista «arrastre o toque la barra» solo hasta la primera vez que se usa
+  const [pista, setPista] = useState(() => { try { return !localStorage.getItem("cordillera3km.reloj"); } catch { return true; } });
+  const usado = () => { if (!pista) return; setPista(false); try { localStorage.setItem("cordillera3km.reloj", "1"); } catch { /* sin almacenamiento */ } };
   const marcas = [0, 0.25, 0.5, 0.75, 1].map((u) => horaAP(M.horas[Math.round(u * (M.H - 1))].local, idioma));
   return (
     <div className="reloj" data-guia="reloj">
       <button className="play" aria-label={rep ? t("reloj.pausar") : t("reloj.reproducir")} onClick={() => S.alternarReproduccion()}>{rep ? "❚❚" : "▶"}</button>
       <div className="pista">
         <div className="cielo">{M.horas.map((h, i) => <i key={i} style={{ background: cieloDe(h.local) }} />)}</div>
-        <input type="range" min={0} max={M.H - 1} value={hora} aria-label={t("reloj.aria")} aria-valuetext={S.tx.etiqueta(hora)} onChange={(e) => S.ponerHora(+e.target.value)} />
+        <input type="range" min={0} max={M.H - 1} value={hora} aria-label={t("reloj.aria")} aria-valuetext={S.tx.etiqueta(hora)} title={t("v.reloj.arrastre")}
+          onChange={(e) => { usado(); S.ponerHora(+e.target.value); }} onPointerDown={usado} />
+        {pista && <span className="reloj-pista" aria-hidden="true">{t("v.reloj.arrastre")}</span>}
         <div className="marcas-h">{marcas.map((t, i) => <span key={i}>{t}</span>)}</div>
       </div>
-      <div className="hora-txt"><small>{S.tx.diaTxt(hora)}</small><b>{S.tx.horaAP(hora)}</b></div>
+      <div className="hora-txt"><small>{S.tx.diaTxt(hora)}</small><b>{S.tx.horaAP(hora)}</b><BotonAhora clase="ahora-reloj" /></div>
     </div>
   );
 }

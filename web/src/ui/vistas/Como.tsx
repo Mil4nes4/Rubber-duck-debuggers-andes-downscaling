@@ -93,6 +93,7 @@ export function Como() {
           <li>Simulaciones finas: WRF del reto de la Hackathon IA PUCP 2026, con las que aprendió el modelo.</li>
           <li>Imagen satelital: Sentinel-2 cloudless 2020 de EOX (s2maps.eu), CC BY-NC-SA 4.0, con datos modificados de Copernicus Sentinel 2020.</li>
           <li>Relieve: AWS Terrain Tiles (SRTM y otros).</li>
+          {M.distritos && <li>{t("v.limites.fuente")}</li>}
         </ul>
       </Tarjeta>
       <Tarjeta>
@@ -107,6 +108,7 @@ export function Como() {
             {modeloProvisional(meta) && <li><b>{t("como.provisional.prueba")}</b></li>}
             <li>Entrada usada: {meta.origen_gfs}.</li>
             <li>Generado: {fechaHoraPeru(meta.generado_utc, true)} (hora de Perú). Se publica de nuevo cada 6 horas, tras cada corrida del GFS.</li>
+            {M.distritos && <li>{t("v.como.limites")} {t("v.limites.fuente")}</li>}
             <li>El GFS que llega hoy no es idéntico al usado para entrenar (fuente y época del año): puede haber sesgo.</li>
             {meta.avisos.map((a) => <li key={a}>{a}</li>)}
           </ul>

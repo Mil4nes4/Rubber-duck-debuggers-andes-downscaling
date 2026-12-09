@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { cargarPronostico } from "./datos/cargar";
 import type { Celdas } from "./datos/formato";
-import { Modelo } from "./datos/modelo";
+import { Modelo, type DistritoCeldas } from "./datos/modelo";
 import { Escena } from "./escena";
-import { tienda, useEstado } from "./estado";
+import { nocheDeTema, tienda, useEstado } from "./estado";
 import { useT } from "./i18n/usar";
 import { iniciarMotor, type Terreno } from "./motor/motor";
 import { aplicar, destinoActual, registrarEscena } from "./navegacion";
@@ -19,6 +19,18 @@ async function leerCeldas(): Promise<Celdas> {
   const r = await fetch("terreno/celdas.json");
   if (!r.ok) throw new Error(`terreno/celdas.json: ${r.status}`);
   return (await r.json()) as Celdas;
+}
+
+/** Límites oficiales de los distritos cruzados con la grilla (tools/distritos_celdas.py).
+    Si el archivo falta, «Mi distrito» usa el cuadrado alrededor de la capital (plan B). */
+async function leerDistritos(): Promise<DistritoCeldas[] | null> {
+  try {
+    const r = await fetch("terreno/distritos_celdas.json");
+    if (!r.ok) return null;
+    return ((await r.json()) as { distritos: DistritoCeldas[] }).distritos;
+  } catch {
+    return null;
+  }
 }
 
 function terrenoDe(c: Celdas, M: Modelo): Terreno {
@@ -45,7 +57,20 @@ function useClasesBody() {
     b.toggle("ligero", e.ligero);
     b.toggle("en-entrada", e.pantalla !== "pagina");
     b.toggle("mapa-listo", e.mapaListo);
-  }, [e.cargando, e.enVista, e.saliendo, e.vistaLista, e.vista, e.ligero, e.pantalla, e.mapaListo]);
+    // selector Satelital/Mixta/Datos: solo en los pasos de la portada con capa de datos (o explorando)
+    b.toggle("con-capa", !e.vista && (["s-res", "s-ve", "s-callejon"].includes(e.seccion) || e.explorar));
+    b.toggle("explorando", e.explorar && !e.vista);
+    b.toggle("tema-dia", !e.noche_);
+    b.toggle("tema-noche", e.noche_);
+  }, [e.cargando, e.enVista, e.saliendo, e.vistaLista, e.vista, e.ligero, e.pantalla, e.mapaListo, e.seccion, e.explorar, e.noche_]);
+
+  // «Hora actual»: se revisa cada minuto si ya es de día o de noche en el Perú
+  useEffect(() => {
+    const revisar = () => tienda.set({ noche_: nocheDeTema(tienda.get().tema) });
+    revisar();
+    const id = setInterval(revisar, 60_000), quitar = tienda.suscribir(revisar);
+    return () => { clearInterval(id); quitar(); };
+  }, []);
 }
 
 /** Mientras la entrada tapa la página, el motor no dibuja (ahorra batería); la carga sigue. */
@@ -85,10 +110,11 @@ export function App() {
     (async () => {
       try {
         tienda.set({ carga: 0.02 });
-        const [c, p] = await Promise.all([leerCeldas(), cargarPronostico()]);
+        const [c, p, dis] = await Promise.all([leerCeldas(), cargarPronostico(), leerDistritos()]);
         if (!vivo) return;
         setCeldas(c);
         const M = new Modelo(p, c);
+        M.ponerDistritos(dis);
         const E = iniciarMotor(lienzo.current!, terrenoDe(c, M), {
           // avance total para la entrada: los datos son el primer 10 %, el relieve y la imagen el resto
           progreso: (x) => { progreso = x; sc?.progresoReal(x); tienda.set({ carga: 0.1 + 0.9 * x }); },
@@ -116,7 +142,7 @@ export function App() {
   return (
     <>
       <canvas id="lienzo" ref={lienzo} aria-label={t("app.lienzo.aria")} />
-      <div id="anot" aria-hidden="true" />
+      <div id="anot" />
       <canvas id="chispas" ref={chispas} aria-hidden="true" />
       <div className="grano" aria-hidden="true" />
       <div className="vineta" aria-hidden="true" />
