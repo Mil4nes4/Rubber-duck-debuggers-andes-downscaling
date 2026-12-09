@@ -2,6 +2,8 @@
 
 **El pronóstico de su chacra, su camino y su montaña.**
 
+<p align="center"><img src="docs/img/portada.jpg" alt="Pantalla de inicio de Tamya Willay: elegir español o quechua, con fotos del Huascarán y del Callejón de Huaylas" width="760">&nbsp;<img src="docs/img/celular-subir.jpg" alt="Vista «Voy a subir» en un celular: Laguna 69 con sensación térmica y nivel Bien" width="170"></p>
+
 Equipo **Rubber Duck Debuggers** · Hackathon IA PUCP 2026 (DSC PUCP × IA-PUCP)
 
 Tamya Willay toma el pronóstico mundial del tiempo (GFS, cuadros de ~27 km) y lo afina a cuadritos de 3 km con un modelo de inteligencia artificial entrenado con simulaciones WRF, quebrada por quebrada. La página lo muestra sobre el relieve real de la Cordillera Blanca y el Callejón de Huaylas, en español y quechua, para que agricultores, conductores, montañistas y municipalidades sepan si helará en su chacra, si habrá hielo en la carretera o a qué hora conviene subir.
