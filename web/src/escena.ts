@@ -4,8 +4,8 @@
    lo que cambia en cada cuadro, para no pasar 60 actualizaciones por segundo por React. */
 import { modo3d } from "./sin3d";
 import { rotulosPlano } from "./motor/plano";
-import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, tramosRiesgo, ventana, type CasoCuadro } from "./datos/consultas";
-import { posicionVehiculo, type RutaModelo, type Viaje } from "./datos/plan-viajar";
+import { DESTINOS, calcChacra, cuadritoMasFrio, horaMasCercana, casoCuadro, horaInicialSubir, horaMadrugada, pueblos, rutaH, ventana, type CasoCuadro } from "./datos/consultas";
+import { datosPaso, planViaje, posicionVehiculo, rutasCubiertas, type RutaModelo, type Viaje } from "./datos/plan-viajar";
 import { MARCHA_DESTINO } from "./datos/consultas";
 import { salidaElegida, trazoConSemaforo } from "./datos/planSubir";
 import type { Modelo, PuntoRutaH, Sector } from "./datos/modelo";
@@ -378,7 +378,9 @@ export class Escena {
     const semV = v.mejor ? "verde" : v.horas.some((d) => d.sem === "ambar") ? "ambar" : "rojo";
     R.subir = { lugar: "Laguna 69", b: v.mejor ? tx.horaAP(v.mejor.ini) : "—", s: v.mejor ? t("resumen.subir.s", { lugar: "Laguna 69", dia: tx.diaTxt(v.mejor.ini) }) : t("resumen.subir.sin", { n: M.H, lugar: "Laguna 69" }), cat: { t: semPalabra(semV, i), c: SEMC[semV], nivel: NIVEL_SEM[semV], claro: semV === "ambar" } };
     if (!v.mejor) R.subir.alerta = t("ui.res.subir.alerta", { lugar: "Laguna 69" });
-    const hm = horaMadrugada(M), tr = tramosRiesgo(rutaH(M, hm, "ida")), n = tr.length;
+    // mismo cálculo que la vista «Voy a viajar» al abrir: ruta del túnel, salida de la madrugada, sentido ida
+    const hm = horaMadrugada(M), rutaT = rutasCubiertas(M).find((r) => r.id === "olimpica");
+    const tr = (rutaT ? planViaje(rutaT, hm, "ida", datosPaso(M)).tramos : []).filter((p) => p.riesgo === "alto" || p.riesgo === "medio"), n = tr.length;
     const rV = tr.some((p) => p.riesgo === "alto") ? "alto" : n ? "medio" : "bajo";
     // «probable» solo para Peligro y «posible» para Cuidado (como el titular de «Voy a viajar»)
     const nP = tr.filter((p) => p.riesgo === "alto").length, nC = n - nP;
@@ -724,6 +726,8 @@ export class Escena {
     // «Voy a subir» abre en la hora que recomienda (inicio de la mejor ventana o la menos dura);
     // solo al entrar o al cambiar de destino: después la hora queda donde la persona la ponga
     if (v === "subir") tienda.set({ hora: horaInicialSubir(ventana(this.M, e.destino)) });
+    // «Voy a viajar» desde la portada abre en la misma salida (madrugada, ida) que anuncia su tarjeta
+    if (v === "viajar" && desdePortada) tienda.set({ hora: horaMadrugada(this.M), sentido: "ida" });
     S.toque();
     const cfg = this.mapa(v);
     if (desdePortada) {

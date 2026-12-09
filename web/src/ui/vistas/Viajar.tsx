@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { selloPronostico } from "../../datos/consultas";
 import {
-  datosPaso, explicarTramo, mejorPlan, opcionesRegreso, planRegreso, rutasCubiertas,
+  datosPaso, explicarTramo, mejorPlan, NIVEL, opcionesRegreso, planRegreso, rutasCubiertas,
   salidasPorHora, tramosConHielo, type RiesgoPaso, type RutaModelo, type Viaje,
 } from "../../datos/plan-viajar";
 import { RIESGO_HEX } from "../../escena";
@@ -18,6 +18,8 @@ import "./viajar.css";
 const COLORES = { ...RIESGO_HEX, sinDatos: "#7d8186" } as const;
 const ICONOS_RIESGO: Record<RiesgoPaso, NombreIcono> = { bajo: "bien", medio: "cuidado", alto: "peligro", sinDatos: "termometro" };
 const riesgoTexto = (t: FnT, riesgo: RiesgoPaso) => t(`via.plan.${riesgo}`);
+const nivelDe = (riesgo: RiesgoPaso) => riesgo === "sinDatos" ? null : NIVEL[riesgo];
+const msUtc = (u: string) => Date.UTC(+u.slice(0, 4), +u.slice(4, 6) - 1, +u.slice(6, 8), +u.slice(8, 10));
 
 function Riesgo({ riesgo, t }: { riesgo: RiesgoPaso; t: FnT }) {
   return <span className="via-riesgo" data-riesgo={riesgo}>
@@ -123,7 +125,13 @@ export function Viajar() {
   const hVuelta = horaRegreso !== null && retorno.includes(horaRegreso) ? horaRegreso : retorno[0];
   const vuelta = regresar && hVuelta !== undefined ? planRegreso(principal, seleccion[sentido === "ida" ? "vuelta" : "ida"][hVuelta]) : null;
   const viaje = verRegreso && vuelta ? vuelta.viaje : principal;
-  const recomendado = mejorPlan(salidas, M.enRango ? S.horaAhora : 0);
+  // «Ahora» (hora de Perú): nunca se sugiere una salida que ya empezó. Sin datos vigentes, desde el inicio del pronóstico.
+  const desde = M.enRango ? M.meta.horas_utc.findIndex((u) => msUtc(u) >= Date.now()) : 0;
+  const recomendado = mejorPlan(salidas, desde < 0 ? M.H : desde);
+  // el botón solo aparece si la alternativa baja de nivel respecto a la salida elegida
+  const nivelElegido = nivelDe(principal.riesgo), nivelReco = recomendado ? nivelDe(recomendado.riesgo) : null;
+  const mejora = recomendado && recomendado.salida !== principal.salida && nivelElegido !== null && nivelReco !== null && nivelReco < nivelElegido
+    ? recomendado : undefined;
   const [origen, destino] = sentido === "ida" ? [ruta.origen, ruta.destino] : [ruta.destino, ruta.origen];
   const alta = ruta.alto.nombre ?? t("via.plan.borde");
 
@@ -178,14 +186,15 @@ export function Viajar() {
       <BotonVolverGeneral />
       {ruta.parcial && <p className="via-nota">{t("via.plan.parcial")}</p>}
       <div className="respuesta-accion" data-guia="reco">
-        {recomendado ? <>
-          <button type="button" className="btn" onClick={() => elegirHora(recomendado.salida)}>
+        {mejora ? <>
+          <button type="button" className="btn" onClick={() => elegirHora(mejora.salida)}>
             <Ico n="reloj" />{t("v.respuesta.salida")}
           </button>
-          <span>{tx.etiqueta(recomendado.salida)}</span>
-          <Riesgo riesgo={recomendado.riesgo} t={t} />
+          <span>{tx.etiqueta(mejora.salida)}</span>
+          <Riesgo riesgo={mejora.riesgo} t={t} />
           <p className="nota">{t("v.respuesta.salida.nota")}</p>
-        </> : <p>{t("via.plan.sinReco")}</p>}
+        </> : recomendado && nivelElegido !== null ? <p>{t("via.plan.similar")}</p>
+          : <p>{t("via.plan.sinReco")}</p>}
       </div>
       <AvisoEjemplo />
       <Detalle titulo={t("via.plan.rutas")} icono="distancia" abierto={movil}>

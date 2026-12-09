@@ -29,6 +29,7 @@ export const TEXTOS_VIAJAR = {
   "via.plan.horizonte": nueva("Parte del recorrido queda fuera de las horas del pronóstico.", "Wakin ñanqa pronósticupa horankunapita yarqun."),
   "via.plan.reco": nueva("Salida con menor riesgo previsto · {hora} · {riesgo}", "Mas uchuk manchaywan yarquna · {hora} · {riesgo}"),
   "via.plan.sinReco": nueva("El pronóstico no cubre un recorrido completo en las horas restantes.", "Puchuq horakunachaw pronósticoqa llapan ñanpaq manam kanchu."),
+  "via.plan.similar": nueva("Riesgo similar en las otras salidas", "Wakin yarquykunapas chay manchaymi kan"),
   "via.plan.regreso": nueva("Regresar el mismo día", "Kay hunaqllachaw kutimuy"),
   "via.plan.horaRegreso": nueva("Salida de regreso", "Kutimuypaq yarquna"),
   "via.plan.sinRegreso": nueva("No hay una hora de regreso el mismo día después de la llegada estimada.", "Yaqa chayashqa qipata kay hunaqllachaw kutimuna hora manam kanchu."),
