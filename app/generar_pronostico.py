@@ -34,6 +34,8 @@ import formato_pronostico as fmt  # noqa: E402
 SALIDA = RAIZ / "web" / "public" / "datos"
 CELDAS = RAIZ / "web" / "public" / "terreno" / "celdas.json"
 MODELO = RAIZ / "models" / "modelo_final.pt"
+# Orden de preferencia si no se pasa --modelo: el primero que exista, cargue y dé valores sanos.
+MODELOS = [RAIZ / "models" / n for n in ("modelo_udv_e45.pt", "modelo_final.pt", "modelo_provisional.pt")]
 HORAS_PASADAS = 2   # las ventanas del modelo usan t-2 y t-1
 
 
@@ -59,25 +61,57 @@ def _gfs_pasado(desde: datetime, horas: int):
     return X[ok], t[ok]
 
 
-def real(ruta_modelo: Path, horas: int, desde: datetime | None = None) -> fmt.Pronostico:
-    from gfs_forecast import LATS, LONS, get_gfs_forecast
-    from modelo_ensamble import ModeloEnsamble
+def _sano(y: np.ndarray) -> None:
+    """Falla si la salida no es físicamente razonable (para caer al siguiente modelo)."""
+    if not np.isfinite(y).all():
+        raise ValueError("la salida tiene NaN o infinitos")
+    t, rh, uv = y[..., 1], y[..., 0], y[..., 2:]
+    if t.min() < 200 or t.max() > 330 or rh.min() < 0 or rh.max() > 100 or np.abs(uv).max() > 60:
+        raise ValueError(f"salida fuera de rango: T {t.min():.1f}–{t.max():.1f} K, |viento| máx {np.abs(uv).max():.1f}")
 
-    modelo = ModeloEnsamble(ruta_modelo)
+
+def _aplicar(rutas: list[Path], X: np.ndarray, t: np.ndarray):
+    """Corre el primer modelo de ``rutas`` que cargue y dé valores sanos; devuelve (modelo, ruta, y, avisos)."""
+    from modelo_udv import cargar
+
+    errores = []
+    for ruta in rutas:
+        if not Path(ruta).exists():
+            continue
+        try:
+            modelo = cargar(ruta)
+            y = modelo.predecir(X, t)
+            _sano(y)
+            if errores:
+                print("Modelos descartados:", "; ".join(errores))
+            return modelo, Path(ruta), y, errores
+        except Exception as e:  # noqa: BLE001 - se prueba el siguiente
+            traceback.print_exc()
+            errores.append(f"{Path(ruta).name}: {e}")
+    raise RuntimeError("ningún modelo sirvió: " + ("; ".join(errores) or "no hay archivos de modelo"))
+
+
+def real(rutas: Path | list[Path], horas: int, desde: datetime | None = None) -> fmt.Pronostico:
+    from gfs_forecast import LATS, LONS, get_gfs_forecast
+
+    rutas = [rutas] if isinstance(rutas, (str, Path)) else list(rutas)
+    if not any(Path(r).exists() for r in rutas):
+        raise FileNotFoundError(f"no existe ningún modelo: {', '.join(str(r) for r in rutas)}")
     if desde is None:
         X, t = get_gfs_forecast(forecast_hours=horas, past_hours=HORAS_PASADAS)
     else:
         X, t = _gfs_pasado(desde, horas)
     if len(t) <= HORAS_PASADAS:
         raise RuntimeError(f"el GFS devolvió solo {len(t)} horas")
-    y = modelo.predecir(X, t)
+    modelo, ruta_modelo, y, descartados = _aplicar(rutas, X, t)
+    print(f"Modelo: {ruta_modelo.name} · {modelo.descripcion}")
     # las horas pasadas solo sirven de rezago; se publica desde la hora actual
     X, y, t = X[HORAS_PASADAS:], y[HORAS_PASADAS:], t[HORAS_PASADAS:]
     gfs = X.copy()
     gfs[..., 1] -= 273.15
     y = y.copy()
     y[..., 1] -= 273.15
-    avisos = []
+    avisos = [f"Se descartó {d}" for d in descartados]
     if len(t) < horas:
         avisos.append(f"El GFS trajo {len(t)} de {horas} horas pedidas.")
     return fmt.Pronostico(
@@ -109,7 +143,9 @@ def hay_real_vigente(carpeta: Path) -> bool:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Genera el pronóstico de la página.")
     ap.add_argument("--ejemplo", action="store_true", help="escribir datos de ejemplo")
-    ap.add_argument("--modelo", type=Path, default=MODELO, help="checkpoint del modelo (.pt)")
+    ap.add_argument("--modelo", type=Path, default=None,
+                    help="checkpoint del modelo (.pt); sin él se prueban en orden " +
+                    ", ".join(r.name for r in MODELOS))
     ap.add_argument("--horas", type=int, default=48, help="horas hacia adelante (máx. ~120)")
     ap.add_argument("--salida", type=Path, default=SALIDA)
     ap.add_argument("--celdas", type=Path, default=CELDAS, help="relieve por celda (modo ejemplo)")
@@ -125,11 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         p = ejemplo(a.horas, a.celdas)
     else:
         try:
-            if not a.modelo.exists():
-                raise FileNotFoundError(f"no existe el modelo {a.modelo}")
             desde = (datetime.strptime(a.desde, "%Y%m%d%H").replace(tzinfo=timezone.utc)
                      if a.desde else None)
-            p = real(a.modelo, a.horas, desde)
+            p = real(a.modelo if a.modelo else MODELOS, a.horas, desde)
         except Exception as e:  # noqa: BLE001 - se informa y se decide qué publicar
             traceback.print_exc()
             if a.estricto:

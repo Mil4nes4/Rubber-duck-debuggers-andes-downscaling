@@ -40,16 +40,13 @@ jobs:
           pip install -r app/requirements_web.txt
       - name: Pronóstico con el modelo
         run: |
-          if [ -f models/modelo_final.pt ]; then
-            MODELO=models/modelo_final.pt
-          elif [ -f models/modelo_provisional.pt ]; then
-            MODELO=models/modelo_provisional.pt
-            echo "::warning::Se usa el modelo provisional; reemplazarlo por models/modelo_final.pt."
-          else
+          if [ ! -f models/modelo_udv_e45.pt ] && [ ! -f models/modelo_final.pt ] && [ ! -f models/modelo_provisional.pt ]; then
             echo "::warning::No hay modelo en models/: se publica con los datos de ejemplo."
             exit 0
           fi
-          python app/generar_pronostico.py --modelo "$MODELO" --estricto --salida web/public/datos
+          # Sin --modelo: prueba en orden modelo_udv_e45.pt -> modelo_final.pt -> modelo_provisional.pt
+          # y usa el primero que cargue y dé valores físicos razonables.
+          python app/generar_pronostico.py --estricto --salida web/public/datos
       - uses: actions/setup-node@v4
         with:
           node-version: 22
