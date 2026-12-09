@@ -57,14 +57,14 @@ export function Como() {
         </button>
         <p className="nota">{t("v.como.mantener.nota")}</p>
       </Tarjeta>
-      <Tarjeta titulo={t("v.como.pasos")}>
+      <Tarjeta titulo={t("v.como.pasos")} icono="lista">
         <div className="pasos-dib">
           <div><Dibujo paso={1} /><div><h4>{t("v.como.p1.t")}</h4><p>{t("v.como.p1.d")}</p></div></div>
           <div><Dibujo paso={2} /><div><h4>{t("v.como.p2.t")}</h4><p>{t("v.como.p2.d")}</p></div></div>
           <div><Dibujo paso={3} /><div><h4>{t("v.como.p3.t")}</h4><p>{t("v.como.p3.d", { h: M.H })}</p></div></div>
         </div>
       </Tarjeta>
-      <Tarjeta titulo={t("v.como.seguro.t")}>
+      <Tarjeta titulo={t("v.como.seguro.t")} icono="bien">
         {/* pronóstico mundial (GFS 27 km) frente a la simulación WRF de 3 km, con los datos oficiales de la competencia */}
         <p className="cifra"><b>{t("v.como.gfs.cifra")}</b><span>{t("v.como.gfs.cifra.d")}</span></p>
         <p className="contexto">{t("v.como.gfs.dato")}</p>
@@ -79,7 +79,7 @@ export function Como() {
           <p className="contexto">{t("v.como.seguro.midiendo")}</p>
         )}
       </Tarjeta>
-      <Tarjeta titulo={t("v.como.no.t")}>
+      <Tarjeta titulo={t("v.como.no.t")} icono="cuidado">
         <ul className="consejo">
           <li>{t("v.como.no.lluvia")}</li>
           <li>{t("v.como.no.senamhi")}</li>
@@ -89,7 +89,7 @@ export function Como() {
           {M.ejemplo && <li>{t("v.como.no.ejemplo")}</li>}
         </ul>
       </Tarjeta>
-      <Tarjeta titulo={t("v.como.quien.t")}>
+      <Tarjeta titulo={t("v.como.quien.t")} icono="personas">
         <p className="contexto">{t("v.como.quien.d")}</p>
         <p className="nota">{t("v.como.usa")}</p>
         <ul className="consejo fuentes">

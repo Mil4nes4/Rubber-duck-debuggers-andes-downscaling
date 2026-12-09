@@ -13,6 +13,7 @@ import { AvisoEjemplo, BotonesAviso, BotonVolverGeneral, ChipsNoche, Detalle, Ta
 import { BotonEscuchar } from "./Escuchar";
 import { FichaDistrito } from "./FichaDistrito";
 import { Ico } from "../Iconos";
+import { Picto } from "../Pictos";
 import { Glosado } from "../Termino";
 
 /** «A, B y C». */
@@ -96,7 +97,7 @@ export function Distrito() {
         <div className="fila-sel"><ChipsNoche noches={noches} /></div>
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="pueblos" />{t("distrito.meta", { n: sc.length })}</span><span><Ico n="luna" />{Noche}</span></div>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{situacion === "ninguno" ? t("v.respuesta.noHelada") : t("v.respuesta.prioridad")}</h1>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={situacion === "ninguno" ? "plantaSol" : situacion === "alta" ? "campana" : "helada"} />{situacion === "ninguno" ? t("v.respuesta.noHelada") : t("v.respuesta.prioridad")}</h1>
         <div className="cifra" data-guia="cifra"><b>{nHelada}</b><span>{t("v.respuesta.distritos")}</span></div>
         {situacion === "ninguno"
           ? <span className="etq no"><Ico n="bien" />{t("etq.no")}</span>
@@ -107,7 +108,7 @@ export function Distrito() {
           <p className="respuesta-franja"><Ico n="reloj" />{t("v.distrito.siguiente")}</p>
           <CasoHelada />
         </>}
-        {avisar && <p className="respuesta-franja"><Ico n="personas" />{t("v.accion.avisar")}</p>}
+        {avisar && <p className="respuesta-franja"><Picto n="altavoz" tam={20} />{t("v.accion.avisar")}</p>}
         <div className="respuesta-accion">
           <BotonesAviso texto={com} copiar={t("distrito.btn.copiar")} copiado={t("distrito.copiado")} />
           <BotonEscuchar texto={hablado} />
@@ -115,7 +116,7 @@ export function Distrito() {
         <AvisoEjemplo />
         <Detalle>
           <p className="nota">{titular} · {nombreNoche}</p>
-          {avisar && <p className="accion-limite con-ico"><Ico n="personas" /><b>{avisar}</b></p>}
+          {avisar && <p className="accion-limite con-ico"><Picto n="campana" tam={26} /><b>{avisar}</b></p>}
           {situacion === "ninguno"
             ? txtFrios && <p className="contexto"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
             : top && <p className="contexto"><b>{Math.round(top.pct * 100)} %</b> {t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</p>}

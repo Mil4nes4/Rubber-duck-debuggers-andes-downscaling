@@ -61,7 +61,7 @@ export function CompararDestinos() {
   const nombreDia = (d: number) => { const s = tx.diaTxt(primeraDe(d)); return s.charAt(0).toUpperCase() + s.slice(1); };
   const fin = (h: number) => tx.horaAP(Math.min(M.H - 1, h + 1));
   return (
-    <Tarjeta titulo={t("sub.comp.titulo")} extra={dias.length > 1 ? undefined : nombreDia(diaAct)}>
+    <Tarjeta titulo={t("sub.comp.titulo")} icono="comparar" extra={dias.length > 1 ? undefined : nombreDia(diaAct)}>
       {dias.length > 1 && (
         <div className="chips" role="group" aria-label={t("sub.comp.dia.aria")}>
           {dias.map((d) => <button key={d} className={d === diaAct ? "on" : ""} aria-pressed={d === diaAct} onClick={() => setDia(d)}>{nombreDia(d)}</button>)}

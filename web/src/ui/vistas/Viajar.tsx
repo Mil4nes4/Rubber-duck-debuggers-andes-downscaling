@@ -10,6 +10,7 @@ import { diaNombre } from "../../i18n/textos";
 import { horasDe, useT, type FnT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { Ico, Icono, type NombreIcono } from "../Iconos";
+import { Picto } from "../Pictos";
 import { fmt, horaMinAPde, miles } from "../texto";
 import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, DatoBreve, Detalle, esMovil, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
@@ -186,7 +187,7 @@ export function Viajar() {
   return <div className="via-plan">
     <Tarjeta respuesta>
       <div className="respuesta-contexto"><span><Icono vista="viajar" />{ruta.nombre}</span><span><Ico n="distancia" />{Math.round(ruta.km)} km</span></div>
-      <h1 className="resp-t" data-guia="titular">{t("v.respuesta.hielo")}</h1>
+      <h1 className="resp-t" data-guia="titular"><Picto n={principal.peor === "bajo" ? "camino" : "pistaHielo"} />{t("v.respuesta.hielo")}</h1>
       <p className="via-direccion"><b>{origen}</b> → <b>{destino}</b></p>
       <div className="via-itinerario" data-guia="cifra" aria-live="polite">
         <Riesgo riesgo={principal.riesgo} t={t} />
@@ -306,8 +307,8 @@ export function Viajar() {
     <Tarjeta titulo={t("via.plan.consejos")} icono="cuidado">
       <ul className="via-consejos">
         <li><Ico n={ICONOS_RIESGO.bajo} /> <span>{t("via.plan.consejo.bajo")}</span></li>
-        {(principal.peor !== "bajo" || (vuelta && vuelta.viaje.peor !== "bajo")) && <li><Ico n={ICONOS_RIESGO.medio} /> <span>{t("via.plan.consejo.medio")}</span></li>}
-        {(principal.peor === "alto" || vuelta?.viaje.peor === "alto") && <li><Ico n={ICONOS_RIESGO.alto} /> <span>{t("via.plan.consejo.alto")}</span></li>}
+        {(principal.peor !== "bajo" || (vuelta && vuelta.viaje.peor !== "bajo")) && <li><Picto n="carro" tam={22} /> <span>{t("via.plan.consejo.medio")}</span></li>}
+        {(principal.peor === "alto" || vuelta?.viaje.peor === "alto") && <li><Picto n="cadena" tam={22} /> <span>{t("via.plan.consejo.alto")}</span></li>}
       </ul>
     </Tarjeta>
 

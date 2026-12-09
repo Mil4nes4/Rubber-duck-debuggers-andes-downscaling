@@ -15,13 +15,10 @@ import { CasoDestacado, CasoHelada, useModeloVista } from "./CasoHelada";
 import { AvisoEjemplo, BotonesAviso, BotonVolverGeneral, ChipsNoche, DatoBreve, Detalle, Tarjeta, tipMover, tipSalir } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SelectorCultivo } from "./SelectorCultivo";
-import { Ico, type NombreIcono } from "../Iconos";
+import { Ico } from "../Iconos";
+import { Picto, PictoHora, PICTO_ACCION } from "../Pictos";
 import { Glosado } from "../Termino";
 
-/** Ícono de cada acción de «Qué hacer». */
-const ICONO_ACCION: Partial<Record<Clave, NombreIcono>> = {
-  "acc.riegue": "gota", "acc.cubra": "cubrir", "acc.cubra.anochecer": "cubrir", "acc.animales": "animales", "acc.coseche": "cosechar",
-};
 
 const ACCION_BREVE: Partial<Record<Clave, Clave>> = {
   "acc.riegue": "v.accion.riego", "acc.cubra": "v.accion.cubrir", "acc.cubra.anochecer": "v.accion.cubrir",
@@ -113,11 +110,11 @@ export function Chacra() {
   const consejo = (
     <>
       {cultTxt && <p className="accion-limite con-ico"><Ico n={rc?.riesgo ? "cuidado" : "bien"} /><b>{cultTxt}</b></p>}
-      {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico"><Ico n={acc.proteger ? "reloj" : "bien"} /><b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
+      {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico">{acc.proteger && limite != null ? <PictoHora hl={tx.hl(limite)} /> : <Ico n={acc.proteger ? "reloj" : "bien"} />}<b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
       {acc.proteger && <p className="nota">{t("v.chacra.proteger.porque", { u: UMBRAL_PROTEGER })}</p>}
       <p className="contexto cmp-linea">{t("v.chacra.cmp.linea", { g: fmt(cmp.gfs, 0), f: fmt(cmp.fino, 0) })} <b>{t(cmp.cambia ? "v.chacra.cmp.cambia" : "v.chacra.cmp.coinciden")}</b></p>
       {!cultivo && <p><button type="button" className="btn claro" onClick={irACultivo}>{t("v.chacra.cult.revisar")}</button></p>}
-      {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = ICONO_ACCION[a]; return <li key={a}>{ic && <Ico n={ic} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
+      {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = PICTO_ACCION[a]; return <li key={a}>{ic && <Picto n={ic} tam={30} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
       <Detalle titulo={t("v.detalle.porque")}>
         {acc.proteger && limite == null && <p className="nota">{fraseAccion}</p>}
         {acc.proteger && limite != null && <p className="nota">{t("acc.limite.porque")}</p>}
@@ -169,8 +166,8 @@ export function Chacra() {
         </div>
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular">{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
-        <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><Ico n="reloj" /><Glosado texto={t("chacra.cifra", { haciaLas: haciaMin })} ids={["minima"]} /></span></div>
+        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={cercaCero ? "termometro" : nh ? "plantaSol" : "helada"} />{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
+        <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><PictoHora hl={tx.hl(m.h)} /><Glosado texto={t("chacra.cifra", { haciaLas: haciaMin })} ids={["minima"]} /></span></div>
         <div style={{ marginTop: 12 }} data-guia="pastilla">
           <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" || cercaCero ? "helada" : "no"}`} style={cercaCero ? { background: colorT(m.T) } : undefined}><Ico n={k.cat !== "no" ? "copo" : cercaCero ? "cuidado" : "bien"} />{t(k.cat === "fuerte" ? "etq.fuerte" : k.cat === "helada" ? "etq.helada" : cercaCero ? "leyenda.chacra.cerca0" : "etq.no")}</span>
           {tipoTxt && <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{tipoTxt}</span>}

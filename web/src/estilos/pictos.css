@@ -1,0 +1,20 @@
+/* Pictogramas grandes (src/ui/Pictos.tsx): trazo currentColor, como .ico; se ven igual en claro, oscuro y alto contraste. */
+.picto { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; display: inline-block; vertical-align: middle; overflow: visible; }
+
+/* Titular de cada vista: dibujo grande antes del texto, que sigue siendo el sentido */
+.resp-t .picto { width: clamp(34px, 11vw, 48px); height: auto; aspect-ratio: 1; margin-inline-end: .2em; vertical-align: middle; margin-top: -.14em; }
+
+/* Acciones de «Qué hacer»: pastilla con dibujo a la izquierda */
+.consejo.acciones-ico li .picto { margin-top: 0; color: var(--hielo); }
+.respuesta-accion > .acciones-ico li { align-items: center; padding-block: .3rem; }
+
+/* Hora con dibujo (luna, sol naciendo, sol) junto a la hora */
+.pic-hora { vertical-align: -.2em; margin-inline-end: .2em; }
+.accion-limite .pic-hora { color: var(--hielo); }
+
+/* Consejos de «Voy a viajar» (carro despacio, cadenas) */
+.via-plan li > .picto { margin-top: .1em; }
+
+@media (forced-colors: active) {
+  .picto { stroke: CanvasText; }
+}
