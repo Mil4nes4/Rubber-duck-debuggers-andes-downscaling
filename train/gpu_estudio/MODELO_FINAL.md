@@ -142,3 +142,23 @@ python corregir_sesgo_cruzado_final.py --nombre final_equipo_udv_oro --factor 0.
 
 **CSV final: `results/ajuste_exploracion/final_equipo_udv_oro/submission_final_equipo_udv_oro_cruzado03.csv`.**
 Descartado después (registro #108): la salida de velocidad y dirección sobre el miembro diario (`udv_e45_dia`) mejora suelta pero no aporta a la mezcla.
+
+## Especialista de las 00 UTC (8 de diciembre, noche)
+
+La auditoría de la mezcla (`auditoria_mezcla_final.py`) mostró que a las 00 UTC el error es 4–6 veces menor que en el resto del día: el WRF se reinicia cada día a esa hora desde el GFS, así que el campo WRF de las 00 es casi una interpolación fija del GFS. Las U-Net no aprovechan del todo esa estructura (RMSE/REF de T/U/V a las 00: 0,13 / 0,10 / 0,12).
+
+`especialista_00utc.py` ajusta un ridge por celda solo con las filas de las 00 UTC. Entradas: el GFS interpolado en la celda y las 4 variables en los 9 nodos GFS más cercanos. La configuración (9 nodos, λ = 0,3, sin componentes principales) se eligió en el tramo interno abr30. En las filas de las 00 UTC la predicción final es `(1 − w)·mezcla + w·especialista`, con `w` por variable ajustado en las 00 UTC de los tramos anteriores (origen móvil). RH se deja sin tocar porque el especialista de RH empeora con semanas de adelanto (`especialista_00utc_adelanto.py`); T, U y V se mantienen estables.
+
+| Receta | may16 | jun01 | jun16 | media |
+|---|---:|---:|---:|---:|
+| Mezcla #107 con sesgo cruzado ×0,3 | 0,52543 | 0,51241 | 0,50129 | 0,51304 |
+| + especialista de las 00 UTC (T, U, V) | 0,52615 | 0,51345 | 0,50185 | **0,51381** |
+
+Comandos (CPU, unos 2 minutos):
+
+```bash
+python auditoria_mezcla_final.py --guardar auditoria.pt
+python especialista_00utc.py --auditoria auditoria.pt --nombre final_equipo_udv_oro --tope 0 1 1 1
+```
+
+CSV: `results/ajuste_exploracion/final_equipo_udv_oro/submission_final_equipo_udv_oro_cruzado03_h00.csv`. Solo cambian las 80 850 filas de las 00 UTC; el resto es idéntico al CSV anterior. Solo usa entradas GFS; no usa WRF de test.
