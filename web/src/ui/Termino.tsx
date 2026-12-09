@@ -6,7 +6,7 @@ import { useT } from "../i18n/usar";
 import "./Termino.css";
 
 /** Términos del glosario (claves «termino.<id>.t» y «termino.<id>.d»). */
-export const TERMINOS = ["km3", "km27", "pronostico", "heladaBlanca", "heladaNegra", "sensacion", "umbral", "minima", "zona"] as const;
+export const TERMINOS = ["km3", "km27", "pronostico", "heladaBlanca", "heladaNegra", "sensacion", "umbral", "minima", "zona", "hielo"] as const;
 export type IdTermino = (typeof TERMINOS)[number];
 
 /** Palabra con su explicación. El globo se dibuja en <body> (fixed) para que no lo recorte ningún contenedor. */

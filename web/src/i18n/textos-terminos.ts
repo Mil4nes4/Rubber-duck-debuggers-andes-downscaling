@@ -36,4 +36,6 @@ export const TEXTOS_TERMINOS = {
 
   "termino.zona.t": { es: "Zona bajo 4 300 m", qu: "4 300 m uraypi zona", certeza: "baja", fuente: NUEVA, nota: REV },
   "termino.zona.d": { es: "Las partes del distrito donde hay chacras y pueblos; más arriba casi no se siembra.", qu: "Distritopa chakranikuna y llaqtakuna kaq chaymi; aswan hawaman chakra mana tarpunchu.", certeza: "baja", fuente: NUEVA, nota: REV },
+  "termino.hielo.t": { es: "Hielo en la pista", qu: "Ñanpi chullunku", certeza: "baja", fuente: NUEVA, nota: "Palabra nueva para el hielo de la vía; «chullunku» como en Viajar. " + REV },
+  "termino.hielo.d": { es: "Capa fina de hielo que casi no se ve: el carro patina aunque la pista parezca seca.", qu: "Pisi chullunku, mana aswan rikukuq: ñanqa chaqnaraqpas, carruqa sirirun.", certeza: "baja", fuente: NUEVA, nota: REV },
 } satisfies Record<string, Entrada>;
