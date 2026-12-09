@@ -7,7 +7,7 @@ import { alternarSonido } from "../navegacion";
 export function BotonSonido() {
   const on = useEstado((e) => e.sonido), { t } = useT();
   return (
-    <button className="sonido" aria-pressed={on} title={on ? t("sonido.apagar") : t("sonido.encender")} onClick={alternarSonido}>
+    <button className="sonido" aria-pressed={on} aria-label={`${t("barra.sonido")}: ${t(on ? "barra.sonido.on" : "barra.sonido.off")}`} title={on ? t("sonido.apagar") : t("sonido.encender")} onClick={alternarSonido}>
       <span className="ondas" aria-hidden="true"><i /><i /><i /><i /></span><b>{t("barra.sonido")}<small className="son-estado">{t(on ? "barra.sonido.on" : "barra.sonido.off")}</small></b>
     </button>
   );

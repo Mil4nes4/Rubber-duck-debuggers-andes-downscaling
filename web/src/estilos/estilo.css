@@ -602,3 +602,10 @@ body.tema-dia.en-portada .pestanas .pildora{background:#1d1f24}
 }
 /* con la tarjeta de un punto abierta, la ayuda de explorar se esconde para no taparla */
 body:has(#anot .punto) .explorar-ayuda{display:none}
+
+/* barra en pantallas medianas: nada se parte en varias líneas ni se corta al borde */
+.sonido b,.btn-inicio span,.marca span,.tema button{white-space:nowrap}
+.barra-der{min-width:0;flex-shrink:1}
+.ejemplo{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1680px){ .sonido b{display:none} .sonido{padding:8px 10px} .ejemplo{letter-spacing:.06em} .barra-der{gap:10px} }
+@media (max-width:1280px){ .marca span{display:none} .ejemplo{font-size:10.5px} }
