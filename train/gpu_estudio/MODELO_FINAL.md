@@ -124,3 +124,21 @@ Para el test, `oro_v2` usa el modelo que su autor ajustó con todo train (5 semi
 `results/ajuste_exploracion/modelos_finales/oro_v2_<semilla>/modelo.pt`. Si esos archivos no existen, `ajustar_final_apilado.py` lo reentrena con `fit_v2`.
 
 Probado y descartado en esta tanda (registro #97–#103): recencia en el ridge, U-Net apilada sobre el ridge, entrenar sin autocast.
+
+### Cuarta fuente del equipo: `udv_oro` (validación 0,51224 → **0,51304**; may16 0,5254 / jun01 0,5124 / jun16 0,5013)
+
+`udv_oro` es la arquitectura orográfica V2 con la salida de velocidad y dirección (`orografico_dirvel.py` de la rama `modelo/mezcla-orografico-dirvel`;
+equivale a `python unet_dirvel.py --variante udv_oro`). La entrenó el equipo en otra máquina; `importar_udv_oro.py` copia sus predicciones de validación
+(tras comprobar índices y score) y arma los checkpoints de test, que reproducen sus predicciones (diferencia media 0,0003).
+
+Pesos finales (RH, T, U, V): `udv_oro` 0,264 / 0,402 / 0,165 / 0,190; `udv_e45` 0,098 / 0,159 / 0,368 / 0,202; `oro_v2` 0,189 / 0,058 / 0,076 / 0,062;
+`useq_e45_d3` 0,184 / 0 / 0,071 / 0,068; `ures_e45_dia` 0 / 0 / 0,099 / 0,090; `ures_e45` 0 / 0 / 0,032 / 0,145; el resto, CNN previas y ridge.
+
+```bash
+python importar_udv_oro.py <carpeta_validacion> <carpeta_test>      # o: python unet_dirvel.py --variante udv_oro --semillas 0 37 73
+python ajustar_final_apilado.py --nombre final_equipo_udv_oro --ridge f1_2_3_6   --unet ures_e45=0,37,73,11,23 ures_e45_dia=0,37,73,11,23,5,61,97,3,17,29,41 ures_w48=0,37,73,11   useq_e45_d3=0,37,73,11,23 udv_e45=0,37,73,11,23 oro_v2=0,17,37,73,101 udv_oro=0,37,73,11,23
+python corregir_sesgo_cruzado_final.py --nombre final_equipo_udv_oro --factor 0.3
+```
+
+**CSV final: `results/ajuste_exploracion/final_equipo_udv_oro/submission_final_equipo_udv_oro_cruzado03.csv`.**
+Descartado después (registro #108): la salida de velocidad y dirección sobre el miembro diario (`udv_e45_dia`) mejora suelta pero no aporta a la mezcla.
