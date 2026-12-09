@@ -11,6 +11,7 @@ import { cambiarIdioma, elegirIdioma, ir } from "../navegacion";
 import { AVISO_QUECHUA, BotonSonido } from "./BotonSonido";
 import { fondoCategoria } from "./categorias";
 import { Icono } from "./Iconos";
+import { Interruptor3d } from "./Interruptor3d";
 
 const BASE = import.meta.env.BASE_URL;
 /* Ruta completa del fondo: dentro de una variable CSS, una ruta relativa se resuelve desde la hoja
@@ -136,7 +137,7 @@ function Paneles({ activa, escena, error }: { activa: boolean; escena: Escena | 
       </div>
 
       <div className="ent-pie">
-        <span>{t("ent.pie.curioso")}</span> <button onClick={() => ir("como")}>{t("ent.pie.como")}</button> <span aria-hidden="true">·</span> <button onClick={() => ir("idioma")}>{t("ent.pie.idioma")}</button>
+        <span>{t("ent.pie.curioso")}</span> <button onClick={() => ir("como")}>{t("ent.pie.como")}</button> <span aria-hidden="true">·</span> <button onClick={() => ir("idioma")}>{t("ent.pie.idioma")}</button> <span aria-hidden="true">·</span> <Interruptor3d clase="ent-pie-3d" />
         <span className="ent-creditos">{t("ent.pie.creditos")}</span>
       </div>
     </section>

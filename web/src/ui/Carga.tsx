@@ -13,7 +13,7 @@ const RAMPA = " .·:-=+*#%@";
     la página antes de que esté lista y entra sola. A una vista (#chacra…) entra en cuanto llegan los
     datos del pronóstico, aunque el mapa 3D siga cargando; a la portada (#inicio), cuando el mapa
     está completo, porque la portada es el mapa. */
-export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | null; dem: number[] | null; filas: number; cols: number; error: string | null }) {
+export function Carga({ escena, dem, filas, cols, error, alSin3d }: { escena: Escena | null; dem: number[] | null; filas: number; cols: number; error: string | null; /** Sin WebGL: salida al pronóstico en el mapa plano. */ alSin3d?: () => void }) {
   const asciiRef = useRef<HTMLPreElement>(null), numRef = useRef<HTMLElement>(null), fraseRef = useRef<HTMLParagraphElement>(null);
   const cargando = useEstado((e) => e.cargando);
   // si se monta cuando la página ya entró, no hay nada que mostrar
@@ -79,7 +79,8 @@ export function Carga({ escena, dem, filas, cols, error }: { escena: Escena | nu
         <div className="carga-error" role="alert">
           <p className="carga-error-t">{error}</p>
           <p>{ta("carga.error.ayuda")}</p>
-          <button type="button" className="ent-btn lleno" onClick={() => ir("elegir")}>{ta("barra.inicio")}</button>
+          {alSin3d && <button type="button" className="ent-btn lleno" onClick={alSin3d}>{ta("sin3d.carga.btn")}</button>}
+          <button type="button" className={`ent-btn${alSin3d ? "" : " lleno"}`} onClick={() => ir("elegir")}>{ta("barra.inicio")}</button>
         </div>
       )}
     </div>

@@ -28,6 +28,7 @@ import { TEXTOS_AYUDA } from "./textos-ayuda";
 import { TEXTOS_GUIA } from "./textos-guia";
 import { TEXTOS_UI } from "./textos-ui";
 import { TEXTOS_VISTAS } from "./textos-vistas";
+import { TEXTOS_SIN3D } from "./textos-sin3d";
 
 /** Catálogo revisado (primera tanda, ver REVISION_QUECHUA.md). */
 export const BASE = {
@@ -486,8 +487,8 @@ export const BASE = {
 } as const satisfies Record<string, Entrada>;
 
 /** Catálogo completo: el revisado y las tandas nuevas (textos.test.ts comprueba que no se pisan claves). */
-export const T = { ...BASE, ...TEXTOS_UI, ...TEXTOS_VISTAS, ...TEXTOS_GUIA, ...TEXTOS_AYUDA };
-export const PARTES = { BASE, TEXTOS_UI, TEXTOS_VISTAS, TEXTOS_GUIA, TEXTOS_AYUDA } as const;
+export const T = { ...BASE, ...TEXTOS_UI, ...TEXTOS_VISTAS, ...TEXTOS_GUIA, ...TEXTOS_AYUDA, ...TEXTOS_SIN3D };
+export const PARTES = { BASE, TEXTOS_UI, TEXTOS_VISTAS, TEXTOS_GUIA, TEXTOS_AYUDA, TEXTOS_SIN3D } as const;
 
 export type Clave = keyof typeof T;
 export type Params = Record<string, string | number>;

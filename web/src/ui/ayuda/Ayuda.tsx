@@ -4,6 +4,7 @@ import "../../estilos/guia.css";
 import { useEstado } from "../../estado";
 import { useIdioma } from "../../i18n/usar";
 import { BotonEscuchar } from "../vistas/Escuchar";
+import { SeccionSin3d } from "../Interruptor3d";
 import { abrirGuia, tiendaGuia, useGuia } from "../guia/estadoGuia";
 import { esVistaGuia } from "../guia/pasos";
 import { filtrarGlosario, glosario, habladoTermino } from "./glosario";
@@ -71,6 +72,7 @@ function PanelAyuda({ alCerrar }: { alCerrar: () => void }) {
               ? <button type="button" className="btn ayuda-guia" onClick={() => abrirGuia(vista, true)}>{T.verGuia}</button>
               : <p className="nota">{T.sinGuia}</p>}
           </section>
+          <SeccionSin3d />
 
           <section className="ayuda-sec" aria-labelledby={`${id}-p`}>
             <h3 id={`${id}-p`}>{T.preguntas}</h3>

@@ -4,15 +4,18 @@ import type { Celdas } from "./datos/formato";
 import { Modelo, type DistritoCeldas } from "./datos/modelo";
 import { Escena } from "./escena";
 import { tienda, useEstado } from "./estado";
-import { useT } from "./i18n/usar";
-import { iniciarMotor, type Terreno } from "./motor/motor";
+import { ta, useT } from "./i18n/usar";
+import type { Motor, Terreno } from "./motor/motor";
+import { iniciarMotorPlano } from "./motor/plano";
 import { aplicar, destinoActual, registrarEscena } from "./navegacion";
+import { leerPreferencia, modo3d, useSin3d } from "./sin3d";
 import { Barra } from "./ui/Barra";
 import { Carga } from "./ui/Carga";
 import { EscenaCtx } from "./ui/contexto";
 import { instalarEfectos } from "./ui/efectos";
 import { Entrada } from "./ui/Entrada";
 import { Portada } from "./ui/Portada";
+import { PortadaSimple } from "./ui/PortadaSimple";
 import { CON_RELOJ, SelectorMapa, Vistas } from "./ui/Vistas";
 
 async function leerCeldas(): Promise<Celdas> {
@@ -77,9 +80,12 @@ export function App() {
   const lienzo = useRef<HTMLCanvasElement>(null), chispas = useRef<HTMLCanvasElement>(null);
   const [escena, setEscena] = useState<Escena | null>(null);
   const [celdas, setCeldas] = useState<Celdas | null>(null);
+  const [datos, setDatos] = useState<{ c: Celdas; M: Modelo } | null>(null);
+  const { sin3d } = useSin3d();
   const [falla, setFalla] = useState<{ webgl: boolean; msg: string } | null>(null);
   const aviso = useEstado((e) => e.aviso), pantalla = useEstado((e) => e.pantalla), { t, idioma } = useT();
   const error = falla ? (falla.webgl ? t("app.error.webgl") : t("app.error.carga", { msg: falla.msg })) : null;
+  const avisoBreve = (m: string) => { tienda.set({ aviso: m }); setTimeout(() => { if (tienda.get().aviso === m) tienda.set({ aviso: null }); }, 6000); };
   useClasesBody();
 
   // idioma del documento (lectores de pantalla, separación silábica, traductores del navegador)
@@ -98,26 +104,70 @@ export function App() {
 
   useEffect(() => { if (escena) escena.E.pausado = pantalla !== "pagina"; }, [escena, pantalla]);
 
+  // 1) datos del pronóstico (una sola vez: sirven para el 3D y para el modo sin 3D)
   useEffect(() => {
-    let vivo = true, sc: Escena | null = null, progreso = 0;
+    let vivo = true;
     (async () => {
       try {
         tienda.set({ carga: 0.02 });
         const [c, p, dis] = await Promise.all([leerCeldas(), cargarPronostico(), leerDistritos()]);
         if (!vivo) return;
-        setCeldas(c);
         const M = new Modelo(p, c);
         M.ponerDistritos(dis);
-        const E = iniciarMotor(lienzo.current!, terrenoDe(c, M), {
+        setCeldas(c);
+        setDatos({ c, M });
+      } catch (err) {
+        if (!vivo) return;
+        const msg = err instanceof Error ? err.message : String(err);
+        setFalla({ webgl: false, msg });
+        tienda.set({ error: msg });
+      }
+    })();
+    return () => { vivo = false; };
+  }, []);
+
+  // 2) mapa: relieve WebGL (motor/motor.ts, que se descarga solo si hace falta) o mapa plano (modo sin 3D).
+  //    Si el 3D falla (sin WebGL, contexto perdido, imágenes que no llegan), se pasa solo al modo sin 3D.
+  useEffect(() => {
+    if (!datos) return;
+    let vivo = true, sc: Escena | null = null, progreso = 0;
+    const { c, M } = datos, cv = lienzo.current!;
+    const caer3d = (msg: string) => {
+      if (!vivo || sin3d) return;
+      // quien pidió el 3D a mano y aún está en la pantalla de carga ve el aviso con la salida «Ver el
+      // pronóstico sin 3D»; en los demás casos (y si el 3D se cae con la página abierta) se pasa solo
+      if (leerPreferencia() === "no" && tienda.get().cargando) { setFalla({ webgl: true, msg }); tienda.set({ error: msg }); return; }
+      modo3d.automatico("webgl");
+      if (!tienda.get().cargando) avisoBreve(ta("sin3d.aviso.auto"));
+    };
+    const alPerder = (ev: Event) => { ev.preventDefault(); caer3d("contexto WebGL perdido"); };
+    (async () => {
+      try {
+        const op = {
           // avance total para la entrada: los datos son el primer 10 %, el relieve y la imagen el resto
-          progreso: (x) => { progreso = x; sc?.progresoReal(x); tienda.set({ carga: 0.1 + 0.9 * x }); },
-          interp: (a, col, fila) => M.interp(a, col, fila),
-        });
+          progreso: (x: number) => { progreso = x; sc?.progresoReal(x); tienda.set({ carga: 0.1 + 0.9 * x }); },
+          interp: (a: ArrayLike<number>, col: number, fila: number) => M.interp(a, col, fila),
+        };
+        let E: Motor;
+        if (sin3d) E = iniciarMotorPlano(cv, terrenoDe(c, M), { ...op, dem: c.dem, claro: () => tienda.get().enVista });
+        else {
+          const { iniciarMotor } = await import("./motor/motor");
+          if (!vivo) return;
+          E = iniciarMotor(cv, terrenoDe(c, M), op);
+          cv.addEventListener("webglcontextlost", alPerder);
+        }
         sc = new Escena(M, E);
         sc.progresoReal(progreso);
         E.pausado = tienda.get().pantalla !== "pagina";
         registrarEscena(sc);
+        setFalla(null);
         setEscena(sc);
+        // al cambiar de modo con la página ya abierta, la nueva escena entra donde estaba la persona
+        if (!tienda.get().cargando) {
+          const v = tienda.get().vista;
+          tienda.set({ vista: null, vistaLista: false, saliendo: false, enVista: false, seccion: "", explorar: false, mapaListo: false });
+          sc.entrar(false, v ?? undefined);
+        }
         await E.cargar();
         if (!vivo) return;
         tienda.set({ mapaListo: true });
@@ -125,30 +175,49 @@ export function App() {
       } catch (err) {
         if (!vivo) return;
         const msg = err instanceof Error ? err.message : String(err);
-        setFalla({ webgl: /WebGL/.test(msg), msg });
+        if (!sin3d) { caer3d(msg); return; }
+        setFalla({ webgl: false, msg });
         tienda.set({ error: msg });
       }
     })();
-    return () => { vivo = false; registrarEscena(null); sc?.destruir(); };
-  }, []);
+    return () => {
+      vivo = false; cv.removeEventListener("webglcontextlost", alPerder);
+      registrarEscena(null); sc?.destruir(); setEscena(null);
+    };
+  }, [datos, sin3d]);
+
+  // 3) equipo lento: si el 3D ya está en modo ligero y aun así va a menos de 20 cuadros por segundo
+  //    unos 8 s seguidos (con la página visible), se pasa al modo sin 3D (salvo que se haya pedido el 3D)
+  useEffect(() => {
+    if (!escena || sin3d) return;
+    let lento = 0;
+    const id = setInterval(() => {
+      const e = tienda.get(), E = escena.E;
+      if (!e.ligero || !E.listo || E.pausado || document.hidden || e.pantalla !== "pagina") { lento = 0; return; }
+      lento = E.fps < 20 ? lento + 2 : 0;
+      if (lento >= 8 && leerPreferencia() !== "no") { clearInterval(id); modo3d.automatico("lento"); avisoBreve(ta("sin3d.motivo.lento")); }
+    }, 2000);
+    return () => clearInterval(id);
+  }, [escena, sin3d]);
 
   return (
     <>
-      <canvas id="lienzo" ref={lienzo} aria-label={t("app.lienzo.aria")} />
+      {/* un lienzo nuevo al cambiar de modo: un canvas con contexto WebGL ya no da contexto 2D */}
+      <canvas id="lienzo" key={sin3d ? "plano" : "relieve"} ref={lienzo} aria-label={t(sin3d ? "sin3d.lienzo.aria" : "app.lienzo.aria")} />
       <div id="anot" />
       <canvas id="chispas" ref={chispas} aria-hidden="true" />
       <div className="grano" aria-hidden="true" />
       <div className="vineta" aria-hidden="true" />
       <div id="alba" aria-hidden="true" />
       <div id="cursor" aria-hidden="true"><i /><span /></div>
-      {pantalla === "pagina" && <Carga escena={escena} dem={celdas?.dem ?? null} filas={celdas?.filas ?? 70} cols={celdas?.cols ?? 35} error={error} />}
+      {pantalla === "pagina" && <Carga escena={escena} dem={celdas?.dem ?? null} filas={celdas?.filas ?? 70} cols={celdas?.cols ?? 35} error={error} alSin3d={falla?.webgl ? () => modo3d.elegir(true) : undefined} />}
       <div id="pagina" inert={pantalla !== "pagina"}>
         {escena && (
           <EscenaCtx.Provider value={escena}>
             <Barra />
-            <Portada />
+            {sin3d ? <PortadaSimple /> : <Portada />}
             <Vistas />
-            <SelectorMapa />
+            {!sin3d && <SelectorMapa />}
           </EscenaCtx.Provider>
         )}
         <AvisoMapa />
