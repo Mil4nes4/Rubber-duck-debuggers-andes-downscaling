@@ -1,0 +1,3 @@
+may16: ajuste cruzado en 336 horas, score fuera de muestra 0.5043
+jun01: ajuste cruzado en 335 horas, score fuera de muestra 0.5533
+jun16: ajuste cruzado en 336 horas, score fuera de muestra 0.5341
