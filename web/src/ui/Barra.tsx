@@ -9,15 +9,17 @@ import { nombreVista } from "./Iconos";
 import { fechaHoraPeruI } from "./texto";
 import { modeloProvisional } from "../datos/consultas";
 import { RotuloProvisional } from "./vistas/comunes";
+import { AvisoVolverQu, primeraVezEnSesion } from "./AvisoVolverQu";
 
 const IDIOMAS: [Idioma, string, string][] = [["es", "ES", "Español"], ["qu", "QU", "Runa simi (quechua)"]];
 /** ES · QU en la barra: el activo con aria-pressed y resaltado; cambia el idioma al momento. */
-export function SelectorIdioma() {
+export function SelectorIdioma({ alPasarAEs }: { alPasarAEs?: () => void }) {
   const { t, idioma } = useT();
   return (
     <div className="idioma-sel" role="group" aria-label={t("v.idioma.aria")}>
       {IDIOMAS.map(([i, corto, largo]) => (
-        <button key={i} type="button" lang={i} aria-pressed={idioma === i} aria-label={largo} title={largo} onClick={() => cambiarIdioma(i)}>{corto}</button>
+        <button key={i} type="button" lang={i} aria-pressed={idioma === i} aria-label={largo} title={largo}
+          onClick={() => { if (i === "es" && idioma === "qu") alPasarAEs?.(); cambiarIdioma(i); }}>{corto}</button>
       ))}
     </div>
   );
@@ -29,6 +31,7 @@ export function Barra() {
   const S = useEscena(), M = S.M;
   const vista = useEstado((e) => e.vista), { t, idioma } = useT();
   const nav = useRef<HTMLElement>(null), [pildora, setPildora] = useState({ left: 0, width: 0 });
+  const [avisoQu, setAvisoQu] = useState(false);
   const actual = vista ?? "inicio";
 
   useLayoutEffect(() => {
@@ -63,7 +66,8 @@ export function Barra() {
             {t("aviso.quechua.corto")}
           </button>
         )}
-        <SelectorIdioma />
+        <SelectorIdioma alPasarAEs={() => setAvisoQu(primeraVezEnSesion())} />
+        {avisoQu && <AvisoVolverQu onCerrar={() => setAvisoQu(false)} />}
         <BotonSonido />
         <span className={`ejemplo${M.ejemplo ? "" : " real"}${modeloProvisional(M.meta) ? " con-prov" : ""}`} title={M.meta.modelo.descripcion ?? ""}>
           {sello}{modeloProvisional(M.meta) && <><br /><RotuloProvisional /></>}
