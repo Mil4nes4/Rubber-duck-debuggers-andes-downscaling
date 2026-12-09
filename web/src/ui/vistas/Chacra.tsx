@@ -61,8 +61,7 @@ export function Chacra() {
   const limite = useMemo(() => horaLimiteChacra(M, L, noche), [M, L, noche]);
   const horaConArt = (h: number) => (idioma === "es" ? haciaLas(tx.hl(h), "es").replace(/^hacia /, "") : horaAP(tx.hl(h), idioma));
   const acc = accionesChacra(m.T, k.tipo, limite != null);
-  const nocheMin = nombreNoche.charAt(0).toLowerCase() + nombreNoche.slice(1);
-  const fraseAccion0 = !acc.proteger ? t("acc.noHace", { noche: nocheMin })
+  const fraseAccion0 = !acc.proteger ? t("acc.noHace", { lugar: L.n })
     : limite != null ? t("acc.limite", { hora: horaConArt(limite) }) : t("acc.limite.sin");
   // en quechua la frase empieza con la hora («paqas 2 horakama…»): mayúscula inicial
   const fraseAccion = fraseAccion0.charAt(0).toUpperCase() + fraseAccion0.slice(1);
@@ -176,6 +175,7 @@ export function Chacra() {
           <p className={cmp.hielaGfs ? "si" : "no"}>{t("v.gfs.mundial", { temp: fmt(cmp.gfs, 0), hiela: t(cmp.hielaGfs ? "v.gfs.hiela" : "v.gfs.nohiela") })}</p>
           <p className={cmp.hielaFino ? "si" : "no"}><b>{t("v.gfs.afinado", { temp: fmt(cmp.fino, 0), hiela: t(cmp.hielaFino ? "v.gfs.hiela" : "v.gfs.nohiela") })}</b></p>
         </div>
+        <p className="contexto"><b>{t(cmp.cambia ? "v.gfs.accion.cambia" : "v.gfs.accion.coinciden")}</b></p>
         <Detalle titulo={t("v.detalle.porque")}>
           <p className="contexto"><b>{cmp.cambia ? t("v.gfs.cambia") : cmp.dif === 0 ? t("v.gfs.igual") : t("v.gfs.coincide", { dif: difTxt })}</b></p>
           {/* la altura solo se menciona si hay diferencia que explicar */}

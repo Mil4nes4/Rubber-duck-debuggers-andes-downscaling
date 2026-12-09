@@ -184,6 +184,7 @@ export function Viajar() {
           </button>
           <span>{tx.etiqueta(recomendado.salida)}</span>
           <Riesgo riesgo={recomendado.riesgo} t={t} />
+          <p className="nota">{t("v.respuesta.salida.nota")}</p>
         </> : <p>{t("via.plan.sinReco")}</p>}
       </div>
       <AvisoEjemplo />

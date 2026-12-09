@@ -9,7 +9,7 @@ const NUEVA = "traducción nueva, sin revisar";
 
 export const TEXTOS_ACCIONES = {
   /* ---------- Mi chacra: hora límite y acciones ---------- */
-  "acc.limite": { es: "Tiene hasta {hora} para proteger su chacra.", qu: "{hora}kama chakraykita waqaychanaykipaq tiempuyki kan.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: frase de acción. {hora} = «las 2 a. m.» / «paqas 2 hora». «-kama» = hasta." },
+  "acc.limite": { es: "Prepare la protección antes de {hora}, cuando baja de 2 °C.", qu: "{hora} manaraq chakraykita waqaychay, temperatura 2 °C-pita urayaptin.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: frase de acción. {hora} = «las 2 a. m.» / «paqas 2 hora». «manaraq» = antes de." },
   "acc.limite.porque": { es: "Desde esa hora la temperatura del pueblo bajaría de 2 °C.", qu: "Tsay horapita markapa temperaturan 2 °C-pita urayman chinqanqa.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: explica de dónde sale la hora límite." },
   "acc.limite.sin": { es: "La temperatura quedaría apenas sobre 2 °C: por si acaso, proteja lo más delicado al anochecer.", qu: "Temperaturaqa 2 °C-pita ichikllata hanaqchaw kanqa: imaykapaqpis, mas llullu kaqta tardeyaptin waqaychay.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: cerca de 0 °C sin hora bajo 2 °C." },
   "acc.riegue": { es: "Riegue en la tarde: el suelo húmedo guarda más calor durante la noche.", qu: "Chisichaw parquy: uqu allpaqa paqaspa mas rupayta waqaychan.", certeza: "baja", fuente: NUEVA, nota: "Como chacra.consejo.riegue." },
@@ -18,8 +18,8 @@ export const TEXTOS_ACCIONES = {
   "acc.animales": { es: "Guarde o abrigue a los animales, sobre todo a las crías.", qu: "Uywakunata waqaychay o qatay, mas uña uywakunata.", certeza: "baja", fuente: NUEVA, nota: "Como chacra.consejo.animales." },
   "acc.coseche": { es: "Si tiene algo listo para cosechar, coséchelo antes de la noche.", qu: "Pallanapaq listu imaykipis kaptinqa, paqas manaraq chaaptin pallay.", certeza: "baja", fuente: NUEVA, nota: "Solo con helada fuerte (≤ −3 °C)." },
   "acc.negra": { es: "Con aire seco (helada negra) los cultivos pueden dañarse aunque al amanecer no vea escarcha. No espere a verla para proteger.", qu: "Tsaki wayrawan (yana qasa) chakrakunaqa malograkunmanmi patsa waraptin escarcha mana rikakuptinpis. Ama rikanaykita shuyaraytsu waqaychanaykipaq.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: aclaración de helada negra." },
-  "acc.noHace": { es: "No hace falta proteger su chacra {noche}. Vuelva a revisar el pronóstico: se actualiza cada 6 horas.", qu: "{noche} manam precisotsu chakraykita waqaychay. Pronósticota yapay rikay: sapa 6 horachaw mushuqyan.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: sin helada ni cerca de 0 °C. {noche} en minúsculas." },
-  "acc.voz.limite": { es: "Tiene hasta {hora} para proteger su chacra.", qu: "{hora}kama chakraykita waqaychanaykipaq tiempuyki kan.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: voz." },
+  "acc.noHace": { es: "No se espera helada en la zona de {lugar}. Revise su cultivo y su etapa abajo. Vuelva a revisar el pronóstico: se actualiza cada 6 horas.", qu: "{lugar} chawpinpi qasa suyakunchu. Chakraykita y tarpusqaykita uraypi rikay. Pronósticota yapay rikay: sapa 6 horachaw mushuqyan.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: sin helada ni cerca de 0 °C. {lugar} = nombre del pueblo." },
+  "acc.voz.limite": { es: "Prepare la protección antes de {hora}, cuando baja de 2 °C.", qu: "{hora} manaraq chakraykita waqaychay, temperatura 2 °C-pita urayaptin.", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: voz." },
 
   /* ---------- Mi chacra: helada blanca o negra ---------- */
   "acc.tipo.titulo": { es: "¿Helada blanca o negra?", qu: "¿Yuraq qasachu o yana qasachu?", certeza: "baja", fuente: NUEVA, nota: "Chacra.tsx: título de tarjeta." },

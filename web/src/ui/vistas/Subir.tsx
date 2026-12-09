@@ -108,7 +108,7 @@ export function Subir() {
         <div data-guia="pastilla">
           <span className={"etq " + d.sem} style={{ background: SEMC[d.sem] }}><Ico n={ICONO_SEMAFORO[d.sem]} />{semPalabra(d.sem, idioma)}</span>
         </div>
-        {sal && <p className="respuesta-franja"><Ico n={sal.salida < LUZ_INI ? "luna" : "marcha"} />{t("v.respuesta.salirAprox", { hora: haciaLas(sal.salida, idioma).replace(/^hacia /, "") })}</p>}
+        {sal && w.mejor && <p className="respuesta-franja"><Ico n={sal.salida < LUZ_INI ? "luna" : "marcha"} />{t("v.respuesta.salirAprox", { dia: tx.diaTxt(w.mejor.ini), hora: haciaLas(sal.salida, idioma).replace(/^hacia /, "").replace(/^las? /, "") })}</p>}
         <div className="respuesta-accion">
           <button className="btn" onClick={() => {
             const plan = document.getElementById("plan-subir");

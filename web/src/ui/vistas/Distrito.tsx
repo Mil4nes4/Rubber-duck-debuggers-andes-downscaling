@@ -120,6 +120,8 @@ export function Distrito() {
       </Tarjeta>
       {sel && <FichaDistrito key={sel.n} sector={sel.n} noche={noche} alCerrar={cerrarFicha} />}
       <Tarjeta titulo={t("distrito.tabla.titulo")} extra={t("distrito.tabla.extra")} icono="lista">
+        <p className="nota">{t("v.distrito.tabla.nota")}</p>
+        <p className="nota">{t("v.distrito.tabla.nota")}</p>
         <div className="distritos-tabla"><table data-guia="tabla" id="tabla-distritos" tabIndex={-1}>
           <thead>
             <tr>{COLUMNAS.map(([o, c]) => (

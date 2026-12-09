@@ -28,7 +28,7 @@ const frases = (t: string) => (t.match(/[^.:;!?]+[.:;!?]*/g) ?? []).map((s) => s
  * Cambia a «Detener» mientras habla y se calla al salir de la vista. Sin voz, no aparece.
  */
 export function BotonEscuchar({ texto }: { texto: string }) {
-  const [hablando, setHablando] = useState(false), { t } = useT();
+  const [hablando, setHablando] = useState(false), { t, idioma } = useT();
   const turno = useRef(0), activo = useRef(false);
 
   const detener = () => {
@@ -61,9 +61,12 @@ export function BotonEscuchar({ texto }: { texto: string }) {
   };
 
   return (
-    <button data-guia="escuchar" className={`btn claro escuchar${hablando ? " on" : ""}`} aria-pressed={hablando} onClick={hablando ? detener : hablar}>
-      <Ico n={hablando ? "detener" : "altavoz"} />
-      {hablando ? t("v.escuchar.detener") : t("v.escuchar")}
-    </button>
+    <>
+      <button data-guia="escuchar" className={`btn claro escuchar${hablando ? " on" : ""}`} aria-pressed={hablando} onClick={hablando ? detener : hablar}>
+        <Ico n={hablando ? "detener" : "altavoz"} />
+        {hablando ? t("v.escuchar.detener") : t("v.escuchar")}
+      </button>
+      {idioma === "qu" && <span className="nota" style={{ margin: 0 }}>{t("v.escuchar.nota")}</span>}
+    </>
   );
 }

@@ -121,7 +121,7 @@ const SUBIR: PasoGuia[] = [
   },
   {
     id: "subir.titular", objetivo: [g("titular")],
-    titulo: "La mejor hora",
+    titulo: "Horas con menos frío y viento",
     texto: "Esta frase dice la mejor ventana para subir: horas seguidas de día con frío y viento manejables.",
   },
   {
