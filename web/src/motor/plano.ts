@@ -105,8 +105,10 @@ export function iniciarMotorPlano(cv: HTMLCanvasElement, T: Terreno, op: Opcione
       else if (m === 3 && fino) col = bandaV(Math.hypot(fino.U[i], fino.V[i]) * 3.6);
       else if (m === 4 && noche) {
         // heladas de la noche, solo en la zona agrícola (como el sombreador)
-        const tm = noche.T[i];
-        if (noche.agricola[i] && tm <= 3) col = tm > 0 ? rgb(0.56, 0.72, 0.92) : noche.tipo[i] === 2 ? rgb(0.29, 0.12, 0.45) : rgb(0.84, 0.93, 1.0);
+        const tm = noche.T[i], cu = noche.cultivo;
+        // cultivo elegido: riesgo (rojo) o cerca del umbral (ámbar suave); sin riesgo y fuera de la zona, sin color
+        if (cu) { if (cu[i] === 3) col = rgb(0.82, 0.28, 0.24); else if (cu[i] === 2) col = rgb(0.95, 0.78, 0.45); }
+        else if (noche.agricola[i] && tm <= 3) col = tm > 0 ? rgb(0.56, 0.72, 0.92) : noche.tipo[i] === 2 ? rgb(0.29, 0.12, 0.45) : rgb(0.84, 0.93, 1.0);
       } else if (m === 5 && fino) {
         // semáforo de montaña: solo sobre 3 500 m, como en el relieve 3D
         if (op.dem[i] >= 3500) col = SEM[clamp(Math.round(fino.sem[i]), 0, 2)];

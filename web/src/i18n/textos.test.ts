@@ -40,14 +40,14 @@ describe("catálogo de textos", () => {
   });
 
   it("las claves nuevas están marcadas como traducción sin revisar", () => {
-    const nuevas = { ...PARTES.TEXTOS_UI, ...PARTES.TEXTOS_VISTAS, ...PARTES.TEXTOS_GUIA, ...PARTES.TEXTOS_AYUDA, ...PARTES.TEXTOS_ACCIONES, ...PARTES.TEXTOS_FICHA } as Record<string, Entrada>;
+    const nuevas = { ...PARTES.TEXTOS_UI, ...PARTES.TEXTOS_VISTAS, ...PARTES.TEXTOS_GUIA, ...PARTES.TEXTOS_AYUDA, ...PARTES.TEXTOS_ACCIONES, ...PARTES.TEXTOS_FICHA, ...PARTES.TEXTOS_CULTIVOS_MAPA } as Record<string, Entrada>;
     for (const [k, e] of Object.entries(nuevas)) expect(e.fuente, k).toBe("traducción nueva, sin revisar");
   });
 
   it("el quechua de las claves nuevas no trae palabras españolas típicas", () => {
     // palabras gramaticales del castellano que no existen en quechua (los préstamos de contenido sí se admiten)
     const ESP = /(^|[\s(¿¡«"·:,;])(el|la|los|las|del|que|para|con|por|una|es|se|su|sus|pero|también|está|hay|cuando|donde|muy|no|en|al)(?=[\s,.;:!?)»"]|$)/i;
-    const nuevas = { ...PARTES.TEXTOS_UI, ...PARTES.TEXTOS_VISTAS, ...PARTES.TEXTOS_GUIA, ...PARTES.TEXTOS_AYUDA, ...PARTES.TEXTOS_ACCIONES, ...PARTES.TEXTOS_FICHA } as Record<string, Entrada>;
+    const nuevas = { ...PARTES.TEXTOS_UI, ...PARTES.TEXTOS_VISTAS, ...PARTES.TEXTOS_GUIA, ...PARTES.TEXTOS_AYUDA, ...PARTES.TEXTOS_ACCIONES, ...PARTES.TEXTOS_FICHA, ...PARTES.TEXTOS_CULTIVOS_MAPA } as Record<string, Entrada>;
     for (const [k, e] of Object.entries(nuevas)) {
       if (e.qu === e.es) continue; // nombres propios o rótulos que se dejan iguales
       expect(e.qu.replace(/\{\w+\}/g, ""), k).not.toMatch(ESP);

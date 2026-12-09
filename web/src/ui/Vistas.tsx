@@ -17,6 +17,7 @@ import { Subir } from "./vistas/Subir";
 import { Viajar } from "./vistas/Viajar";
 import { BotonAyuda } from "./ayuda/Ayuda";
 import { Guia } from "./guia/Guia";
+import { BarraCultivos, LeyendaCultivo } from "./CultivosMapa";
 import { modo3d, useSin3d } from "../sin3d";
 
 export const CON_RELOJ: Vista[] = ["subir", "viajar", "como"];
@@ -31,7 +32,7 @@ function Leyenda({ vista }: { vista: Vista }) {
     <div className="items">{lista.map(([c, t, borde]) => <span key={t}><i style={{ background: c, border: borde }} />{t}</span>)}</div>
   );
   switch (vista) {
-    case "chacra": return <><div className="meta">{t("leyenda.chacra.meta")}</div>{items([[HELADA.blanca, t("ui.leyenda.chacra.blanca"), "1px solid #9ab"], [HELADA.negra, t("ui.leyenda.chacra.negra")], [HELADA.cerca, t("leyenda.chacra.cerca0")], [HELADA.sin, `${t("etq.no")} · ${t("v.leyenda.sinHelada.r")}`, "1px solid #9ab"], ["transparent", t("v.leyenda.fueraAgricola"), "1px dashed #8a8a8a"]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.chacra.nota")}</div></>;
+    case "chacra": return <LeyendaCultivo><div className="meta">{t("leyenda.chacra.meta")}</div>{items([[HELADA.blanca, t("ui.leyenda.chacra.blanca"), "1px solid #9ab"], [HELADA.negra, t("ui.leyenda.chacra.negra")], [HELADA.cerca, t("leyenda.chacra.cerca0")], [HELADA.sin, `${t("etq.no")} · ${t("v.leyenda.sinHelada.r")}`, "1px solid #9ab"], ["transparent", t("v.leyenda.fueraAgricola"), "1px dashed #8a8a8a"]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.chacra.nota")}</div></LeyendaCultivo>;
     case "subir": return <><div className="meta">{t("leyenda.subir.meta")}</div>{items([[fondoCategoria("#3f9d6b", 0), semLeyenda("verde", i)], [fondoCategoria("#e3a032", 1), semLeyenda("ambar", i)], [fondoCategoria("#d2483c", 2), semLeyenda("rojo", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.subir.nota")}</div></>;
     case "viajar": return <><div className="meta">{t("leyenda.viajar.meta")}</div>{items([["#40a06b", riesgoLeyenda("bajo", i)], ["#e3a032", riesgoLeyenda("medio", i)], [fondoCategoria("#d2483c", 2), riesgoLeyenda("alto", i)]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.viajar.nota")}</div></>;
     case "distrito": return <><div className="meta">{t("leyenda.distrito.meta")}</div>{items([["#d2483c", prioridadLeyenda("Alta", i)], ["#e3a032", prioridadLeyenda("Media", i)], ["#3f9d6b", prioridadLeyenda("Baja", i)], [DIS_GRIS, t("v.leyenda.distrito.gris")]])}<div className="nota" style={{ marginTop: 6 }}>{t("leyenda.distrito.nota")}</div></>;
@@ -109,6 +110,7 @@ export function Vistas() {
         <button title={t("vistas.volver")} onClick={() => S.centrar()}>◎</button>
       </div>
       {(vista === "chacra" || vista === "distrito") && <RotuloCasoMapa />}
+      {vista === "chacra" && <BarraCultivos />}
       <div className="leyenda" data-guia="leyenda">{vista && <Leyenda vista={vista} />}</div>
       <Guia /><BotonAyuda />
     </section>

@@ -13,6 +13,10 @@ import { sonido as S } from "./sonido";
 import { BANDAS, claseTemp } from "./ui/leyendas";
 import { fondoCategoria, NIVEL_RIESGO, NIVEL_SEM, palabraTempI, prioridadPalabra, riesgoDetalle, riesgoPalabra, semPalabra } from "./ui/categorias";
 import { corto, fmt, miles, textosHora } from "./ui/texto";
+import { categoriaCultivo, categoriasCeldas, umbralEnMapa } from "./datos/cultivosMapa";
+import { eleccionCultivo } from "./datos/eleccionCultivo";
+import { svgCultivo } from "./ui/IconosCultivos";
+const mayus = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 type V3 = [number, number, number];
 interface Toma { t: V3; d: number; a: number; p: number; cx: number }
@@ -68,12 +72,17 @@ export class Escena {
   /** Caso pasado con helada activo en «Mi chacra» o «Mi distrito»: mientras tanto el mapa muestra ese día. */
   private casoPasado: Modelo | null = null;
   /** Modelo de las noches que pinta el mapa de las vistas (el del caso pasado si está activo). */
+  /** Noche que pinta el mapa de las vistas; en «Mi chacra», con el riesgo del cultivo elegido en el mapa (si tiene umbral). */
+  private nocheVista() {
+    const e = tienda.get(), n = this.MV.nocheCampo(e.noche), u = e.vista === "chacra" ? umbralEnMapa(eleccionCultivo.get()) : undefined;
+    return u === undefined ? n : { ...n, cultivo: categoriasCeldas(n.T, n.agricola, u) };
+  }
   get MV(): Modelo { const v = tienda.get().vista; return this.casoPasado && (v === "chacra" || v === "distrito") ? this.casoPasado : this.M; }
   /** Activa o quita el caso pasado en el mapa (capa de heladas, columnas y etiquetas). */
   ponerCaso(M: Modelo | null) {
     if (this.casoPasado === M) return;
     this.casoPasado = M;
-    this.E.ponerNoche(this.MV.nocheCampo(tienda.get().noche));
+    this.E.ponerNoche(this.nocheVista());
     this.refrescar();
   }
   private twRes: Escena["tweens"][number] | null = null;
@@ -124,6 +133,8 @@ export class Escena {
       // la nota del paso «27 km → 3 km» la escribe pasoPortada: se rehace en el cuadro siguiente
       const fr = $("resFrases"); if (fr) delete fr.dataset.act;
     }));
+    // cultivo elegido en «Mi chacra» (barra del mapa o tarjeta): se repinta la capa y la etiqueta del pueblo
+    this.limpiar.push(eleccionCultivo.suscribir(() => { if (tienda.get().vista === "chacra") { this.E.ponerNoche(this.nocheVista()); this.refrescar(); } }));
     this.limpiar.push(
       E.cadaCuadro(() => this.pasoTweens()),
       E.cadaCuadro((dt) => this.pasoPortada(dt)),
@@ -752,7 +763,7 @@ export class Escena {
   private montarVista(v: Vista) {
     const E = this.E;
     E.cinta([]); E.columnas([]); E.lineas([]); this.hitoSel = null;
-    E.ponerNoche(this.MV.nocheCampo(tienda.get().noche));
+    E.ponerNoche(this.nocheVista());
     if (v !== "como") { E.malla27Obj = 0; E.res = 99; } else E.malla27Obj = 0.25;
     this.ponerCamposHora(tienda.get().hora);
   }
@@ -770,7 +781,8 @@ export class Escena {
     };
     if (v === "chacra") {
       const k = calcChacra(this.MV, e.pueblo, e.noche);
-      pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
+      const mp = pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
+      this.distintivoCultivo(mp, k.m.T);
       this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}°`, colorT(m.T), () => this.elegirPueblo(n)); });
       if (e.fria) this.marcaFria();
     } else if (v === "subir") {
@@ -809,6 +821,13 @@ export class Escena {
     }
   }
 
+  /** Distintivo del cultivo elegido sobre la etiqueta del pueblo: ilustración y alerta (!) o visto bueno (✓). */
+  private distintivoCultivo(m: Marca, minima: number) {
+    const el = eleccionCultivo.get(), cat = categoriaCultivo(minima, umbralEnMapa(el));
+    if (!cat) return;
+    const cultivo = ta(`cmapa.corto.${el.cultivo}`).toLocaleLowerCase("es");
+    m.el.querySelector(".rot")?.insertAdjacentHTML("afterbegin", `<span class="pin-cultivo ${cat}" title="${mayus(ta(`cmapa.pin.${cat}`, { cultivo }))}">${svgCultivo(el.cultivo)}<i>${cat === "sin" ? "✓" : "!"}</i></span>`);
+  }
   /** Cuadrito agrícola más frío del distrito del pueblo («Mi chacra») o del distrito elegido («Mi distrito»). */
   private cuadritoFrio() {
     const e = tienda.get(), MV = this.MV, dis = MV.distritos ?? this.M.distritos;
@@ -850,7 +869,7 @@ export class Escena {
   irAhora() { if (!this.M.enRango) return; if (this.reloj) this.alternarReproduccion(); this.ponerHora(this.horaAhora); S.toque(); }
   ponerNoche(n: number) {
     tienda.set({ noche: n });
-    this.E.ponerNoche(this.MV.nocheCampo(n));
+    this.E.ponerNoche(this.nocheVista());
     this.refrescar(); S.toque();
   }
   elegirPueblo(n: string) {

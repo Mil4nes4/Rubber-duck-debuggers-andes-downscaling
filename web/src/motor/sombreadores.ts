@@ -38,6 +38,7 @@ uniform sampler2D uSat, uNor, uDat, uDatG, uNoc;
 uniform vec2 uXM; uniform vec4 uMap; uniform vec2 uTex; uniform vec4 uGfs;
 uniform vec3 uLuzD, uLuz, uAmb, uNiebla, uOjo; uniform float uDia, uDens;
 uniform float uModoA, uModoB, uFr, uOp, uIso, uYm, uCurvas, uMalla27, uRev, uT, uMarco, uAgri, uHover;
+uniform float uCult; // 1: la capa de heladas muestra el riesgo para el cultivo elegido (categorías en N.b)
 uniform float uVer; // vista del mapa: 0 satelital, 1 mixta, 2 datos (se interpola entre modos)
 uniform vec2 uCen, uHua, uCur;
 varying vec3 vP; varying float vG; varying float vHm;
@@ -66,6 +67,15 @@ vec4 capa(float m, vec4 D, vec4 N, float hm, vec2 xz){
   if (m < 4.5) {
     // heladas de la noche, solo en la zona agrícola: blanca, negra o cerca de 0 °C; sin color = sin helada
     float tm = N.r*50.0-20.0;
+    if (uCult > 0.5) {
+      // cultivo elegido («Mi chacra»): 3 riesgo (rojo con rayas), 2 cerca del umbral (ámbar suave con puntos);
+      // 1 sin riesgo y 0 fuera de la zona agrícola, sin color. Colores de ui/CultivosMapa.tsx (CULTIVO_MAPA).
+      float k = floor(N.b*3.0 + 0.5);
+      vec3 cc = k > 2.5 ? vec3(0.82,0.28,0.24) : vec3(0.95,0.78,0.45);
+      float mc = marcaCat(k > 2.5 ? 2.0 : 1.0, xz);
+      cc = k > 2.5 ? mix(cc, vec3(1.0), mc*0.25) : mix(cc, vec3(0.11,0.12,0.14), mc*0.25);
+      return vec4(cc, step(1.5, k));
+    }
     vec3 c = tm > 0.0 ? vec3(0.56,0.72,0.92) : (N.g > 0.75 ? vec3(0.17,0.18,0.23) : vec3(0.84,0.93,1.0)); // negra: gris oscuro (el violeta es «helada fuerte» en la escala de temperatura)
     return vec4(c, step(0.5, N.b) * step(tm, 3.0));
   }
@@ -109,6 +119,8 @@ void main(){
   float dentro = step(-0.5,cf.x)*step(cf.x,uTex.x-0.5)*step(-0.5,cf.y)*step(cf.y,uTex.y-0.5);
   vec2 du = vec2((cf.x+0.5)/uTex.x, (cf.y+0.5)/uTex.y);
   vec4 D = mix(texture2D(uDat,du), texture2D(uDatG,du), vG); vec4 N = texture2D(uNoc,du);
+  // con cultivo, la categoría de la celda sin mezclar con las vecinas (bloques de 3 km, como el mapa 2D)
+  if (uCult > 0.5) N = texture2D(uNoc, (floor(cf + 0.5) + 0.5) / uTex);
   float dc = length(vP.xz-uCen);
   float m = (uFr > 0.0 && dc > uFr) ? uModoA : uModoB;
   vec4 L = capa(m, D, N, hm, vP.xz) * dentro;

@@ -19,7 +19,9 @@ export interface Terreno {
 
 export interface CampoMotor { T: ArrayLike<number>; RH: ArrayLike<number>; U: ArrayLike<number>; V: ArrayLike<number>; sem: ArrayLike<number> }
 /** z: relieve medio de cada celda (m), para corregir el semáforo por altura en el sombreador. */
-export interface NocheMotor { T: ArrayLike<number>; tipo: ArrayLike<number>; agricola: ArrayLike<number>; z?: ArrayLike<number> }
+/** cultivo: riesgo para el cultivo elegido en cada celda (0 fuera de la zona agrícola, 1 sin riesgo, 2 cerca,
+    3 riesgo; ver datos/cultivosMapa.ts). Si viene, la capa de heladas pinta esas categorías. */
+export interface NocheMotor { T: ArrayLike<number>; tipo: ArrayLike<number>; agricola: ArrayLike<number>; z?: ArrayLike<number>; cultivo?: ArrayLike<number> }
 export interface Camara { t: V3; d: number; a: number; p: number }
 export interface CamaraParcial { t?: V3 | number[]; d?: number; a?: number; p?: number }
 export interface PuntoCinta { x: number; y: number; z: number; c: readonly number[] }
@@ -146,7 +148,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
   };
   const PC = prog(SH.VS_CIELO, SH.FS_CIELO, ["aP", "uTop", "uMid", "uHor", "uEst", "uT", "uAsp", "uLuna", "uLunaA", "uSolC", "uSol", "uSolA"]);
   const PR = prog(SH.VS_REL, SH.FS_REL, ["aXZ", "aH", "aHg", "uMVP", "uRes", "uHua", "uFr", "uCen", "uT", "uSat", "uNor", "uDat", "uDatG", "uNoc", "uXM", "uMap", "uTex", "uGfs",
-    "uLuzD", "uLuz", "uAmb", "uNiebla", "uOjo", "uDia", "uDens", "uModoA", "uModoB", "uOp", "uVer", "uIso", "uYm", "uCurvas", "uMalla27", "uRev", "uMarco", "uAgri", "uHover", "uCur"]);
+    "uLuzD", "uLuz", "uAmb", "uNiebla", "uOjo", "uDia", "uDens", "uModoA", "uModoB", "uOp", "uVer", "uIso", "uYm", "uCurvas", "uMalla27", "uRev", "uMarco", "uAgri", "uHover", "uCur", "uCult"]);
   const PL = prog(SH.VS_LIN, SH.FS_LIN, ["aP", "aC", "uMVP"]);
   const PP = prog(SH.VS_PUN, SH.FS_PUN, ["aP", "aC", "aS", "uMVP", "uPx"]);
   const PS = prog(SH.VS_SOL, SH.FS_SOL, ["aP", "aN", "aC", "uMVP", "uLuzD", "uLuz", "uAmb"]);
@@ -265,12 +267,15 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
   const subir = (t: WebGLTexture, arr: Uint8Array) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, C, F, 0, gl.RGBA, gl.UNSIGNED_BYTE, arr); };
   let campoViento: CampoMotor | null = null;
   E.ponerCampos = (fino, grueso, iso) => { subir(tDat, datosA(fino)); subir(tDatG, datosA(grueso)); E.iso = iso; campoViento = fino; };
+  let hayCultivo = 0;
   E.ponerNoche = (n) => {
-    const a = new Uint8Array(F * C * 4);
+    const a = new Uint8Array(F * C * 4), cu = n.cultivo;
+    hayCultivo = cu ? 1 : 0;
     for (let i = 0; i < F * C; i++) {
       a[i * 4] = clamp((n.T[i] + 20) / 50, 0, 1) * 255;
       a[i * 4 + 1] = n.tipo[i] === 2 ? 255 : n.tipo[i] === 1 ? 128 : 0;
-      a[i * 4 + 2] = n.agricola[i] ? 255 : 0;
+      // con cultivo elegido, su categoría en el canal azul (0, 85, 170, 255); si no, zona agrícola sí o no
+      a[i * 4 + 2] = cu ? clamp(cu[i], 0, 3) * 85 : n.agricola[i] ? 255 : 0;
       a[i * 4 + 3] = n.z ? clamp(n.z[i] / 7000, 0, 1) * 255 : 255;
     }
     subir(tNoc, a);
@@ -517,7 +522,7 @@ export function iniciarMotor(cv: HTMLCanvasElement, T: Terreno, op: { progreso?:
     gl.uniform1f(U(PR, "uDia"), E.dia); gl.uniform1f(U(PR, "uDens"), S.dens);
     gl.uniform1f(U(PR, "uModoA"), E.modoA); gl.uniform1f(U(PR, "uModoB"), E.modoB); gl.uniform1f(U(PR, "uOp"), E.op); gl.uniform1f(U(PR, "uVer"), E.ver); gl.uniform1f(U(PR, "uIso"), E.iso); gl.uniform1f(U(PR, "uYm"), yDeM(1));
     gl.uniform1f(U(PR, "uCurvas"), E.curvas); gl.uniform1f(U(PR, "uMalla27"), E.malla27); gl.uniform1f(U(PR, "uRev"), E.rev); gl.uniform1f(U(PR, "uMarco"), E.marco);
-    gl.uniform1f(U(PR, "uHover"), E.hover); gl.uniform2fv(U(PR, "uCur"), E.cur);
+    gl.uniform1f(U(PR, "uHover"), E.hover); gl.uniform2fv(U(PR, "uCur"), E.cur); gl.uniform1f(U(PR, "uCult"), hayCultivo);
     gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
     apagar([A(PR, "aXZ"), A(PR, "aH"), A(PR, "aHg")]);
     // columnas
