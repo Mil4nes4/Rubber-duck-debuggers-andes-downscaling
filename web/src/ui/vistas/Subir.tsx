@@ -197,10 +197,11 @@ export function Subir() {
               S.ponerHora(w.horas[nk].h);
               e.currentTarget.parentElement?.querySelectorAll<HTMLElement>(":scope > i")[nk]?.focus();
             };
-            return <i key={q.h} role="button" tabIndex={enfocable ? 0 : -1} aria-pressed={q.h === hora} title={tip} aria-label={tip} className={[q.h === hora ? "ah" : "", noche ? "noche" : "", q.sem].join(" ").trim()} style={{ background: fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]) }} onClick={() => S.ponerHora(q.h)} onKeyDown={teclado}><Ico n={ICONO_SEMAFORO[q.sem]} className="ico-celda" /></i>;
+            return <i key={q.h} role="button" tabIndex={enfocable ? 0 : -1} aria-pressed={q.h === hora} title={tip} aria-label={tip} className={[q.h === hora ? "ah" : "", noche ? "noche" : "", f && q.h >= f.ini && q.h <= f.fin ? "franja" : "", q.sem].join(" ").trim()} style={{ background: fondoCategoria(SEMC[q.sem], NIVEL_SEM[q.sem]) }} onClick={() => S.ponerHora(q.h)} onKeyDown={teclado}><Ico n={ICONO_SEMAFORO[q.sem]} className="ico-celda" /></i>;
           })}
         </div>
         <div className="eje">{ejes.map((t, i) => <span key={i}>{t}</span>)}</div>
+        {f && <p className="tira-franja-ley"><i aria-hidden="true" />{t("v.subir.tira.franja", { tramo: tramo(f) })}</p>}
         </div>
         </div>
         <div className="ley-cat">{SEMAFOROS.map((s) => <span key={s}><i style={{ background: fondoCategoria(SEMC[s], NIVEL_SEM[s]) }} />{semLeyenda(s, idioma)}</span>)}</div>

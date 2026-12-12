@@ -281,3 +281,9 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
   body.en-vista #vistas .hoja-pista.media { animation: hoja-pista 2.4s ease-in-out 3; }
 }
 @keyframes hoja-pista { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* ---- Voy a subir: la mejor franja marcada en la tira de horas ---- */
+.tira i.franja::before { content: ""; position: absolute; left: -1px; right: -1px; top: -9px; height: 5px; background: #286344; }
+.tira i.franja { box-shadow: inset 0 0 0 2px rgba(40,99,68,.85); }
+.tira-franja-ley { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; font-weight: 600; color: #286344; }
+.tira-franja-ley i { width: 22px; height: 5px; border-radius: 2px; background: #286344; flex: none; }
