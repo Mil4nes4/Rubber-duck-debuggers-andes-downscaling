@@ -48,8 +48,8 @@ export function calcularResumenes(M: Modelo, PUEBLOS: string[], i: Idioma): Reco
   const nP = tr.filter((p) => p.riesgo === "alto").length, nC = n - nP;
   // la hora de la madrugada con el nombre de esa noche («esta madrugada a las 5 a. m.»), como en «Mi chacra»
   const cuandoV = M.noches[0]?.horas.includes(hm) ? `${noche0} ${aLas(tx.hl(hm), i)}` : tx.cuando(hm);
-  const hieloS = nP && nC ? t("v.res.viajar.ambos", { p: nP, c: nC, cuando: cuandoV }) : nC ? t("v.res.viajar.posible", { cuando: cuandoV }) : t("resumen.viajar.s", { cuando: cuandoV });
-  R.viajar = { lugar: "Túnel Punta Olímpica", b: t(n === 1 ? "resumen.viajar.b.uno" : "resumen.viajar.b.varios", { n }), s: hieloS, cat: { t: riesgoPalabra(rV, i), c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
+  const hieloS = nP && nC ? t("v.res.viajar.ambos", { p: nP, c: nC, cuando: cuandoV }) : nC ? t("v.res.viajar.posible", { cuando: cuandoV }) : nP ? t("resumen.viajar.s", { cuando: cuandoV }) : t("v.res.viajar.sin", { cuando: cuandoV });
+  R.viajar = { lugar: "Túnel Punta Olímpica", b: n === 0 ? t("v.res.viajar.b.cero") : t(n === 1 ? "resumen.viajar.b.uno" : "resumen.viajar.b.varios", { n }), s: hieloS, cat: { t: riesgoPalabra(rV, i), c: RIESGO_HEX[rV], nivel: NIVEL_RIESGO[rV], claro: rV === "medio" } };
   if (n) R.viajar.alerta = t("ui.res.viajar.alerta", { Noche: Noche0 });
   const sc = M.sectores(0), al = sc.filter((s) => s.prioridad === "Alta").length;
   const pD = al ? "Alta" : sc.some((s) => s.prioridad === "Media") ? "Media" : "Baja";
