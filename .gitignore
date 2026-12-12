@@ -15,6 +15,7 @@ data/*
 *.pth
 *.ckpt
 !models/modelo_final.pt
+!models/mezcla/*.pt
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
