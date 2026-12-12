@@ -111,11 +111,11 @@ export function Chacra() {
     <>
       {cultTxt && <p className="accion-limite con-ico"><Ico n={rc?.riesgo ? "cuidado" : "bien"} /><b>{cultTxt}</b></p>}
       {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico">{acc.proteger && limite != null ? <PictoHora hl={tx.hl(limite)} /> : <Ico n={acc.proteger ? "reloj" : "bien"} />}<b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
-      {acc.proteger && <p className="nota">{t("v.chacra.proteger.porque", { u: UMBRAL_PROTEGER })}</p>}
-      <p className="contexto cmp-linea">{t("v.chacra.cmp.linea", { g: fmt(cmp.gfs, 0), f: fmt(cmp.fino, 0) })} <b>{t(cmp.cambia ? "v.chacra.cmp.cambia" : "v.chacra.cmp.coinciden")}</b></p>
       {!cultivo && <p><button type="button" className="btn claro" onClick={irACultivo}>{t("v.chacra.cult.revisar")}</button></p>}
       {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = PICTO_ACCION[a]; return <li key={a}>{ic && <Picto n={ic} tam={30} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
       <Detalle titulo={t("v.detalle.porque")}>
+        {acc.proteger && <p className="nota">{t("v.chacra.proteger.porque", { u: UMBRAL_PROTEGER })}</p>}
+        <p className="contexto cmp-linea">{t("v.chacra.cmp.linea", { g: fmt(cmp.gfs, 0), f: fmt(cmp.fino, 0) })} <b>{t(cmp.cambia ? "v.chacra.cmp.cambia" : "v.chacra.cmp.coinciden")}</b></p>
         {acc.proteger && limite == null && <p className="nota">{fraseAccion}</p>}
         {acc.proteger && limite != null && <p className="nota">{t("acc.limite.porque")}</p>}
         {acciones.length > 0 && <ul className="consejo">{acciones.map((a) => <li key={a}>{a}</li>)}</ul>}

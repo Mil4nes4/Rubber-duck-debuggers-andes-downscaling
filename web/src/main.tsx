@@ -8,6 +8,7 @@ import "./estilos/sin3d.css";
 import "./estilos/transicion.css";
 import "./estilos/hoja.css";
 import "./estilos/pictos.css";
+import "./estilos/mejoras.css";
 
 createRoot(document.getElementById("raiz")!).render(<StrictMode><App /></StrictMode>);
 

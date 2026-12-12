@@ -1,0 +1,63 @@
+/* Ronda final: letras más grandes, respuesta con color según el riesgo y menos texto a la vista.
+   Va al final de la cascada para ajustar sin tocar cada hoja. */
+
+/* ---- letras: ningún texto útil por debajo de 13 px en escritorio ---- */
+.chip-m, .chip-m.chica { font-size: 13px; }
+.cifra span { font-size: 15px; }
+.respuesta-contexto { font-size: 14px; }
+.etq { font-size: 14px; padding: 7px 12px; }
+.tarjeta h2 { font-size: 13.5px; }
+.nota { font-size: 14.5px; }
+.ficha-datos small, .ficha-noches small { font-size: 13px; }
+.sub-dest .etq, .sub-linea-d .etq { font-size: 13px; }
+.sub-dest-d small, .sub-llevar .por { font-size: 13px; }
+.globo-nota, .sello-pron, .tp-sello { font-size: 13px; }
+.leyenda .pal { font-size: 13px; }
+.op .dato span { font-size: 13.5px; }
+.pin.rec .rot small, .et-o.chica .caja small { font-size: 12px; }
+.creditos, .ent-creditos, .ent-creditos-idioma { font-size: 12px; }
+.bc-nom { font-size: 12px; }
+
+/* ---- celular: un poco menos que en escritorio, pero sin bajar de 12 px ---- */
+@media (max-width: 860px) {
+  .chip-m, .chip-m.chica, body.en-vista #anot .chip-m { font-size: 12px; }
+  body.en-vista .riel span, .riel span { font-size: 12px; }
+  body.en-vista .hora-txt small, body.en-vista .reloj-pista { font-size: 12px; }
+  body.en-vista #anot .pin .rot small { font-size: 11px; }
+  .bc-nom { font-size: 12px; }
+  .globo-mapa.hoja .globo-nota { font-size: 12px; }
+}
+
+/* ---- color: la tarjeta de respuesta se tiñe según el riesgo ---- */
+.tarjeta-respuesta { border-top: 6px solid var(--linea); transition: border-color .3s, background-color .3s; }
+.tarjeta-respuesta:has(.etq.fuerte) { border-top-color: var(--violeta); background-image: linear-gradient(180deg, rgba(122,60,200,.22), rgba(122,60,200,0) 170px); }
+.tarjeta-respuesta:has(.etq.helada), .tarjeta-respuesta:has(.etq.ambar) { border-top-color: #3d74d4; background-image: linear-gradient(180deg, rgba(61,116,212,.22), rgba(61,116,212,0) 170px); }
+.tarjeta-respuesta:has(.etq.no), .tarjeta-respuesta:has(.etq.verde) { border-top-color: #3f9a62; background-image: linear-gradient(180deg, rgba(63,154,98,.22), rgba(63,154,98,0) 170px); }
+.tarjeta-respuesta:has(.etq.rojo) { border-top-color: var(--rojo); background-image: linear-gradient(180deg, rgba(210,60,50,.22), rgba(210,60,50,0) 170px); }
+.tarjeta-respuesta:has(.etq.ambar) { border-top-color: var(--ambar); background-image: linear-gradient(180deg, rgba(240,170,40,.18), rgba(240,170,40,0) 170px); }
+.tarjeta-respuesta .resp-t { font-weight: 800; }
+.tarjeta-respuesta .cifra b { text-shadow: 0 2px 0 rgba(255,255,255,.6); }
+.tarjeta-respuesta .accion-limite { font-size: 16px; font-weight: 600; box-shadow: 0 6px 16px -12px rgba(30,40,80,.5); }
+.consejo.acciones-ico li { font-size: 15px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.55); }
+
+/* ---- detalles pendientes de la revisión final ---- */
+/* botones 3D/2D y de capa: el que no está elegido se lee bien sobre el mapa */
+.ver-mapa { background: rgba(248,246,241,.94); }
+.ver-mapa button:not(.on) { color: #23262c; font-weight: 700; }
+/* encabezados de tabla: «km²» no debe pasar a «KM²» */
+th { text-transform: none; font-size: 13px; letter-spacing: 0; font-weight: 600; color: #3c3a35; }
+
+/* ---- mapa más interactivo: las etiquetas responden al puntero y al teclado ---- */
+.chip-m { padding: 6px 10px; transition: transform .15s, box-shadow .15s, background-color .15s; }
+.chip-m i { width: 10px; height: 10px; }
+@media (hover: hover) {
+  .chip-m:hover { transform: translateY(-3px) scale(1.1); background: #fff; box-shadow: 0 0 0 2px var(--hielo), 0 12px 22px -10px rgba(0,0,0,.55); z-index: 5; }
+}
+.chip-m:focus-visible, .et:focus-visible .chip-m { outline: 3px solid var(--cian); outline-offset: 2px; }
+.chip-m.sel { background: #fff; font-weight: 800; transform: scale(1.08); }
+/* pista de que se puede tocar */
+.et:not(.accion) .chip-m { cursor: default; }
+.et.accion .chip-m::after, .chip-m[role=button]::after { content: "›"; font-weight: 800; opacity: .55; margin-left: 2px; }
+/* leyenda del mapa: más legible y con color */
+.leyenda { font-size: 13.5px; }
+.leyenda .pal li { padding: 2px 0; }
