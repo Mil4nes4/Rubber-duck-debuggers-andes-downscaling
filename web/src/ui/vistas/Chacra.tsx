@@ -122,6 +122,7 @@ export function Chacra() {
         {acciones.length > 0 && <ul className="consejo">{acciones.map((a) => <li key={a}>{a}</li>)}</ul>}
         {acc.negra && <p className="consejo"><b>{t("chacra.consejo.ojo")}</b> {t("acc.negra").charAt(0).toLowerCase() + t("acc.negra").slice(1)}</p>}
         {!acc.proteger && nh && <p className="consejo">{nh.consejo}</p>}
+        <p className="nota"><Ico n="reloj" /> {t("v.chacra.ventana")}</p>
       </Detalle>
     </>
   );
