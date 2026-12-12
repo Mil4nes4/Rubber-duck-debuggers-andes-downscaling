@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cargarPronostico } from "./datos/cargar";
+import { aplicarEscenario, escenarioDeUrl } from "./datos/escenario";
 import type { Celdas } from "./datos/formato";
 import { Modelo, type DistritoCeldas } from "./datos/modelo";
 import { Escena } from "./escena";
@@ -13,11 +14,15 @@ import { Barra } from "./ui/Barra";
 import { Carga } from "./ui/Carga";
 import { EscenaCtx } from "./ui/contexto";
 import { instalarEfectos } from "./ui/efectos";
+import { AvisoEscenario } from "./ui/AvisoEscenario";
 import { AvisoRed } from "./ui/AvisoRed";
 import { Entrada } from "./ui/Entrada";
 import { Portada } from "./ui/Portada";
 import { PortadaSimple } from "./ui/PortadaSimple";
 import { CON_RELOJ, SelectorMapa, Vistas } from "./ui/Vistas";
+
+/** Escenario de demostración: solo con ?escenario=helada en la dirección (lo usa demo.html). */
+const ESCENARIO = escenarioDeUrl();
 
 async function leerCeldas(): Promise<Celdas> {
   const r = await fetch("terreno/celdas.json");
@@ -111,8 +116,9 @@ export function App() {
     (async () => {
       try {
         tienda.set({ carga: 0.02 });
-        const [c, p, dis] = await Promise.all([leerCeldas(), cargarPronostico(), leerDistritos()]);
+        const [c, real, dis] = await Promise.all([leerCeldas(), cargarPronostico(), leerDistritos()]);
         if (!vivo) return;
+        const p = ESCENARIO ? aplicarEscenario(real, c.dem) : real;
         const M = new Modelo(p, c);
         M.ponerDistritos(dis);
         tienda.set({ pronosticoGuardado: !!p.desdeCache });
@@ -228,6 +234,7 @@ export function App() {
       <div id="tip" />
       <div id="aviso-copia" role="status" className={aviso ? "si" : ""}>{aviso}</div>
       <AvisoRed />
+      {ESCENARIO && <AvisoEscenario />}
     </>
   );
 }

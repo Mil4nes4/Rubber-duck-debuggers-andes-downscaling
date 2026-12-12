@@ -126,6 +126,7 @@ export function textosNoHiela(p: {
     pasado (`meta.pasado`): «Caso pasado: noche del 11 al 12 de julio de 2025 · modelo provisional»
     (la fecha de generación sería la de hoy y confundiría). */
 export function selloPronostico(M: Modelo, idioma: Idioma = "es"): string {
+  if (M.meta.escenario) return t("v.sello.escenario", idioma);
   const modelo = t(M.ejemplo ? "v.sello.ejemplo" : modeloProvisional(M.meta) ? "v.sello.provisional" : "v.sello.final", idioma);
   if (M.meta.pasado) return t("v.sello.caso", idioma, { fecha: fechaCasoPasado(M.meta.horas_utc, idioma), modelo });
   const h = M.meta.horas_utc, u = h[h.length - 1] ?? "";

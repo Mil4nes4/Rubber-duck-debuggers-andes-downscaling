@@ -16,6 +16,8 @@ export interface MetaPronostico {
   avisos: string[];
   /** Solo en un caso pasado (generar_pronostico.py --desde): de cuándo es y de dónde salió el GFS. */
   pasado?: { desde_utc: string; fuente: string; nota: string };
+  /** Solo en el escenario de demostración (datos/escenario.ts): datos simulados, no un pronóstico. */
+  escenario?: "helada";
   horas_utc: string[]; // 'YYYYMMDDHH'
   variables: ["RH", "T", "U", "V"];
   unidades: Record<string, string>;
