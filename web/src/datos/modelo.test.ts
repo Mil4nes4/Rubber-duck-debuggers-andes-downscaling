@@ -26,12 +26,18 @@ describe("noches", () => {
   it("desde las 6 p. m. hay dos noches completas en 48 h", () => {
     const n = calcularNoches(horas("2026120623", 48)); // 6 p. m. local
     expect(n.map((x) => x.etiqueta)).toEqual(["Esta noche", "Mañana en la noche"]);
-    expect(n[0].horas.length).toBe(14); // 18:00 a 07:00
+    expect(n[0].horas.length).toBe(11); // 21:00 a 07:00 (sin el salto de las 00 UTC)
   });
   it("de madrugada cuenta la noche en curso", () => {
     const n = calcularNoches(horas("2026120608", 48)); // 3 a. m. local
     expect(n[0].etiqueta).toBe("Esta madrugada");
     expect(n[1].etiqueta).toBe("Esta noche");
+  });
+  it("la noche no incluye las 6-8 p. m. (reinicio del WRF a las 00 UTC)", () => {
+    const hs = horas("2026120623", 48);
+    const n = calcularNoches(hs);
+    expect(n[0].horas.map((i) => horaLocalDe(hs[i]))).not.toContain(19);
+    expect(horaLocalDe(hs[n[0].horas[0]])).toBe(21);
   });
   it("descarta noches sin las horas de la mínima", () => {
     const n = calcularNoches(horas("2026120623", 9)); // solo hasta las 2 a. m.

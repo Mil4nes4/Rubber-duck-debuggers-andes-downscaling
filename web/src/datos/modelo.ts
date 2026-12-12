@@ -89,11 +89,16 @@ export function diaLocalDe(hUtc: string): number {
   return Math.floor((utc(hUtc) + ZONA_PERU * 3600e3) / 86400e3);
 }
 
+/** Primera hora local de la noche (ver calcularNoches). */
+export const INICIO_NOCHE = 21;
+
 const NOMBRE_NOCHE = ["Esta madrugada", "Esta noche", "Mañana en la noche", "Pasado mañana en la noche"];
 const CORTA_NOCHE = ["Madrugada", "Esta noche", "Mañana", "Pasado mañana"];
 
 /**
- * Noches del pronóstico: de 6 p. m. a 7 a. m. hora local. Solo cuentan las que incluyen
+ * Noches del pronóstico: de 9 p. m. a 7 a. m. hora local. Empieza a las 9 p. m. y no a las 6 p. m.
+ * porque el WRF de entrenamiento se reinicia cada día a las 00 UTC (7 p. m. en Perú) y el modelo
+ * aprendió ese salto: entre las 6 y las 8 p. m. hay caídas aisladas de hasta 8 °C que no son frío real. Solo cuentan las que incluyen
  * al menos tres horas entre las 2 y las 6 a. m., que es cuando suele darse la mínima.
  */
 export function calcularNoches(horasUtc: string[], maximo = 2): Noche[] {
@@ -103,7 +108,7 @@ export function calcularNoches(horasUtc: string[], maximo = 2): Noche[] {
   horasUtc.forEach((h, i) => {
     const hl = horaLocalDe(h);
     const d = diaLocalDe(h) - d0;
-    const clave = hl >= 18 ? d : hl <= 7 ? d - 1 : null;
+    const clave = hl >= INICIO_NOCHE ? d : hl <= 7 ? d - 1 : null;
     if (clave == null) return;
     if (!grupos.has(clave)) grupos.set(clave, []);
     grupos.get(clave)!.push(i);
