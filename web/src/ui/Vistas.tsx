@@ -96,6 +96,9 @@ export function Vistas() {
   const vista = useEstado((e) => e.vista), girar = useEstado((e) => e.girar);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { panel.current?.scrollTo({ top: 0 }); }, [vista]);
+  // leyenda del mapa en celular: se abre con su botón y se cierra al cambiar de vista
+  const [leyAbierta, setLeyAbierta] = useState(false);
+  useEffect(() => { setLeyAbierta(false); }, [vista]);
   return (
     <section id="vistas">
       <nav className="riel" aria-label={t("vistas.riel.aria")}>
@@ -113,7 +116,18 @@ export function Vistas() {
       </div>
       {(vista === "chacra" || vista === "distrito") && <RotuloCasoMapa />}
       {vista === "chacra" && <BarraCultivos />}
-      <div className="leyenda" data-guia="leyenda">{vista && <Leyenda vista={vista} />}</div>
+      <div className={`leyenda${leyAbierta ? " abierta" : ""}`} id="leyenda-mapa" data-guia="leyenda">
+        {vista && <Leyenda vista={vista} />}
+        <p className="leyenda-toque">{t("v.mapa.toque")}</p>
+        <button type="button" className="leyenda-cerrar" aria-label={t("v.leyenda.cerrar")} onClick={() => setLeyAbierta(false)}>×</button>
+      </div>
+      <div className="mapa-movil">
+        <button type="button" aria-expanded={leyAbierta} aria-controls="leyenda-mapa" className={leyAbierta ? "on" : ""} onClick={() => setLeyAbierta(!leyAbierta)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5" fill="#3d74d4" /><rect x="14" y="4" width="6" height="6" rx="1.5" fill="#d2483c" /><rect x="4" y="14" width="6" height="6" rx="1.5" fill="#3f9d6b" /><rect x="14" y="14" width="6" height="6" rx="1.5" fill="#e3a032" /></svg>
+          {t("v.leyenda.btn")}
+        </button>
+        <button type="button" onClick={() => S.centrar()}><span aria-hidden="true">◎</span>{t("v.mapa.centrar")}</button>
+      </div>
       <GlobosVista />
       <Guia /><BotonAyuda />
     </section>

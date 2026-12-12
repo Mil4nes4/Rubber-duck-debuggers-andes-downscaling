@@ -145,3 +145,20 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 @media (max-width: 860px) { .tarjeta-respuesta > .termo { order: 6; } .tarjeta-respuesta > .reparto { order: 4; } }
 /* celular: las pastillas sueltas en la tarjeta no se estiran a todo el ancho */
 @media (max-width: 860px) { .tarjeta-respuesta > .etq { align-self: flex-start; } }
+
+/* ===== Leyenda y centrar en celular (auditoría M1) ===== */
+.mapa-movil, .leyenda-cerrar { display: none; }
+.leyenda-toque { margin-top: 8px; font-size: 12.5px; color: var(--gris); }
+@media (max-width: 860px) {
+  body.en-vista .mapa-movil { display: flex; gap: 6px; position: fixed; z-index: 13; left: max(10px, env(safe-area-inset-left));
+    top: calc(var(--panel-top, 50dvh) - 50px); pointer-events: auto; transition: top .3s var(--ease-out, ease-out); }
+  .mapa-movil button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px;
+    background: rgba(248,246,241,.95); border: 1px solid rgba(29,31,36,.12); box-shadow: 0 6px 16px -8px rgba(0,0,0,.45); font: 700 13px/1 var(--texto); color: #23262c; }
+  .mapa-movil button.on { background: var(--tinta); color: #fff; }
+  .mapa-movil svg { width: 18px; height: 18px; }
+  body.en-vista .leyenda.abierta { display: block; position: fixed; z-index: 14; opacity: 1; left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+    top: auto; bottom: calc(100dvh - var(--panel-top, 50dvh) + 56px); width: auto; max-height: 45dvh; overflow: auto; padding: 12px 40px 12px 14px;
+    background: rgba(248,246,241,.97); box-shadow: 0 16px 36px -18px rgba(0,0,0,.6); font-size: 14px; }
+  body.en-vista .leyenda.abierta .leyenda-cerrar { display: grid; place-items: center; position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; font-size: 20px; color: var(--tinta); }
+}
+@media (prefers-reduced-motion: reduce) { .mapa-movil { transition: none !important; } }
