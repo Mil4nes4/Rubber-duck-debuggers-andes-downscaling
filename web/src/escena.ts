@@ -28,7 +28,7 @@ const mayus = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 type V3 = [number, number, number];
 interface Toma { t: V3; d: number; a: number; p: number; cx: number }
 /** pr: etiqueta de la portada que no debe tapar el texto ni a otra etiqueta (w, h: tamaño medido). */
-interface Marca { p: V3; el: HTMLElement; n?: string; pr?: boolean; w?: number; h?: number; /** en las vistas: se oculta si choca con una etiqueta más importante */ col?: boolean }
+interface Marca { p: V3; el: HTMLElement; n?: string; pr?: boolean; w?: number; h?: number; /** en las vistas: se oculta si choca con una etiqueta más importante */ col?: boolean; /** nunca se oculta, pero reserva su lugar para que otras no la tapen */ fija?: boolean }
 interface ConfigVista { cam: Camara; modo: number; op: number; viento: number }
 /* Resúmenes del día y sus colores: viven en resumenes.ts (solo necesitan el Modelo, no el mapa). */
 export { colorT, PRIC, RIESGO_HEX, SEMC, type CatResumen, type Resumen } from "./resumenes";
@@ -531,13 +531,15 @@ export class Escena {
       const lejos = plano && secundaria(m) && E.cam.d > (ESCRITORIO() ? 20 : 14);
       const fuera = lejos || s[2] <= 0 || s[0] < izq || s[0] > E.W + 60 || s[1] < (vistaMovil ? 0 : 70) || s[1] > E.H + 80;
       let tapada = false;
-      if (!fuera && (vistaMovil || (plano ? m.el.style.opacity !== "0" : (m.pr && !e.vista) || (m.col && e.vista)))) {
+      if (!fuera && (vistaMovil || m.fija || (plano ? m.el.style.opacity !== "0" : (m.pr && !e.vista) || (m.col && e.vista)))) {
         if (vistaMovil || !m.w) { m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }
         const margen = vistaMovil ? 6 : 4;
         const R: typeof ocup[number] = [s[0] - m.w / 2 - margen, s[1] - (m.h ?? 0) - margen, s[0] + m.w / 2 + margen, s[1] + margen];
         if (
-          (vistaMovil && (R[0] < 0 || R[2] > E.W || R[1] < 0 || R[3] > E.H)) ||
-          ((vistaMovil || !plano || secundaria(m)) && ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1]))
+          !m.fija && (
+            (vistaMovil && (R[0] < 0 || R[2] > E.W || R[1] < 0 || R[3] > E.H)) ||
+            ((vistaMovil || !plano || secundaria(m)) && ocup.some((o) => R[0] < o[2] && R[2] > o[0] && R[1] < o[3] && R[3] > o[1]))
+          )
         ) tapada = true;
         else ocup.push(R);
       }
@@ -854,7 +856,10 @@ export class Escena {
       const k = calcChacra(this.MV, e.pueblo, e.noche);
       const mp = pin(e.pueblo, `${fmt(k.m.T)} °C`, ta("pin.chacra.sub", { lugar: corto(e.pueblo) }), false);
       this.distintivoCultivo(mp, k.m.T);
-      this.PUEBLOS.forEach((n) => { if (n === e.pueblo) return; const L = M.lugar(n), m = this.MV.minimaNoche(L.f, L.c, e.noche); chip(n, `${corto(n)} ${fmt(m.T)}° · ${ta(m.T <= 0 ? "etq.helada" : "etq.no")}`, colorT(m.T), () => this.elegirPueblo(n, true)); });
+      mp.fija = true;
+      // los más fríos primero: si dos etiquetas chocan en pantalla, se queda la de más helada
+      this.PUEBLOS.filter((n) => n !== e.pueblo).map((n) => { const L = M.lugar(n); return { n, m: this.MV.minimaNoche(L.f, L.c, e.noche) }; }).sort((a, b) => a.m.T - b.m.T)
+        .forEach(({ n, m }) => { chip(n, `${corto(n)} ${fmt(m.T)}° · ${ta(m.T <= 0 ? "etq.helada" : "etq.no")}`, colorT(m.T), () => this.elegirPueblo(n, true)).col = true; });
       if (e.fria) this.marcaFria(); else this.marcaCopo();
     } else if (v === "subir") {
       const L = M.lugar(e.destino), d = M.enDestino(L, e.hora);
