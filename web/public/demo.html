@@ -183,7 +183,7 @@
   try { if (!localStorage.getItem("cordillera3km.idioma")) localStorage.setItem("cordillera3km.idioma", "es"); } catch (e) {}
   pasos[0].classList.add("on");
 
-  // solo dentro de esta página: las letras pequeñas de la app (< 15 px) suben 2 px para que se lean en el celular
+  // solo dentro de esta página: las letras pequeñas de la app (< 16 px) suben 3 px para que se lean en el celular
   function agrandarLetras() {
     let doc;
     try { doc = pantalla.contentDocument; } catch (e) { return; }
@@ -195,14 +195,14 @@
       const tieneTexto = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if (!tieneTexto && !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
       const t = parseFloat(win.getComputedStyle(el).fontSize);
-      if (!(t > 0) || t >= 15) return;
+      if (!(t > 0) || t >= 16) return;
       // si solo hereda el tamaño de un padre ya agrandado, no se vuelve a sumar
       const padre = el.parentElement;
       if (padre && padre.dataset.fsOrig && Math.abs(parseFloat(win.getComputedStyle(padre).fontSize) - t) < 0.1) return;
       cambios.push([el, t]);
     });
     // la barra inferior de vistas tiene el ancho justo: ahí solo +0,5 px para que los rótulos no se partan
-    cambios.forEach(([el, t]) => { el.dataset.fsOrig = String(t); el.style.setProperty("font-size", (t + (el.closest("nav.riel") ? 0.5 : 2)) + "px", "important"); });
+    cambios.forEach(([el, t]) => { el.dataset.fsOrig = String(t); el.style.setProperty("font-size", (t + (el.closest("nav.riel") ? 0.5 : 3)) + "px", "important"); });
   }
   let obsLetras = null, esperaLetras = 0;
   pantalla.addEventListener("load", () => {
