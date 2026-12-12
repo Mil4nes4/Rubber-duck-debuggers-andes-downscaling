@@ -393,3 +393,6 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 /* portada oscura: el botón del caso de archivo debe leerse (antes letra oscura sobre fondo oscuro) */
 #portada .caso-destacado .btn { color: #fff; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.55); }
 #portada .caso-destacado .btn:hover { background: rgba(255,255,255,.2); }
+/* portada: separar el panel del caso de archivo de la pregunta «¿Para qué lo va a usar?» */
+#portada .elige .caso-destacado { margin-top: 28px; padding: 16px 18px; }
+@media (max-width: 860px) { #portada .elige .caso-destacado { margin-top: 22px; } }
