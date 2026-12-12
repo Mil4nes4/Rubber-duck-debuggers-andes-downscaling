@@ -287,3 +287,10 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .tira i.franja { box-shadow: inset 0 0 0 2px rgba(40,99,68,.85); }
 .tira-franja-ley { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; font-weight: 600; color: #286344; }
 .tira-franja-ley i { width: 22px; height: 5px; border-radius: 2px; background: #286344; flex: none; }
+
+/* ---- auditoría 6: Leyenda/Centrar sobre el reloj en Cómo funciona; leyenda que no se esconde bajo la barra de capas ---- */
+@media (max-width: 860px) {
+  body.en-vista.con-reloj:not(.hora-en-tarjeta) .mapa-movil { top: calc(var(--panel-top, 50dvh) - 150px); }
+  body.en-vista.con-reloj:not(.hora-en-tarjeta) .leyenda.abierta { bottom: calc(100dvh - var(--panel-top, 50dvh) + 156px); }
+  body.en-vista .leyenda.abierta { max-height: max(140px, min(45dvh, calc(var(--panel-top, 50dvh) - 56px - 190px))); }
+}
