@@ -110,8 +110,18 @@ export function Portada() {
       <section className="dia-franja" id="s-dia">
         <div className="dia-txt" data-rev>
           <p className="dia-frase">{t("portada.dia.frase")}</p>
-          <p className="dia-baje">{t("portada.dia.baje")}<span className="dia-flecha" aria-hidden="true"> ↓</span></p>
+          <ol className="dia-linea" aria-label={t("portada.dia.linea.aria")}>
+            <li><span className="dia-ico sol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg></span><b>{t("portada.dia.p1.t")}</b><small>{t("portada.dia.p1.d")}</small></li>
+            <li><span className="dia-ico tarde" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 5v3M5 9l1.6 1.6M19 9l-1.6 1.6" /></svg></span><b>{t("portada.dia.p2.t")}</b><small>{t("portada.dia.p2.d")}</small></li>
+            <li><span className="dia-ico noche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 3a8 8 0 1 0 6 11.5A7 7 0 0 1 15 3Z" /><path d="M7 15v5M4.8 16.2l4.4 2.6M4.8 18.8l4.4-2.6" /></svg></span><b>{t("portada.dia.p3.t")}</b><small>{t("portada.dia.p3.d")}</small></li>
+          </ol>
+          <p className="dia-baje">{t("portada.dia.baje")}</p>
         </div>
+        <button type="button" className="dia-bajar" onClick={() => S.irASeccion("s-inicio")} aria-label={t("portada.dia.baje")}>
+          <span className="dia-raton" aria-hidden="true"><i /></span>
+          <span>{t("portada.dia.btn")}</span>
+          <span className="dia-chevrones" aria-hidden="true"><i /><i /></span>
+        </button>
       </section>
       <section className="sec" id="s-inicio">
         <div className="hero" data-obst>
