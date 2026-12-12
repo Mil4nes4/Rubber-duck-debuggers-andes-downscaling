@@ -116,7 +116,7 @@ export function Subir() {
         </div>
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={w.mejor ? "sol" : "viento"} />{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
+        <h1 className="resp-t titular-estado" data-estado={w.mejor ? "no" : "aviso"} aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={w.mejor ? "sol" : "viento"} />{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
         {f && sal ? (
           /* dos hitos: salida desde el punto de partida → franja con menos frío y viento en el destino */
           <div className="sub-hitos" role="group" aria-label={t("v.subir.hitos.aria")}>
@@ -136,7 +136,7 @@ export function Subir() {
           </div>
         ) : f && <p className="respuesta-franja"><Ico n="reloj" />{t("sub.franja.corta", { tramo: tramo(f) })}</p>}
         {w.mejor && <p className="nota">{t("sub.lluvia.alcance")}</p>}
-        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" /><Glosado texto={t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })} ids={["sensacion"]} /></span></div>
+        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" /><Glosado texto={t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })} ids={["sensacion"]} /></span><span className="sub-viento"><Ico n="viento" />{t("v.subir.vientoHora", { n: Math.round(d.kmh) })}</span></div>
         <div data-guia="pastilla">
           <span className={"etq " + d.sem} style={{ background: SEMC[d.sem] }}><Ico n={ICONO_SEMAFORO[d.sem]} />{semPalabra(d.sem, idioma)}</span>
         </div>

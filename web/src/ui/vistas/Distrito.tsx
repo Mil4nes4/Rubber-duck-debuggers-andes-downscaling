@@ -147,7 +147,7 @@ export function Distrito() {
                 <td className="num">{s.pocos ? t("v.prioridad.pocos") : <><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</>}</td>
                 <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin)} °C` : "—"}</td>
                 <td className="num">{s.area}</td>
-                <td className={s.pocos ? "p-pocos" : s.helada === 0 ? "p-sin" : `p-${s.prioridad}`}>{s.pocos ? t("v.prioridad.pocos") : s.helada === 0 ? t("etq.no") : t(`prioridad.${s.prioridad}`)}</td>
+                <td className={s.pocos ? "p-pocos" : s.helada === 0 ? "p-sin" : `p-${s.prioridad}`}><span className="prioridad-etq" data-prio={s.pocos ? "pocos" : s.helada === 0 ? "sin" : s.prioridad}><Ico n={s.pocos ? "lista" : s.helada === 0 ? "bien" : s.prioridad === "Alta" ? "peligro" : s.prioridad === "Media" ? "cuidado" : "copo"} />{s.pocos ? t("v.prioridad.pocos") : s.helada === 0 ? t("etq.no") : t(`prioridad.${s.prioridad}`)}</span></td>
               </tr>
             ))}
           </tbody>

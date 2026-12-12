@@ -91,6 +91,17 @@ function Reloj() {
   );
 }
 
+/** Cinta de color arriba del panel: ícono grande de la vista y una línea «Para qué sirve». */
+function CintaVista({ vista }: { vista: Vista }) {
+  const { t, idioma } = useT(), n = nombreVista(vista, idioma);
+  return (
+    <div className="cinta-vista" data-vista={vista}>
+      <span className="cinta-ico"><Icono vista={vista} /></span>
+      <span className="cinta-txt"><b>{n.t} · <small>{t("vistas.paraque")}</small></b><span>{n.desc}</span></span>
+    </div>
+  );
+}
+
 /** Vistas claras: riel de íconos, panel con la respuesta, reloj, controles del mapa y leyenda. */
 export function Vistas() {
   const S = useEscena(), { t, idioma } = useT();
@@ -110,7 +121,7 @@ export function Vistas() {
           </button>
         ))}
       </nav>
-      <div className="panel" ref={panel} tabIndex={-1}><HojaManija vista={vista} />{vista && PANELES[vista]()}</div>
+      <div className="panel" ref={panel} tabIndex={-1} data-vista={vista ?? undefined}><HojaManija vista={vista} />{vista && <CintaVista vista={vista} />}{vista && PANELES[vista]()}</div>
       <Reloj />
       <div className="mapa-ctrl" data-guia="mapa-ctrl">
         <button title={t("vistas.girar")} aria-label={t("vistas.girar")} aria-pressed={girar} className={girar ? "on" : ""} onClick={() => S.alternarGiro()}>⟲</button>
