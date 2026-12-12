@@ -294,3 +294,14 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
   body.en-vista.con-reloj:not(.hora-en-tarjeta) .leyenda.abierta { bottom: calc(100dvh - var(--panel-top, 50dvh) + 156px); }
   body.en-vista .leyenda.abierta { max-height: max(140px, min(45dvh, calc(var(--panel-top, 50dvh) - 56px - 190px))); }
 }
+
+/* ---- Cómo funciona: tarjeta de validación (puntaje del reto) ---- */
+.val-barras { display: grid; gap: 8px; margin: 10px 0 6px; }
+.val-fila { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.4em; align-items: center; gap: 10px; font-size: 14px; }
+.val-nom { font-weight: 600; color: #45433e; }
+.val-pista { height: 14px; border-radius: 999px; background: rgba(29,31,36,.08); overflow: hidden; }
+.val-pista i { display: block; height: 100%; border-radius: 999px; background: #9a978f; }
+.val-fila.equipo .val-pista i { background: #24508f; }
+.val-fila b { font: 800 16px/1 var(--texto); text-align: right; font-variant-numeric: tabular-nums; }
+.val-fila.equipo b { color: #24508f; }
+@media (max-width: 380px) { .val-fila { grid-template-columns: minmax(0, 1fr) 3.2em; } .val-pista { grid-column: 1 / -1; grid-row: 2; } }

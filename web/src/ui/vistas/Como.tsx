@@ -2,7 +2,7 @@ import { modeloProvisional } from "../../datos/consultas";
 import { useEstado } from "../../estado";
 import { useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
-import { fechaHoraPeruI } from "../texto";
+import { fechaHoraPeruI, fmt } from "../texto";
 import { Tarjeta } from "./comunes";
 
 /* Cerros comunes a los tres dibujos (viewBox 64 × 44). */
@@ -98,6 +98,22 @@ export function Como() {
           <div><Dibujo paso={2} /><div><h4>{t("v.como.p2.t")}</h4><p>{t("v.como.p2.d")}</p></div></div>
           <div><Dibujo paso={3} /><div><h4>{t("v.como.p3.t")}</h4><p>{t("v.como.p3.d", { h: M.H })}</p></div></div>
         </div>
+      </Tarjeta>
+      <Tarjeta titulo={t("v.como.val.t")} icono="lista">
+        {/* cifras de README.md («Envío final del equipo») y REPORTE_PRODUCTO.md §1: misma validación de 3 cortes temporales */}
+        <p className="contexto">{t("v.como.val.que")}</p>
+        <div className="val-barras" role="img" aria-label={t("v.como.val.aria")}>
+          {([["v.como.val.starter", 0.4422, "base"], ["v.como.val.equipo", 0.5162, "equipo"]] as const).map(([k, v, c]) => (
+            <div key={k} className={`val-fila ${c}`}>
+              <span className="val-nom">{t(k)}</span>
+              <span className="val-pista"><i style={{ width: `${(v / 0.6) * 100}%` }} /></span>
+              <b>{fmt(v, 3)}</b>
+            </div>
+          ))}
+        </div>
+        <p className="nota">{t("v.como.val.kaggle")}</p>
+        <p className="contexto"><b>{t("v.como.val.activo")}</b> {meta.modelo.descripcion ?? meta.modelo.nombre}. {t("v.como.val.activo.d")}</p>
+        <p className="nota">{t("v.como.val.noche")}</p>
       </Tarjeta>
       <Tarjeta titulo={t("v.como.seguro.t")} icono="bien">
         {/* pronóstico mundial (GFS 27 km) frente a la simulación WRF de 3 km, con los datos oficiales de la competencia */}
