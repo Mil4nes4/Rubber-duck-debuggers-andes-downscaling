@@ -384,3 +384,12 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
   .tarjeta-respuesta > .distrito-aviso { order: 4; }
   .tarjeta-respuesta > .distrito-prioridad-nota { order: 5; }
 }
+
+/* ---- portada: papel de cada vista (usuario principal, canal, usos secundarios) ---- */
+.op .op-rol { display: inline-block; align-self: flex-start; margin: 2px 0 6px; padding: 4px 9px; border-radius: 999px; font: 700 12px/1.2 var(--texto); letter-spacing: .01em; background: rgba(255,255,255,.14); color: inherit; }
+.op .op-rol.principal { background: #9cc3ef; color: #0f1b2d; }
+.op .op-rol.canal { background: #f2c14e; color: #2a1d00; }
+.op .op-rol.tambien, .op .op-rol.metodo { background: rgba(255,255,255,.16); }
+/* portada oscura: el botón del caso de archivo debe leerse (antes letra oscura sobre fondo oscuro) */
+#portada .caso-destacado .btn { color: #fff; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.55); }
+#portada .caso-destacado .btn:hover { background: rgba(255,255,255,.2); }

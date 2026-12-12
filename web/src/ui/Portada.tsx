@@ -63,7 +63,15 @@ export function LeyendaVariable({ modo, clase }: { modo: number; clase: string }
   );
 }
 
-const OPCIONES: Vista[] = ["chacra", "subir", "viajar", "distrito", "como"];
+const OPCIONES: Vista[] = ["chacra", "distrito", "subir", "viajar", "como"];
+/** Papel de cada vista: un usuario principal (el agricultor), el canal para llegar a él y usos secundarios. */
+const ROL: Partial<Record<Vista, { clave: Clave; cls: string }>> = {
+  chacra: { clave: "portada.rol.principal", cls: "principal" },
+  distrito: { clave: "portada.rol.canal", cls: "canal" },
+  subir: { clave: "portada.rol.tambien", cls: "tambien" },
+  viajar: { clave: "portada.rol.tambien", cls: "tambien" },
+  como: { clave: "portada.rol.metodo", cls: "metodo" },
+};
 
 /** Portada oscura con desplazamiento: presentación, afinado de 27 a 3 km, variables, recorrido y opciones. */
 export function Portada() {
@@ -129,7 +137,7 @@ export function Portada() {
           <h1 id="titulo" data-split><Partido texto={t("portada.titulo")} resalte={t("portada.titulo.resalte")} /></h1>
           <p className="bajada" data-rev>{t("portada.bajada")}</p>
           <div className="hero-acc" data-rev>
-            <button className="btn-corte" data-magnet onClick={() => S.irASeccion("s-elige")}><span data-scr>{t("portada.btn.elige")}</span></button>
+            <button className="btn-corte" data-magnet onClick={() => S.irA("chacra")}><span data-scr>{t("portada.btn.chacra")}</span></button>
             <button className="btn-corte fant" data-magnet onClick={() => S.irASeccion("s-res")}><span data-scr>{t("portada.btn.ver")}</span></button>
           </div>
         </div>
@@ -208,6 +216,7 @@ export function Portada() {
                   <button className={`op${i === 0 ? " principal" : ""}`} data-tilt data-cursor={t("cursor.abrir")} onClick={() => S.irA(v)}
                     onPointerEnter={() => S.previsualizar(v)} onPointerLeave={() => S.previsualizar(null)}>
                     <div className="cab"><Icono vista={v} /><span className="ir">→</span></div>
+                    {ROL[v] && <span className={`op-rol ${ROL[v]!.cls}`}>{t(ROL[v]!.clave)}</span>}
                     <h3>{N.t}</h3>
                     <p>{N.desc}</p>
                     <div className="dato"><b>{r.b}</b><span>{r.s}</span></div>
