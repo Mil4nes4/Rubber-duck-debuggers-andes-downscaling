@@ -17,6 +17,7 @@ import { BotonesAviso, Detalle } from "./comunes";
 
 /** Color del texto sobre la pastilla de prioridad (el fondo es el color del mapa). */
 const TINTA_PRIO: Record<string, string> = { "#e3a032": "#1d1f24", "#f4f2ec": "#5b5850" };
+const FONDO_PRIO: Record<string, string> = { "#d2483c": "#9e3128", "#3f9d6b": "#286344", "#9a9890": "#626058" };
 
 function Dato({ icono, etiqueta, valor, nota }: { icono: NombreIcono; etiqueta: string; valor: string; nota?: string }) {
   return (
@@ -72,9 +73,10 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
       {s.provincia && <p className="meta ficha-prov">{t("ficha.provincia", { provincia: s.provincia })}</p>}
       {!s.limites && <p className="nota">{t("ficha.zona.aprox")}</p>}
       <div className="ficha-fila">
-        <span className="etq ficha-prio" style={{ background: color, color: TINTA_PRIO[color] ?? "#fff" }}><Ico n={s.pocos ? "cuidado" : !hay ? "bien" : s.prioridad === "Alta" ? "peligro" : s.prioridad === "Media" ? "cuidado" : "copo"} />{prio}</span>
+        <span className="etq ficha-prio" style={{ background: FONDO_PRIO[color] ?? color, color: TINTA_PRIO[color] ?? "#fff" }}><Ico n={s.pocos ? "cuidado" : !hay ? "bien" : s.prioridad === "Alta" ? "peligro" : s.prioridad === "Media" ? "cuidado" : "copo"} />{prio}</span>
         <button type="button" className="btn claro" onClick={() => S.irSector(s.n)}><Ico n="pin" />{t("ficha.mapa")}</button>
       </div>
+      {hay && !s.pocos && <p className="distrito-prioridad-nota">{t("v.distrito.prioridad.significado")}</p>}
       <div className="cifra">{s.pocos
         ? <b>{t("v.prioridad.pocos")}</b>
         : <><b>{pct} %</b><span>{hay ? t("ficha.cifra", { noche: nombreNoche, area: miles(s.area) }) : t("ficha.cifra.sin", { noche: nombreNoche })}</span></>}</div>

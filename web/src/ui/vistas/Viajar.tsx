@@ -12,7 +12,7 @@ import { useEscena } from "../contexto";
 import { Ico, Icono, type NombreIcono } from "../Iconos";
 import { Picto } from "../Pictos";
 import { fmt, horaMinAPde, miles } from "../texto";
-import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, DatoBreve, Detalle, esMovil, Tarjeta } from "./comunes";
+import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, Detalle, esMovil, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { Glosado } from "../Termino";
 import "./viajar.css";
@@ -153,13 +153,19 @@ export function Viajar() {
   }, [S, M]);
 
   // La fecha y la hora de llegada pueden rebasar la última hora disponible del modelo.
-  const horaPaso = (h: number) => {
+  const horaPaso = (h: number, incluirFecha = true) => {
     const total = Math.round((M.horas[0].local + h) * 60);
     const dia = Math.floor(total / 1440), local = Math.floor(total / 60) % 24, min = total % 60;
     const fecha = M.desfase ? M.fechaDia(dia, idioma) : diaNombre(dia, idioma);
     const reloj = idioma === "es" ? horaMinAPde(local, min) : `${String(local).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
-    return t("hora.etiqueta", { dia: fecha, hora: reloj });
+    return incluirFecha ? t("hora.etiqueta", { dia: fecha, hora: reloj }) : reloj;
   };
+  const diaPaso = (h: number) => Math.floor(Math.round((M.horas[0].local + h) * 60) / 1440);
+  const paradas = [
+    { icono: "reloj", etiqueta: t(ruta.parcial && sentido === "vuelta" ? "v.viajar.itinerario.entrada" : "via.plan.hora"), lugar: ruta.parcial && sentido === "vuelta" ? null : origen, hora: principal.salida },
+    { icono: "altura", etiqueta: t("v.viajar.itinerario.paso"), lugar: alta, hora: principal.alto },
+    { icono: "pin", etiqueta: t(ruta.parcial && sentido === "ida" ? "v.viajar.itinerario.limite" : "v.viajar.itinerario.llegada"), lugar: ruta.parcial && sentido === "ida" ? null : destino, hora: principal.llegada },
+  ] as const;
   const reiniciar = () => setTramo(null);
   const elegirHora = (h: number) => { reiniciar(); setVerRegreso(false); S.ponerHora(h); };
   const cambiarRuta = (s: string) => { reiniciar(); setId(s); setHoraRegreso(null); setVerRegreso(false); };
@@ -188,15 +194,21 @@ export function Viajar() {
   return <div className="via-plan">
     <Tarjeta respuesta>
       <div className="respuesta-contexto"><span><Icono vista="viajar" />{ruta.nombre}</span><span><Ico n="distancia" />{Math.round(ruta.km)} km</span></div>
-      <h1 className="resp-t" data-guia="titular"><Picto n={principal.peor === "bajo" ? "camino" : "pistaHielo"} /><Glosado texto={t(principal.peor === "alto" ? "v.respuesta.hielo.alto" : principal.peor === "medio" ? "v.respuesta.hielo.medio" : "v.respuesta.hielo.bajo")} ids={["hielo"]} buscar={{ hielo: idioma === "qu" ? "chullunku" : "hielo" }} /></h1>
-      <p className="via-direccion"><b>{origen}</b> → <b>{destino}</b></p>
-      <div className="via-itinerario" data-guia="cifra" aria-live="polite">
-        <Riesgo riesgo={principal.riesgo} t={t} />
-        <p className="respuesta-franja"><Ico n="reloj" />{t(ruta.parcial && sentido === "vuelta" ? "via.plan.entrada" : "via.plan.hora")} · {tx.etiqueta(hora)}</p>
-        <dl className="datos-breves">
-          <DatoBreve icono="reloj" etiqueta={t("via.plan.pasoAlto", { lugar: alta })} valor={horaPaso(principal.alto)} />
-          <DatoBreve icono="pin" etiqueta={t(ruta.parcial && sentido === "ida" ? "via.plan.llegadaBorde" : "via.plan.llegada")} valor={horaPaso(principal.llegada)} />
-        </dl>
+      <h1 className="resp-t" data-guia="titular" data-riesgo={principal.riesgo} aria-live="polite">
+        <Picto n={principal.riesgo === "alto" || principal.riesgo === "medio" ? "pistaHielo" : "camino"} />
+        {principal.riesgo === "sinDatos" ? t("v.viajar.itinerario.incompleto")
+          : <Glosado texto={t(`v.respuesta.hielo.${principal.riesgo}`)} ids={["hielo"]} buscar={{ hielo: idioma === "qu" ? "chullunku" : "hielo" }} />}
+      </h1>
+      <div className="via-itinerario" data-guia="cifra">
+        <p className="via-fecha"><Ico n="calendario" />{tx.diaTxt(hora)}</p>
+        <ol className="via-paradas" role="list">
+          {paradas.map(({ icono, etiqueta, lugar, hora: h }, i) => <li key={icono}>
+            <span className="via-parada-icono"><Ico n={icono} /></span>
+            <span>{etiqueta}</span>
+            {lugar && <strong>{lugar}</strong>}
+            <time>{horaPaso(h, i > 0 && diaPaso(h) !== diaPaso(principal.salida))}</time>
+          </li>)}
+        </ol>
         {principal.incompleto && <p className="via-nota"><Glosado texto={t("via.plan.horizonte")} ids={["pronostico"]} /></p>}
       </div>
       {/* «Escuchar» junto al resumen (antes estaba al final, en «Compartir») */}
@@ -216,7 +228,7 @@ export function Viajar() {
       </div>
       <p className="via-nota">{t("via.estimacion")} <a href="https://www.gob.pe/provias" target="_blank" rel="noopener noreferrer">{t("via.estimacion.enlace")}</a></p>
       <AvisoEjemplo />
-      <Detalle titulo={t("via.plan.rutas")} icono="distancia" abierto={movil}>
+      <Detalle titulo={t("via.plan.rutas")} icono="distancia" abierto={!movil}>
         <div className="via-rutas" role="group" aria-label={t("via.plan.rutas")}>
           {planes.map(({ ruta: r, hielo }) => <button key={r.id} type="button" aria-pressed={r.id === ruta.id}
             onClick={() => cambiarRuta(r.id)}>

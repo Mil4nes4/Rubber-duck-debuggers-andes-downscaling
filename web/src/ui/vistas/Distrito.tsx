@@ -42,11 +42,9 @@ export function Distrito() {
   const com = comunicadoDistrito(sc, nombreNoche, `${pie}\n${selloPronostico(M, idioma)}`, idioma);
   // mensaje corto para la radio o el grupo, y a quién avisar (en pantalla, no solo en la voz)
   const radio = mensajeRadio(sc, nombreNoche, `${pie}\n${selloPronostico(M, idioma)}`, idioma);
-  // a quién avisar primero: los de prioridad alta (o, sin ella, los de más helada), hasta 5 nombres
-  const aAvisar = distritosAvisar(sc, 99).filter((s) => situacion !== "alta" || s.prioridad === "Alta");
-  const listaCorta = (xs: string[]) => (xs.length > 5 ? t("acc.dis.mas", { lista: xs.slice(0, 5).join(", "), n: xs.length - 5 }) : listaY(xs));
-  const avisar = !aAvisar.length || situacion === "ninguno" ? ""
-    : t(situacion === "alta" ? "acc.dis.avisar.alta" : "acc.dis.avisar.zonas", { lista: listaCorta(aAvisar.map((s) => s.n)) });
+  // Primero los de prioridad alta. El resumen muestra hasta tres nombres.
+  const nombresAviso = distritosAvisar(sc).filter((s) => situacion !== "alta" || s.prioridad === "Alta").map((s) => s.n);
+  const hayAviso = nombresAviso.length > 0 && situacion !== "ninguno";
   // ficha del distrito elegido (en la tabla o en el mapa): al elegir otro, el foco va a su título;
   // al cerrarla, vuelve a la fila del distrito en la tabla (o a la tabla, si la fila ya no se ve)
   const sel = sector ? sc.find((s) => s.n === sector) : undefined;
@@ -96,42 +94,40 @@ export function Distrito() {
   return (
     <>
       <Tarjeta respuesta>
-        <div className="fila-sel"><ChipsNoche noches={noches} /></div>
-        <BotonVolverGeneral />
-        <div className="respuesta-contexto"><span><Ico n="pueblos" />{t("distrito.meta", { n: sc.length })}</span><span><Ico n="luna" />{Noche}</span></div>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={situacion === "ninguno" ? "plantaSol" : situacion === "alta" ? "campana" : "helada"} />{situacion === "ninguno" ? t("v.respuesta.noHelada") : t("v.respuesta.prioridad")}</h1>
-        <div className="cifra" data-guia="cifra"><b>{al.length || nHelada}</b><span>{al.length ? t("v.distrito.cifra.alta", { n: nHelada }) : t("v.respuesta.distritos")}</span></div>
-        {situacion !== "ninguno" && <Reparto titulo={t("v.distrito.reparto")} grupos={[
-          { n: sc.filter((s) => !s.pocos && s.prioridad === "Alta").length, color: PRIORIDAD_COLORES[0][1], icono: "peligro", txt: t("prioridad.Alta") },
-          { n: sc.filter((s) => !s.pocos && s.prioridad === "Media").length, color: PRIORIDAD_COLORES[1][1], icono: "cuidado", txt: t("prioridad.Media"), claro: true },
-          { n: sc.filter((s) => !s.pocos && s.prioridad === "Baja" && s.helada > 0).length, color: PRIORIDAD_COLORES[2][1], icono: "copo", txt: t("prioridad.Baja") },
-          { n: sc.filter((s) => !s.pocos && s.prioridad !== "Alta" && s.prioridad !== "Media" && !(s.helada > 0)).length, color: "#b9b4a8", icono: "bien", txt: t("etq.no"), claro: true },
-          { n: sc.filter((s) => s.pocos).length, color: "#e7e3da", icono: "lista", txt: t("v.prioridad.pocos"), claro: true },
-        ]} />}
-        {situacion === "ninguno"
-          ? <span className="etq no"><Ico n="bien" />{t("etq.no")}</span>
-          : top && <span className={"etq " + (al.length ? "rojo" : nMedia ? "ambar" : "verde")} style={{ background: PRIORIDAD_COLORES[al.length ? 0 : nMedia ? 1 : 2][1] }}>
-              <Ico n={al.length ? "peligro" : nMedia ? "cuidado" : "copo"} />{t(al.length ? "prioridad.Alta" : nMedia ? "prioridad.Media" : "prioridad.Baja")}
-            </span>}
-        {situacion === "ninguno" && <>
-          <p className="respuesta-franja"><Ico n="reloj" />{t("v.distrito.siguiente")}</p>
-          <CasoHelada />
-        </>}
-        {avisar && <p className="respuesta-franja"><Picto n="altavoz" tam={20} />{t("v.accion.avisar")}</p>}
-        <div className="respuesta-accion">
+        <div className="respuesta-contexto"><span><Ico n="luna" />{Noche}</span></div>
+        <h1 className="resp-t distrito-titular" data-situacion={situacion} aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={situacion === "ninguno" ? "plantaSol" : situacion === "alta" ? "campana" : "helada"} />{titular}</h1>
+        <div className="distrito-aviso" data-guia="cifra">
+          <p className="distrito-aviso-accion">
+            <Ico n={hayAviso ? "altavoz" : "reloj"} />
+            {t(hayAviso ? "v.accion.avisar" : "v.distrito.siguiente")}
+          </p>
+          {hayAviso && <>
+            <p>{t(situacion === "alta" ? "v.distrito.aviso.destinos" : "v.distrito.aviso.agraria")}</p>
+            <p><strong>{nombresAviso.join(", ")}</strong></p>
+          </>}
+        </div>
+        <div className="respuesta-accion distrito-acciones">
           <BotonesAviso texto={com} copiar={t("distrito.btn.copiar")} copiado={t("distrito.copiado")} />
           <BotonEscuchar texto={hablado} />
         </div>
+        {situacion !== "ninguno" && <p className="distrito-prioridad-nota">{t("v.distrito.prioridad.significado")}</p>}
+        <div className="fila-sel"><ChipsNoche noches={noches} /></div>
+        <BotonVolverGeneral />
         <AvisoEjemplo />
         <Detalle>
-          <p className="nota">{titular} · {nombreNoche}</p>
-          {avisar && <p className="accion-limite con-ico"><Picto n="campana" tam={26} /><b>{avisar}</b></p>}
+          {situacion !== "ninguno" && <Reparto titulo={t("v.distrito.reparto")} grupos={[
+            { n: sc.filter((s) => !s.pocos && s.prioridad === "Alta").length, color: PRIORIDAD_COLORES[0][1], icono: "peligro", txt: t("prioridad.Alta") },
+            { n: sc.filter((s) => !s.pocos && s.prioridad === "Media").length, color: PRIORIDAD_COLORES[1][1], icono: "cuidado", txt: t("prioridad.Media"), claro: true },
+            { n: sc.filter((s) => !s.pocos && s.prioridad === "Baja" && s.helada > 0).length, color: PRIORIDAD_COLORES[2][1], icono: "copo", txt: t("prioridad.Baja") },
+            { n: sc.filter((s) => !s.pocos && s.prioridad !== "Alta" && s.prioridad !== "Media" && !(s.helada > 0)).length, color: "#b9b4a8", icono: "bien", txt: t("etq.no"), claro: true },
+            { n: sc.filter((s) => s.pocos).length, color: "#e7e3da", icono: "lista", txt: t("v.prioridad.pocos"), claro: true },
+          ]} />}
           {situacion === "ninguno"
             ? txtFrios && <p className="contexto"><b>{txtFrios}</b> {t("v.distrito.frios.nota")}</p>
             : top && <p className="contexto"><b>{Math.round(top.pct * 100)} %</b> {t("distrito.cifra", { lugar: top.n, temp: fmt(top.tmin) })}</p>}
           <CasoGfsDistritos noche={noche} />
         </Detalle>
-        {situacion !== "ninguno" && <CasoHelada />}
+        <CasoHelada />
       </Tarjeta>
       {sel &&<FichaDistrito key={sel.n} sector={sel.n} noche={noche} alCerrar={cerrarFicha} />}
       <Tarjeta titulo={t("distrito.tabla.titulo")} extra={t("distrito.tabla.extra")} icono="lista">

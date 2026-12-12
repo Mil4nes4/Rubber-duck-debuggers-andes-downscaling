@@ -48,7 +48,6 @@
 }
 .via-rutas button > span { display: block; font-size: .79rem; line-height: 1.35; margin-top: .3rem; }
 
-.via-direccion { margin: .65rem 0; }
 .via-controles { display: flex; align-items: end; flex-wrap: wrap; gap: .55rem; }
 .via-controles > label { display: grid; gap: .25rem; max-width: 100%; font-weight: 650; }
 .via-controles select {
@@ -64,19 +63,6 @@
 .via-check { display: flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 700; }
 .via-check input { width: 20px; height: 20px; accent-color: #285d49; }
 
-.via-itinerario {
-  margin: .75rem 0 1rem;
-  border-block: 1px solid var(--via-borde);
-  padding: .65rem 0;
-}
-.via-itinerario dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .6rem;
-  margin: .55rem 0 0;
-}
-.via-itinerario dt { font-size: .8rem; line-height: 1.25; }
-.via-itinerario dd { margin: .15rem 0 0; font-weight: 750; }
 .via-nota { border-inline-start: 3px solid #9e7424; padding-inline-start: .6rem; }
 
 .via-plan [data-riesgo="bajo"] { --via-fondo: #e0efe3; --via-color: #174b32; }
@@ -150,7 +136,5 @@
 }
 
 .via-plan .respuesta-contexto svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.5; flex: none; }
-.via-plan .via-itinerario .via-riesgo { font-size: 1.1rem; }
-.via-plan .via-itinerario dd { font-size: 1.05rem; }
 .via-consejos li { display: flex; gap: .45rem; align-items: baseline; }
 .via-consejos li .ico { align-self: flex-start; margin-top: .15em; }

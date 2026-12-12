@@ -6,7 +6,7 @@
    Solo lee las mismas funciones que las vistas (no cambia cálculos). Se pinta debajo del panel y de los
    controles (va primero dentro de #vistas), sin recibir toques (pointer-events: none) y oculta para
    lectores de pantalla. Estilos en estilos/ambiente.css (movimiento reducido, modo ligero y 2D). */
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { calcChacra, casoDistrito, ventana } from "../datos/consultas";
 import { useEstado, type Vista } from "../estado";
 import { useEscena } from "./contexto";
@@ -14,7 +14,7 @@ import { useModeloVista } from "./vistas/CasoHelada";
 
 /** 0 = nada, 1 = suave (helada, ámbar), 2 = fuerte (helada fuerte, rojo). */
 type Nivel = 0 | 1 | 2;
-interface Senal { vista: Vista | null; escarcha: Nivel; viento: Nivel; fuerte: boolean }
+interface Senal { vista: Vista | null; escarcha: Nivel; viento: Nivel; fuerte: boolean; factorEscarcha?: number }
 type Poner = (s: Senal) => void;
 const NADA: Senal = { vista: null, escarcha: 0, viento: 0, fuerte: false };
 
@@ -32,16 +32,26 @@ const useReducido = () => useSyncExternalStore(suscribirReducido, leerReducido, 
 /* ---------- sensores: uno por vista, leen la respuesta y la avisan a la capa ---------- */
 /** Avisa la señal cuando cambia; al desmontarse (cambio de vista) la limpia. */
 function useAvisar(poner: Poner, s: Senal, listo = true) {
-  useEffect(() => { if (listo) poner(s); }, [poner, listo, s.vista, s.escarcha, s.viento, s.fuerte]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (listo) poner(s); }, [poner, listo, s.vista, s.escarcha, s.viento, s.fuerte, s.factorEscarcha]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => poner(NADA), [poner]);
 }
 
 function SensorChacra({ poner }: { poner: Poner }) {
-  const { M } = useModeloVista();
+  const { M, caso } = useModeloVista();
   const pueblo = useEstado((e) => e.pueblo), noche = useEstado((e) => e.noche);
+  const hora = useEstado((e) => e.hora);
   let cat: "fuerte" | "helada" | "no" = "no";
-  try { cat = calcChacra(M, pueblo, noche).cat; } catch { /* pueblo aún sin datos: sin ambiente */ }
-  useAvisar(poner, { vista: "chacra", escarcha: cat === "fuerte" ? 2 : cat === "helada" ? 1 : 0, viento: 0, fuerte: cat === "fuerte" });
+  let factorEscarcha = 1;
+  try {
+    const chacra = calcChacra(M, pueblo, noche);
+    cat = chacra.cat;
+    const local = M.horas[hora]?.local;
+    // El reloj sigue mostrando el pronóstico base durante el caso histórico.
+    if (!caso && cat !== "no" && local >= 6 && local < 18 && M.punto(chacra.L.f, chacra.L.c, hora).T > 0) {
+      factorEscarcha = Math.max(0, (12 - local) / 10);
+    }
+  } catch { /* pueblo aún sin datos: sin ambiente */ }
+  useAvisar(poner, { vista: "chacra", escarcha: cat === "fuerte" ? 2 : cat === "helada" ? 1 : 0, viento: 0, fuerte: cat === "fuerte", factorEscarcha });
   return null;
 }
 
@@ -72,7 +82,7 @@ function SensorViajar({ poner }: { poner: Poner }) {
   useEffect(() => {
     const panel = document.querySelector("#vistas .panel");
     if (!panel) return;
-    const leer = () => setRiesgo(panel.querySelector(".via-itinerario .via-riesgo")?.getAttribute("data-riesgo") ?? null);
+    const leer = () => setRiesgo(panel.querySelector(".via-plan h1[data-riesgo]")?.getAttribute("data-riesgo") ?? null);
     leer();
     const ob = new MutationObserver(leer);
     ob.observe(panel, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-riesgo"] });
@@ -168,7 +178,7 @@ export function Ambiente() {
   return (
     <div className="ambiente" aria-hidden="true" data-escarcha={s.escarcha} data-viento={s.viento} data-reducido={reducido ? "1" : undefined}>
       {Sensor && <Sensor key={vista} poner={setSenal} />}
-      <div className="amb-escarcha">
+      <div className="amb-escarcha" style={s.factorEscarcha === undefined ? undefined : { "--amb-factor-escarcha": s.factorEscarcha } as CSSProperties}>
         <Esquina clase="ai" /><Esquina clase="ad" /><Esquina clase="bi" /><Esquina clase="bd" />
       </div>
       {s.viento > 0 && !reducido && (

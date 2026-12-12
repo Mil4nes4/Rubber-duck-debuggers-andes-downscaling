@@ -305,3 +305,82 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .val-fila b { font: 800 16px/1 var(--texto); text-align: right; font-variant-numeric: tabular-nums; }
 .val-fila.equipo b { color: #24508f; }
 @media (max-width: 380px) { .val-fila { grid-template-columns: minmax(0, 1fr) 3.2em; } .val-pista { grid-column: 1 / -1; grid-row: 2; } }
+/* ---- presentación final: itinerario de viaje ---- */
+.via-plan .resp-t[data-riesgo] { color: var(--via-color); }
+.via-itinerario {
+  margin: 4px 0 10px;
+  padding: 8px 0;
+  border-block: 1px solid var(--via-borde);
+  color: var(--via-tinta);
+}
+.via-itinerario .via-fecha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.via-itinerario .via-paradas {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.via-paradas::before {
+  content: "";
+  position: absolute;
+  inset-inline: 16.67%;
+  top: 13px;
+  border-top: 2px solid #789488;
+}
+.via-paradas li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.via-parada-icono {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #789488;
+  border-radius: 50%;
+  background: #edf4ee;
+  color: #244e41;
+}
+.via-paradas time { font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.via-plan :is(.btn, .via-rutas button, .chips button, summary, input[type="range"]) { min-height: 44px; }
+.via-plan :is(.via-riesgo, .via-rutas button > span, .via-horas button, summary) { font-size: 13px; }
+
+/* ---- presentación final: aviso municipal ---- */
+.tarjeta-respuesta:has(.distrito-titular[data-situacion="alta"]) { border-top-color: #9e3128; }
+.tarjeta-respuesta:has(.distrito-titular[data-situacion="parcial"]) { border-top-color: #94631a; }
+.tarjeta-respuesta:has(.distrito-titular[data-situacion="ninguno"]) { border-top-color: #286344; }
+.distrito-aviso {
+  padding: 8px 10px;
+  border-inline-start: 3px solid #789488;
+  background: #f6f8f4;
+  color: #24352d;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.distrito-titular[data-situacion="alta"] + .distrito-aviso { border-color: #9e3128; background: #fbf1ed; }
+.distrito-aviso p { margin: 0; }
+.distrito-aviso p + p { margin-top: 3px; }
+.distrito-aviso-accion { display: flex; align-items: baseline; gap: 6px; font-weight: 750; }
+.distrito-aviso-accion .ico { flex: none; align-self: center; }
+.distrito-prioridad-nota { font-size: 13px; line-height: 1.35; color: #484b45; }
+.distrito-acciones .btn, .ficha .btn { min-height: 44px; font-size: 13px; }
+.tarjeta-respuesta:has(.distrito-titular) .chips button { min-height: 44px; font-size: 13px; }
+@media (max-width: 860px) {
+  .tarjeta-respuesta > .distrito-aviso { order: 4; }
+  .tarjeta-respuesta > .distrito-prioridad-nota { order: 5; }
+}

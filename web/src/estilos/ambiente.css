@@ -13,8 +13,8 @@
   background:
     radial-gradient(ellipse 130% 110% at 50% 50%,transparent 58%,rgba(206,232,255,.20) 80%,rgba(232,245,255,.46) 100%);
   box-shadow:inset 0 0 28px 2px rgba(225,242,255,.45)}
-.ambiente[data-escarcha="1"] .amb-escarcha{opacity:.75}
-.ambiente[data-escarcha="2"] .amb-escarcha{opacity:1}
+.ambiente[data-escarcha="1"] .amb-escarcha{opacity:calc(.75 * var(--amb-factor-escarcha,1))}
+.ambiente[data-escarcha="2"] .amb-escarcha{opacity:var(--amb-factor-escarcha,1)}
 
 .amb-esq{position:absolute;--t:clamp(96px,24vmin,210px);width:var(--t);height:var(--t);overflow:visible;
   fill:none;stroke-linecap:round;filter:drop-shadow(0 0 1.2px rgba(40,90,150,.7))}
@@ -61,14 +61,14 @@
 /* ---------- modo ligero y 2D: lo estático se queda, lo caro se va ---------- */
 body.ligero .amb-viento,body.sin3d .amb-viento{display:none}
 body.ligero .ambiente .amb-esq,body.sin3d .ambiente .amb-esq{filter:none;animation:none}
-body.ligero .amb-escarcha,body.sin3d .amb-escarcha{box-shadow:none}
+body.ligero .amb-escarcha,body.sin3d .amb-escarcha{box-shadow:none;transition:none}
 
 /* ---------- movimiento reducido: viñeta estática muy suave ---------- */
 .ambiente[data-reducido] .amb-escarcha{transition:none}
-.ambiente[data-reducido][data-escarcha="1"] .amb-escarcha,.ambiente[data-reducido][data-escarcha="2"] .amb-escarcha{opacity:.4}
+.ambiente[data-reducido][data-escarcha="1"] .amb-escarcha,.ambiente[data-reducido][data-escarcha="2"] .amb-escarcha{opacity:calc(.4 * var(--amb-factor-escarcha,1))}
 .ambiente[data-reducido] .amb-esq,.ambiente[data-reducido] .amb-viento{display:none}
 @media (prefers-reduced-motion:reduce){
-  .amb-escarcha{transition:none}
+  .amb-escarcha{transition:none!important}
   .amb-esq,.amb-viento{display:none}
 }
 @media print{ .ambiente{display:none} }
