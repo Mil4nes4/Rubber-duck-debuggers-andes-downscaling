@@ -20,6 +20,8 @@ import { Glosado } from "../Termino";
 const listaY = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
 
 /** Colores de prioridad del mapa (los mismos de la leyenda flotante). */
+import { Reparto } from "./Reparto";
+
 const PRIORIDAD_COLORES: ["Alta" | "Media" | "Baja", string][] = [["Alta", "#d2483c"], ["Media", "#e3a032"], ["Baja", "#3f9d6b"]];
 
 const REDUCIDO = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -99,6 +101,13 @@ export function Distrito() {
         <div className="respuesta-contexto"><span><Ico n="pueblos" />{t("distrito.meta", { n: sc.length })}</span><span><Ico n="luna" />{Noche}</span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={situacion === "ninguno" ? "plantaSol" : situacion === "alta" ? "campana" : "helada"} />{situacion === "ninguno" ? t("v.respuesta.noHelada") : t("v.respuesta.prioridad")}</h1>
         <div className="cifra" data-guia="cifra"><b>{nHelada}</b><span>{t("v.respuesta.distritos")}</span></div>
+        {situacion !== "ninguno" && <Reparto titulo={t("v.distrito.reparto")} grupos={[
+          { n: sc.filter((s) => !s.pocos && s.prioridad === "Alta").length, color: PRIORIDAD_COLORES[0][1], icono: "peligro", txt: t("prioridad.Alta") },
+          { n: sc.filter((s) => !s.pocos && s.prioridad === "Media").length, color: PRIORIDAD_COLORES[1][1], icono: "cuidado", txt: t("prioridad.Media"), claro: true },
+          { n: sc.filter((s) => !s.pocos && s.prioridad === "Baja" && s.helada > 0).length, color: PRIORIDAD_COLORES[2][1], icono: "copo", txt: t("prioridad.Baja") },
+          { n: sc.filter((s) => !s.pocos && s.prioridad !== "Alta" && s.prioridad !== "Media" && !(s.helada > 0)).length, color: "#b9b4a8", icono: "bien", txt: t("etq.no"), claro: true },
+          { n: sc.filter((s) => s.pocos).length, color: "#e7e3da", icono: "lista", txt: t("v.prioridad.pocos"), claro: true },
+        ]} />}
         {situacion === "ninguno"
           ? <span className="etq no"><Ico n="bien" />{t("etq.no")}</span>
           : top && <span className={"etq " + (al.length ? "rojo" : nMedia ? "ambar" : "verde")} style={{ background: PRIORIDAD_COLORES[al.length ? 0 : nMedia ? 1 : 2][1] }}>

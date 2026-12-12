@@ -107,3 +107,13 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 @keyframes termo-entra { from { opacity: 0; transform: translate(-50%, -6px); } }
 /* en celular el termómetro va justo bajo la cifra (la tarjeta se ordena con order) */
 @media (max-width: 860px) { .tarjeta-respuesta > .termo { order: 3; } }
+
+/* ---- barra de reparto (Mi distrito: distritos por prioridad) ---- */
+.reparto { margin: 12px 0 4px; }
+.reparto-barra { display: flex; height: 26px; border-radius: 10px; overflow: hidden; gap: 2px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+.reparto-barra span { display: grid; place-items: center; min-width: 6px; font: 800 13px/1 var(--sans); }
+.reparto-ley { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 13.5px; color: #3c3a35; }
+.reparto-ley span { display: inline-flex; align-items: center; gap: 5px; }
+.reparto-ley i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: #fff; }
+.reparto-ley i .ico, .reparto-ley i svg { width: 13px; height: 13px; }
+@media (max-width: 860px) { .tarjeta-respuesta > .reparto { order: 3; } }
