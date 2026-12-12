@@ -18,6 +18,7 @@ import { SelectorCultivo } from "./SelectorCultivo";
 import { Ico } from "../Iconos";
 import { Picto, PictoHora, PICTO_ACCION } from "../Pictos";
 import { Glosado } from "../Termino";
+import { Termometro } from "./Termometro";
 
 
 const ACCION_BREVE: Partial<Record<Clave, Clave>> = {
@@ -168,6 +169,7 @@ export function Chacra() {
         <div className="respuesta-contexto"><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={cercaCero ? "termometro" : nh ? "plantaSol" : "helada"} />{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
         <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><PictoHora hl={tx.hl(m.h)} /><Glosado texto={t("chacra.cifra", { haciaLas: haciaMin })} ids={["minima"]} /></span></div>
+        <Termometro T={m.T} umbral={umbralC} cultivo={cultBase?.cultivo} />
         <div style={{ marginTop: 12 }} data-guia="pastilla">
           <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" || cercaCero ? "helada" : "no"}`} style={cercaCero ? { background: colorT(m.T) } : undefined}><Ico n={k.cat !== "no" ? "copo" : cercaCero ? "cuidado" : "bien"} />{t(k.cat === "fuerte" ? "etq.fuerte" : k.cat === "helada" ? "etq.helada" : cercaCero ? "leyenda.chacra.cerca0" : "etq.no")}</span>
           {tipoTxt && <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{tipoTxt}</span>}

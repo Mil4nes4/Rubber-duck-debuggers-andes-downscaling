@@ -87,3 +87,23 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 @media (max-width: 860px) {
   body.en-vista #vistas .panel { padding-bottom: calc(var(--riel-movil, 72px) + 28px + env(safe-area-inset-bottom)); scroll-padding-bottom: calc(var(--riel-movil, 72px) + 28px); }
 }
+
+/* ---- termómetro de la mínima (Mi chacra) ---- */
+.termo { margin: 14px 0 6px; padding-top: 26px; }
+.termo-barra { position: relative; height: 16px; border-radius: 999px; background: #e7e3da; box-shadow: inset 0 1px 2px rgba(0,0,0,.18); }
+.termo-zona { position: absolute; top: 0; bottom: 0; }
+.termo-zona:first-child { border-radius: 999px 0 0 999px; }
+.termo-zona:nth-child(4) { border-radius: 0 999px 999px 0; }
+.termo-cero { position: absolute; top: 18px; transform: translateX(-50%); font: 700 11px/1 var(--mono); color: #45433e; }
+.termo-cero::before { content: ""; position: absolute; left: 50%; top: -20px; width: 2px; height: 18px; background: rgba(29,31,36,.55); }
+.termo-marca { position: absolute; top: -26px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.termo-marca b { font: 800 14px/1 var(--sans); background: var(--tinta); color: #fff; padding: 4px 7px; border-radius: 8px; }
+.termo-marca::after { content: ""; width: 4px; height: 30px; margin-top: 2px; border-radius: 2px; background: var(--tinta); box-shadow: 0 0 0 2px #fff; }
+.termo-umbral { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed #b3261e; }
+.termo-umbral i { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 11.5px/1 var(--texto); font-style: normal; color: #b3261e; }
+.termo-pie { position: relative; height: 34px; margin-top: 4px; }
+.termo-pie span { position: absolute; top: 14px; transform: translateX(-50%); font: 600 12px/1.1 var(--texto); color: #45433e; text-align: center; max-width: 25%; }
+@media (prefers-reduced-motion: no-preference) { .termo-marca { animation: termo-entra .6s var(--ease-out, ease-out) both; } }
+@keyframes termo-entra { from { opacity: 0; transform: translate(-50%, -6px); } }
+/* en celular el termómetro va justo bajo la cifra (la tarjeta se ordena con order) */
+@media (max-width: 860px) { .tarjeta-respuesta > .termo { order: 3; } }

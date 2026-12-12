@@ -1,0 +1,30 @@
+import { CERCA_CERO } from "../../datos/consultas";
+import { useT } from "../../i18n/usar";
+import { fmt } from "../texto";
+
+/** Escala horizontal de la mínima: zonas de color con su palabra, marcador de la mínima y, si hay, el límite del cultivo. */
+const MIN = -8, MAX = 10;
+const pos = (v: number) => `${((Math.max(MIN, Math.min(MAX, v)) - MIN) / (MAX - MIN)) * 100}%`;
+
+export function Termometro({ T, umbral, cultivo }: { T: number; umbral?: number; cultivo?: string }) {
+  const { t } = useT();
+  const zonas = [
+    { de: MIN, a: -3, c: "var(--violeta)", txt: t("leyenda.pal.fuerte") },
+    { de: -3, a: 0, c: "#3d74d4", txt: t("etq.helada") },
+    { de: 0, a: CERCA_CERO, c: "#9cc3ef", txt: t("leyenda.chacra.cerca0") },
+    { de: CERCA_CERO, a: MAX, c: "#7fbf8f", txt: t("etq.no") },
+  ];
+  return (
+    <figure className="termo" aria-label={`${t("leyenda.chacra.cerca0")}: ${fmt(T, 0)} °C`}>
+      <div className="termo-barra">
+        {zonas.map((z) => <span key={z.txt} className="termo-zona" style={{ left: pos(z.de), width: `calc(${pos(z.a)} - ${pos(z.de)})`, background: z.c }} />)}
+        <span className="termo-cero" style={{ left: pos(0) }}>0°</span>
+        {umbral !== undefined && <span className="termo-umbral" style={{ left: pos(umbral) }} title={cultivo}><i>{cultivo ? `${cultivo} ${fmt(umbral, Number.isInteger(umbral) ? 0 : 1)}°` : `${fmt(umbral, 0)}°`}</i></span>}
+        <span className="termo-marca" style={{ left: pos(T) }}><b>{fmt(T, 0)}°</b></span>
+      </div>
+      <figcaption className="termo-pie" aria-hidden="true">
+        {zonas.map((z) => <span key={z.txt} style={{ left: `calc((${pos(z.de)} + ${pos(z.a)}) / 2)` }}>{z.txt}</span>)}
+      </figcaption>
+    </figure>
+  );
+}
