@@ -15,7 +15,7 @@ describe("riesgo de helada por cultivo", () => {
 
   it("informa cuando falta la mínima o un umbral respaldado", () => {
     expect(riesgoCultivo(NaN, "papa").riesgo).toBeNull();
-    expect(riesgoCultivo(-5, "olluco").riesgo).toBeNull();
+    expect(riesgoCultivo(-5, "oca").riesgo).toBeNull();
     expect(riesgoCultivo(-5, "haba", "floracion").riesgo).toBeNull();
     expect(riesgoCultivo(-5, "trigo", "madurez").riesgo).toBeNull();
   });

@@ -23,8 +23,8 @@ describe("catálogo de textos", () => {
   it("t() sustituye los marcadores y deja los que faltan", () => {
     expect(t("chacra.titulo.hiela", "es", { noche: "Esta noche", lugar: "Recuay" })).toBe("Esta noche hiela en Recuay");
     expect(t("chacra.titulo.hiela", "qu", { noche: "Kanan paqas", lugar: "Recuay" })).toBe("Kanan paqas Recuaychaw qasanqa");
-    expect(t("chacra.meta", "qu", { alt: "3 422" })).toBe("Chakraa · 3 422 m");
-    expect(t("chacra.meta", "es")).toBe("Mi chacra · {alt} m");
+    expect(t("chacra.meta", "qu", { alt: "3 422" })).toBe("3 422 m altun");
+    expect(t("chacra.meta", "es")).toBe("{alt} m de altura");
     expect(t("vista.chacra.t", "qu")).toBe("Chakraa");
   });
 

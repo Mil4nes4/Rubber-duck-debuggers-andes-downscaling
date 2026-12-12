@@ -115,7 +115,7 @@ export function Subir() {
           <Buscador etiqueta={t("v.subir.buscar")} nombres={DESTINOS} valor={destino} alElegir={(n) => S.elegirDestino(n)} conUbicacion={false} />
         </div>
         <BotonVolverGeneral />
-        <div className="respuesta-contexto"><span><Ico n="altura" />{miles(L.alt)} m</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
+        <div className="respuesta-contexto"><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={w.mejor ? "sol" : "viento"} />{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
         {f && sal ? (
           /* dos hitos: salida desde el punto de partida → franja con menos frío y viento en el destino */

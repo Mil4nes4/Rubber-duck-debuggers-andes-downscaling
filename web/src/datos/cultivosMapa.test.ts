@@ -46,8 +46,7 @@ describe("umbral que usa el mapa", () => {
     expect(umbralMapa("tarwi")).toBe(-6);
   });
 
-  it("olluco, oca y madurez no tienen umbral verificado (mapa normal)", () => {
-    expect(umbralMapa("olluco")).toBeUndefined();
+  it("oca y madurez no tienen umbral verificado (mapa normal)", () => {
     expect(umbralMapa("oca")).toBeUndefined();
     expect(umbralMapa("trigo", "madurez")).toBeUndefined();
     expect(umbralMapa("haba", "floracion")).toBeUndefined();

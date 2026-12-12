@@ -7,7 +7,6 @@ export const FUENTES_CULTIVOS = {
   haba: { nombre: "Alharbi et al. (2021), §3.1", url: "https://doi.org/10.3390/plants10091925" },
   quinua: { nombre: "Jacobsen et al. (2005), tablas 2–3", url: "https://www.sciencedirect.com/science/article/pii/S1161030104000176" },
   tarwi: { nombre: "Simioniuc et al. (2021), §3.1", url: "https://doi.org/10.3390/agriculture11020155" },
-  olluco: { nombre: "INIA (2023), manual de olluco", url: "https://repositorio.inia.gob.pe/items/b99eb513-db7a-4a14-babf-10ad6d787177" },
   oca: { nombre: "FAO EcoCrop, ficha de oca", url: "https://ecocrop.apps.fao.org/ecocrop/srv/en/cropView?id=2371" },
 };
 
@@ -17,12 +16,12 @@ interface FichaCultivo {
   umbrales: Partial<Record<EtapaDocumentada, number | null>>;
 }
 
-// Cortes orientativos. Ver UMBRALES.md para la medición y los límites de cada fuente.
+// Cortes orientativos. El olluco se quitó (12/12): ninguna fuente da un umbral de daño por helada verificado.
+// Ver UMBRALES.md para la medición y los límites de cada fuente.
 export const CULTIVOS = {
   papa: { fuente: "fao", umbrales: { germinacion: -2, floracion: -1, tuberculos: -1 } },
   maiz: { fuente: "senamhi", umbrales: { germinacion: 2, floracion: 2, grano: 1 } },
   haba: { fuente: "haba", umbrales: { emergencia: null, floracion: null, vainas: -3.9 } },
-  olluco: { fuente: "olluco", umbrales: { emergencia: null, floracion: null, tuberculos: null } },
   arveja: { fuente: "fao", umbrales: { germinacion: -7, floracion: -2, vainas: -3 } },
   quinua: { fuente: "quinua", umbrales: { hojas: -2, floracion: -2 } },
   trigo: { fuente: "senamhi", umbrales: { germinacion: -5, floracion: 2, grano: 0 } },

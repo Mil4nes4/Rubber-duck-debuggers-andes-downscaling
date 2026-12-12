@@ -202,17 +202,17 @@ export const BASE = {
   // ui/Vistas.tsx:42 · certeza: media
   "mapa.aria": { es: "Vista del mapa", qu: "Mapata imanaw rikay", certeza: "media", fuente: "ui/Vistas.tsx:42" },
   // ui/Vistas.tsx:33 · certeza: alta
-  "mapa.satelital.t": { es: "Satelital", qu: "Satélite", certeza: "alta", fuente: "ui/Vistas.tsx:33" },
+  "mapa.satelital.t": { es: "Foto", qu: "Satélite", certeza: "alta", fuente: "ui/Vistas.tsx:33" },
   // ui/Vistas.tsx:33 · certeza: media
-  "mapa.satelital.d": { es: "Solo la imagen satelital, sin la capa de datos", qu: "Satélite fotolla, datokunapa capan mana kaptin", certeza: "media", fuente: "ui/Vistas.tsx:33" },
+  "mapa.satelital.d": { es: "Solo la foto del satélite, sin los colores del pronóstico", qu: "Satélite fotolla, datokunapa capan mana kaptin", certeza: "media", fuente: "ui/Vistas.tsx:33" },
   // ui/Vistas.tsx:34 · certeza: media — «chaqruy» = mezclar.
-  "mapa.mixta.t": { es: "Mixta", qu: "Chaqrushqa", certeza: "media", fuente: "ui/Vistas.tsx:34", nota: "«chaqruy» = mezclar." },
+  "mapa.mixta.t": { es: "Foto + colores", qu: "Chaqrushqa", certeza: "media", fuente: "ui/Vistas.tsx:34", nota: "«chaqruy» = mezclar." },
   // ui/Vistas.tsx:34 · certeza: media
-  "mapa.mixta.d": { es: "Imagen satelital con la capa de datos encima", qu: "Satélite foto, hananchaw datokunapa capanwan", certeza: "media", fuente: "ui/Vistas.tsx:34" },
+  "mapa.mixta.d": { es: "Foto del satélite con los colores del pronóstico encima", qu: "Satélite foto, hananchaw datokunapa capanwan", certeza: "media", fuente: "ui/Vistas.tsx:34" },
   // ui/Vistas.tsx:35 · certeza: alta
-  "mapa.datos.t": { es: "Datos", qu: "Datokuna", certeza: "alta", fuente: "ui/Vistas.tsx:35" },
+  "mapa.datos.t": { es: "Colores", qu: "Datokuna", certeza: "alta", fuente: "ui/Vistas.tsx:35" },
   // ui/Vistas.tsx:35 · certeza: media — «uqi» = gris.
-  "mapa.datos.d": { es: "Solo la capa de datos sobre el relieve en gris", qu: "Datokunapa capanlla, uqi hirkakunapa hananchaw", certeza: "media", fuente: "ui/Vistas.tsx:35", nota: "«uqi» = gris." },
+  "mapa.datos.d": { es: "Solo los colores del pronóstico sobre el relieve en gris", qu: "Datokunapa capanlla, uqi hirkakunapa hananchaw", certeza: "media", fuente: "ui/Vistas.tsx:35", nota: "«uqi» = gris." },
 
   /* ---------- ui/texto.ts ---------- */
   "hora.manana": { es: "{h} a. m.", qu: "tutapa {h} hora", certeza: "baja", fuente: "ui/texto.ts:17", nota: "Horas 4–11. «tutapa» = mañana temprano. La forma con «hora» permite pegar sufijos sin guion. Pendiente de hablante nativo (Codex): La función pasa la hora local de 24 horas con dos cifras. Validar aparte la forma oral." },
@@ -287,7 +287,7 @@ export const BASE = {
   // ui/vistas/Chacra.tsx:43 · certeza: alta
   "chacra.pueblo.aria": { es: "Pueblo", qu: "Marka", certeza: "alta", fuente: "ui/vistas/Chacra.tsx:43" },
   // ui/vistas/Chacra.tsx:48 · certeza: alta
-  "chacra.meta": { es: "Mi chacra · {alt} m", qu: "Chakraa · {alt} m", certeza: "alta", fuente: "ui/vistas/Chacra.tsx:48" },
+  "chacra.meta": { es: "{alt} m de altura", qu: "{alt} m altun", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:48" },
   "chacra.cifra": { es: "mínima {haciaLas}", qu: "mas chiri, {haciaLas}", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:50", nota: "Pendiente de hablante nativo (Codex): Rótulo para una mínima y su hora aproximada." },
   "etq.fuerte": { es: "Helada fuerte", qu: "Hinchi qasa", certeza: "baja", fuente: "ui/vistas/Chacra.tsx:52", nota: "Carranza remite de sinchi (Q II) a hinchi. Validar la intensidad que expresa en Huaylas." },
   "etq.helada": { es: "Helada", qu: "Qasa", certeza: "alta", fuente: "ui/vistas/Chacra.tsx:52", nota: "Carranza: qasa. Validar la lectura del rótulo como categoría pronosticada en pantalla." },

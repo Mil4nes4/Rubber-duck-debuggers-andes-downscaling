@@ -36,10 +36,6 @@ export const DIBUJOS_CULTIVOS: Record<Cultivo, string> = {
   cebada: `<path d="M16 29.5c0-7 .6-13 1.4-19" fill="none" stroke="#b39c52" stroke-width="1.4"/>`
     + `<path d="M13.6 9.5L6 2M13.8 13.5L5.5 7.5M14 17.5L6.5 13M18.6 8.8L24 1.5M18.4 12.8L26 6.5M18.2 16.8L25.5 12" fill="none" stroke="#c2ab62" stroke-width=".9"/>`
     + `<g fill="#e8d69a"><ellipse cx="15.2" cy="10" rx="1.6" ry="2.4" transform="rotate(-20 15.2 10)"/><ellipse cx="18.4" cy="9.4" rx="1.6" ry="2.4" transform="rotate(20 18.4 9.4)"/><ellipse cx="15.3" cy="14" rx="1.6" ry="2.4" transform="rotate(-20 15.3 14)"/><ellipse cx="18.3" cy="13.4" rx="1.6" ry="2.4" transform="rotate(20 18.3 13.4)"/><ellipse cx="15.4" cy="18" rx="1.6" ry="2.4" transform="rotate(-20 15.4 18)"/><ellipse cx="18.2" cy="17.4" rx="1.6" ry="2.4" transform="rotate(20 18.2 17.4)"/></g>`,
-  // tubérculos redondos amarillos con pintas rosadas
-  olluco: `<circle cx="11.5" cy="19" r="6.5" fill="#f2d65e"/><circle cx="21.5" cy="15" r="5.2" fill="#f5df7c"/><circle cx="20.5" cy="24.5" r="3.6" fill="#f2d65e"/>`
-    + `<g fill="#e27fa4" stroke="none"><circle cx="9.5" cy="17" r=".9"/><circle cx="13" cy="21.5" r=".9"/><circle cx="14" cy="16.6" r=".7"/><circle cx="20" cy="13.4" r=".8"/><circle cx="23.2" cy="16.6" r=".8"/><circle cx="20.6" cy="24.6" r=".7"/></g>`
-    + `<path d="M21.5 9.8c.5-2.3 2.2-3.7 4.4-3.8-.4 2.2-2 3.6-4.4 3.8z" fill="${HOJA}"/>`,
   // tubérculos alargados, con anillos, rosado anaranjado
   oca: `<path d="M5.5 22.5c-1.4-2.4.3-5.4 3.8-7.2l7.6-4c3.3-1.7 6.4-1.3 7.3.7.9 2-.9 4.4-4.2 6.2l-7.6 4c-3.4 1.8-5.9 2.6-6.9.3z" fill="#f09a86"/>`
     + `<path d="M9.4 16.3l1.8 3.4M13 14.3l1.8 3.5M16.6 12.4l1.8 3.5M20.2 11l1.4 3" fill="none" stroke="#c96a5a" stroke-width=".9"/>`

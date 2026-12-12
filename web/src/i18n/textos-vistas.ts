@@ -285,7 +285,7 @@ export const TEXTOS_VISTAS = {
   "v.sello": { es: "Pronóstico del {fecha} · válido hasta {hasta} · modelo {modelo}", qu: "{fecha} willakuy · {hasta}yaq · modelu {modelo}", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "comunes.tsx y textos copiables: fecha y versión." },
   "v.sello.ejemplo": { es: "de ejemplo", qu: "rikatsinapaq", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "consultas.ts selloPronostico." },
   "v.sello.provisional": { es: "provisional", qu: "provisional", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "consultas.ts selloPronostico." },
-  "v.sello.final": { es: "final", qu: "final", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "consultas.ts selloPronostico." },
+  "v.sello.final": { es: "afinado a 3 km", qu: "3 km-man allichashqa", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "consultas.ts selloPronostico." },
   "v.subir.alcance": { es: "En {destino}; no evalúa toda la ruta, ni lluvia o tormentas.", qu: "{destino}llapaqmi; manam llapan ñanta, tamyata o rayokunata rikantsu.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Subir.tsx: bajo el titular." },
   "v.viajar.salida.nota": { es: "La ruta completa se evalúa a esa misma hora.", qu: "Llapan ñanqa tsay horallachawmi rikakun.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Viajar.tsx: junto al botón." },
   "v.viajar.salida.residual": { es: "A esa hora aún quedaría «{cuidado}» en {n} tramo(s).", qu: "Tsay horachawpis {n} tramochaw «{cuidado}» kanqaraq.", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Viajar.tsx: riesgo que queda en la hora sugerida." },
