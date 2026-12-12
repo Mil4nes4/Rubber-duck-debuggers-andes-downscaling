@@ -20,9 +20,17 @@ export function filtrarLugares(nombres: string[], consulta: string): string[] {
   const q = normalizar(consulta);
   if (!q) return nombres.slice();
   const exacto = filtrarCon(nombres, q, normalizar);
+  if (exacto.length) return exacto;
   // sin resultados: se prueba por cómo suena (errores comunes de escritura)
-  return exacto.length ? exacto : filtrarCon(nombres, sonido(consulta), sonido);
+  const parecido = filtrarCon(nombres, sonido(consulta), sonido);
+  if (parecido.length) return parecido;
+  // caseríos que no están en la lista: se ofrece el pueblo de referencia más cercano
+  const ref = Object.entries(CASERIOS).find(([c]) => c.startsWith(q) && q.length >= 3)?.[1];
+  return ref && nombres.includes(ref) ? [ref] : [];
 }
+
+/** Caseríos sin celda propia en la lista → pueblo de referencia (Huashao y Loma: helada del 10/12/2025, INDECI). */
+const CASERIOS: Record<string, string> = { huashao: "Yungay", loma: "Yungay" };
 
 function filtrarCon(nombres: string[], q: string, forma: (s: string) => string): string[] {
   if (!q) return [];
