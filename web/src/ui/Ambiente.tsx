@@ -1,7 +1,7 @@
 /* Capa de ambiente: hace sentir el pronóstico sin agregar texto.
    - Escarcha en los bordes cuando la respuesta de la vista es helada (Mi chacra, Mi distrito) o hielo
      probable (Voy a viajar); más extensa si la alerta es fuerte.
-   - Líneas de viento sobre el mapa en Voy a subir cuando el semáforo de la hora es ámbar o rojo.
+   - Líneas de viento sobre el mapa en Voy a subir cuando el viento de la hora llega a 29 km/h (más líneas desde 45 km/h).
    - Vibración corta, una sola vez por vista y por visita, al abrir una vista con alerta fuerte.
    Solo lee las mismas funciones que las vistas (no cambia cálculos). Se pinta debajo del panel y de los
    controles (va primero dentro de #vistas), sin recibir toques (pointer-events: none) y oculta para
@@ -57,9 +57,10 @@ function SensorDistrito({ poner }: { poner: Poner }) {
 function SensorSubir({ poner }: { poner: Poner }) {
   const S = useEscena();
   const destino = useEstado((e) => e.destino), hora = useEstado((e) => e.hora);
-  let sem: "verde" | "ambar" | "rojo" | string = "verde";
-  try { sem = S.M.enDestino(ventana(S.M, destino).L, hora).sem; } catch { /* sin destino: sin ambiente */ }
-  useAvisar(poner, { vista: "subir", escarcha: 0, viento: sem === "rojo" ? 2 : sem === "ambar" ? 1 : 0, fuerte: false });
+  // solo cuando hay viento de verdad (desde 29 km/h): si la alerta es por frío, no se dibuja viento
+  let viento: Nivel = 0;
+  try { const d = S.M.enDestino(ventana(S.M, destino).L, hora); viento = d.kmh >= 45 ? 2 : d.kmh >= 29 ? 1 : 0; } catch { /* sin destino: sin ambiente */ }
+  useAvisar(poner, { vista: "subir", escarcha: 0, viento, fuerte: false });
   return null;
 }
 
