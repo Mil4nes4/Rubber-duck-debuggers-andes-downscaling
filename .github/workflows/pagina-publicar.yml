@@ -46,7 +46,13 @@ jobs:
           fi
           # Sin --modelo: prueba en orden modelo_udv_e45.pt -> modelo_final.pt -> modelo_provisional.pt
           # y usa el primero que cargue y dé valores físicos razonables.
-          python app/generar_pronostico.py --estricto --salida web/public/datos
+          # hasta 3 intentos: la descarga del GFS (Open-Meteo) a veces falla un momento
+          for intento in 1 2 3; do
+            python app/generar_pronostico.py --estricto --salida web/public/datos && break
+            if [ "$intento" = 3 ]; then exit 1; fi
+            echo "::warning::Intento $intento falló; se reintenta en 60 s."
+            sleep 60
+          done
       - uses: actions/setup-node@v4
         with:
           node-version: 22
