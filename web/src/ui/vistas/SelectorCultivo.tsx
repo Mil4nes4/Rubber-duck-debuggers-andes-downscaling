@@ -30,7 +30,8 @@ export function SelectorCultivo({ minima }: { minima: number }) {
   const [antesFuente, despuesFuente] = t(umbral === undefined ? "cultivo.notaSinUmbral" : "cultivo.nota").split("{fuente}");
 
   return (
-    <div className="selector-cultivo" data-cultivo-resultado>
+    <div className="selector-cultivo" data-cultivo-resultado data-tono={!Number.isFinite(minima) || umbral === undefined ? "revisar" : riesgo ? "cerca" : "no"}>
+      <i className="marca-tono" data-tono={!Number.isFinite(minima) || umbral === undefined ? "revisar" : riesgo ? "cerca" : "no"} aria-hidden="true" />
       <div className="selector-cultivo-campos">
         <label>
           <span className="selector-cultivo-etq"><IconoCultivo cultivo={cultivo} className="ic-cultivo selector-cultivo-ic" />{t("cultivo.elegir")}</span>
@@ -45,7 +46,7 @@ export function SelectorCultivo({ minima }: { minima: number }) {
           </select>
         </label>
       </div>
-      <p className="selector-cultivo-resultado" role="status" aria-atomic="true"><Ico n={!Number.isFinite(minima) || umbral === undefined || riesgo ? "cuidado" : "bien"} /> {textoRiesgo}</p>
+      <p className="selector-cultivo-resultado" role="status" aria-atomic="true" data-tono={!Number.isFinite(minima) || umbral === undefined ? "revisar" : riesgo ? "cerca" : "no"}><Ico n={!Number.isFinite(minima) || umbral === undefined || riesgo ? "cuidado" : "bien"} /> {textoRiesgo}</p>
       <Detalle titulo={t("v.detalle.porque")}><p className="nota">{antesFuente}<a href={fuente.url}>{fuente.nombre}</a>{despuesFuente}</p></Detalle>
     </div>
   );

@@ -10,6 +10,7 @@ import { useEstado } from "../../estado";
 import { haciaLas } from "../../i18n/textos";
 import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
+import { Porque } from "./Chacra";
 import { Ico, type NombreIcono } from "../Iconos";
 import { fmt, miles } from "../texto";
 import { useModeloVista } from "./CasoHelada";
@@ -64,7 +65,7 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
   const tipoTxt = fi.tipo.predomina ? t(`ficha.tipo.${fi.tipo.predomina}`) : "";
 
   return (
-    <section className="tarjeta ficha" aria-labelledby={idTitulo} data-guia="ficha">
+    <section className="tarjeta ficha" aria-labelledby={idTitulo} data-guia="ficha" data-prio={s.pocos ? "pocos" : !hay ? "sin" : s.prioridad}>
       <div className="ficha-cab">
         <span className="meta">{t("ficha.ceja")}</span>
         {alCerrar && <button type="button" className="btn claro ficha-cerrar" title={t("ficha.cerrar.title")} onClick={alCerrar}><Ico n="volver" />{t("ficha.cerrar")}</button>}
@@ -114,7 +115,7 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
             <p className={g.hielaFino ? "si" : "no"}><b>{t("ficha.gfs.afinado", { pct, temp: fmt(s.tmin) })}</b></p>
           </div>
           <p className="contexto"><b>{g.cambia ? t(g.hielaFino ? "ficha.gfs.cambia.si" : "ficha.gfs.cambia.no") : t(g.hielaFino ? "ficha.gfs.ambos" : "ficha.gfs.ninguno")}</b></p>
-          <Detalle titulo={t("v.detalle.porque")}><p className="nota">{t("ficha.gfs.nota")}</p></Detalle>
+          <Porque><p className="nota">{t("ficha.gfs.nota")}</p></Porque>
         </div>
       )}
 
@@ -126,7 +127,7 @@ export function FichaDistrito({ sector, noche, alCerrar, idTitulo = "ficha-distr
             {t("acc.fria.dato", { zona: fria.distrito ? t("acc.fria.zona.distrito", { distrito: s.n }) : t("acc.fria.zona.alrededor", { lugar: s.n }), temp: fmt(fria.T, 0), alt: miles(fria.z) })}{" "}
             {difFria > 0 ? t("acc.fria.dif", { dif: difFria, lugar: s.n }) : ""}
           </p>
-          <Detalle titulo={t("v.detalle.porque")}><p className="nota">{t("acc.fria.porque")}</p></Detalle>
+          <Porque><p className="nota">{t("acc.fria.porque")}</p></Porque>
           <button type="button" className={`btn claro${friaOn ? " on" : ""}`} aria-pressed={friaOn} onClick={() => S.senalarFria()}><Ico n="pin" />{t(friaOn ? "acc.fria.btn.quitar" : "acc.fria.btn")}</button>
         </div>
       )}

@@ -115,7 +115,7 @@ export function HojaManija({ vista }: { vista: string | null }) {
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onClick={onClick} onKeyDown={onKeyDown}>
       <span className="hoja-barra" aria-hidden="true" />
-      <span className={`hoja-pista ${ancla}`} aria-hidden="true">{t(ancla === "alta" ? "hoja.pista.alta" : ancla === "baja" ? "hoja.pista.baja" : "hoja.pista.media")}</span>
+      <span className={`hoja-pista ${ancla}`} aria-hidden="true">{t(ancla === "alta" ? "hoja.pista.alta" : ancla === "baja" ? "hoja.pista.baja" : vista === "chacra" ? "hoja.pista.media.chacra" : vista === "distrito" ? "hoja.pista.media.distrito" : "hoja.pista.media")}</span>
     </button>
     <span className="sr-solo" role="status">{enMovil() ? t(ancla === "alta" ? "hoja.estado.alta" : ancla === "baja" ? "hoja.estado.baja" : "hoja.estado.media") : ""}</span>
     </>

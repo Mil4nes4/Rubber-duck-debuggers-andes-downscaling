@@ -15,6 +15,15 @@ import { FichaDistrito } from "./FichaDistrito";
 import { Ico } from "../Iconos";
 import { Picto } from "../Pictos";
 import { Glosado } from "../Termino";
+import { MarcaTono, Rotulo } from "./Chacra";
+import type { ReactNode } from "react";
+
+/** Resalta la hora («6 p. m.», «6 hora») dentro de la frase del aviso. */
+function conHora(txt: string): ReactNode {
+  const m = txt.match(/(?:las\s+)?6\s*(?:p\.\s*m\.|hora)/);
+  if (!m || m.index === undefined) return txt;
+  return <>{txt.slice(0, m.index)}<b className="hora-dest">{m[0]}</b>{txt.slice(m.index + m[0].length)}</>;
+}
 
 /** «A, B y C». */
 const listaY = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
@@ -96,16 +105,17 @@ export function Distrito() {
       <Tarjeta respuesta>
         <div className="respuesta-contexto"><span><Ico n="luna" />{Noche}</span></div>
         <h1 className="resp-t distrito-titular" data-situacion={situacion} aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={situacion === "ninguno" ? "plantaSol" : situacion === "alta" ? "campana" : "helada"} />{titular}</h1>
-        <div className="distrito-aviso" data-guia="cifra">
+        <div className="distrito-aviso" data-guia="cifra" data-situacion={hayAviso ? situacion : "ninguno"}>
           <p className="distrito-aviso-accion">
-            <Ico n={hayAviso ? "altavoz" : "reloj"} />
-            {t(hayAviso ? "v.accion.avisar" : "v.distrito.siguiente")}
+            <Ico n="reloj" />
+            {hayAviso ? conHora(t("v.accion.avisar")) : t("v.distrito.siguiente")}
           </p>
           {hayAviso && <>
-            <p>{t(situacion === "alta" ? "v.distrito.aviso.destinos" : "v.distrito.aviso.agraria")}</p>
+            <p className="distrito-destinos"><Ico n="personas" />{t(situacion === "alta" ? "v.distrito.aviso.destinos" : "v.distrito.aviso.agraria")}</p>
             <p><strong>{nombresAviso.join(", ")}</strong></p>
           </>}
         </div>
+        <Rotulo ico="mensaje" tono="compartir" para="accion">{t("v.rot.compartir")}</Rotulo>
         <div className="respuesta-accion distrito-acciones">
           <BotonesAviso texto={com} copiar={t("distrito.btn.copiar")} copiado={t("distrito.copiado")} />
           <BotonEscuchar texto={hablado} />
@@ -131,6 +141,7 @@ export function Distrito() {
       </Tarjeta>
       {sel &&<FichaDistrito key={sel.n} sector={sel.n} noche={noche} alCerrar={cerrarFicha} />}
       <Tarjeta titulo={t("distrito.tabla.titulo")} extra={t("distrito.tabla.extra")} icono="lista">
+        <MarcaTono tono="tabla" />
         <p className="nota"><Glosado texto={t("v.distrito.tabla.nota")} ids={["zona", "km3"]} buscar={{ km3: "3 km" }} /></p>
         <div className="distritos-tabla"><table data-guia="tabla" id="tabla-distritos" tabIndex={-1}>
           <thead>
@@ -142,7 +153,7 @@ export function Distrito() {
           </thead>
           <tbody>
             {filas.map((s) => (
-              <tr key={s.n} className={sector === s.n ? "sel" : ""} onClick={() => S.irSector(s.n)}>
+              <tr key={s.n} className={sector === s.n ? "sel" : ""} data-prio={s.pocos ? "pocos" : s.helada === 0 ? "sin" : s.prioridad} onClick={() => S.irSector(s.n)}>
                 <td><button type="button" className="fila-btn" data-n={s.n} aria-pressed={sector === s.n} title={t("v.distrito.verFila", { n: s.n })} onClick={(ev) => { ev.stopPropagation(); S.irSector(s.n); }}>{s.n}</button></td>
                 <td className="num">{s.pocos ? t("v.prioridad.pocos") : <><span className="minibarra" style={{ width: Math.round(s.pct * 38) }} />{Math.round(s.pct * 100)}&nbsp;%</>}</td>
                 <td className="num">{Number.isFinite(s.tmin) ? `${fmt(s.tmin)} °C` : "—"}</td>
@@ -154,8 +165,9 @@ export function Distrito() {
         </table></div>
         {ord.length > VISIBLES && <button className="btn claro" onClick={() => setTodos(!todos)}>{todos ? t("v.distrito.verMenos") : t("v.distrito.verTodos", { n: ord.length })}</button>}
         {/* leyenda del mapa dentro de la tarjeta (en celular la leyenda flotante no se muestra) */}
-        <div className="ley-cat">
-          {PRIORIDAD_COLORES.map(([p, c]) => <span key={p}><i style={{ background: c }} />{prioridadLeyenda(p, idioma)}</span>)}
+        <p className="ley-prio-t"><Ico n="lista" />{t("v.rot.leyenda")}</p>
+        <div className="ley-cat ley-prio">
+          {PRIORIDAD_COLORES.map(([p, c]) => <span key={p} data-prio={p}><i style={{ background: c }} /><Ico n={p === "Alta" ? "peligro" : p === "Media" ? "cuidado" : "copo"} />{prioridadLeyenda(p, idioma)}</span>)}
           <span><i style={{ background: DIS_GRIS }} />{t("v.leyenda.distrito.gris")}</span>
           {sc.some((s) => s.pocos) && <span><i style={{ background: DIS_POCOS, border: "1px solid #bbb" }} />{t("v.leyenda.distrito.pocos")}</span>}
         </div>
@@ -166,10 +178,12 @@ export function Distrito() {
         </Detalle>
       </Tarjeta>
       <Tarjeta titulo={t("acc.radio.tarjeta")} icono="radio">
+        <MarcaTono tono="radio" />
         <BotonesAviso texto={radio} copiar={t("acc.radio.btn.copiar")} copiado={t("acc.radio.copiado")} guia={false} />
         <Detalle titulo={t("v.detalle.previa")} icono="radio"><p className="nota">{t("acc.radio.nota")}</p><div className="aviso">{radio}</div></Detalle>
       </Tarjeta>
       <Tarjeta titulo={t("distrito.com.tarjeta")} icono="mensaje">
+        <MarcaTono tono="compartir" />
         <Detalle titulo={t("v.detalle.previa")} icono="mensaje"><div className="aviso">{com}</div></Detalle>
       </Tarjeta>
     </>

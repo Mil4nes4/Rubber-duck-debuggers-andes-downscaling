@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { accionesChacra, calcChacra, CERCA_CERO, comparacionGfs, cuadritoMasFrio, horaLimiteChacra, primeraHoraBajo, selloPronostico, sinHeladaEnTodas, textosNoHiela, UMBRAL_PROTEGER } from "../../datos/consultas";
 import { riesgoCultivo } from "../../datos/cultivos";
 import { useEleccionCultivo } from "../../datos/eleccionCultivo";
@@ -15,7 +15,7 @@ import { CasoDestacado, useModeloVista } from "./CasoHelada";
 import { AvisoEjemplo, BotonesAviso, BotonVolverGeneral, ChipsNoche, DatoBreve, Detalle, Tarjeta, tipMover, tipSalir } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SelectorCultivo } from "./SelectorCultivo";
-import { Ico } from "../Iconos";
+import { Ico, type NombreIcono } from "../Iconos";
 import { Picto, PictoHora, PICTO_ACCION } from "../Pictos";
 import { Glosado } from "../Termino";
 import { Termometro } from "./Termometro";
@@ -39,6 +39,18 @@ function tipEnElemento(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   tip.textContent = el.dataset.tip ?? "";
   tip.style.display = "block"; tip.style.left = `${r.left + r.width / 2}px`; tip.style.top = `${r.top}px`;
+}
+
+/** Rótulo de sección con ícono de color (el color sale de data-tono, en mejoras.css). */
+export function Rotulo({ ico, tono, para, children }: { ico: NombreIcono; tono: string; para?: string; children: ReactNode }) {
+  return <p className="rotulo-sec" data-tono={tono} data-para={para}><Ico n={ico} />{children}</p>;
+}
+/** Marca invisible que da color a la tarjeta que la contiene (.tarjeta:has(> .marca-tono)). */
+export const MarcaTono = ({ tono }: { tono: string }) => <i className="marca-tono" data-tono={tono} aria-hidden="true" />;
+/** «¿Por qué?» plegado, con lupa (display: contents: no cambia la maqueta). */
+export function Porque({ children }: { children: ReactNode }) {
+  const { t } = useT();
+  return <div className="det-porque"><Detalle titulo={t("v.detalle.porque")}>{children}</Detalle></div>;
 }
 
 export function Chacra() {
@@ -114,7 +126,7 @@ export function Chacra() {
       {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico" data-accion={acc.proteger ? "proteger" : nh ? "bien" : "revisar"}>{acc.proteger && limite != null ? <PictoHora hl={tx.hl(limite)} /> : <Ico n={acc.proteger ? "reloj" : "bien"} />}<b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
       {!cultivo && <p><button type="button" className="btn claro" onClick={irACultivo}>{t("v.chacra.cult.revisar")}</button></p>}
       {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = PICTO_ACCION[a]; return <li key={a}>{ic && <Picto n={ic} tam={30} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
-      <Detalle titulo={t("v.detalle.porque")}>
+      <Porque>
         {acc.proteger && <p className="nota">{t("v.chacra.proteger.porque", { u: UMBRAL_PROTEGER })}</p>}
         <p className="contexto cmp-linea">{t("v.chacra.cmp.linea", { g: fmt(cmp.gfs, 0), f: fmt(cmp.fino, 0) })} <b>{t(cmp.cambia ? "v.chacra.cmp.cambia" : "v.chacra.cmp.coinciden")}</b></p>
         {acc.proteger && limite == null && <p className="nota">{fraseAccion}</p>}
@@ -123,7 +135,7 @@ export function Chacra() {
         {acc.negra && <p className="consejo"><b>{t("chacra.consejo.ojo")}</b> {t("acc.negra").charAt(0).toLowerCase() + t("acc.negra").slice(1)}</p>}
         {!acc.proteger && nh && <p className="consejo">{nh.consejo}</p>}
         <p className="nota"><Ico n="reloj" /> {t("v.chacra.ventana")}</p>
-      </Detalle>
+      </Porque>
     </>
   );
   // la misma acción en el aviso copiable
@@ -169,13 +181,16 @@ export function Chacra() {
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span className="ctx-lugar"><Ico n="pin" /><b>{L.n}</b></span><span className="ctx-noche"><Ico n="luna" /><b>{nombreNoche}</b></span><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
         <h1 className="resp-t titular-estado" data-estado={cercaCero ? "cerca" : nh ? "no" : "helada"} aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={cercaCero ? "termometro" : nh ? "plantaSol" : "helada"} />{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
+        <Rotulo ico="termometro" tono={cercaCero ? "cerca" : nh ? "no" : "helada"} para="cifra">{t("v.rot.minima")}</Rotulo>
         <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><PictoHora hl={tx.hl(m.h)} /><Glosado texto={t("chacra.cifra", { haciaLas: haciaMin })} ids={["minima"]} /></span></div>
         <Termometro T={m.T} umbral={umbralC} cultivo={cultBase?.cultivo} />
         <div style={{ marginTop: 12 }} data-guia="pastilla">
-          <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" || cercaCero ? "helada" : "no"}`} style={cercaCero ? { background: colorT(m.T) } : undefined}><Ico n={k.cat !== "no" ? "copo" : cercaCero ? "cuidado" : "bien"} />{t(k.cat === "fuerte" ? "etq.fuerte" : k.cat === "helada" ? "etq.helada" : cercaCero ? "leyenda.chacra.cerca0" : "etq.no")}</span>
+          <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" ? "helada" : cercaCero ? "cerca" : "no"}`}><Ico n={k.cat !== "no" ? "copo" : cercaCero ? "cuidado" : "bien"} />{t(k.cat === "fuerte" ? "etq.fuerte" : k.cat === "helada" ? "etq.helada" : cercaCero ? "leyenda.chacra.cerca0" : "etq.no")}</span>
           {tipoTxt && <span className={`tipo-chip ${k.tipo}`}><Ico n={k.tipo === "negra" ? "viento" : "gota"} />{tipoTxt}</span>}
         </div>
+        <Rotulo ico="gota" tono="hacer" para="accion">{t("v.rot.hacer")}</Rotulo>
         <div className="respuesta-accion">{consejo}</div>
+        <Rotulo ico="mensaje" tono="compartir" para="escuchar">{t("v.rot.escuchar")}</Rotulo>
         <BotonEscuchar texto={hablado} />
         <AvisoEjemplo />
         <Detalle>
@@ -185,23 +200,25 @@ export function Chacra() {
         </Detalle>
       </Tarjeta>
       {!caso && <Tarjeta><CasoDestacado /></Tarjeta>}
-      <Tarjeta><div ref={cultivoRef}><SelectorCultivo minima={m.T} /></div></Tarjeta>
+      <Tarjeta><Rotulo ico="brote" tono="cultivo">{t("v.rot.cultivo")}</Rotulo><div ref={cultivoRef}><SelectorCultivo minima={m.T} /></div></Tarjeta>
       {k.tipo && (
         <Tarjeta titulo={<Glosado texto={t("acc.tipo.titulo")} ids={["heladaBlanca", "heladaNegra"]} />} icono="copo">
+          <MarcaTono tono="helada" />
           <div className="tipo-helada" aria-hidden="true">
             <span className={k.tipo === "blanca" ? "on" : ""}>{t("tipo.blanca")}</span>
             <span className={k.tipo === "negra" ? "on negra" : "negra"}>{t("tipo.negra")}</span>
           </div>
           <dl className="datos-breves"><DatoBreve icono="gota" etiqueta={t("var.humedad")} valor={Math.round(m.RH) + " %"} /></dl>
-          <Detalle titulo={t("v.detalle.porque")}>
+          <Porque>
             <p className="contexto"><b><Glosado texto={t(k.tipo === "negra" ? "acc.tipo.negra.t" : "acc.tipo.blanca.t")} ids={["heladaBlanca", "heladaNegra"]} />.</b> {t(k.tipo === "negra" ? "acc.tipo.negra.d" : "acc.tipo.blanca.d")}</p>
             <p className="consejo">{t(k.tipo === "negra" ? "acc.tipo.cambia.negra" : "acc.tipo.cambia.blanca")}</p>
             <p className="nota">{t("acc.tipo.calculo", { rh: Math.round(m.RH) })}</p>
-          </Detalle>
+          </Porque>
         </Tarjeta>
       )}
       {fria && (
         <Tarjeta titulo={t("acc.fria.titulo")} icono="frio">
+          <MarcaTono tono="helada" />
           <div className="cifra"><b>{fmt(fria.T, 0)} °C</b><span>{miles(fria.z)} m</span></div>
           <Detalle>
             <p className="contexto">
@@ -214,19 +231,21 @@ export function Chacra() {
         </Tarjeta>
       )}
       <Tarjeta titulo={t("v.gfs.titulo")} icono="comparar">
+        <MarcaTono tono="comparar" />
         <div className="gfs-cmp">
-          <p className={cmp.hielaGfs ? "si" : "no"}><Glosado texto={t("v.gfs.mundial", { temp: fmt(cmp.gfs, 0), hiela: t(cmp.hielaGfs ? "v.gfs.hiela" : "v.gfs.nohiela") })} ids={["km27"]} /></p>
-          <p className={cmp.hielaFino ? "si" : "no"}><b>{t("v.gfs.afinado", { temp: fmt(cmp.fino, 0), hiela: t(cmp.hielaFino ? "v.gfs.hiela" : "v.gfs.nohiela") })}</b></p>
+          <p className={cmp.hielaGfs ? "si" : "no"} data-res="27 km"><Glosado texto={t("v.gfs.mundial", { temp: fmt(cmp.gfs, 0), hiela: t(cmp.hielaGfs ? "v.gfs.hiela" : "v.gfs.nohiela") })} ids={["km27"]} /></p>
+          <p className={cmp.hielaFino ? "si" : "no"} data-res="3 km"><b>{t("v.gfs.afinado", { temp: fmt(cmp.fino, 0), hiela: t(cmp.hielaFino ? "v.gfs.hiela" : "v.gfs.nohiela") })}</b></p>
         </div>
         <p className="contexto"><b>{t(cmp.cambia ? "v.gfs.accion.cambia" : "v.gfs.accion.coinciden")}</b></p>
-        <Detalle titulo={t("v.detalle.porque")}>
+        <Porque>
           <p className="contexto"><b>{cmp.cambia ? t("v.gfs.cambia") : cmp.dif === 0 ? t("v.gfs.igual") : t("v.gfs.coincide", { dif: difTxt })}</b></p>
           {/* la altura solo se menciona si hay diferencia que explicar */}
           {cmp.dif !== 0 && Math.abs(cmp.altCuadro - cmp.alt) >= 300 && <p className="nota">{t("v.gfs.altura", { altG: miles(Math.round(cmp.altCuadro / 10) * 10), alt: miles(cmp.alt) })}</p>}
           <p className="nota"><Glosado texto={t("v.gfs.nota")} ids={["umbral"]} /></p>
-        </Detalle>
+        </Porque>
       </Tarjeta>
       <Tarjeta icono="reloj" titulo={t("chacra.horaxhora")} extra={horas.length ? `${tx.horaAP(horas[0])} → ${tx.horaAP(horas[horas.length - 1])}` : ""}>
+        <MarcaTono tono="hora" />
         <div className="barras" data-guia="barras" role="group" aria-label={t("chacra.horaxhora")} onPointerMove={tipMover} onPointerLeave={tipSalir}>
           <div className="cero" style={{ bottom: `${(altoDe(0) * 100).toFixed(0)}%` }}><span>0 °C</span></div>
           {horas.map((h, j) => {
@@ -252,6 +271,7 @@ export function Chacra() {
         </Detalle>
       </Tarjeta>
       <Tarjeta titulo={t("chacra.aviso.tarjeta")} icono="mensaje">
+        <MarcaTono tono="compartir" />
         <BotonesAviso texto={aviso} copiar={t("chacra.btn.copiar")} copiado={t("chacra.copiado")} />
         <Detalle titulo={t("v.detalle.previa")} icono="mensaje"><div className="aviso">{aviso}</div></Detalle>
       </Tarjeta>

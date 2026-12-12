@@ -95,7 +95,7 @@ export function RotuloCasoMapa() {
   return <div className="caso-mapa" role="status">{t("v.caso.mapa", { fecha: fechaCaso(c.meta, idioma) })}</div>;
 }
 
-const ROTULO = { marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "rgba(227,160,50,.18)", border: "1px solid rgba(180,120,20,.35)", color: "#5a3a08" };
+const ROTULO = { marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "#F0E5FF", border: "1px solid #532780", borderInlineStart: "4px solid #532780", color: "#532780" };
 
 /**
  * Botón para ver el caso pasado y, mientras está activo, el rótulo que lo identifica.
@@ -185,7 +185,7 @@ export function CasoDestacado({ alVer }: { alVer?: () => void }) {
     <div ref={ref}>
       {(dato || liviano) && (
         <div className="caso-destacado">
-          <p className="caso-destacado-t"><b>{t("caso.destacado.titulo")}</b></p>
+          <p className="caso-destacado-t"><Ico n="calendario" /><b>{t("caso.destacado.titulo")}</b></p>
           {dato && <p className="caso-destacado-cifras">{t("caso.destacado.cifras", { pueblo: dato.pueblo, g: fmt(dato.g, 0), f: fmt(dato.f, 0) })}</p>}
           <p className="caso-destacado-accion">{t("caso.destacado.accion")}</p>
           <CasoHelada alVer={alVer} />
