@@ -1,0 +1,187 @@
+/* Color y señalización de «Voy a subir», «Voy a viajar», «Cómo funciona» y la portada (auditoría 11, #6, #8, #9, #10).
+   Paleta semántica AA: tinta / fondo. */
+:root {
+  --cb-hel: #17447D; --cb-hel-f: #DBEEFF;
+  --cb-cer: #6B4500; --cb-cer-f: #FFF0BF;
+  --cb-ok: #185538; --cb-ok-f: #E4F5E9;
+  --cb-vie: #075462; --cb-vie-f: #DEF5F6;
+  --cb-hie: #532780; --cb-hie-f: #F0E5FF;
+  --cb-alt: #892D24; --cb-alt-f: #FCE6E1;
+  --cb-med: #714300; --cb-med-f: #FFECCB;
+  --cb-baj: #324C67; --cb-baj-f: #E8F0F8;
+}
+
+/* ---------- rótulos de tarjeta: ícono en un círculo de color ---------- */
+.panel:is([data-vista="subir"], [data-vista="viajar"], [data-vista="como"]) .tarjeta h2 .tit-ico { --cb-t: var(--cb-baj); --cb-f: var(--cb-baj-f); }
+.panel:is([data-vista="subir"], [data-vista="viajar"], [data-vista="como"]) .tarjeta h2 .tit-ico .ico {
+  box-sizing: content-box; width: 18px; height: 18px; padding: 5px; border-radius: 50%; flex: none;
+  color: var(--cb-t); background: var(--cb-f); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cb-t) 35%, transparent);
+}
+/* subir */
+.panel[data-vista="subir"] .tarjeta:has(.tira) h2 .tit-ico { --cb-t: var(--cb-hel); --cb-f: var(--cb-hel-f); }
+.panel[data-vista="subir"] .tarjeta:has(.sub-linea, .sub-salida) h2 .tit-ico { --cb-t: var(--cb-ok); --cb-f: var(--cb-ok-f); }
+.panel[data-vista="subir"] .tarjeta:has(.sub-comp) h2 .tit-ico { --cb-t: var(--cb-vie); --cb-f: var(--cb-vie-f); }
+.panel[data-vista="subir"] .tarjeta:has([data-guia="antes"]) h2 .tit-ico { --cb-t: var(--cb-med); --cb-f: var(--cb-med-f); }
+.panel[data-vista="subir"] .tarjeta:has([data-guia="antes"]) { border-inline-start: 4px solid var(--cb-med); }
+/* viajar */
+.panel[data-vista="viajar"] .tarjeta:has(.via-franja) h2 .tit-ico { --cb-t: var(--cb-hie); --cb-f: var(--cb-hie-f); }
+.panel[data-vista="viajar"] .tarjeta:has(.via-perfil) h2 .tit-ico { --cb-t: var(--cb-baj); --cb-f: var(--cb-baj-f); }
+.panel[data-vista="viajar"] .tarjeta:has(.via-consejos) h2 .tit-ico { --cb-t: var(--cb-med); --cb-f: var(--cb-med-f); }
+.panel[data-vista="viajar"] .tarjeta:has(.via-consejos) { border-inline-start: 4px solid var(--cb-med); }
+.panel[data-vista="viajar"] .tarjeta:last-child h2 .tit-ico { --cb-t: var(--cb-ok); --cb-f: var(--cb-ok-f); }
+/* cómo funciona: cada tarjeta con su color y un fondo suave */
+.panel[data-vista="como"] .tarjeta:has(.val-barras) { --cb-t: var(--cb-ok); --cb-f: var(--cb-ok-f); }
+.panel[data-vista="como"] .tarjeta:has(.pasos-dib) { --cb-t: var(--cb-hel); --cb-f: var(--cb-hel-f); }
+.panel[data-vista="como"] .tarjeta:has(.ctx-cifras) { --cb-t: var(--cb-vie); --cb-f: var(--cb-vie-f); }
+.panel[data-vista="como"] .tarjeta:has(> .cifra) { --cb-t: var(--cb-hie); --cb-f: var(--cb-hie-f); }
+.panel[data-vista="como"] .tarjeta:has(> .consejo:not(.fuentes)) { --cb-t: var(--cb-alt); --cb-f: var(--cb-alt-f); }
+.panel[data-vista="como"] .tarjeta:has(.fuentes) { --cb-t: var(--cb-baj); --cb-f: var(--cb-baj-f); }
+.panel[data-vista="como"] .tarjeta:has(> h2 .tit-ico) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cb-f) 70%, #fff) 0, #fff 140px);
+  border-inline-start: 4px solid var(--cb-t);
+}
+.panel[data-vista="como"] .tarjeta:has(> h2 .tit-ico) h2 .tit-ico { --cb-t: inherit; color: var(--cb-t); }
+.panel[data-vista="como"] .tarjeta:has(> h2 .tit-ico) h2 .tit-ico .ico { color: var(--cb-t); background: var(--cb-f); }
+.panel[data-vista="como"] .tarjeta:has(> .consejo:not(.fuentes)) .consejo li::marker { color: var(--cb-alt); }
+
+/* ---------- VOY A SUBIR ---------- */
+.panel[data-vista="subir"] .sub-hito .sub-hito-ico { background: var(--cb-baj-f); color: var(--cb-baj); box-shadow: inset 0 0 0 2px var(--cb-baj); }
+.panel[data-vista="subir"] .sub-hito.oscuro .sub-hito-ico { background: var(--cb-baj); color: #fff; box-shadow: none; }
+.panel[data-vista="subir"] .sub-hito.destino .sub-hito-ico { background: var(--cb-hel-f); color: var(--cb-hel); box-shadow: inset 0 0 0 2px var(--cb-hel); }
+.panel[data-vista="subir"] .sub-hito small { color: var(--cb-baj); font-weight: 700; font-size: 14px; }
+.panel[data-vista="subir"] .sub-hito.destino small { color: var(--cb-hel); }
+.panel[data-vista="subir"] .sub-hito-rot { display: inline-flex; align-items: center; gap: 3px; }
+.panel[data-vista="subir"] .sub-hito-rot .ico { width: 14px; height: 14px; }
+.panel[data-vista="subir"] .sub-hito b { font-size: 17px; font-weight: 800; }
+.panel[data-vista="subir"] .sub-hito.destino b { color: var(--cb-hel); }
+.panel[data-vista="subir"] .sub-hito-mejor { font: 700 14px/1.2 var(--texto); color: var(--cb-ok); background: var(--cb-ok-f); border-radius: 999px; padding: 2px 8px; margin: 2px 0; }
+.panel[data-vista="subir"] .sub-hito-dia { font-size: 14px; }
+.panel[data-vista="subir"] .sub-hitos-via::before { border-top-color: var(--cb-baj); }
+.panel[data-vista="subir"] .sub-hitos-via::after { border-left-color: var(--cb-baj); }
+.panel[data-vista="subir"] .sub-hitos-via span { color: var(--cb-baj); font-weight: 700; font-size: 14px; }
+
+/* aviso de lluvia: ámbar con ícono */
+.panel[data-vista="subir"] .cb-aviso,
+.panel[data-vista="subir"] .sub-lluvia {
+  display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border-radius: 10px;
+  background: var(--cb-med-f); color: #3a2a00; border-inline-start: 4px solid var(--cb-med);
+}
+.panel[data-vista="subir"] .cb-aviso > .ico,
+.panel[data-vista="subir"] .sub-lluvia > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--cb-med); }
+.panel[data-vista="subir"] .sub-lluvia a { color: var(--cb-med); font-weight: 700; }
+
+/* sensación térmica con termómetro coloreado según el frío */
+.panel[data-vista="subir"] .cifra[data-frio] b { color: var(--cb-ok); }
+.panel[data-vista="subir"] .cifra[data-frio="helada"] b { color: var(--cb-hel); }
+.panel[data-vista="subir"] .cifra[data-frio="cerca"] b { color: var(--cb-cer); }
+.panel[data-vista="subir"] .cifra .sub-sens > .ico {
+  box-sizing: content-box; width: 18px; height: 18px; padding: 4px; border-radius: 50%; vertical-align: -8px;
+  color: var(--cb-hel); background: var(--cb-hel-f);
+}
+.panel[data-vista="subir"] .cifra .sub-viento > .ico {
+  box-sizing: content-box; width: 18px; height: 18px; padding: 4px; border-radius: 50%; vertical-align: -8px; margin-inline-end: .3em;
+  color: var(--cb-vie); background: var(--cb-vie-f);
+}
+.panel[data-vista="subir"] .cifra .sub-viento { color: var(--cb-vie); font-weight: 700; }
+
+/* leyenda de la tira */
+.panel[data-vista="subir"] .cb-ley-t { display: flex; align-items: center; gap: 4px; margin: 12px 0 0; font: 700 15px/1.3 var(--texto); color: var(--cb-baj); }
+.panel[data-vista="subir"] .cb-ley-t .ico { width: 18px; height: 18px; }
+.panel[data-vista="subir"] .cb-ley-t .ico:first-child { color: var(--cb-hel); }
+.panel[data-vista="subir"] .cb-ley-t .ico:nth-child(2) { color: var(--cb-vie); margin-inline-end: 3px; }
+.panel[data-vista="subir"] .cb-ley { margin-top: 6px; }
+.panel[data-vista="subir"] .cb-ley span { padding: 3px 9px 3px 4px; border-radius: 999px; font-weight: 700; }
+.panel[data-vista="subir"] .cb-ley span[data-sem="verde"] { background: var(--cb-ok-f); color: var(--cb-ok); }
+.panel[data-vista="subir"] .cb-ley span[data-sem="ambar"] { background: var(--cb-cer-f); color: var(--cb-cer); }
+.panel[data-vista="subir"] .cb-ley span[data-sem="rojo"] { background: var(--cb-alt-f); color: var(--cb-alt); }
+.panel[data-vista="subir"] .cb-ley .ico { width: 16px; height: 16px; flex: none; }
+.panel[data-vista="subir"] .eje { gap: 8px; line-height: 1.25; padding-right: 0; }
+.panel[data-vista="subir"] .eje span { flex: 1 1 0; min-width: 0; }
+.panel[data-vista="subir"] .eje span:nth-child(2) { text-align: center; }
+.panel[data-vista="subir"] .eje span:last-child { text-align: right; }
+
+/* ---------- VOY A VIAJAR ---------- */
+.panel[data-vista="viajar"] .cb-hielo {
+  display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 6px; padding: 4px 11px 4px 7px; border-radius: 999px;
+  background: var(--cb-hie-f); color: var(--cb-hie); font: 700 14px/1.2 var(--texto); box-shadow: inset 0 0 0 1.5px var(--cb-hie);
+}
+.panel[data-vista="viajar"] .cb-hielo svg { width: 18px; height: 18px; flex: none; }
+/* nivel de riesgo con la paleta semántica */
+.panel[data-vista="viajar"] [data-riesgo="bajo"] { --via-fondo: var(--cb-ok-f); --via-color: var(--cb-ok); }
+.panel[data-vista="viajar"] [data-riesgo="medio"] { --via-fondo: var(--cb-med-f); --via-color: var(--cb-med); }
+.panel[data-vista="viajar"] [data-riesgo="alto"] { --via-fondo: var(--cb-alt-f); --via-color: var(--cb-alt); }
+.panel[data-vista="viajar"] [data-riesgo="sinDatos"] { --via-fondo: var(--cb-baj-f); --via-color: var(--cb-baj); }
+.panel[data-vista="viajar"] .via-riesgo { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--via-color) 40%, transparent); }
+.panel[data-vista="viajar"] .via-riesgo .ico { width: 16px; height: 16px; flex: none; }
+/* itinerario: cada parada con el color de su riesgo */
+.panel[data-vista="viajar"] .via-paradas li[data-riesgo] .via-parada-icono {
+  width: 32px; height: 32px; border: 2px solid var(--via-color); background: var(--via-fondo); color: var(--via-color);
+}
+.panel[data-vista="viajar"] .via-paradas li.via-paso-alto .via-parada-icono { border-radius: 9px; }
+.panel[data-vista="viajar"] .via-paradas li.via-paso-alto > span:not([class]) { color: var(--cb-baj); font-weight: 700; background: var(--cb-baj-f); border-radius: 6px; padding: 0 6px; }
+.panel[data-vista="viajar"] .cb-parada-r {
+  order: 9; display: inline-flex; align-items: center; gap: 3px; margin-top: 2px; padding: 1px 6px; border-radius: 999px;
+  font: 700 14px/1.25 var(--texto); background: var(--via-fondo); color: var(--via-color);
+}
+.panel[data-vista="viajar"] .cb-parada-r .ico { width: 14px; height: 14px; flex: none; }
+/* rótulo sobre las horas y hora elegida con visto */
+.panel[data-vista="viajar"] .cb-peor {
+  display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 8px; padding: 4px 10px; border-radius: 8px;
+  background: var(--cb-hie-f); color: var(--cb-hie); font: 700 14px/1.3 var(--texto);
+}
+.panel[data-vista="viajar"] .cb-peor .ico { width: 16px; height: 16px; flex: none; }
+.panel[data-vista="viajar"] .via-horas { padding-top: 8px; }
+.panel[data-vista="viajar"] .via-horas button { position: relative; font-size: 14px; flex-basis: 56px; min-height: 52px; }
+.panel[data-vista="viajar"] .via-horas button[aria-pressed="true"] { border: 2px solid var(--cb-hie); outline: none; box-shadow: 0 0 0 1px #fff, 0 2px 6px rgba(83,39,128,.35); }
+.panel[data-vista="viajar"] .via-horas .cb-visto {
+  position: absolute; top: -6px; right: -3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--cb-hie); color: #fff; stroke: #fff;
+}
+.panel[data-vista="viajar"] .via-dia > strong { font-size: 15px; }
+.panel[data-vista="viajar"] .cb-via-ley { gap: 6px; }
+.panel[data-vista="viajar"] .via-rutas button > span { font-size: 14px; }
+
+/* ---------- CÓMO FUNCIONA ---------- */
+.panel[data-vista="como"] .cb-pin { fill: var(--cb-hie); stroke: #fff; stroke-width: 1.6; }
+.panel[data-vista="como"] .cb-celda-sel { fill: var(--cb-hie-f); stroke: var(--cb-hie); stroke-width: 2.5; }
+.panel[data-vista="como"] .cb-guia { stroke: var(--cb-hie); stroke-width: 2; stroke-linecap: round; fill: none; }
+.panel[data-vista="como"] .cb-clave {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; margin: 10px 0 0;
+  font: 700 14px/1.3 var(--texto); color: var(--cb-hie);
+}
+.panel[data-vista="como"] .cb-clave span { display: inline-flex; align-items: center; gap: 5px; }
+.panel[data-vista="como"] .cb-clave svg { width: 16px; height: 16px; flex: none; }
+.panel[data-vista="como"] .cb-clave .cb-pin { stroke-width: 1.4; }
+.panel[data-vista="como"] .cb-clave .cb-celda-sel { stroke-width: 1.6; }
+.panel[data-vista="como"] .cb-sep { color: #6d6a62; }
+.panel[data-vista="como"] .esc-grande { fill: #9dbbe6; stroke: #13243a; stroke-width: 1; }
+/* pasos numerados */
+.panel[data-vista="como"] .cb-paso { padding: 10px; border-radius: 12px; }
+.panel[data-vista="como"] .cb-paso[data-n="1"] { --cb-n: var(--cb-hel); background: var(--cb-hel-f); }
+.panel[data-vista="como"] .cb-paso[data-n="2"] { --cb-n: var(--cb-vie); background: var(--cb-vie-f); }
+.panel[data-vista="como"] .cb-paso[data-n="3"] { --cb-n: var(--cb-hie); background: var(--cb-hie-f); }
+.panel[data-vista="como"] .cb-paso h4 { display: flex; align-items: center; gap: 8px; color: var(--cb-n); font-size: 16px; }
+.panel[data-vista="como"] .cb-num {
+  display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--cb-n); color: #fff; font: 800 15px/1 var(--sans);
+}
+.panel[data-vista="como"] .cb-paso p { color: #2f2d29; }
+.panel[data-vista="como"] .val-dif .ico { color: var(--cb-ok); }
+.panel[data-vista="como"] .val-sub,
+.panel[data-vista="como"] .val-nom { font-size: max(14px, var(--lmin, 14px)); }
+
+/* ---------- letra mínima en estas vistas: 14 px en celular, 15 px en escritorio ---------- */
+.panel[data-vista="subir"] :is(.sub-dest-v, .sub-dest-v small, .sub-linea-d, .sub-msg, .sub-info, .sub-dest-d) { font-size: 14px; }
+.panel[data-vista="subir"] :is(.sub-lluvia, .sub-lluvia span, .sub-lluvia a) { font-size: 15px; }
+@media (min-width: 761px) {
+  .panel[data-vista="subir"] :is(.sub-dest-v, .sub-dest-v small, .sub-linea-d, .sub-msg, .sub-info, .sub-dest-d, .sub-hito small, .sub-hito-dia, .sub-hito-mejor, .sub-hitos-via span) { font-size: 15px; }
+  .panel[data-vista="viajar"] :is(.cb-hielo, .cb-peor, .cb-parada-r, .via-riesgo, .via-rutas button > span, .via-horas button) { font-size: 15px; }
+  .panel[data-vista="como"] :is(.cb-clave) { font-size: 15px; }
+}
+/* el rótulo del semáforo no parte palabras: los controles bajan a otra línea si no caben */
+.panel[data-vista="subir"] .tarjeta:has(.tira) > h2 { flex-wrap: wrap; row-gap: 6px; }
+.panel[data-vista="subir"] .tarjeta:has(.tira) > h2 .tit-ico { flex: 1 1 auto; overflow-wrap: normal; word-break: normal; hyphens: none; }
+
+/* celular: la etiqueta «Hielo en ruta» va justo sobre el titular (mismo orden que él) */
+.panel[data-vista="viajar"] .cb-hielo { align-self: flex-start; }
+@media (max-width: 860px) { .panel[data-vista="viajar"] .tarjeta-respuesta > .cb-hielo { order: 2; } }

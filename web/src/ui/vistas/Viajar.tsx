@@ -16,6 +16,7 @@ import { AvisoEjemplo, BotonAhora, BotonesAviso, BotonVolverGeneral, Detalle, es
 import { BotonEscuchar } from "./Escuchar";
 import { Glosado } from "../Termino";
 import "./viajar.css";
+import "../../estilos/color-b.css";
 
 const COLORES = { ...RIESGO_HEX, sinDatos: "#7d8186" } as const;
 const ICONOS_RIESGO: Record<RiesgoPaso, NombreIcono> = { bajo: "bien", medio: "cuidado", alto: "peligro", sinDatos: "termometro" };
@@ -166,6 +167,16 @@ export function Viajar() {
     { icono: "altura", etiqueta: t("v.viajar.itinerario.paso"), lugar: alta, hora: principal.alto },
     { icono: "pin", etiqueta: t(ruta.parcial && sentido === "ida" ? "v.viajar.itinerario.limite" : "v.viajar.itinerario.llegada"), lugar: ruta.parcial && sentido === "ida" ? null : destino, hora: principal.llegada },
   ] as const;
+  // riesgo en cada parada: el del tramo que se recorre a esa hora (o el más cercano)
+  const riesgoEn = (h: number): RiesgoPaso => {
+    if (!principal.pasos.length) return "sinDatos";
+    let mejor = principal.pasos[0], dist = Infinity;
+    for (const p of principal.pasos) {
+      const d = h < p.entrada ? p.entrada - h : h > p.salida ? h - p.salida : 0;
+      if (d < dist) { dist = d; mejor = p; }
+    }
+    return mejor.riesgo;
+  };
   const reiniciar = () => setTramo(null);
   const elegirHora = (h: number) => { reiniciar(); setVerRegreso(false); S.ponerHora(h); };
   const cambiarRuta = (s: string) => { reiniciar(); setId(s); setHoraRegreso(null); setVerRegreso(false); };
@@ -194,6 +205,7 @@ export function Viajar() {
   return <div className="via-plan">
     <Tarjeta respuesta>
       <div className="respuesta-contexto"><span><Icono vista="viajar" />{ruta.nombre}</span><span><Ico n="distancia" />{Math.round(ruta.km)} km</span></div>
+      {principal.riesgo !== "sinDatos" && <p className="cb-hielo"><Picto n="pistaHielo" tam={18} />{t("v.viajar.etq.hielo")}</p>}
       <h1 className="resp-t" data-guia="titular" data-riesgo={principal.riesgo} aria-live="polite">
         <Picto n={principal.riesgo === "alto" || principal.riesgo === "medio" ? "pistaHielo" : "camino"} />
         {principal.riesgo === "sinDatos" ? t("v.viajar.itinerario.incompleto")
@@ -202,8 +214,9 @@ export function Viajar() {
       <div className="via-itinerario" data-guia="cifra">
         <p className="via-fecha"><Ico n="calendario" />{tx.diaTxt(hora)}</p>
         <ol className="via-paradas" role="list">
-          {paradas.map(({ icono, etiqueta, lugar, hora: h }, i) => <li key={icono}>
+          {paradas.map(({ icono, etiqueta, lugar, hora: h }, i) => <li key={icono} className={icono === "altura" ? "via-paso-alto" : undefined} data-riesgo={riesgoEn(h)}>
             <span className="via-parada-icono"><Ico n={icono} /></span>
+            <span className="cb-parada-r"><Ico n={ICONOS_RIESGO[riesgoEn(h)]} />{riesgoTexto(t, riesgoEn(h))}</span>
             <span>{etiqueta}</span>
             {lugar && <strong>{lugar}</strong>}
             <time>{horaPaso(h, i > 0 && diaPaso(h) !== diaPaso(principal.salida))}</time>
@@ -256,6 +269,7 @@ export function Viajar() {
         <BotonAhora clase="ahora-reloj" />
       </div>
       <Detalle titulo={t("via.plan.salidas")} icono="reloj" abierto={!movil}>
+      <p className="cb-peor"><Ico n="reloj" />{t("v.viajar.peor")}</p>
       <div className="via-franja" role="group" aria-label={t("via.plan.salidas")}>
         {[...new Set(M.horas.map((h) => h.dia))].map((dia) => {
           const diaSalidas = salidas.filter(({ salida }) => tx.dia(salida) === dia);
@@ -265,6 +279,7 @@ export function Viajar() {
               <button key={salida} type="button" aria-pressed={hora === salida} data-riesgo={riesgo}
                 aria-label={`${tx.etiqueta(salida)} · ${riesgoTexto(t, riesgo)}`}
                 title={riesgoTexto(t, riesgo)} onClick={() => elegirHora(salida)}>
+                {hora === salida && <Ico n="bien" className="cb-visto" />}
                 <time>{idioma === "es" ? tx.horaAP(salida) : `${String(tx.hl(salida)).padStart(2, "0")}:00`}</time>
                 <Ico n={ICONOS_RIESGO[riesgo]} />
               </button>
@@ -272,7 +287,7 @@ export function Viajar() {
           </div>;
         })}
       </div>
-      <div className="via-leyenda">{(Object.keys(COLORES) as RiesgoPaso[]).map((r) => <Riesgo key={r} riesgo={r} t={t} />)}</div>
+      <div className="via-leyenda cb-via-ley">{(Object.keys(COLORES) as RiesgoPaso[]).map((r) => <Riesgo key={r} riesgo={r} t={t} />)}</div>
       <p className="nota">{t("via.plan.franja")} {t("via.plan.aprox")}</p>
       </Detalle>
     </Tarjeta>

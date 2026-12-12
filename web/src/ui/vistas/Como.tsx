@@ -5,6 +5,7 @@ import { useEscena } from "../contexto";
 import { Ico } from "../Iconos";
 import { fechaHoraPeruI, fmt } from "../texto";
 import { Tarjeta } from "./comunes";
+import "../../estilos/color-b.css";
 
 /* Cerros comunes a los tres dibujos (viewBox 64 × 44). */
 const CERROS = "M4 40L17 20l6 7 10-17 11 15 5-5 11 20z";
@@ -45,7 +46,7 @@ const tono = (i: number) => .14 + (((i * 37 + Math.floor(i / 9) * 17) % 11) / 11
 function Escala() {
   const { t } = useT();
   const px = (PUEBLO.c + .5) * CELDA, py = (PUEBLO.f + .5) * CELDA;
-  const pin = <><circle cx={px} cy={py} r={4.6} className="esc-pin-aro" /><circle cx={px} cy={py} r={2.6} className="esc-pin" /></>;
+  const pin = <circle cx={px} cy={py} r={3.2} className="cb-pin" />;
   return (
     <figure className="como-escala">
       <div className="como-escala-fila">
@@ -60,12 +61,18 @@ function Escala() {
         <div>
           <svg viewBox="-1 -1 102 102" aria-hidden="true">
             {N9.map((i) => <rect key={i} x={(i % 9) * CELDA} y={Math.floor(i / 9) * CELDA} width={CELDA} height={CELDA} className="esc-celda" style={{ fillOpacity: tono(i) }} />)}
-            <rect x={PUEBLO.c * CELDA} y={PUEBLO.f * CELDA} width={CELDA} height={CELDA} className="esc-celda-sel" />
+            <rect x={PUEBLO.c * CELDA} y={PUEBLO.f * CELDA} width={CELDA} height={CELDA} className="cb-celda-sel" />
+            <path d={`M${(PUEBLO.c + 1) * CELDA + 1.5} ${(PUEBLO.f + 1) * CELDA + 1.5}L${(PUEBLO.c + 2.6) * CELDA} ${(PUEBLO.f + 2.6) * CELDA}`} className="cb-guia" />
             {pin}
           </svg>
           <span>{t("v.como.escala.3")}</span>
         </div>
       </div>
+      <p className="cb-clave" aria-hidden="true">
+        <span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.6" className="cb-pin" /></svg>{t("v.como.escala.clave.pueblo")}</span>
+        <span className="cb-sep">·</span>
+        <span><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" className="cb-celda-sel" /></svg>{t("v.como.escala.clave.zona")}</span>
+      </p>
       <figcaption>{t("v.como.escala.nota")}</figcaption>
     </figure>
   );
@@ -113,9 +120,9 @@ export function Como() {
       </Tarjeta>
       <Tarjeta titulo={t("v.como.pasos")} icono="lista">
         <div className="pasos-dib">
-          <div><Dibujo paso={1} /><div><h4>{t("v.como.p1.t")}</h4><p>{t("v.como.p1.d")}</p></div></div>
-          <div><Dibujo paso={2} /><div><h4>{t("v.como.p2.t")}</h4><p>{t("v.como.p2.d")}</p></div></div>
-          <div><Dibujo paso={3} /><div><h4>{t("v.como.p3.t")}</h4><p>{t("v.como.p3.d", { h: M.H })}</p></div></div>
+          <div className="cb-paso" data-n="1"><Dibujo paso={1} /><div><h4><span className="cb-num" aria-hidden="true">1</span>{t("v.como.p1.t").replace(/^\d+\.\s*/, "")}</h4><p>{t("v.como.p1.d")}</p></div></div>
+          <div className="cb-paso" data-n="2"><Dibujo paso={2} /><div><h4><span className="cb-num" aria-hidden="true">2</span>{t("v.como.p2.t").replace(/^\d+\.\s*/, "")}</h4><p>{t("v.como.p2.d")}</p></div></div>
+          <div className="cb-paso" data-n="3"><Dibujo paso={3} /><div><h4><span className="cb-num" aria-hidden="true">3</span>{t("v.como.p3.t").replace(/^\d+\.\s*/, "")}</h4><p>{t("v.como.p3.d", { h: M.H })}</p></div></div>
         </div>
       </Tarjeta>
       <Tarjeta titulo={t("v.como.ctx.t")} icono="pueblos">

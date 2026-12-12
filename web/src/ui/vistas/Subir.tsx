@@ -16,6 +16,7 @@ import { Buscador } from "./Buscador";
 import { BotonVolverGeneral, AvisoEjemplo, BotonAhora, DatoBreve, Detalle, ICONO_SEMAFORO, Tarjeta } from "./comunes";
 import { BotonEscuchar } from "./Escuchar";
 import { SubirPlan } from "./SubirPlan";
+import "../../estilos/color-b.css";
 import { cuandoSubir, franjaDe } from "../../datos/planSubir";
 
 const SEMAFOROS = ["verde", "ambar", "rojo"] as const;
@@ -129,14 +130,15 @@ export function Subir() {
             <div className="sub-hitos-via"><span>{t("v.subir.hito.marcha", { h: sal.horas })}</span></div>
             <div className="sub-hito destino">
               <span className="sub-hito-ico"><Icono vista="subir" /></span>
-              <small>{t("v.respuesta.mejor")}</small>
+              <small className="sub-hito-rot"><Ico n="pin" />{t("v.subir.hito.destino")}</small>
               <b>{pegar(tx.horaAP(f.ini))}–{pegar(tx.horaAP(Math.min(M.H - 1, f.fin + 1)))}</b>
+              <span className="sub-hito-mejor">{t("v.respuesta.mejor")}</span>
               <span className="sub-hito-dia">{tx.diaTxt(f.ini)}</span>
             </div>
           </div>
         ) : f && <p className="respuesta-franja"><Ico n="reloj" />{t("sub.franja.corta", { tramo: tramo(f) })}</p>}
-        {w.mejor && <p className="nota">{t("sub.lluvia.alcance")}</p>}
-        <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" /><Glosado texto={t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })} ids={["sensacion"]} /></span><span className="sub-viento"><Ico n="viento" />{t("v.subir.vientoHora", { n: Math.round(d.kmh) })}</span></div>
+        {w.mejor && <p className="nota cb-aviso"><Ico n="cuidado" /><span>{t("sub.lluvia.alcance")}</span></p>}
+        <div className="cifra" data-guia="cifra" data-frio={d.sens <= 0 ? "helada" : d.sens <= 3 ? "cerca" : "ok"}><b>{fmt(d.sens, 0)} °C</b><span className="sub-sens"><Ico n="termometro" /><Glosado texto={t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })} ids={["sensacion"]} /></span><span className="sub-viento"><Ico n="viento" />{t("v.subir.vientoHora", { n: Math.round(d.kmh) })}</span></div>
         <div data-guia="pastilla">
           <span className={"etq " + d.sem} style={{ background: SEMC[d.sem] }}><Ico n={ICONO_SEMAFORO[d.sem]} />{semPalabra(d.sem, idioma)}</span>
         </div>
@@ -204,7 +206,8 @@ export function Subir() {
         {f && <p className="tira-franja-ley"><i aria-hidden="true" />{t("v.subir.tira.franja", { tramo: tramo(f) })}</p>}
         </div>
         </div>
-        <div className="ley-cat">{SEMAFOROS.map((s) => <span key={s}><i style={{ background: fondoCategoria(SEMC[s], NIVEL_SEM[s]) }} />{semLeyenda(s, idioma)}</span>)}</div>
+        <p className="cb-ley-t"><Ico n="termometro" /><Ico n="viento" />{t("v.subir.tira.ley")}</p>
+        <div className="ley-cat cb-ley">{SEMAFOROS.map((s) => <span key={s} data-sem={s}><i style={{ background: fondoCategoria(SEMC[s], NIVEL_SEM[s]) }} /><Ico n={ICONO_SEMAFORO[s]} />{semLeyenda(s, idioma)}</span>)}</div>
         <Detalle>
           <p className="nota">{t("v.subir.nota.rayado")} {t("subir.nota.noche")}</p>
         </Detalle>
