@@ -82,3 +82,8 @@ th { text-transform: none; font-size: 13px; letter-spacing: 0; font-weight: 600;
 /* ---- sin palabras ni unidades sueltas en la última línea («km» huérfano) ---- */
 h1, h2, h3, .btn, .btn-corte, .etq, .cifra span, .accion-limite, .consejo li { text-wrap: balance; }
 p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
+
+/* ---- celular: el final del panel nunca queda bajo la barra de navegación ---- */
+@media (max-width: 860px) {
+  body.en-vista #vistas .panel { padding-bottom: calc(var(--riel-movil, 72px) + 28px + env(safe-area-inset-bottom)); scroll-padding-bottom: calc(var(--riel-movil, 72px) + 28px); }
+}
