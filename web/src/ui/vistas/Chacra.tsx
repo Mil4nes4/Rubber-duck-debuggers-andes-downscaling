@@ -105,7 +105,7 @@ export function Chacra() {
   const cultivoRef = useRef<HTMLDivElement>(null);
   const irACultivo = () => {
     const el = cultivoRef.current;
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     el?.querySelector("select")?.focus({ preventScroll: true });
   };
   const consejo = (

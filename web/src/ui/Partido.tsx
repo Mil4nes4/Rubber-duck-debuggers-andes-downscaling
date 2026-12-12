@@ -14,5 +14,9 @@ export function Partido({ texto, resalte }: { texto: string; resalte?: string })
         {i < arr.length - 1 ? " " : null}
       </Fragment>
     ));
-  return <>{palabras(texto)}{resalte && <> <em>{palabras(resalte)}</em></>}</>;
+  // los lectores de pantalla leen la frase entera; las letras sueltas son decorativas
+  return <>
+    <span className="sr-solo">{resalte ? `${texto} ${resalte}` : texto}</span>
+    <span aria-hidden="true">{palabras(texto)}{resalte && <> <em>{palabras(resalte)}</em></>}</span>
+  </>;
 }

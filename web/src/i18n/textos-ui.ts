@@ -19,6 +19,12 @@ export const TEXTOS_UI = {
   "ui.leyenda.chacra.blanca": { es: "Helada blanca (escarcha)", qu: "Yuraq qasa (escarcha)", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "ui/Vistas.tsx: leyenda. Mismo préstamo «escarcha» que leyenda.helada.blanca." },
   "ui.leyenda.chacra.negra": { es: "Helada negra (aire seco)", qu: "Yana qasa (tsaki wayra)", certeza: "media", fuente: "traducción nueva, sin revisar", nota: "ui/Vistas.tsx: leyenda. Carranza: tsaki, seco (como leyenda.helada.negra)." },
   /* ---------- ui/HojaPanel.tsx (manija del panel en el celular) ---------- */
+  "hoja.pista.media": { es: "↑ Deslice para ver más", qu: "↑ Aswan rikanaykipaq hanayman aysay", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: pista visible en la manija (hoja a media altura). Pendiente de hablante nativo." },
+  "hoja.pista.alta": { es: "↓ Ver el mapa", qu: "↓ Mapata rikay", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: hoja arriba. Pendiente de hablante nativo." },
+  "hoja.pista.baja": { es: "↑ Ver el pronóstico", qu: "↑ Willakuyta rikay", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: hoja abajo. Pendiente de hablante nativo." },
+  "hoja.estado.media": { es: "Panel a media altura", qu: "Panel chawpichaw", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: estado para lectores de pantalla. Pendiente de hablante nativo." },
+  "hoja.estado.alta": { es: "Panel ampliado", qu: "Panel hatunyashqa", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: estado para lectores de pantalla. Pendiente de hablante nativo." },
+  "hoja.estado.baja": { es: "Panel plegado: se ve el mapa", qu: "Panel uraykashqa: mapa rikakun", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: estado para lectores de pantalla. Pendiente de hablante nativo." },
   "hoja.manija.aria": { es: "Cambiar el tamaño del panel", qu: "Panelpa hatunninta trukay", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "HojaPanel.tsx: aria-label de la manija que sube o baja el panel. «trukay» = cambiar (ent.chip.title). Revisar con hablante." },
   /* ---------- escena.ts (resúmenes de tarjetas y paneles) ---------- */
   "ui.res.chacra.nohiela.b": { es: "No se espera helada", qu: "Manam qasanqatsu", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "escena.ts resumenes: cifra grande cuando no hiela. Negación mana…-tsu (Parker)." },
