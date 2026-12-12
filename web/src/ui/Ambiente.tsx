@@ -31,8 +31,8 @@ const useReducido = () => useSyncExternalStore(suscribirReducido, leerReducido, 
 
 /* ---------- sensores: uno por vista, leen la respuesta y la avisan a la capa ---------- */
 /** Avisa la señal cuando cambia; al desmontarse (cambio de vista) la limpia. */
-function useAvisar(poner: Poner, s: Senal) {
-  useEffect(() => { poner(s); }, [poner, s.vista, s.escarcha, s.viento, s.fuerte]); // eslint-disable-line react-hooks/exhaustive-deps
+function useAvisar(poner: Poner, s: Senal, listo = true) {
+  useEffect(() => { if (listo) poner(s); }, [poner, listo, s.vista, s.escarcha, s.viento, s.fuerte]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => poner(NADA), [poner]);
 }
 
@@ -66,7 +66,8 @@ function SensorSubir({ poner }: { poner: Poner }) {
 /** Voy a viajar guarda la ruta elegida en su propio estado: se lee el riesgo que ya pinta la tarjeta
     de respuesta (atributo data-riesgo de la salida elegida), sin repetir el cálculo. */
 function SensorViajar({ poner }: { poner: Poner }) {
-  const [riesgo, setRiesgo] = useState<string | null>(null);
+  // undefined = aún sin leer (no se avisa: la vibración se decide con la primera lectura real)
+  const [riesgo, setRiesgo] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     const panel = document.querySelector("#vistas .panel");
     if (!panel) return;
@@ -77,7 +78,7 @@ function SensorViajar({ poner }: { poner: Poner }) {
     return () => ob.disconnect();
   }, []);
   const alto = riesgo === "alto";
-  useAvisar(poner, { vista: "viajar", escarcha: alto ? 1 : 0, viento: 0, fuerte: alto });
+  useAvisar(poner, { vista: "viajar", escarcha: alto ? 1 : 0, viento: 0, fuerte: alto }, riesgo !== undefined);
   return null;
 }
 

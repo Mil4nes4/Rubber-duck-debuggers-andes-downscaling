@@ -60,7 +60,7 @@
 
 /* ---------- modo ligero y 2D: lo estático se queda, lo caro se va ---------- */
 body.ligero .amb-viento,body.sin3d .amb-viento{display:none}
-body.ligero .amb-esq,body.sin3d .amb-esq{filter:none;animation:none}
+body.ligero .ambiente .amb-esq,body.sin3d .ambiente .amb-esq{filter:none;animation:none}
 body.ligero .amb-escarcha,body.sin3d .amb-escarcha{box-shadow:none}
 
 /* ---------- movimiento reducido: viñeta estática muy suave ---------- */
