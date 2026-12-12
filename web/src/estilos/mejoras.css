@@ -406,3 +406,5 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .ctx-cifras p { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px rgba(29,31,36,.08); }
 .ctx-cifras b { display: block; font: 800 26px/1 var(--texto); color: #24508f; }
 .ctx-cifras span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.3; color: #45433e; }
+.val-activo { padding: 10px 12px; border-radius: 12px; background: rgba(36,80,143,.08); box-shadow: inset 3px 0 0 #24508f; }
+.val-sub { margin: 12px 0 0; font: 700 13px/1.2 var(--texto); letter-spacing: .04em; text-transform: uppercase; color: #45433e; }

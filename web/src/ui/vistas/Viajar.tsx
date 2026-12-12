@@ -244,7 +244,7 @@ export function Viajar() {
       <div className="chips" role="group" aria-label={t("viajar.sentido.aria")} data-guia="sentido">
         {(["ida", "vuelta"] as const).map((s) => <button key={s} type="button" className={sentido === s ? "on" : ""}
           aria-pressed={sentido === s} onClick={() => { reiniciar(); setVerRegreso(false); S.ponerSentido(s); }}>
-          {t(s === "ida" ? "viajar.ida" : "viajar.vuelta")}
+          {t(s === "ida" ? "v.viajar.ida.a" : "v.viajar.vuelta.a", { lugar: s === "ida" ? ruta.destino : ruta.origen })}
         </button>)}
       </div>
       <div className="via-controles" data-guia="salida">

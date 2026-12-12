@@ -92,14 +92,9 @@ export function Como() {
         </button>
         <p className="nota">{t("v.como.mantener.nota")}</p>
       </Tarjeta>
-      <Tarjeta titulo={t("v.como.pasos")} icono="lista">
-        <div className="pasos-dib">
-          <div><Dibujo paso={1} /><div><h4>{t("v.como.p1.t")}</h4><p>{t("v.como.p1.d")}</p></div></div>
-          <div><Dibujo paso={2} /><div><h4>{t("v.como.p2.t")}</h4><p>{t("v.como.p2.d")}</p></div></div>
-          <div><Dibujo paso={3} /><div><h4>{t("v.como.p3.t")}</h4><p>{t("v.como.p3.d", { h: M.H })}</p></div></div>
-        </div>
-      </Tarjeta>
       <Tarjeta titulo={t("v.como.val.t")} icono="lista">
+        <p className="contexto val-activo"><b>{t("v.como.val.activo")}</b> {meta.modelo.descripcion ?? meta.modelo.nombre}. {t("v.como.val.activo.d")}</p>
+        <p className="val-sub">{t("v.como.val.sub")}</p>
         {/* cifras de README.md («Envío final del equipo») y REPORTE_PRODUCTO.md §1: misma validación de 3 cortes temporales */}
         <p className="contexto">{t("v.como.val.que")}</p>
         <div className="val-barras" role="img" aria-label={t("v.como.val.aria")}>
@@ -112,8 +107,14 @@ export function Como() {
           ))}
         </div>
         <p className="nota">{t("v.como.val.kaggle")}</p>
-        <p className="contexto"><b>{t("v.como.val.activo")}</b> {meta.modelo.descripcion ?? meta.modelo.nombre}. {t("v.como.val.activo.d")}</p>
         <p className="nota">{t("v.como.val.noche")}</p>
+      </Tarjeta>
+      <Tarjeta titulo={t("v.como.pasos")} icono="lista">
+        <div className="pasos-dib">
+          <div><Dibujo paso={1} /><div><h4>{t("v.como.p1.t")}</h4><p>{t("v.como.p1.d")}</p></div></div>
+          <div><Dibujo paso={2} /><div><h4>{t("v.como.p2.t")}</h4><p>{t("v.como.p2.d")}</p></div></div>
+          <div><Dibujo paso={3} /><div><h4>{t("v.como.p3.t")}</h4><p>{t("v.como.p3.d", { h: M.H })}</p></div></div>
+        </div>
       </Tarjeta>
       <Tarjeta titulo={t("v.como.ctx.t")} icono="pueblos">
         <div className="ctx-cifras">
