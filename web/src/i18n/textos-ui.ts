@@ -15,6 +15,9 @@ export const TEXTOS_UI = {
   "cat.prioridad.Alta": { es: "Prioridad alta", qu: "Hatun prioridad", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "categorias.ts. Igual que distrito.com.prio." },
   "cat.prioridad.Media": { es: "Prioridad media", qu: "Chawpi prioridad", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "categorias.ts." },
   "cat.prioridad.Baja": { es: "Prioridad baja", qu: "Ichik prioridad", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "categorias.ts." },
+  "vistas.paraque": { es: "Para qué sirve", qu: "Imapaq allin", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Vistas.tsx: rótulo de la cinta de color arriba de cada vista. «imapaq» = para qué; validar." },
+  "v.subir.vientoHora": { es: "Viento a esta hora · {n} km/h", qu: "Viento a esta hora · {n} km/h", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Subir.tsx: chip junto a la sensación térmica. Sin traducir: se deja el español." },
+  "v.como.val.dif": { es: "+{d} en la validación del equipo", qu: "+{d} en la validación del equipo", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "Como.tsx: diferencia entre la mezcla y el modelo base. Sin traducir: se deja el español." },
   /* ---------- ui/Vistas.tsx (leyenda de «Mi chacra») ---------- */
   "ui.leyenda.chacra.blanca": { es: "Helada blanca (escarcha)", qu: "Yuraq qasa (escarcha)", certeza: "baja", fuente: "traducción nueva, sin revisar", nota: "ui/Vistas.tsx: leyenda. Mismo préstamo «escarcha» que leyenda.helada.blanca." },
   "ui.leyenda.chacra.negra": { es: "Helada negra (aire seco)", qu: "Yana qasa (tsaki wayra)", certeza: "media", fuente: "traducción nueva, sin revisar", nota: "ui/Vistas.tsx: leyenda. Carranza: tsaki, seco (como leyenda.helada.negra)." },

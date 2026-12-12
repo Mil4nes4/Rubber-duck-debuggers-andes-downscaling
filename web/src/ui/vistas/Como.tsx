@@ -2,6 +2,7 @@ import { modeloProvisional } from "../../datos/consultas";
 import { useEstado } from "../../estado";
 import { useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
+import { Ico } from "../Iconos";
 import { fechaHoraPeruI, fmt } from "../texto";
 import { Tarjeta } from "./comunes";
 
@@ -97,6 +98,7 @@ export function Como() {
         <p className="val-sub">{t("v.como.val.sub")}</p>
         {/* cifras de README.md («Envío final del equipo») y REPORTE_PRODUCTO.md §1: misma validación de 3 cortes temporales */}
         <p className="contexto">{t("v.como.val.que")}</p>
+        <p className="val-dif"><Ico n="comparar" />{t("v.como.val.dif", { d: fmt(0.5162 - 0.4422, 3) })}</p>
         <div className="val-barras" role="img" aria-label={t("v.como.val.aria")}>
           {([["v.como.val.starter", 0.4422, "base"], ["v.como.val.equipo", 0.5162, "equipo"]] as const).map(([k, v, c]) => (
             <div key={k} className={`val-fila ${c}`}>

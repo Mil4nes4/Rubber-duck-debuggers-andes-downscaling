@@ -56,42 +56,48 @@
   .pestanas button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; font: 650 15px/1 inherit; cursor: pointer; }
   .pestanas button[aria-selected="true"] { background: var(--hielo); color: #0f1b2d; border-color: var(--hielo); }
   .sello { margin-left: auto; padding: 6px 12px; border-radius: 999px; background: rgba(127,191,143,.16); color: #bfe6c8; font: 600 13px/1.2 inherit; }
-  .h1-j { font-size: clamp(24px, 2.3vw, 36px); margin: 8px 0 4px; }
   .panel { overflow: auto; }
-  .cmp { height: min(52vh, 540px) !important; }
-  .h1-j em.g { color: #c9c3b6; }
-  .jurado .bajada { margin-bottom: 10px; font-size: clamp(13px, 1vw, 16px); max-width: 720px; }
-  .j-cuerpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: start; min-height: 0; }
-  .cmp { position: relative; height: min(58vh, 560px); aspect-ratio: 35 / 70 * 1.1; aspect-ratio: 0.55; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.15); background: #111; }
-  .cmp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-  #c-fino { clip-path: inset(0 0 0 var(--corte, 50%)); }
-  .pueblos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .pueblos text { font: 700 1.5px/1 sans-serif; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: .35px; }
-  .pueblos circle { fill: #fff; stroke: #000; stroke-width: .2; }
-  .rotulo { position: absolute; top: 10px; padding: 5px 9px; border-radius: 8px; background: rgba(10,13,20,.78); font: 700 12px/1 ui-monospace, Consolas, monospace; }
-  .rotulo.izq { left: 10px; } .rotulo.der { right: 10px; color: var(--hielo); }
-  #corte { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
-  .linea { position: absolute; top: 0; bottom: 0; left: var(--corte, 50%); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
-  .linea span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #0c0f16; font-weight: 800; }
-  .escala { display: flex; align-items: center; gap: 6px; margin-top: 8px; font: 12px/1 ui-monospace, Consolas, monospace; color: var(--gris); }
-  .escala i { flex: 1; height: 10px; border-radius: 5px; }
-  .j-ctrl { display: grid; gap: 12px; min-width: 0; }
-  .grupo { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { padding: 9px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.04); color: #fff; font: 650 14px/1 inherit; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: #fff; color: #0c0f16; }
-  .chip.fria { border-color: rgba(156,195,239,.6); color: var(--hielo); }
-  .horas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-  .horas button { padding: 6px 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03); color: #fff; font: 650 13px/1.1 inherit; cursor: pointer; }
-  .horas button small { display: block; margin-top: 2px; font: 10px/1 ui-monospace, Consolas, monospace; color: var(--gris); }
-  .horas button[aria-pressed="true"] { background: var(--hielo); color: #0f1b2d; border-color: var(--hielo); }
-  .horas button[aria-pressed="true"] small { color: #24508f; }
-  .horas button.noche { background: rgba(10,14,28,.7); }
-  .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .resumen div { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
-  .resumen b { display: block; font-size: 22px; }
-  .resumen span { color: var(--gris); font-size: 13px; }
-  .resumen .fino b { color: var(--hielo); }
-  .resumen p { grid-column: 1 / -1; margin: 0; color: #d6dde9; font-size: 14px; line-height: 1.4; }
+  .h1-c { font-size: clamp(28px, 2.8vw, 42px); margin: 10px 0 4px; }
+  .casos .bajada { margin-bottom: 12px; }
+  /* cada caso tiene su color (--c) y su ícono */
+  .lista-casos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .caso { --c: var(--hielo); display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left; cursor: pointer;
+    padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); border-left: 4px solid var(--c); background: rgba(255,255,255,.03);
+    color: #e9eef6; font: 600 15px/1.25 inherit; transition: background .15s, border-color .15s; }
+  .caso:hover { background: rgba(255,255,255,.07); }
+  .caso:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); flex: none; }
+  .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .caso[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 20%, transparent); border-color: var(--c); color: #fff; }
+  .caso[aria-pressed="true"] .ico { background: var(--c); color: #0c0f16; }
+  .ficha { --c: var(--hielo); margin-top: 12px; padding: 14px 18px 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    border-top: 5px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, transparent), rgba(255,255,255,.02)); }
+  .ficha .cab { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .ficha .cab .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #0c0f16; }
+  .ficha .cab .ico svg { width: 26px; height: 26px; }
+  .ficha .etq { display: block; font: 700 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--c); margin-bottom: 4px; }
+  .ficha .quien { margin: 0; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.35; color: #fff; }
+  .ficha .quien b { color: var(--c); }
+  .ficha .antes { display: flex; gap: 10px; align-items: baseline; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.25); color: #c3cad6; font-size: 16px; line-height: 1.4; }
+  .ficha h3 { flex: none; margin: 0; font: 700 12px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+  .ficha .con { margin: 0 0 6px; color: var(--c); }
+  .ficha ol { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; counter-reset: p; }
+  .ficha li { counter-increment: p; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 17px; line-height: 1.35; color: #e4e9f2; }
+  .ficha li::before { content: counter(p); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--c) 25%, transparent); color: #fff; font: 700 15px/1 ui-monospace, Consolas, monospace; }
+  .ficha li b { color: #fff; }
+  .ficha .ver { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--c); background: transparent; color: #fff; font: 600 13px/1.1 inherit; cursor: pointer; white-space: nowrap; }
+  .ficha .ver:hover, .ficha .ver:focus-visible { background: var(--c); color: #0c0f16; outline: none; }
+  .ficha .ayuda { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; margin: 0; padding: 10px 14px; border-radius: 14px;
+    background: rgba(242,193,78,.14); border: 1px solid rgba(242,193,78,.55); color: #fbeac0; font-size: 17px; line-height: 1.4; }
+  .ficha .ayuda .ico { --c: var(--ambar); background: var(--ambar); color: #2a1d00; }
+  .ficha .ayuda h3 { color: var(--ambar); margin-bottom: 3px; }
+  .ficha .ayuda b { color: #fff; }
+  .marco { transition: box-shadow .3s; }
+  .marco.pulso { animation: pulso .6s ease-out; }
+  @keyframes pulso { from { filter: brightness(1.25); } to { filter: none; } }
+  .chip-tel { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 50%); z-index: 2; padding: 5px 12px; border-radius: 999px; background: var(--c-tel, var(--hielo)); color: #0c0f16; font: 700 13px/1.1 inherit; white-space: nowrap; }
+  .chip-tel:empty { display: none; }
+  @media (max-height: 820px) { .casos .bajada { display: none; } .h1-c { font-size: 28px; margin: 6px 0 8px; } .pestanas { margin-top: 8px; } .ficha { margin-top: 10px; } .ficha .antes { margin-bottom: 8px; } .ficha ol { gap: 4px; margin-bottom: 10px; } .pie { margin-top: 10px; } .marca { display: none; } .h1-c { font-size: 24px; margin: 4px 0 8px; } .caso { padding: 6px 10px; } .ficha { padding: 10px 16px 12px; } .ficha .cab { margin-bottom: 6px; } .ficha li::before { width: 28px; height: 28px; } }
   @media (max-width: 900px) { body { overflow: auto; } .escenario { grid-template-columns: 1fr; height: auto; } .telefono { --alto: 760px; } }
 </style>
 </head>
@@ -100,45 +106,24 @@
   <div class="telefono-caja">
     <div class="telefono" aria-label="La aplicación tal como se ve en un celular">
       <div class="marco"><iframe class="pantalla" id="pantalla" title="Tamya Willay en un celular" src="./#chacra"></iframe></div>
+      <span class="chip-tel" id="chip-tel"></span>
     </div>
   </div>
 
   <section class="panel">
     <div class="marca"><img src="./logo/favicon.svg" alt="">Tamya Willay · Callejón de Huaylas</div>
     <div class="pestanas" role="tablist">
-      <button role="tab" id="tab-jurado" aria-selected="true">Vista jurado</button>
+      <button role="tab" id="tab-casos" aria-selected="true">Casos de uso</button>
       <button role="tab" id="tab-recorrido" aria-selected="false">Recorrido de la app</button>
       <span class="sello" id="sello">Modelo real · cargando…</span>
     </div>
 
-    <div id="jurado" class="jurado">
-      <h1 class="h1-j">Del cuadro de <em class="g">27 km</em> a la quebrada de <em>3 km</em></h1>
-      <p class="bajada">Arrastre la barra: a la izquierda, el pronóstico mundial (GFS) tal como llega; a la derecha, el mismo pronóstico afinado por nuestro modelo. Datos reales de esta corrida.</p>
-      <div class="j-cuerpo">
-        <div class="j-mapa">
-          <div class="cmp" id="cmp">
-            <canvas id="c-gfs" width="35" height="70"></canvas>
-            <canvas id="c-fino" width="35" height="70"></canvas>
-            <svg id="pueblos" class="pueblos" viewBox="0 0 35 70" preserveAspectRatio="none"></svg>
-            <div class="rotulo izq">GFS 27 km</div><div class="rotulo der">Modelo 3 km</div>
-            <input type="range" id="corte" min="0" max="100" value="50" aria-label="Comparar 27 km y 3 km">
-            <div class="linea" id="linea"><span>⇆</span></div>
-          </div>
-          <div class="escala" id="escala"></div>
-        </div>
-        <div class="j-ctrl">
-          <div class="grupo" id="vars"></div>
-          <div class="grupo" id="dias"></div>
-          <div class="horas" id="horas"></div>
-          <div class="grupo">
-            <button id="ahora" class="chip">Ahora</button>
-            <button id="fria" class="chip fria">❄ Hora más fría</button>
-          </div>
-          <div class="resumen" id="resumen"></div>
-        </div>
-      </div>
+    <div id="casos" class="casos">
+      <h1 class="h1-c">Casos de uso, <em>en vivo</em> en el celular</h1>
+      <p class="bajada">Elija un caso: el celular va a la vista y a la derecha aparecen los pasos para hacerlo en la app real, con el pronóstico de hoy.</p>
+      <div class="lista-casos" id="lista-casos"></div>
+      <div class="ficha" id="ficha" aria-live="polite"></div>
     </div>
-
     <div id="recorrido" hidden>
     <h1>La cordillera, <em>a 3 km</em>, en el celular del agricultor.</h1>
     <p class="bajada">Pronóstico real de hoy (GFS vía Open-Meteo) afinado a 3 km por nuestro modelo, que se actualiza solo cada 6 horas. Así lo usa cada persona:</p>
@@ -186,13 +171,9 @@
 <script>
   const pantalla = document.getElementById("pantalla");
   const pasos = [...document.querySelectorAll(".paso")];
-  let actual = 0, ligero = false;
+  let actual = 0, ligero = false, enCasos = true;
   const base = () => (ligero ? "./?sin3d" : "./");
-  function ir(i, recargar) {
-    actual = Math.max(0, Math.min(pasos.length - 1, i));
-    pasos.forEach((p, k) => p.classList.toggle("on", k === actual));
-    pasos[actual].scrollIntoView({ block: "nearest", behavior: "smooth" });
-    const hash = pasos[actual].dataset.hash;
+  function mostrar(hash, recargar) {
     try {
       // misma página publicada: si ya está cargada, solo cambia la vista (sin recargar el mapa)
       if (!recargar && pantalla.contentWindow && pantalla.contentWindow.location.pathname) {
@@ -202,135 +183,154 @@
     } catch (e) { /* otro origen: se recarga */ }
     pantalla.src = base() + "#" + hash;
   }
+  function ir(i, recargar) {
+    actual = Math.max(0, Math.min(pasos.length - 1, i));
+    pasos.forEach((p, k) => p.classList.toggle("on", k === actual));
+    pasos[actual].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    mostrar(pasos[actual].dataset.hash, recargar);
+  }
+  // Anterior / Siguiente recorren los casos o los pasos, según la pestaña abierta
+  const mover = (d, recargar) => (enCasos ? irCaso(caso + d, recargar) : ir(actual + d, recargar));
   pasos.forEach((p, i) => p.addEventListener("click", () => ir(i)));
-  document.getElementById("atras").onclick = () => ir(actual - 1);
-  document.getElementById("adelante").onclick = () => ir(actual + 1);
-  document.getElementById("recargar").onclick = () => ir(actual, true);
-  document.getElementById("ligero").onclick = (e) => { ligero = !ligero; e.currentTarget.setAttribute("aria-pressed", String(ligero)); ir(actual, true); };
+  document.getElementById("atras").onclick = () => mover(-1);
+  document.getElementById("adelante").onclick = () => mover(1);
+  document.getElementById("recargar").onclick = () => mover(0, true);
+  document.getElementById("ligero").onclick = (e) => { ligero = !ligero; e.currentTarget.setAttribute("aria-pressed", String(ligero)); mover(0, true); };
   document.addEventListener("keydown", (e) => {
     if (e.target && e.target.tagName === "IFRAME") return;
-    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); ir(actual + 1); }
-    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); ir(actual - 1); }
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); mover(1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); mover(-1); }
     else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
   });
   // la app se abre directo en la vista, sin la pantalla de bienvenida ni la guía automática
   // (misma clave que usa la app: con el idioma guardado no muestra la pantalla de bienvenida)
   try { if (!localStorage.getItem("cordillera3km.idioma")) localStorage.setItem("cordillera3km.idioma", "es"); } catch (e) {}
-  ir(0, true);
+  pasos[0].classList.add("on");
 
-  /* ---------- Vista jurado: GFS 27 km frente al modelo 3 km con los datos publicados ---------- */
-  const PUEBLOS = [["Caraz",-9.048,-77.81],["Yungay",-9.139,-77.745],["Carhuaz",-9.281,-77.646],["Huaraz",-9.527,-77.528],["Recuay",-9.722,-77.455],["Chacas",-9.162,-77.366],["Cátac",-9.8,-77.43]];
-  const VARS = { T: { n: "Temperatura", u: "°C" }, RH: { n: "Humedad", u: "%" }, VEL: { n: "Viento", u: "km/h" } };
-  const st = { v: "T", h: 0 };
-  let D = null;
-  const mezcla = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
-  function rampa(paradas, x) {
-    if (x <= paradas[0][0]) return paradas[0][1];
-    for (let i = 1; i < paradas.length; i++) if (x <= paradas[i][0]) { const [x0, c0] = paradas[i - 1], [x1, c1] = paradas[i]; return mezcla(c0, c1, (x - x0) / (x1 - x0)); }
-    return paradas[paradas.length - 1][1];
+  // solo dentro de esta página: las letras de la app suben: < 16 px +5 px, de 16 a 24 px +2 px; las grandes quedan igual para que se lean en el celular
+  function agrandarLetras() {
+    let doc;
+    try { doc = pantalla.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.body) return;
+    const win = doc.defaultView;
+    const cambios = [];
+    doc.body.querySelectorAll("*").forEach((el) => {
+      if (el.dataset.fsOrig || /^(SCRIPT|STYLE|CANVAS|svg|path|IMG|VIDEO|IFRAME|BR|HR)$/i.test(el.tagName)) return;
+      const tieneTexto = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!tieneTexto && !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      const t = parseFloat(win.getComputedStyle(el).fontSize);
+      if (!(t > 0) || t >= 24) return;
+      // si solo hereda el tamaño de un padre ya agrandado, no se vuelve a sumar
+      const padre = el.parentElement;
+      if (padre && padre.dataset.fsOrig && Math.abs(parseFloat(win.getComputedStyle(padre).fontSize) - t) < 0.1) return;
+      cambios.push([el, t]);
+    });
+    // la barra inferior de vistas tiene el ancho justo: ahí solo +0,5 px para que los rótulos no se partan
+    cambios.forEach(([el, t]) => { el.dataset.fsOrig = String(t); el.style.setProperty("font-size", (t + (el.closest("nav.riel") ? 0.5 : t < 16 ? 5 : 2)) + "px", "important"); });
   }
-  const ESC = {
-    T: [[-8, [76, 40, 130]], [-3, [92, 70, 180]], [0, [61, 116, 212]], [3, [156, 195, 239]], [8, [240, 226, 180]], [13, [240, 170, 90]], [20, [205, 70, 55]]],
-    RH: [[10, [214, 170, 110]], [50, [235, 235, 225]], [80, [120, 170, 220]], [100, [30, 70, 150]]],
-    VEL: [[0, [235, 240, 245]], [15, [160, 200, 230]], [30, [110, 120, 210]], [50, [120, 50, 160]], [80, [60, 10, 90]]],
+  let obsLetras = null, esperaLetras = 0;
+  pantalla.addEventListener("load", () => {
+    try {
+      const doc = pantalla.contentDocument, win = pantalla.contentWindow;
+      const programar = () => { clearTimeout(esperaLetras); esperaLetras = setTimeout(agrandarLetras, 150); };
+      if (obsLetras) obsLetras.disconnect();
+      obsLetras = new MutationObserver(programar);
+      obsLetras.observe(doc.body, { childList: true, subtree: true, characterData: true });
+      win.addEventListener("hashchange", programar);
+      agrandarLetras(); setTimeout(agrandarLetras, 800);
+    } catch (e) { /* otro origen: se deja la app como está */ }
+  });
+
+  /* ---------- Casos de uso ---------- */
+  const ICO = {
+    persona: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>',
+    chacra: '<svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7z"/><path d="M12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/><path d="M5 21h14"/></svg>',
+    distrito: '<svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>',
+    archivo: '<svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
+    subir: '<svg viewBox="0 0 24 24"><path d="M2 20 9 7l4 7 3-4 6 10z"/><path d="m7.5 10 1.5 1.5L11 10"/></svg>',
+    viajar: '<svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>',
+    senal: '<svg viewBox="0 0 24 24"><path d="M4 20v-3M9 20v-6M14 20v-9M19 20V5"/></svg>',
+    ayuda: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
   };
-  const fmt = (x, d = 1) => x.toFixed(d).replace(".", ",");
-  const horaPe = (hu) => (+hu.slice(8, 10) + 19) % 24;
-  const ampm = (h) => (h % 12 || 12) + (h < 12 ? " a. m." : " p. m.");
-  async function cargar() {
-    const meta = await (await fetch("./datos/pronostico.json", { cache: "no-store" })).json();
-    const buf = await (await fetch("./datos/" + meta.binario.archivo, { cache: "no-store" })).arrayBuffer();
-    const a = new Int16Array(buf), H = meta.horas_utc.length, V = meta.variables.length;
-    const F = meta.grilla.filas, C = meta.grilla.cols, gF = meta.gfs_grilla.filas, gC = meta.gfs_grilla.cols;
-    const nF = H * V * F * C;
-    // celda GFS más cercana a cada celda de 3 km (así se ve el cuadro grueso tal como llega)
-    const near = (arr, x) => { let k = 0; arr.forEach((y, i) => { if (Math.abs(y - x) < Math.abs(arr[k] - x)) k = i; }); return k; };
-    const mapa = new Int32Array(F * C);
-    for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) mapa[f * C + c] = near(meta.gfs_grilla.lats, meta.grilla.lats[f]) * gC + near(meta.gfs_grilla.lons, meta.grilla.lons[c]);
-    const iv = (n) => meta.variables.indexOf(n);
-    const leer = (fino, h, v, i) => fino ? a[((h * V + v) * F * C) + i] * meta.escala : a[nF + ((h * V + v) * gF * gC) + mapa[i]] * meta.escala;
-    const campo = (fino, h, var_) => {
-      const out = new Float32Array(F * C);
-      for (let i = 0; i < F * C; i++) {
-        if (var_ === "VEL") out[i] = Math.hypot(leer(fino, h, iv("U"), i), leer(fino, h, iv("V"), i)) * 3.6;
-        else out[i] = leer(fino, h, iv(var_), i);
-      }
-      return out;
-    };
-    D = { meta, F, C, H, campo };
-    const g = new Date(meta.generado_utc);
-    document.getElementById("sello").textContent = "Modelo real · " + (meta.modelo.nombre || "") + " · corrida del " + g.toLocaleString("es-PE", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Lima" });
-    dibujarPueblos(); armarControles(); st.h = horaAhora(); pintar();
+  // pasos: [texto, vista a la que lleva el celular ("ligero" = modo liviano)]
+  const CASOS = [
+    { t: "Agricultora de Yungay: ¿hiela esta noche?", hash: "chacra", color: "#8fd18a", ico: "chacra",
+      quien: "<b>Rosa siembra papa en Yungay</b> y al atardecer necesita saber si esta noche hiela en su chacra.",
+      antes: "Decide a ojo, o con un pronóstico de toda la provincia que no distingue su quebrada.",
+      pasos: [["Abajo, toque <b>«Mi chacra»</b>.", "chacra"], ["Toque <b>«Buscar su pueblo»</b> y elija <b>Yungay</b>."], ["Toque <b>«Papa»</b> y elija la <b>etapa del cultivo</b>."], ["Lea la frase grande: si hiela, la <b>mínima</b> y <b>a qué hora</b>."], ["Toque <b>«Escuchar»</b> o <b>«Copiar para WhatsApp»</b>."]],
+      ayuda: "Al atardecer decide si <b>riega o cubre sus almácigos esta noche</b>, con el frío de su quebrada a 3 km y no con el promedio de un cuadro de 27 km." },
+    { t: "Agencia agraria: ¿a qué distritos aviso hoy?", hash: "distrito", color: "#7fb2ff", ico: "distrito",
+      quien: "<b>La agencia agraria o la municipalidad</b> debe decidir a qué distritos avisar primero y hasta qué hora.",
+      antes: "Avisa a todos por igual, o tarde, sin saber qué distritos corren más riesgo esta noche.",
+      pasos: [["Abajo, toque <b>«Mi distrito»</b>.", "distrito"], ["Lea el título: cuántos distritos tienen <b>prioridad alta</b>."], ["Deslice la tarjeta: <b>prioridad de cada distrito</b> y hora límite."], ["Toque <b>«Copiar comunicado»</b> o <b>«Enviar por WhatsApp»</b>."]],
+      ayuda: "Antes de la hora límite que indica la app, <b>avisa primero a los distritos de prioridad alta</b>, con un comunicado ya redactado para WhatsApp o radio." },
+    { t: "Una noche con helada real, de archivo", hash: "distrito", color: "#b89cff", ico: "archivo",
+      quien: "<b>Hoy no hiela</b>, pero el jurado quiere ver una noche con helada y por qué importan los 3 km.",
+      antes: "El pronóstico mundial de 27 km marca helada en casi todo el valle: se alerta a todos.",
+      pasos: [["Abajo, toque <b>«Mi distrito»</b>.", "distrito"], ["Deslice la tarjeta hasta el final."], ["Toque <b>«Ver un día con helada (caso pasado…)»</b>."], ["Compare los <b>distritos con helada</b> a 27 km y a 3 km."], ["Toque <b>«Volver al pronóstico de hoy»</b>."]],
+      ayuda: "Se ve <b>qué quebradas sí hielan y cuáles no</b>: la agencia concentra el aviso donde hace falta y hay menos falsas alarmas." },
+    { t: "Montañista: ¿a qué hora subo?", hash: "subir", color: "#6fd3f2", ico: "subir",
+      quien: "<b>Un montañista</b> quiere llegar a la cumbre con el menor frío y viento posible.",
+      antes: "Sale a la hora de siempre, sin saber cuándo hace menos frío y viento arriba.",
+      pasos: [["Abajo, toque <b>«Voy a subir»</b>.", "subir"], ["Elija su <b>destino</b> en la tarjeta."], ["Mire la <b>franja marcada</b>: menos frío y viento en la cumbre."], ["Lea <b>a qué hora salir</b> y toque <b>«Ver detalles»</b>."]],
+      ayuda: "La noche anterior <b>elige a qué hora salir</b> para estar en la cumbre en la franja más benigna. La app remite al SENAMHI para lluvia y tormentas." },
+    { t: "Conductor: ¿hielo en Punta Olímpica?", hash: "viajar", color: "#ff9f5a", ico: "viajar",
+      quien: "<b>Un conductor</b> va de Carhuaz a Chacas por Punta Olímpica y no quiere encontrar hielo.",
+      antes: "Sale sin saber si habrá hielo en el tramo alto, cerca del túnel.",
+      pasos: [["Abajo, toque <b>«Voy a viajar»</b>.", "viajar"], ["Lea el <b>riesgo de hielo</b> de la ruta."], ["Cambie la <b>«Hora de salida»</b> y vea cómo cambia."], ["Revise <b>salida</b>, <b>paso por el túnel</b> y <b>llegada</b>."]],
+      ayuda: "Antes de partir <b>elige la hora de salida con menos riesgo de hielo</b> en el tramo alto, o decide esperar." },
+    { t: "Sin buena señal o en quechua", hash: "chacra", ligero: true, color: "#c3cad6", ico: "senal",
+      quien: "<b>Un productor con poca señal</b>, o que prefiere el quechua, también necesita el aviso.",
+      antes: "Si la página pesa o no está en su idioma, el aviso no le llega.",
+      pasos: [["Arriba, toque <b>«QU»</b>: quechua de Huaylas (<b>«ES»</b> vuelve).", "chacra"], ["<b>«Modo liviano»</b> o <b>«2D»</b>: mapa plano, carga más rápido.", "ligero"], ["Toque <b>«Escuchar»</b>: el aviso se lee en voz alta."], ["Antes de quedarse sin señal, <b>copie el aviso</b>."]],
+      ayuda: "<b>Recibe el mismo aviso aunque la red sea lenta</b> o no lea bien en español: texto corto, voz y mapa ligero." },
+  ];
+  let caso = 0;
+  const listaCasos = document.getElementById("lista-casos"), ficha = document.getElementById("ficha");
+  const marco = document.querySelector(".marco"), chipTel = document.getElementById("chip-tel");
+  listaCasos.innerHTML = CASOS.map((c, i) => `<button type="button" class="caso" style="--c:${c.color}" data-i="${i}" aria-pressed="false"><span class="ico">${ICO[c.ico]}</span><span>${c.t}</span></button>`).join("");
+  function marcarTel(c) {
+    marco.classList.toggle("activo", !!c);
+    document.documentElement.style.setProperty("--c-tel", c ? c.color : "transparent");
+    chipTel.textContent = c ? "Caso " + (caso + 1) + " · " + c.t.split(":")[0] : "";
   }
-  function dibujarPueblos() {
-    const { meta, F, C } = D, la = meta.grilla.lats, lo = meta.grilla.lons;
-    const svg = document.getElementById("pueblos");
-    svg.innerHTML = PUEBLOS.map(([n, lat, lon]) => {
-      const x = (lon - lo[0]) / (lo[C - 1] - lo[0]) * (C - 1) + .5, y = (F - 1 - (lat - la[0]) / (la[F - 1] - la[0]) * (F - 1)) + .5;
-      return `<circle cx="${x}" cy="${y}" r=".45"/><text x="${x + .8}" y="${y + .5}">${n}</text>`;
-    }).join("");
+  function pulsoTel() { marco.classList.remove("pulso"); void marco.offsetWidth; marco.classList.add("pulso"); }
+  function irCaso(i, recargar) {
+    caso = Math.max(0, Math.min(CASOS.length - 1, i));
+    const c = CASOS[caso];
+    listaCasos.querySelectorAll(".caso").forEach((b, k) => b.setAttribute("aria-pressed", String(k === caso)));
+    ficha.style.setProperty("--c", c.color);
+    ficha.innerHTML = `<div class="cab"><span class="ico">${ICO.persona}</span><div><span class="etq">Caso ${caso + 1} · quién y su problema</span><p class="quien">${c.quien}</p></div></div>`
+      + `<div class="antes"><h3>Antes, sin la app</h3><span>${c.antes}</span></div>`
+      + `<h3 class="con">Con Tamya Willay, en el celular</h3><ol>${c.pasos.map(([p, v]) => `<li><span>${p}</span>${v ? `<button type="button" class="ver" data-ver="${v}">${v === "ligero" ? (ligero ? "Modo liviano activo" : "Activar modo liviano") : "Mostrar en el celular"}</button>` : "<span></span>"}</li>`).join("")}</ol>`
+      + `<div class="ayuda"><span class="ico">${ICO.ayuda}</span><div><h3>Cómo le ayuda</h3>${c.ayuda}</div></div>`;
+    if (c.ligero && !ligero) { ligero = true; document.getElementById("ligero").setAttribute("aria-pressed", "true"); recargar = true; }
+    marcarTel(c);
+    mostrar(c.hash, recargar);
   }
-  function horaAhora() {
-    const ahora = Date.now(); let k = 0;
-    D.meta.horas_utc.forEach((hu, i) => { const t = Date.UTC(+hu.slice(0, 4), +hu.slice(4, 6) - 1, +hu.slice(6, 8), +hu.slice(8, 10)); if (t <= ahora) k = i; });
-    return k;
+  ficha.onclick = (e) => {
+    const b = e.target.closest(".ver"); if (!b) return;
+    if (b.dataset.ver === "ligero") { if (!ligero) { ligero = true; document.getElementById("ligero").setAttribute("aria-pressed", "true"); mostrar(CASOS[caso].hash, true); } b.textContent = "Modo liviano activo"; }
+    else mostrar(b.dataset.ver);
+    pulsoTel();
+  };
+  listaCasos.onclick = (e) => { const b = e.target.closest(".caso"); if (b) irCaso(+b.dataset.i); };
+
+  const tabC = document.getElementById("tab-casos"), tabR = document.getElementById("tab-recorrido");
+  function pestana(c) {
+    enCasos = c;
+    tabC.setAttribute("aria-selected", String(c)); tabR.setAttribute("aria-selected", String(!c));
+    document.getElementById("casos").hidden = !c; document.getElementById("recorrido").hidden = c;
+    c ? irCaso(caso) : (marcarTel(null), ir(actual));
   }
-  function armarControles() {
-    const vars = document.getElementById("vars");
-    vars.innerHTML = Object.entries(VARS).map(([k, x]) => `<button class="chip" data-v="${k}">${x.n}</button>`).join("");
-    vars.onclick = (e) => { const b = e.target.closest("button"); if (b) { st.v = b.dataset.v; pintar(); } };
-    const dias = [...new Set(D.meta.horas_utc.map((hu, i) => diaDe(i)))];
-    document.getElementById("dias").innerHTML = dias.map((d) => `<button class="chip" data-d="${d}">${d}</button>`).join("");
-    document.getElementById("dias").onclick = (e) => { const b = e.target.closest("button"); if (b) { const i = D.meta.horas_utc.findIndex((_, k) => diaDe(k) === b.dataset.d); st.h = i; pintar(); } };
-    document.getElementById("ahora").onclick = () => { st.h = horaAhora(); pintar(); };
-    document.getElementById("fria").onclick = () => { st.v = "T"; st.h = horaMasFria(); pintar(); };
-    document.getElementById("corte").oninput = (e) => document.getElementById("cmp").style.setProperty("--corte", e.target.value + "%");
-  }
-  function diaDe(i) {
-    const hu = D.meta.horas_utc[i], t = new Date(Date.UTC(+hu.slice(0, 4), +hu.slice(4, 6) - 1, +hu.slice(6, 8), +hu.slice(8, 10)) - 5 * 3600e3);
-    return t.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  }
-  function horaMasFria() {
-    // hora con la temperatura media más baja en las próximas 24 h, sin las 6–8 p. m. (salto del reinicio diario del WRF)
-    let k = st.h, m = Infinity;
-    for (let i = horaAhora(); i < Math.min(D.H, horaAhora() + 24); i++) {
-      const hl = horaPe(D.meta.horas_utc[i]); if (hl >= 18 && hl <= 20) continue;
-      const c = D.campo(true, i, "T"); let s = 0; for (const x of c) s += x; if (s / c.length < m) { m = s / c.length; k = i; }
-    }
-    return k;
-  }
-  function pintarCanvas(id, campo) {
-    const { F, C } = D, cv = document.getElementById(id), ctx = cv.getContext("2d"), img = ctx.createImageData(C, F);
-    for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) {
-      const col = rampa(ESC[st.v], campo[f * C + c]), j = ((F - 1 - f) * C + c) * 4;
-      img.data[j] = col[0]; img.data[j + 1] = col[1]; img.data[j + 2] = col[2]; img.data[j + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-  function pintar() {
-    const g = D.campo(false, st.h, st.v), f = D.campo(true, st.h, st.v);
-    pintarCanvas("c-gfs", g); pintarCanvas("c-fino", f);
-    document.querySelectorAll("#vars button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === st.v)));
-    const dia = diaDe(st.h);
-    document.querySelectorAll("#dias button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === dia)));
-    const hs = D.meta.horas_utc.map((hu, i) => [hu, i]).filter(([, i]) => diaDe(i) === dia);
-    document.getElementById("horas").innerHTML = hs.map(([hu, i]) => { const hl = horaPe(hu); return `<button data-i="${i}" class="${hl >= 19 || hl < 6 ? "noche" : ""}" aria-pressed="${i === st.h}">${ampm(hl)}<small>${hu.slice(8, 10)} UTC</small></button>`; }).join("");
-    document.getElementById("horas").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.h = +b.dataset.i; pintar(); } };
-    const esc = ESC[st.v], u = VARS[st.v].u;
-    document.getElementById("escala").innerHTML = `<span>${esc[0][0]}</span><i style="background:linear-gradient(90deg,${esc.map(([x, c]) => `rgb(${c})`).join(",")})"></i><span>${esc[esc.length - 1][0]} ${u}</span>`;
-    const mn = (x) => Math.min(...x), mx = (x) => Math.max(...x);
-    const bajo0 = (x) => x.filter((v) => v <= 0).length;
-    let txt;
-    if (st.v === "T") txt = `<div><span>GFS 27 km · rango</span><b>${fmt(mn(g))} a ${fmt(mx(g))} °C</b><span>${bajo0(g)} celdas ≤ 0 °C</span></div><div class="fino"><span>Modelo 3 km · rango</span><b>${fmt(mn(f))} a ${fmt(mx(f))} °C</b><span>${bajo0(f)} celdas ≤ 0 °C</span></div>`;
-    else txt = `<div><span>GFS 27 km · rango</span><b>${fmt(mn(g), 0)}–${fmt(mx(g), 0)} ${u}</b></div><div class="fino"><span>Modelo 3 km · rango</span><b>${fmt(mn(f), 0)}–${fmt(mx(f), 0)} ${u}</b></div>`;
-    const hl = horaPe(D.meta.horas_utc[st.h]);
-    txt += `<p>${dia}, ${ampm(hl)} (hora del Perú). El modelo distingue valles, laderas y cumbres que en el cuadro de 27 km comparten un solo valor.${hl >= 18 && hl <= 20 ? " Ojo: entre 6 y 8 p. m. el modelo puede mostrar un salto aprendido del reinicio diario de la simulación WRF." : ""}</p>`;
-    document.getElementById("resumen").innerHTML = txt;
-  }
-  const tabJ = document.getElementById("tab-jurado"), tabR = document.getElementById("tab-recorrido");
-  function pestana(j) { tabJ.setAttribute("aria-selected", String(j)); tabR.setAttribute("aria-selected", String(!j)); document.getElementById("jurado").hidden = !j; document.getElementById("recorrido").hidden = j; }
-  tabJ.onclick = () => pestana(true); tabR.onclick = () => pestana(false);
-  cargar().catch((e) => { document.getElementById("sello").textContent = "No se pudo leer el pronóstico"; console.error(e); });
+  tabC.onclick = () => pestana(true); tabR.onclick = () => pestana(false);
+  irCaso(0, true);
+
+  // sello con la corrida publicada
+  fetch("./datos/pronostico.json", { cache: "no-store" }).then((r) => r.json()).then((m) => {
+    const g = new Date(m.generado_utc);
+    document.getElementById("sello").textContent = "Modelo real · " + ((m.modelo && m.modelo.nombre) || "") + " · corrida del " + g.toLocaleString("es-PE", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Lima" });
+  }).catch(() => { document.getElementById("sello").textContent = "Modelo real · pronóstico de hoy"; });
 </script>
 </body>
 </html>

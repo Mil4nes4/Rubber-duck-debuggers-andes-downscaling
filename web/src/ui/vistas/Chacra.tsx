@@ -110,8 +110,8 @@ export function Chacra() {
   };
   const consejo = (
     <>
-      {cultTxt && <p className="accion-limite con-ico"><Ico n={rc?.riesgo ? "cuidado" : "bien"} /><b>{cultTxt}</b></p>}
-      {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico">{acc.proteger && limite != null ? <PictoHora hl={tx.hl(limite)} /> : <Ico n={acc.proteger ? "reloj" : "bien"} />}<b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
+      {cultTxt && <p className="accion-limite con-ico" data-accion={rc?.riesgo ? "proteger" : "bien"}><Ico n={rc?.riesgo ? "cuidado" : "bien"} /><b>{cultTxt}</b></p>}
+      {(!cultTxt || umbralC === undefined) && <p className="accion-limite con-ico" data-accion={acc.proteger ? "proteger" : nh ? "bien" : "revisar"}>{acc.proteger && limite != null ? <PictoHora hl={tx.hl(limite)} /> : <Ico n={acc.proteger ? "reloj" : "bien"} />}<b>{!acc.proteger ? fraseAccion : limite != null ? t("v.accion.hasta", { hora: horaConArt(limite) }) : t("v.accion.delicado")}</b></p>}
       {!cultivo && <p><button type="button" className="btn claro" onClick={irACultivo}>{t("v.chacra.cult.revisar")}</button></p>}
       {acc.acciones.length > 0 && <ul className="consejo acciones-ico">{acc.acciones.map((a, i) => { const ic = PICTO_ACCION[a]; return <li key={a}>{ic && <Picto n={ic} tam={30} />}<span>{ACCION_BREVE[a] ? t(ACCION_BREVE[a]) : acciones[i]}</span></li>; })}</ul>}
       <Detalle titulo={t("v.detalle.porque")}>
@@ -168,7 +168,7 @@ export function Chacra() {
         </div>
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span className="ctx-lugar"><Ico n="pin" /><b>{L.n}</b></span><span className="ctx-noche"><Ico n="luna" /><b>{nombreNoche}</b></span><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
-        <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={cercaCero ? "termometro" : nh ? "plantaSol" : "helada"} />{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
+        <h1 className="resp-t titular-estado" data-estado={cercaCero ? "cerca" : nh ? "no" : "helada"} aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={cercaCero ? "termometro" : nh ? "plantaSol" : "helada"} />{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
         <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><PictoHora hl={tx.hl(m.h)} /><Glosado texto={t("chacra.cifra", { haciaLas: haciaMin })} ids={["minima"]} /></span></div>
         <Termometro T={m.T} umbral={umbralC} cultivo={cultBase?.cultivo} />
         <div style={{ marginTop: 12 }} data-guia="pastilla">
