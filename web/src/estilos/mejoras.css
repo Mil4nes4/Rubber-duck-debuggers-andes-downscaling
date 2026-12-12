@@ -215,3 +215,4 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .esc-pin { fill: #b3261e; }
 .como-escala figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: var(--tinta); font-weight: 600; text-wrap: pretty; }
 .como-escala-fila > div > span { text-wrap: balance; }
+@media (max-width: 860px) { .tarjeta-respuesta > .via-escuchar { margin-top: -8px; } }
