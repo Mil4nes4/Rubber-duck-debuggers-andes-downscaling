@@ -115,6 +115,14 @@ export function Como() {
         <p className="contexto"><b>{t("v.como.val.activo")}</b> {meta.modelo.descripcion ?? meta.modelo.nombre}. {t("v.como.val.activo.d")}</p>
         <p className="nota">{t("v.como.val.noche")}</p>
       </Tarjeta>
+      <Tarjeta titulo={t("v.como.ctx.t")} icono="pueblos">
+        <div className="ctx-cifras">
+          <p><b>99,8 %</b><span>{t("v.como.ctx.senal")}</span></p>
+          <p><b>44,2 %</b><span>{t("v.como.ctx.internet")}</span></p>
+        </div>
+        <p className="contexto">{t("v.como.ctx.por")}</p>
+        <p className="nota">{t("v.como.ctx.fuente")} <a href="https://proyectos.inei.gob.pe/iinei/srienaho/Descarga/DocumentosMetodologicos/2024-18/26_Resultados_Programas_Presupuestales_2024.pdf#page=76" target="_blank" rel="noopener noreferrer">INEI, ENAPRES 2024</a></p>
+      </Tarjeta>
       <Tarjeta titulo={t("v.como.seguro.t")} icono="bien">
         {/* pronóstico mundial (GFS 27 km) frente a la simulación WRF de 3 km, con los datos oficiales de la competencia */}
         <p className="cifra"><b>{t("v.como.gfs.cifra")}</b><span>{t("v.como.gfs.cifra.d")}</span></p>

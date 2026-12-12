@@ -207,6 +207,7 @@ export function Portada() {
         <div className="elige">
           <p className="ceja">{t("portada.elige.ceja")}</p>
           <h2 className="t2 grande" data-split><Partido texto={t("portada.btn.elige")} /></h2>
+          <p className="evidencia" data-rev><span className="evidencia-cifra">{t("portada.evidencia.cifra")}</span><span>{t("portada.evidencia.texto")} <a href="https://portal.indeci.gob.pe/wp-content/uploads/2025/12/REPORTE-COMPLEMENTARIO-N.%C2%BA-2148-18FEB2026-DESCENSO-DE-TEMPERATURA-EN-EL-DISTRITO-DE-YUNGAY-%C3%81NCASH-3.pdf#page=2" target="_blank" rel="noopener noreferrer">{t("portada.evidencia.fuente")}</a></span></p>
           <CasoDestacado alVer={() => S.irA("chacra")} />
           <ul className="opciones">
             {OPCIONES.map((v, i) => {
