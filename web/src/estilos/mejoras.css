@@ -117,3 +117,10 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .reparto-ley i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: #fff; }
 .reparto-ley i .ico, .reparto-ley i svg { width: 13px; height: 13px; }
 @media (max-width: 860px) { .tarjeta-respuesta > .reparto { order: 3; } }
+
+/* ---- tipo de helada junto a la pastilla: distintivo con ícono en vez de texto gris ---- */
+.tipo-chip { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0 8px; padding: 6px 10px; border-radius: 10px; font: 600 13.5px/1.25 var(--texto); vertical-align: middle; max-width: 100%; }
+.tipo-chip .ico, .tipo-chip svg { width: 16px; height: 16px; flex: none; }
+.tipo-chip.negra { background: #2a2d35; color: #f1eee7; }
+.tipo-chip.blanca { background: #eef4fb; color: #24508f; box-shadow: inset 0 0 0 1px #c9dbf2; }
+.termo-cero { color: transparent; }

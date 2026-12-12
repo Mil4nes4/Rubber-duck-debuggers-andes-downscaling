@@ -172,7 +172,7 @@ export function Chacra() {
         <Termometro T={m.T} umbral={umbralC} cultivo={cultBase?.cultivo} />
         <div style={{ marginTop: 12 }} data-guia="pastilla">
           <span className={`etq ${k.cat === "fuerte" ? "fuerte" : k.cat === "helada" || cercaCero ? "helada" : "no"}`} style={cercaCero ? { background: colorT(m.T) } : undefined}><Ico n={k.cat !== "no" ? "copo" : cercaCero ? "cuidado" : "bien"} />{t(k.cat === "fuerte" ? "etq.fuerte" : k.cat === "helada" ? "etq.helada" : cercaCero ? "leyenda.chacra.cerca0" : "etq.no")}</span>
-          {tipoTxt && <span className="meta" style={{ marginLeft: 8, textTransform: "none", letterSpacing: 0 }}>{tipoTxt}</span>}
+          {tipoTxt && <span className={`tipo-chip ${k.tipo}`}><Ico n={k.tipo === "negra" ? "viento" : "gota"} />{tipoTxt}</span>}
         </div>
         <div className="respuesta-accion">{consejo}</div>
         <BotonEscuchar texto={hablado} />
