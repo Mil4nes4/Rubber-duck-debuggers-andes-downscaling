@@ -153,7 +153,7 @@ export const TEXTOS_VISTAS = {
   "v.viajar.voz.despacio": { es: "Maneje despacio en esos tramos.", qu: "Chay tramokunachaw allillamanta manejay.", certeza: "baja", fuente: F, nota: "Viajar.tsx: voz. «allillamanta» = despacio." },
 
   /* ---------- ui/vistas/Distrito.tsx ---------- */
-  "v.distrito.titulo.sinHelada": { es: "Ningún distrito con helada", qu: "Manam mayqan distritopis qasayuqtsu", certeza: "baja", fuente: F, nota: "Distrito.tsx: titular." },
+  "v.distrito.titulo.sinHelada": { es: "Sin helada en las zonas agrícolas de los distritos", qu: "Manam mayqan distritopis qasayuqtsu", certeza: "baja", fuente: F, nota: "Distrito.tsx: titular." },
   "v.distrito.siguiente": { es: "Sin helada prevista: revise mañana a la misma hora.", qu: "Manam qasan hamunqachu; paqarinpas chay horapi qhawariy.", certeza: "baja", fuente: F, nota: "Distrito.tsx: siguiente paso cuando no hay helada (cifra 0). Revisar con hablante." },
   "v.distrito.titulo.ninguno": { es: "Sin distritos en prioridad alta", qu: "Manam huk distritopis hatun prioridadwantsu", certeza: "media", fuente: F, nota: "Distrito.tsx: titular seguido de la noche; sin punto final (distrito.titulo.ninguno lo trae)." },
   "v.distrito.frios.nota": { es: "Mínima en la zona agrícola de cada distrito, según el pronóstico.", qu: "Distrito distritopa chakrankunachaw mas chiri, pronósticopa nishqanmanqa.", certeza: "baja", fuente: F, nota: "Distrito.tsx." },

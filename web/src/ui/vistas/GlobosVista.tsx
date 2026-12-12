@@ -152,7 +152,7 @@ function GloboDistrito({ g, children }: { g: Globo; children?: ReactNode }) {
       etiqueta={t("glb.dis.aria", { distrito: s.n })} titulo={<><IconoGlobo n="ficha" tam={16} />{s.n}</>}>
       <p className="globo-prio">
         <i style={{ background: colorSector(s) }} />
-        {s.pocos ? t("v.prioridad.pocos") : t("glb.dis.prioridad", { p: idioma === "es" ? prio.toLowerCase() : prio })}
+        {s.pocos ? t("v.prioridad.pocos") : !(s.helada > 0) ? t("etq.no") : t("glb.dis.prioridad", { p: idioma === "es" ? prio.toLowerCase() : prio })}
       </p>
       <ul className="globo-datos">
         <li><IconoGlobo n="copo" />{t("glb.dis.pct", { pct: Math.round(s.pct * 100) })}</li>

@@ -888,7 +888,7 @@ export class Escena {
         const p = this.posSector(s, 0.12 + s.pct * 0.75), sel = e.sector === s.n;
         // nombre con dato: capitales de la lista y el elegido; los demás, solo el nombre (si se ven los límites)
         if (CAPITALES.has(s.n) || sel || !s.limites) {
-          const dato = s.pocos ? ta("v.prioridad.pocos") : `${Math.round(s.pct * 100)} % · ${ta(`prioridad.${s.prioridad}`)}`;
+          const dato = s.pocos ? ta("v.prioridad.pocos") : !(s.helada > 0) ? ta("etq.no") : `${Math.round(s.pct * 100)} % · ${ta(`prioridad.${s.prioridad}`)}`;
           const m = this.marca(p, `<div class="chip-m${sel ? " sel" : ""}"><i style="background:${colorSector(s)}"></i>${s.n} ${dato}</div>`, () => this.abrirGlobo({ tipo: "distrito", n: s.n, foco: true })); m.n = s.n; m.col = !sel;
         } else if (e.limites || s.prioridad === "Alta") {
           // prioridad alta: la palabra va junto al nombre (además del color de la columna)

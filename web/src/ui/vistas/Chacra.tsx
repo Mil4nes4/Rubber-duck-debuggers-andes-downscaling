@@ -167,7 +167,7 @@ export function Chacra() {
           <ChipsNoche noches={noches} />
         </div>
         <BotonVolverGeneral />
-        <div className="respuesta-contexto"><span className="ctx-lugar"><Ico n="pin" /><b>{L.n}</b></span><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
+        <div className="respuesta-contexto"><span className="ctx-lugar"><Ico n="pin" /><b>{L.n}</b></span><span className="ctx-noche"><Ico n="luna" /><b>{nombreNoche}</b></span><span><Ico n="altura" />{t("chacra.meta", { alt: miles(L.alt) })}</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={cercaCero ? "termometro" : nh ? "plantaSol" : "helada"} />{t(cercaCero ? "v.respuesta.posible" : nh ? "v.respuesta.noHelada" : "v.respuesta.helada")}</h1>
         <div className="cifra" data-guia="cifra"><b>{fmt(m.T, 0)} °C</b><span><PictoHora hl={tx.hl(m.h)} /><Glosado texto={t("chacra.cifra", { haciaLas: haciaMin })} ids={["minima"]} /></span></div>
         <Termometro T={m.T} umbral={umbralC} cultivo={cultBase?.cultivo} />
