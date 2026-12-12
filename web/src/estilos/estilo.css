@@ -906,7 +906,7 @@ a.btn{text-decoration:none;cursor:pointer}
     --barra-movil:calc(50px + env(safe-area-inset-top));
     --controles-movil:calc(var(--barra-movil) + 6px);
     --panel-top:58vh;
-    --panel-top:58dvh;
+    --panel-top:50dvh;
     --riel-movil:calc(68px + env(safe-area-inset-bottom));
   }
   body.en-vista #barra{

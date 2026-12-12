@@ -8,7 +8,7 @@ const MOVIL_ALTO = "(max-width:860px) and (min-height:501px)";
 /** Posición del borde de arriba del panel en cada punto, como CSS (la misma que se ve al anclar). */
 const EXPRESION: Record<Ancla, string> = {
   alta: "calc(var(--barra-movil) + 8px)",
-  media: "58dvh",
+  media: "50dvh",
   baja: "calc(100dvh - var(--riel-movil) - 118px)",
 };
 
@@ -18,7 +18,7 @@ const enMovil = () => matchMedia(MOVIL_ALTO).matches;
 function posiciones(): Posiciones {
   const barra = document.getElementById("barra")?.getBoundingClientRect().bottom ?? 50;
   const riel = document.querySelector(".riel")?.getBoundingClientRect().height || 68;
-  return { alta: barra + 8, media: innerHeight * 0.58, baja: innerHeight - riel - 118 };
+  return { alta: barra + 8, media: innerHeight * 0.5, baja: innerHeight - riel - 118 };
 }
 
 interface Arrastre { id: number; y0: number; top0: number; muestras: [number, number][]; movido: boolean }

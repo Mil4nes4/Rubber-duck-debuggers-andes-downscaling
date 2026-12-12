@@ -61,3 +61,24 @@ th { text-transform: none; font-size: 13px; letter-spacing: 0; font-weight: 600;
 /* leyenda del mapa: más legible y con color */
 .leyenda { font-size: 13.5px; }
 .leyenda .pal li { padding: 2px 0; }
+
+/* ---- celular: cualquier ancho (320 a 430 px y más) ---- */
+@media (max-width: 860px) {
+  /* la pista de la barra de hora se parte en dos líneas en vez de salirse de la pantalla */
+  body.en-vista .reloj-pista { white-space: normal; max-width: calc(100vw - 24px); width: max-content; line-height: 1.25; font-size: 12px; }
+  /* los textos largos nunca se salen de su caja */
+  .tarjeta, .tarjeta * { overflow-wrap: anywhere; }
+  .tarjeta .cifra b { font-size: clamp(2.4rem, 13vw, 3.4rem); }
+  .tarjeta-respuesta .resp-t { font-size: clamp(1.4rem, 6.4vw, 1.9rem); }
+  /* botones y toques cómodos para el dedo */
+  .etq, .btn, .btn-corte { min-height: 40px; }
+  .panel .tarjeta { padding: 16px 16px 14px; }
+}
+/* pantallas bajas (celular horizontal o muy pequeño): la hoja usa menos alto */
+@media (max-width: 860px) and (max-height: 600px) {
+  body.en-vista .tarjeta-respuesta .resp-t { font-size: 1.3rem; }
+}
+
+/* ---- sin palabras ni unidades sueltas en la última línea («km» huérfano) ---- */
+h1, h2, h3, .btn, .btn-corte, .etq, .cifra span, .accion-limite, .consejo li { text-wrap: balance; }
+p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }

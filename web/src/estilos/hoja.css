@@ -1,5 +1,5 @@
 /* Hoja del panel en el celular (≤ 860 px y alto ≥ 501 px): el panel se arrastra por su manija.
-   El borde de arriba es --panel-top (lo pone HojaPanel.tsx en #vistas; por defecto 58dvh). */
+   El borde de arriba es --panel-top (lo pone HojaPanel.tsx en #vistas; por defecto 50dvh). */
 
 /* fuera de ese rango no hay manija */
 .hoja-manija { display: none; }

@@ -103,6 +103,11 @@ export function colocarGlobo(obj: Caja | null, globo: { w: number; h: number }, 
   const abajo = obj.y + obj.h + sep, arriba = obj.y - sep - globo.h;
   if (abajo + globo.h <= pantalla.h - margen) return { x, y: abajo, lado: "abajo" };
   if (arriba >= margen) return { x, y: arriba, lado: "arriba" };
+  // elemento muy alto: el globo va pegado al borde de la pantalla con más espacio libre (tapa lo menos posible)
+  const libreArriba = obj.y - margen, libreAbajo = pantalla.h - (obj.y + obj.h) - margen;
+  if (Math.max(libreArriba, libreAbajo) >= globo.h * 0.4) {
+    return libreAbajo >= libreArriba ? { x, y: limY(pantalla.h - globo.h - margen), lado: "dentro" } : { x, y: limY(margen), lado: "dentro" };
+  }
   return { x, y: limY(obj.y + obj.h - globo.h - sep), lado: "dentro" };
 }
 
