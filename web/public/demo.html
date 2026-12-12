@@ -51,6 +51,47 @@
   .pie button[aria-pressed="true"] { background: #fff; color: #0c0f16; }
   .pie kbd { padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); font: 12px/1.4 ui-monospace, Consolas, monospace; }
 
+
+  .pestanas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+  .pestanas button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; font: 650 15px/1 inherit; cursor: pointer; }
+  .pestanas button[aria-selected="true"] { background: var(--hielo); color: #0f1b2d; border-color: var(--hielo); }
+  .sello { margin-left: auto; padding: 6px 12px; border-radius: 999px; background: rgba(127,191,143,.16); color: #bfe6c8; font: 600 13px/1.2 inherit; }
+  .h1-j { font-size: clamp(24px, 2.3vw, 36px); margin: 8px 0 4px; }
+  .panel { overflow: auto; }
+  .cmp { height: min(52vh, 540px) !important; }
+  .h1-j em.g { color: #c9c3b6; }
+  .jurado .bajada { margin-bottom: 10px; font-size: clamp(13px, 1vw, 16px); max-width: 720px; }
+  .j-cuerpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: start; min-height: 0; }
+  .cmp { position: relative; height: min(58vh, 560px); aspect-ratio: 35 / 70 * 1.1; aspect-ratio: 0.55; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.15); background: #111; }
+  .cmp canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #c-fino { clip-path: inset(0 0 0 var(--corte, 50%)); }
+  .pueblos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .pueblos text { font: 700 1.5px/1 sans-serif; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: .35px; }
+  .pueblos circle { fill: #fff; stroke: #000; stroke-width: .2; }
+  .rotulo { position: absolute; top: 10px; padding: 5px 9px; border-radius: 8px; background: rgba(10,13,20,.78); font: 700 12px/1 ui-monospace, Consolas, monospace; }
+  .rotulo.izq { left: 10px; } .rotulo.der { right: 10px; color: var(--hielo); }
+  #corte { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .linea { position: absolute; top: 0; bottom: 0; left: var(--corte, 50%); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+  .linea span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #0c0f16; font-weight: 800; }
+  .escala { display: flex; align-items: center; gap: 6px; margin-top: 8px; font: 12px/1 ui-monospace, Consolas, monospace; color: var(--gris); }
+  .escala i { flex: 1; height: 10px; border-radius: 5px; }
+  .j-ctrl { display: grid; gap: 12px; min-width: 0; }
+  .grupo { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 9px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.04); color: #fff; font: 650 14px/1 inherit; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: #fff; color: #0c0f16; }
+  .chip.fria { border-color: rgba(156,195,239,.6); color: var(--hielo); }
+  .horas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .horas button { padding: 6px 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03); color: #fff; font: 650 13px/1.1 inherit; cursor: pointer; }
+  .horas button small { display: block; margin-top: 2px; font: 10px/1 ui-monospace, Consolas, monospace; color: var(--gris); }
+  .horas button[aria-pressed="true"] { background: var(--hielo); color: #0f1b2d; border-color: var(--hielo); }
+  .horas button[aria-pressed="true"] small { color: #24508f; }
+  .horas button.noche { background: rgba(10,14,28,.7); }
+  .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .resumen div { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
+  .resumen b { display: block; font-size: 22px; }
+  .resumen span { color: var(--gris); font-size: 13px; }
+  .resumen .fino b { color: var(--hielo); }
+  .resumen p { grid-column: 1 / -1; margin: 0; color: #d6dde9; font-size: 14px; line-height: 1.4; }
   @media (max-width: 900px) { body { overflow: auto; } .escenario { grid-template-columns: 1fr; height: auto; } .telefono { --alto: 760px; } }
 </style>
 </head>
@@ -64,6 +105,41 @@
 
   <section class="panel">
     <div class="marca"><img src="./logo/favicon.svg" alt="">Tamya Willay · Callejón de Huaylas</div>
+    <div class="pestanas" role="tablist">
+      <button role="tab" id="tab-jurado" aria-selected="true">Vista jurado</button>
+      <button role="tab" id="tab-recorrido" aria-selected="false">Recorrido de la app</button>
+      <span class="sello" id="sello">Modelo real · cargando…</span>
+    </div>
+
+    <div id="jurado" class="jurado">
+      <h1 class="h1-j">Del cuadro de <em class="g">27 km</em> a la quebrada de <em>3 km</em></h1>
+      <p class="bajada">Arrastre la barra: a la izquierda, el pronóstico mundial (GFS) tal como llega; a la derecha, el mismo pronóstico afinado por nuestro modelo. Datos reales de esta corrida.</p>
+      <div class="j-cuerpo">
+        <div class="j-mapa">
+          <div class="cmp" id="cmp">
+            <canvas id="c-gfs" width="35" height="70"></canvas>
+            <canvas id="c-fino" width="35" height="70"></canvas>
+            <svg id="pueblos" class="pueblos" viewBox="0 0 35 70" preserveAspectRatio="none"></svg>
+            <div class="rotulo izq">GFS 27 km</div><div class="rotulo der">Modelo 3 km</div>
+            <input type="range" id="corte" min="0" max="100" value="50" aria-label="Comparar 27 km y 3 km">
+            <div class="linea" id="linea"><span>⇆</span></div>
+          </div>
+          <div class="escala" id="escala"></div>
+        </div>
+        <div class="j-ctrl">
+          <div class="grupo" id="vars"></div>
+          <div class="grupo" id="dias"></div>
+          <div class="horas" id="horas"></div>
+          <div class="grupo">
+            <button id="ahora" class="chip">Ahora</button>
+            <button id="fria" class="chip fria">❄ Hora más fría</button>
+          </div>
+          <div class="resumen" id="resumen"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="recorrido" hidden>
     <h1>La cordillera, <em>a 3 km</em>, en el celular del agricultor.</h1>
     <p class="bajada">Pronóstico real de hoy (GFS vía Open-Meteo) afinado a 3 km por nuestro modelo, que se actualiza solo cada 6 horas. Así lo usa cada persona:</p>
 
@@ -96,6 +172,7 @@
         <span class="detalle">Del cuadro de 27 km a la quebrada de 3 km; <b>qué tan bien funciona</b> (puntaje del reto frente al modelo base), <b>dónde falla</b> y para quién está pensado.</span></span>
       </button></li>
     </ol>
+    </div>
 
     <div class="pie">
       <button type="button" id="atras" aria-label="Paso anterior">← Anterior</button>
@@ -140,6 +217,120 @@
   // (misma clave que usa la app: con el idioma guardado no muestra la pantalla de bienvenida)
   try { if (!localStorage.getItem("cordillera3km.idioma")) localStorage.setItem("cordillera3km.idioma", "es"); } catch (e) {}
   ir(0, true);
+
+  /* ---------- Vista jurado: GFS 27 km frente al modelo 3 km con los datos publicados ---------- */
+  const PUEBLOS = [["Caraz",-9.048,-77.81],["Yungay",-9.139,-77.745],["Carhuaz",-9.281,-77.646],["Huaraz",-9.527,-77.528],["Recuay",-9.722,-77.455],["Chacas",-9.162,-77.366],["Cátac",-9.8,-77.43]];
+  const VARS = { T: { n: "Temperatura", u: "°C" }, RH: { n: "Humedad", u: "%" }, VEL: { n: "Viento", u: "km/h" } };
+  const st = { v: "T", h: 0 };
+  let D = null;
+  const mezcla = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+  function rampa(paradas, x) {
+    if (x <= paradas[0][0]) return paradas[0][1];
+    for (let i = 1; i < paradas.length; i++) if (x <= paradas[i][0]) { const [x0, c0] = paradas[i - 1], [x1, c1] = paradas[i]; return mezcla(c0, c1, (x - x0) / (x1 - x0)); }
+    return paradas[paradas.length - 1][1];
+  }
+  const ESC = {
+    T: [[-8, [76, 40, 130]], [-3, [92, 70, 180]], [0, [61, 116, 212]], [3, [156, 195, 239]], [8, [240, 226, 180]], [13, [240, 170, 90]], [20, [205, 70, 55]]],
+    RH: [[10, [214, 170, 110]], [50, [235, 235, 225]], [80, [120, 170, 220]], [100, [30, 70, 150]]],
+    VEL: [[0, [235, 240, 245]], [15, [160, 200, 230]], [30, [110, 120, 210]], [50, [120, 50, 160]], [80, [60, 10, 90]]],
+  };
+  const fmt = (x, d = 1) => x.toFixed(d).replace(".", ",");
+  const horaPe = (hu) => (+hu.slice(8, 10) + 19) % 24;
+  const ampm = (h) => (h % 12 || 12) + (h < 12 ? " a. m." : " p. m.");
+  async function cargar() {
+    const meta = await (await fetch("./datos/pronostico.json", { cache: "no-store" })).json();
+    const buf = await (await fetch("./datos/" + meta.binario.archivo, { cache: "no-store" })).arrayBuffer();
+    const a = new Int16Array(buf), H = meta.horas_utc.length, V = meta.variables.length;
+    const F = meta.grilla.filas, C = meta.grilla.cols, gF = meta.gfs_grilla.filas, gC = meta.gfs_grilla.cols;
+    const nF = H * V * F * C;
+    // celda GFS más cercana a cada celda de 3 km (así se ve el cuadro grueso tal como llega)
+    const near = (arr, x) => { let k = 0; arr.forEach((y, i) => { if (Math.abs(y - x) < Math.abs(arr[k] - x)) k = i; }); return k; };
+    const mapa = new Int32Array(F * C);
+    for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) mapa[f * C + c] = near(meta.gfs_grilla.lats, meta.grilla.lats[f]) * gC + near(meta.gfs_grilla.lons, meta.grilla.lons[c]);
+    const iv = (n) => meta.variables.indexOf(n);
+    const leer = (fino, h, v, i) => fino ? a[((h * V + v) * F * C) + i] * meta.escala : a[nF + ((h * V + v) * gF * gC) + mapa[i]] * meta.escala;
+    const campo = (fino, h, var_) => {
+      const out = new Float32Array(F * C);
+      for (let i = 0; i < F * C; i++) {
+        if (var_ === "VEL") out[i] = Math.hypot(leer(fino, h, iv("U"), i), leer(fino, h, iv("V"), i)) * 3.6;
+        else out[i] = leer(fino, h, iv(var_), i);
+      }
+      return out;
+    };
+    D = { meta, F, C, H, campo };
+    const g = new Date(meta.generado_utc);
+    document.getElementById("sello").textContent = "Modelo real · " + (meta.modelo.nombre || "") + " · corrida del " + g.toLocaleString("es-PE", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Lima" });
+    dibujarPueblos(); armarControles(); st.h = horaAhora(); pintar();
+  }
+  function dibujarPueblos() {
+    const { meta, F, C } = D, la = meta.grilla.lats, lo = meta.grilla.lons;
+    const svg = document.getElementById("pueblos");
+    svg.innerHTML = PUEBLOS.map(([n, lat, lon]) => {
+      const x = (lon - lo[0]) / (lo[C - 1] - lo[0]) * (C - 1) + .5, y = (F - 1 - (lat - la[0]) / (la[F - 1] - la[0]) * (F - 1)) + .5;
+      return `<circle cx="${x}" cy="${y}" r=".45"/><text x="${x + .8}" y="${y + .5}">${n}</text>`;
+    }).join("");
+  }
+  function horaAhora() {
+    const ahora = Date.now(); let k = 0;
+    D.meta.horas_utc.forEach((hu, i) => { const t = Date.UTC(+hu.slice(0, 4), +hu.slice(4, 6) - 1, +hu.slice(6, 8), +hu.slice(8, 10)); if (t <= ahora) k = i; });
+    return k;
+  }
+  function armarControles() {
+    const vars = document.getElementById("vars");
+    vars.innerHTML = Object.entries(VARS).map(([k, x]) => `<button class="chip" data-v="${k}">${x.n}</button>`).join("");
+    vars.onclick = (e) => { const b = e.target.closest("button"); if (b) { st.v = b.dataset.v; pintar(); } };
+    const dias = [...new Set(D.meta.horas_utc.map((hu, i) => diaDe(i)))];
+    document.getElementById("dias").innerHTML = dias.map((d) => `<button class="chip" data-d="${d}">${d}</button>`).join("");
+    document.getElementById("dias").onclick = (e) => { const b = e.target.closest("button"); if (b) { const i = D.meta.horas_utc.findIndex((_, k) => diaDe(k) === b.dataset.d); st.h = i; pintar(); } };
+    document.getElementById("ahora").onclick = () => { st.h = horaAhora(); pintar(); };
+    document.getElementById("fria").onclick = () => { st.v = "T"; st.h = horaMasFria(); pintar(); };
+    document.getElementById("corte").oninput = (e) => document.getElementById("cmp").style.setProperty("--corte", e.target.value + "%");
+  }
+  function diaDe(i) {
+    const hu = D.meta.horas_utc[i], t = new Date(Date.UTC(+hu.slice(0, 4), +hu.slice(4, 6) - 1, +hu.slice(6, 8), +hu.slice(8, 10)) - 5 * 3600e3);
+    return t.toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  }
+  function horaMasFria() {
+    // hora con la temperatura media más baja en las próximas 24 h, sin las 6–8 p. m. (salto del reinicio diario del WRF)
+    let k = st.h, m = Infinity;
+    for (let i = horaAhora(); i < Math.min(D.H, horaAhora() + 24); i++) {
+      const hl = horaPe(D.meta.horas_utc[i]); if (hl >= 18 && hl <= 20) continue;
+      const c = D.campo(true, i, "T"); let s = 0; for (const x of c) s += x; if (s / c.length < m) { m = s / c.length; k = i; }
+    }
+    return k;
+  }
+  function pintarCanvas(id, campo) {
+    const { F, C } = D, cv = document.getElementById(id), ctx = cv.getContext("2d"), img = ctx.createImageData(C, F);
+    for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) {
+      const col = rampa(ESC[st.v], campo[f * C + c]), j = ((F - 1 - f) * C + c) * 4;
+      img.data[j] = col[0]; img.data[j + 1] = col[1]; img.data[j + 2] = col[2]; img.data[j + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function pintar() {
+    const g = D.campo(false, st.h, st.v), f = D.campo(true, st.h, st.v);
+    pintarCanvas("c-gfs", g); pintarCanvas("c-fino", f);
+    document.querySelectorAll("#vars button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === st.v)));
+    const dia = diaDe(st.h);
+    document.querySelectorAll("#dias button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === dia)));
+    const hs = D.meta.horas_utc.map((hu, i) => [hu, i]).filter(([, i]) => diaDe(i) === dia);
+    document.getElementById("horas").innerHTML = hs.map(([hu, i]) => { const hl = horaPe(hu); return `<button data-i="${i}" class="${hl >= 19 || hl < 6 ? "noche" : ""}" aria-pressed="${i === st.h}">${ampm(hl)}<small>${hu.slice(8, 10)} UTC</small></button>`; }).join("");
+    document.getElementById("horas").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.h = +b.dataset.i; pintar(); } };
+    const esc = ESC[st.v], u = VARS[st.v].u;
+    document.getElementById("escala").innerHTML = `<span>${esc[0][0]}</span><i style="background:linear-gradient(90deg,${esc.map(([x, c]) => `rgb(${c})`).join(",")})"></i><span>${esc[esc.length - 1][0]} ${u}</span>`;
+    const mn = (x) => Math.min(...x), mx = (x) => Math.max(...x);
+    const bajo0 = (x) => x.filter((v) => v <= 0).length;
+    let txt;
+    if (st.v === "T") txt = `<div><span>GFS 27 km · rango</span><b>${fmt(mn(g))} a ${fmt(mx(g))} °C</b><span>${bajo0(g)} celdas ≤ 0 °C</span></div><div class="fino"><span>Modelo 3 km · rango</span><b>${fmt(mn(f))} a ${fmt(mx(f))} °C</b><span>${bajo0(f)} celdas ≤ 0 °C</span></div>`;
+    else txt = `<div><span>GFS 27 km · rango</span><b>${fmt(mn(g), 0)}–${fmt(mx(g), 0)} ${u}</b></div><div class="fino"><span>Modelo 3 km · rango</span><b>${fmt(mn(f), 0)}–${fmt(mx(f), 0)} ${u}</b></div>`;
+    const hl = horaPe(D.meta.horas_utc[st.h]);
+    txt += `<p>${dia}, ${ampm(hl)} (hora del Perú). El modelo distingue valles, laderas y cumbres que en el cuadro de 27 km comparten un solo valor.${hl >= 18 && hl <= 20 ? " Ojo: entre 6 y 8 p. m. el modelo puede mostrar un salto aprendido del reinicio diario de la simulación WRF." : ""}</p>`;
+    document.getElementById("resumen").innerHTML = txt;
+  }
+  const tabJ = document.getElementById("tab-jurado"), tabR = document.getElementById("tab-recorrido");
+  function pestana(j) { tabJ.setAttribute("aria-selected", String(j)); tabR.setAttribute("aria-selected", String(!j)); document.getElementById("jurado").hidden = !j; document.getElementById("recorrido").hidden = j; }
+  tabJ.onclick = () => pestana(true); tabR.onclick = () => pestana(false);
+  cargar().catch((e) => { document.getElementById("sello").textContent = "No se pudo leer el pronóstico"; console.error(e); });
 </script>
 </body>
 </html>
