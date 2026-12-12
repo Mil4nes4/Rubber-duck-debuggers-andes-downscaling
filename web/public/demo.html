@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamya Willay · Demo en celular</title>
+<link rel="icon" href="./logo/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --fondo: #070b14; --papel: #f8f6f1; --hielo: #9cc3ef; --ambar: #f2c14e; --gris: #a9b3c4; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(1200px 700px at 30% 20%, #15233d 0%, var(--fondo) 60%); color: #fff;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+  .escenario { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center;
+    height: 100%; padding: clamp(16px, 3vh, 36px) clamp(20px, 4vw, 64px); }
+
+  /* celular */
+  .telefono-caja { height: 100%; display: grid; place-items: center; }
+  .telefono { --alto: min(calc(100vh - 2 * clamp(16px, 3vh, 36px)), 900px); --escala: calc(var(--alto) / 868px);
+    width: calc(414px * var(--escala)); height: var(--alto); position: relative; }
+  .marco { position: absolute; left: 0; top: 0; width: 414px; height: 868px; transform: scale(var(--escala)); transform-origin: 0 0;
+    border-radius: 56px; background: #0c0f16; padding: 12px; box-shadow: 0 0 0 2px #2a3142, 0 40px 90px -30px rgba(0,0,0,.9), inset 0 0 0 2px #1b2130; }
+  .pantalla { width: 390px; height: 844px; border: 0; border-radius: 44px; background: #fff; display: block; }
+
+  /* explicación */
+  .panel { max-width: 760px; height: 100%; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+  .marca { display: flex; align-items: center; gap: 12px; color: var(--gris); font: 600 14px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+  .marca img { width: 30px; height: 30px; }
+  h1 { margin: 14px 0 6px; font-weight: 300; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.02; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--hielo); }
+  .bajada { margin: 0 0 22px; color: #d6dde9; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.45; max-width: 640px; }
+  .pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; overflow: auto; min-height: 0; }
+  .paso { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; width: 100%; text-align: left; cursor: pointer;
+    padding: 12px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: inherit; font: inherit; }
+  .paso:hover { background: rgba(255,255,255,.07); }
+  .paso:focus-visible { outline: 2px solid var(--hielo); outline-offset: 2px; }
+  .paso .num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.08); font: 700 18px/1 ui-monospace, Consolas, monospace; color: var(--gris); }
+  .paso h2 { margin: 2px 0 0; font-size: clamp(17px, 1.4vw, 21px); font-weight: 650; }
+  .paso .rol { display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; vertical-align: 2px; background: rgba(255,255,255,.12); color: #dfe6f1; }
+  .paso .rol.principal { background: var(--hielo); color: #0f1b2d; }
+  .paso .rol.canal { background: var(--ambar); color: #2a1d00; }
+  .paso .detalle { display: none; margin: 8px 0 2px; color: #d6dde9; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.45; }
+  .paso .detalle b { color: #fff; }
+  .paso .detalle .valor { display: block; margin-top: 8px; padding-left: 12px; border-left: 3px solid var(--ambar); color: #f5e6bd; }
+  .paso.on { background: rgba(156,195,239,.10); border-color: rgba(156,195,239,.45); }
+  .paso.on .num { background: var(--hielo); color: #0f1b2d; }
+  .paso.on .detalle { display: block; }
+  .pie { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; color: var(--gris); font-size: 14px; }
+  .pie button { padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
+  .pie button:hover { background: rgba(255,255,255,.1); }
+  .pie button[aria-pressed="true"] { background: #fff; color: #0c0f16; }
+  .pie kbd { padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+
+  @media (max-width: 900px) { body { overflow: auto; } .escenario { grid-template-columns: 1fr; height: auto; } .telefono { --alto: 760px; } }
+</style>
+</head>
+<body>
+<main class="escenario">
+  <div class="telefono-caja">
+    <div class="telefono" aria-label="La aplicación tal como se ve en un celular">
+      <div class="marco"><iframe class="pantalla" id="pantalla" title="Tamya Willay en un celular" src="./#chacra"></iframe></div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="marca"><img src="./logo/favicon.svg" alt="">Tamya Willay · Callejón de Huaylas</div>
+    <h1>La cordillera, <em>a 3 km</em>, en el celular del agricultor.</h1>
+    <p class="bajada">Pronóstico real de hoy (GFS vía Open-Meteo) afinado a 3 km por nuestro modelo, que se actualiza solo cada 6 horas. Así lo usa cada persona:</p>
+
+    <ol class="pasos" id="pasos">
+      <li><button class="paso" data-hash="chacra" data-ligero="0">
+        <span class="num">1</span>
+        <span><h2>Mi chacra <span class="rol principal">Usuario principal</span></h2>
+        <span class="detalle">El agricultor busca su pueblo y ve, en una frase, <b>si helará esta noche</b>, la <b>mínima y a qué hora</b>, y <b>qué hacer antes</b> (regar, cubrir). Puede elegir su cultivo y su etapa, y escuchar el aviso.
+        <span class="valor">Decide al atardecer si protege su chacra, con su quebrada y no con un cuadro de 27 km.</span></span></span>
+      </button></li>
+      <li><button class="paso" data-hash="distrito">
+        <span class="num">2</span>
+        <span><h2>Mi distrito <span class="rol canal">Cómo le llega el aviso</span></h2>
+        <span class="detalle">La municipalidad o la agencia agraria ve <b>qué distritos priorizar</b>, <b>antes de qué hora avisar</b> y copia un <b>comunicado listo para WhatsApp o radio</b>. Si hoy no hiela, puede ver una noche de archivo con helada.
+        <span class="valor">En el Áncash rural casi todos tienen señal, pero menos de la mitad usa internet (INEI 2024): el aviso viaja por WhatsApp, radio y voz.</span></span></span>
+      </button></li>
+      <li><button class="paso" data-hash="subir">
+        <span class="num">3</span>
+        <span><h2>Voy a subir <span class="rol">También sirve</span></h2>
+        <span class="detalle">Para montañistas: <b>la franja con menos frío y viento</b> en la cumbre y a qué hora salir. No predice lluvia ni tormentas; remite al SENAMHI.</span></span>
+      </button></li>
+      <li><button class="paso" data-hash="viajar">
+        <span class="num">4</span>
+        <span><h2>Voy a viajar <span class="rol">También sirve</span></h2>
+        <span class="detalle">Para conductores que cruzan Punta Olímpica: <b>riesgo de hielo</b> en la ruta según la hora de salida, con el paso por el túnel y la llegada.</span></span>
+      </button></li>
+      <li><button class="paso" data-hash="como">
+        <span class="num">5</span>
+        <span><h2>Cómo funciona <span class="rol">Método</span></h2>
+        <span class="detalle">Del cuadro de 27 km a la quebrada de 3 km; <b>qué tan bien funciona</b> (puntaje del reto frente al modelo base), <b>dónde falla</b> y para quién está pensado.</span></span>
+      </button></li>
+    </ol>
+
+    <div class="pie">
+      <button type="button" id="atras" aria-label="Paso anterior">← Anterior</button>
+      <button type="button" id="adelante" aria-label="Paso siguiente">Siguiente →</button>
+      <button type="button" id="ligero" aria-pressed="false" title="Mapa en 2D, más rápido: útil si el proyector o la red van lentos">Modo liviano</button>
+      <button type="button" id="recargar" title="Volver a cargar la aplicación">Recargar</button>
+      <span>Teclado: <kbd>←</kbd> <kbd>→</kbd> · <kbd>F</kbd> pantalla completa</span>
+    </div>
+  </section>
+</main>
+<script>
+  const pantalla = document.getElementById("pantalla");
+  const pasos = [...document.querySelectorAll(".paso")];
+  let actual = 0, ligero = false;
+  const base = () => (ligero ? "./?sin3d" : "./");
+  function ir(i, recargar) {
+    actual = Math.max(0, Math.min(pasos.length - 1, i));
+    pasos.forEach((p, k) => p.classList.toggle("on", k === actual));
+    pasos[actual].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const hash = pasos[actual].dataset.hash;
+    try {
+      // misma página publicada: si ya está cargada, solo cambia la vista (sin recargar el mapa)
+      if (!recargar && pantalla.contentWindow && pantalla.contentWindow.location.pathname) {
+        pantalla.contentWindow.location.hash = hash;
+        return;
+      }
+    } catch (e) { /* otro origen: se recarga */ }
+    pantalla.src = base() + "#" + hash;
+  }
+  pasos.forEach((p, i) => p.addEventListener("click", () => ir(i)));
+  document.getElementById("atras").onclick = () => ir(actual - 1);
+  document.getElementById("adelante").onclick = () => ir(actual + 1);
+  document.getElementById("recargar").onclick = () => ir(actual, true);
+  document.getElementById("ligero").onclick = (e) => { ligero = !ligero; e.currentTarget.setAttribute("aria-pressed", String(ligero)); ir(actual, true); };
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.tagName === "IFRAME") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); ir(actual + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); ir(actual - 1); }
+    else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  });
+  // la app se abre directo en la vista, sin la pantalla de bienvenida ni la guía automática
+  // (misma clave que usa la app: con el idioma guardado no muestra la pantalla de bienvenida)
+  try { if (!localStorage.getItem("cordillera3km.idioma")) localStorage.setItem("cordillera3km.idioma", "es"); } catch (e) {}
+  ir(0, true);
+</script>
+</body>
+</html>
