@@ -206,6 +206,7 @@ describe("arreglos de las vistas (08/12)", () => {
   it("rótulo de modelo provisional", () => {
     expect(modeloProvisional({ ejemplo: false, modelo: { archivo: "modelo_provisional.pt" } })).toBe(true);
     expect(modeloProvisional({ ejemplo: false, modelo: { archivo: "modelo_final.pt" } })).toBe(false);
+    expect(modeloProvisional({ ejemplo: false, modelo: { archivo: "modelo_udv_e45.pt" } })).toBe(false);
     expect(modeloProvisional({ ejemplo: true, modelo: { nombre: "datos de ejemplo" } })).toBe(false);
     expect(modeloProvisional({ ejemplo: false, modelo: { nombre: "peso_mayjun" } })).toBe(true);
   });

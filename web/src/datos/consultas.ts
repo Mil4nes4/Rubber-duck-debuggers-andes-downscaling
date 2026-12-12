@@ -11,7 +11,9 @@ import { calcularNoches, fechaNoche, LAPSO, nocheConFecha, ZONA_AGRICOLA_M, type
  */
 export function modeloProvisional(meta: Pick<MetaPronostico, "ejemplo" | "modelo">): boolean {
   if (meta.ejemplo) return false;
-  return !/modelo_final\.pt$/.test(meta.modelo?.archivo ?? "");
+  const archivo = meta.modelo?.archivo;
+  if (archivo) return /provisional/i.test(archivo);   // modelo_final.pt, modelo_udv_e45.pt… son modelos finales
+  return true;
 }
 
 export type Sentido = "ida" | "vuelta";
