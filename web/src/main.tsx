@@ -9,6 +9,7 @@ import "./estilos/transicion.css";
 import "./estilos/hoja.css";
 import "./estilos/pictos.css";
 import "./estilos/mejoras.css";
+import "./estilos/ambiente.css";
 
 createRoot(document.getElementById("raiz")!).render(<StrictMode><App /></StrictMode>);
 

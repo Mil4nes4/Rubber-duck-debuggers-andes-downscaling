@@ -21,6 +21,7 @@ import { BarraCultivos, LeyendaCultivo } from "./CultivosMapa";
 import { modo3d, useSin3d } from "../sin3d";
 import { GlobosVista } from "./vistas/GlobosVista";
 import { HojaManija } from "./HojaPanel";
+import { Ambiente } from "./Ambiente";
 
 export const CON_RELOJ: Vista[] = ["subir", "viajar", "como"];
 
@@ -101,6 +102,7 @@ export function Vistas() {
   useEffect(() => { setLeyAbierta(false); }, [vista]);
   return (
     <section id="vistas">
+      <Ambiente />
       <nav className="riel" aria-label={t("vistas.riel.aria")}>
         {VISTAS.map((v) => (
           <button key={v} className={vista === v ? "on" : ""} aria-current={vista === v ? "page" : undefined} onClick={() => S.irA(v)}>

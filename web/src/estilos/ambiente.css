@@ -1,0 +1,74 @@
+/* Capa de ambiente (ui/Ambiente.tsx): escarcha en los bordes y líneas de viento.
+   Va primero dentro de #vistas: se pinta debajo del panel, la barra, el reloj y los controles, así que
+   nunca baja el contraste del texto ni tapa botones. No recibe toques y no tiene texto.
+   Movimiento reducido: sin animación ni cristales, solo una viñeta estática suave.
+   Modo ligero (body.ligero) y 2D (body.sin3d): sin viento, sin brillo ni crecimiento de los cristales. */
+
+.ambiente{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+.ambiente *{pointer-events:none}
+
+/* ---------- escarcha ---------- */
+.amb-escarcha{position:absolute;inset:0;opacity:0;transition:opacity 1.6s cubic-bezier(.22,1,.36,1);
+  /* viñeta helada: blanco azulado que entra desde los bordes, el centro queda limpio */
+  background:
+    radial-gradient(ellipse 130% 110% at 50% 50%,transparent 58%,rgba(206,232,255,.20) 80%,rgba(232,245,255,.46) 100%);
+  box-shadow:inset 0 0 28px 2px rgba(225,242,255,.45)}
+.ambiente[data-escarcha="1"] .amb-escarcha{opacity:.75}
+.ambiente[data-escarcha="2"] .amb-escarcha{opacity:1}
+
+.amb-esq{position:absolute;--t:clamp(96px,24vmin,210px);width:var(--t);height:var(--t);overflow:visible;
+  fill:none;stroke-linecap:round;filter:drop-shadow(0 0 1.2px rgba(40,90,150,.7))}
+.ambiente[data-escarcha="2"] .amb-esq{--t:clamp(124px,32vmin,290px)}
+.amb-plumas{stroke:rgba(244,250,255,.9);stroke-width:1.5}
+.amb-copos{stroke:#fff;stroke-width:1.6}
+.amb-esq.ai{left:0;top:0;transform-origin:0 0}
+.amb-esq.ad{right:0;top:0;transform-origin:100% 0}
+.amb-esq.bi{left:0;bottom:0;transform-origin:0 100%}
+.amb-esq.bd{right:0;bottom:0;transform-origin:100% 100%}
+/* los cristales crecen desde la esquina una vez, al aparecer (solo escala: se compone en la GPU) */
+@keyframes amb-crece{from{transform:scale(.78)}to{transform:none}}
+.ambiente:not([data-escarcha="0"]) .amb-esq{animation:amb-crece 1.8s cubic-bezier(.22,1,.36,1) both}
+
+/* celular: la barra superior y la hoja tapan parte de las esquinas; las de arriba bajan bajo la barra */
+@media (max-width:860px){
+  .amb-esq.ai,.amb-esq.ad{top:calc(52px + env(safe-area-inset-top))}
+  .amb-esq{--t:clamp(88px,30vmin,150px)}
+  .ambiente[data-escarcha="2"] .amb-esq{--t:clamp(112px,40vmin,190px)}
+}
+
+/* ---------- viento (Voy a subir, semáforo ámbar o rojo) ---------- */
+.amb-viento{position:absolute;inset:0;overflow:hidden;animation:amb-entra .9s ease-out both}
+@keyframes amb-entra{from{opacity:0}to{opacity:1}}
+.amb-viento i{position:absolute;left:0;top:calc(10% + var(--k) * 8.5%);width:clamp(70px,20vw,230px);height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85) 40%,#fff 62%,transparent);
+  box-shadow:0 1px 1px rgba(20,40,70,.28);
+  opacity:0;transform:translate3d(-35vw,0,0);will-change:transform,opacity;
+  animation:amb-sopla 3.4s linear infinite;animation-delay:calc(var(--k) * -.53s)}
+.amb-viento i:nth-child(3n){width:clamp(50px,13vw,150px);animation-duration:4.1s}
+.amb-viento i:nth-child(3n+1){animation-duration:2.9s}
+@keyframes amb-sopla{
+  0%{transform:translate3d(-35vw,0,0);opacity:0}
+  18%{opacity:.85}
+  82%{opacity:.85}
+  100%{transform:translate3d(115vw,-4vh,0);opacity:0}
+}
+/* ámbar: pocas líneas y lentas; rojo: todas, más rápidas */
+.ambiente[data-viento="1"] .amb-viento i:nth-child(n+6){display:none}
+.ambiente[data-viento="1"] .amb-viento i{animation-duration:4.6s}
+.ambiente[data-viento="2"] .amb-viento i{animation-duration:2.3s}
+.ambiente[data-viento="2"] .amb-viento i:nth-child(3n){animation-duration:2.8s}
+
+/* ---------- modo ligero y 2D: lo estático se queda, lo caro se va ---------- */
+body.ligero .amb-viento,body.sin3d .amb-viento{display:none}
+body.ligero .amb-esq,body.sin3d .amb-esq{filter:none;animation:none}
+body.ligero .amb-escarcha,body.sin3d .amb-escarcha{box-shadow:none}
+
+/* ---------- movimiento reducido: viñeta estática muy suave ---------- */
+.ambiente[data-reducido] .amb-escarcha{transition:none}
+.ambiente[data-reducido][data-escarcha="1"] .amb-escarcha,.ambiente[data-reducido][data-escarcha="2"] .amb-escarcha{opacity:.4}
+.ambiente[data-reducido] .amb-esq,.ambiente[data-reducido] .amb-viento{display:none}
+@media (prefers-reduced-motion:reduce){
+  .amb-escarcha{transition:none}
+  .amb-esq,.amb-viento{display:none}
+}
+@media print{ .ambiente{display:none} }
