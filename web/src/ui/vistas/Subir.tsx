@@ -1,4 +1,4 @@
-import { Ico } from "../Iconos";
+import { Ico, Icono } from "../Iconos";
 import { Picto } from "../Pictos";
 import { Glosado } from "../Termino";
 import { useEffect, useRef, type KeyboardEvent } from "react";
@@ -64,6 +64,11 @@ export function Subir() {
   // día de la salida: el de la hora de inicio de la franja, o el día anterior si la marcha cruza la medianoche
   const diaDep = f && sal ? M.horas[f.ini].dia - (tx.hl(f.ini) - sal.horas < 0 ? 1 : 0) : -1;
   const diaSal = tx.diaTxt(Math.max(0, M.horas.findIndex((x) => x.dia === diaDep)));
+  // hora de salida corta («7 a. m.») y si sale de noche: para los hitos y su línea en «Ver detalles»
+  const horaSal = sal ? haciaLas(sal.salida, idioma).replace(/^hacia /, "").replace(/^las? /, "") : "";
+  const oscuro = !!sal && sal.salida < LUZ_INI;
+  // en español, «10 a. m.» no se parte en dos líneas dentro de los hitos (en quechua sí, entre palabras)
+  const pegar = (s: string) => (idioma === "es" ? s.replace(/ /g, " ") : s);
   const horaLas = (hl: number) => (idioma === "es" ? aLas(hl, idioma).replace(/^a /, "") : horaAP(hl, idioma));
   const salida = f && sal ? t("v.subir.salida", {
     destino: corto(L.n), ini: horaLas(tx.hl(f.ini)), fin: horaLas(tx.hl(Math.min(M.H - 1, f.fin + 1))),
@@ -112,13 +117,29 @@ export function Subir() {
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="altura" />{miles(L.alt)} m</span><span><Ico n="area" /><Glosado texto={t("v.respuesta.estimacion")} ids={["km3"]} /></span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={w.mejor ? "sol" : "viento"} />{t(w.mejor ? "v.respuesta.mejor" : "v.respuesta.sinVentana")}</h1>
-        {f && <p className="respuesta-franja"><Ico n="reloj" />{t("sub.franja.corta", { tramo: tramo(f) })}</p>}
+        {f && sal ? (
+          /* dos hitos: salida desde el punto de partida → franja con menos frío y viento en el destino */
+          <div className="sub-hitos" role="group" aria-label={t("v.subir.hitos.aria")}>
+            <div className={`sub-hito${oscuro ? " oscuro" : ""}`}>
+              <span className="sub-hito-ico"><Ico n={oscuro ? "luna" : "marcha"} /></span>
+              <small>{t("v.subir.hito.salida")}</small>
+              <b>{pegar(horaSal)}</b>
+              <span className="sub-hito-dia">{t("v.subir.hito.cuando", { dia: diaSal, desde: sal.desde })}</span>
+            </div>
+            <div className="sub-hitos-via"><span>{t("v.subir.hito.marcha", { h: sal.horas })}</span></div>
+            <div className="sub-hito destino">
+              <span className="sub-hito-ico"><Icono vista="subir" /></span>
+              <small>{t("v.respuesta.mejor")}</small>
+              <b>{pegar(tx.horaAP(f.ini))}–{pegar(tx.horaAP(Math.min(M.H - 1, f.fin + 1)))}</b>
+              <span className="sub-hito-dia">{tx.diaTxt(f.ini)}</span>
+            </div>
+          </div>
+        ) : f && <p className="respuesta-franja"><Ico n="reloj" />{t("sub.franja.corta", { tramo: tramo(f) })}</p>}
         {w.mejor && <p className="nota">{t("sub.lluvia.alcance")}</p>}
         <div className="cifra" data-guia="cifra"><b>{fmt(d.sens, 0)} °C</b><span><Ico n="sensacion" /><Glosado texto={t("subir.cifra", { cuando: cuandoSubir(tx, hora, idioma) })} ids={["sensacion"]} /></span></div>
         <div data-guia="pastilla">
           <span className={"etq " + d.sem} style={{ background: SEMC[d.sem] }}><Ico n={ICONO_SEMAFORO[d.sem]} />{semPalabra(d.sem, idioma)}</span>
         </div>
-        {sal && f && <p className="respuesta-franja"><Ico n={sal.salida < LUZ_INI ? "luna" : "marcha"} />{t("v.respuesta.salirAprox", { dia: diaSal, hora: haciaLas(sal.salida, idioma).replace(/^hacia /, "").replace(/^las? /, "") })}</p>}
         <div className="respuesta-accion">
           <button className="btn" onClick={() => {
             const plan = document.getElementById("plan-subir");
@@ -129,7 +150,10 @@ export function Subir() {
         </div>
         <AvisoEjemplo />
         <Detalle titulo={t("v.subir.detalles")}>
-          {!w.mejor && <p className="nota">{t("subir.resp.sin", { n: M.H })}</p>}
+          {/* las dos líneas que resume el gráfico de hitos, completas */}
+          {f && sal && <p className="respuesta-franja"><Ico n="reloj" />{t("sub.franja.corta", { tramo: tramo(f) })}</p>}
+          {f && sal && <p className="respuesta-franja"><Ico n={oscuro ? "luna" : "marcha"} />{t("v.respuesta.salirAprox", { dia: diaSal, hora: horaSal })}</p>}
+          {!w.mejor &&<p className="nota">{t("subir.resp.sin", { n: M.H })}</p>}
           <p className="nota">{t("v.subir.alcance", { destino: L.n })}</p>
           {salida && <p className="contexto salida-subir">{salida}</p>}
           {!w.mejor && <p className="contexto">{t("subir.menosDura", { cuando: cuandoSubir(tx, w.menosDura.h, idioma), sens: fmt(w.menosDura.sens, 0) })}</p>}
