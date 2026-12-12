@@ -94,7 +94,7 @@ export function Como() {
         <p className="nota">{t("v.como.mantener.nota")}</p>
       </Tarjeta>
       <Tarjeta titulo={t("v.como.val.t")} icono="lista">
-        <p className="contexto val-activo"><b>{t("v.como.val.activo")}</b> {meta.modelo.descripcion ?? meta.modelo.nombre}. {t("v.como.val.activo.d")}</p>
+        <p className="contexto val-activo"><b>{t("v.como.val.activo")}</b> {meta.modelo.descripcion ?? meta.modelo.nombre}. {t(meta.modelo.nombre === "mezcla" ? "v.como.val.activo.mezcla" : "v.como.val.activo.d")}</p>
         <p className="val-sub">{t("v.como.val.sub")}</p>
         {/* cifras de README.md («Envío final del equipo») y REPORTE_PRODUCTO.md §1: misma validación de 3 cortes temporales */}
         <p className="contexto">{t("v.como.val.que")}</p>
