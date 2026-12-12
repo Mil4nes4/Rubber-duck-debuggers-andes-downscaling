@@ -1,13 +1,14 @@
 import type { PointerEvent as RPointerEvent, ReactNode } from "react";
 import { enlaceWhatsApp, modeloProvisional, selloPronostico } from "../../datos/consultas";
 import { fechaDiaLocal } from "../../datos/modelo";
-import { useEstado } from "../../estado";
+import { tienda, useEstado } from "../../estado";
 import { nocheDe, useT } from "../../i18n/usar";
 import { useEscena } from "../contexto";
 import { Ico, type NombreIcono } from "../Iconos";
 import { Glosado } from "../Termino";
 import { fechaHoraPeruI } from "../texto";
 import { useModeloVista } from "./CasoHelada";
+import { compartirImagen, datosDeTarjeta } from "./imagenAviso";
 
 export function BotonVolverGeneral() {
   const S = useEscena(), { t } = useT();
@@ -142,6 +143,12 @@ export function BotonesAviso({ texto, copiar, copiado, guia = true }: { texto: s
     <div className="botones-aviso">
       <button className="btn" data-guia={guia ? "copiar" : undefined} onClick={() => S.copiar(texto, copiado)}><Ico n="copiar" />{copiar}</button>
       <a className="btn claro wa" href={enlaceWhatsApp(texto)} target="_blank" rel="noopener noreferrer" title={t("acc.wa.title")}><Ico n="mensaje" />{t("acc.wa.btn")}</a>
+      <button className="btn claro imagen" type="button" title={t("v.imagen.title")} onClick={async () => {
+        const d = datosDeTarjeta(t("v.imagen.pie"), "Tamya Willay · Cordillera a 3 km");
+        if (!d) return;
+        const r = await compartirImagen(d, texto.split("\n")[0], "pronostico-tamya-willay.png");
+        if (r === "descargada") { tienda.set({ aviso: t("v.imagen.descargada") }); setTimeout(() => tienda.set({ aviso: null }), 2500); }
+      }}><svg viewBox="0 0 24 24" aria-hidden="true" className="ico"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="9" cy="10" r="2" fill="currentColor" /><path d="m4 18 5-5 3 3 3-4 5 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>{t("v.imagen.btn")}</button>
     </div>
   );
 }

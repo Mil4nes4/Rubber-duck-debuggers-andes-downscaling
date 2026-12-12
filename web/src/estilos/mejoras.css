@@ -216,3 +216,10 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .como-escala figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: var(--tinta); font-weight: 600; text-wrap: pretty; }
 .como-escala-fila > div > span { text-wrap: balance; }
 @media (max-width: 860px) { .tarjeta-respuesta > .via-escuchar { margin-top: -8px; } }
+
+/* ---- celular: con la hoja arriba, los controles del mapa se ocultan (no tapan el panel) ---- */
+@media (max-width: 860px) {
+  body.en-vista .ver-mapa, body.en-vista .ayuda-boton, body.en-vista .mapa-movil, body.en-vista .barra-cultivos, body.en-vista .caso-mapa { transition: opacity .2s, visibility 0s .2s; }
+  body.en-vista.hoja-alta .ver-mapa, body.en-vista.hoja-alta .ayuda-boton, body.en-vista.hoja-alta .mapa-movil,
+  body.en-vista.hoja-alta .barra-cultivos, body.en-vista.hoja-alta .leyenda.abierta, body.en-vista.hoja-alta .caso-mapa { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+}

@@ -21,6 +21,12 @@ function posiciones(): Posiciones {
   return { alta: barra + 8, media: innerHeight * 0.5, baja: innerHeight - riel - 118 };
 }
 
+/** Altura bajo la que la hoja choca con los controles del mapa (capas, 3D/2D, cultivos, Leyenda/Centrar). */
+function limiteControles(): number {
+  const fondo = Math.max(0, ...[".ver-mapa", ".barra-cultivos", "#vistas .ayuda-boton"].map((s) => document.querySelector(s)?.getBoundingClientRect().bottom ?? 0));
+  return fondo + 56;
+}
+
 interface Arrastre { id: number; y0: number; top0: number; muestras: [number, number][]; movido: boolean }
 
 /**
@@ -43,6 +49,8 @@ export function HojaManija({ vista }: { vista: string | null }) {
     vistas.classList.toggle("hoja-anclando", animar);
     vistas.style.setProperty("--panel-top", EXPRESION[a]);
     vistas.dataset.ancla = a;
+    // hoja arriba: los controles del mapa (capas, 3D/2D, ayuda, leyenda) se ocultan para no taparla
+    document.body.classList.toggle("hoja-alta", a === "alta");
     actual.current = a;
     setAncla(a);
   };
@@ -68,6 +76,7 @@ export function HojaManija({ vista }: { vista: string | null }) {
     // 1:1 con el dedo, sin salirse de los puntos alto y bajo
     const top = Math.min(p.baja, Math.max(p.alta, a.top0 + dy));
     vistas.style.setProperty("--panel-top", `${top}px`);
+    document.body.classList.toggle("hoja-alta", top < limiteControles());
     const ahora = performance.now();
     a.muestras = [...a.muestras.filter(([t]) => ahora - t < 200), [ahora, e.clientY]];
   };
