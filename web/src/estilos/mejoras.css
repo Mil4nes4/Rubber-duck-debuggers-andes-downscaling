@@ -200,3 +200,18 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .btn.claro.escuchar { min-height: 44px; }
 .via-escuchar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 2px; }
 @media (max-width: 860px) { .tarjeta-respuesta > .via-escuchar { order: 4; } }
+
+/* ===== Cómo funciona: figura de escala 27 km frente a 3 km (auditoría B1) ===== */
+.como-escala { margin: 12px 0 10px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.66); box-shadow: inset 0 0 0 1px rgba(29,31,36,.09); }
+.como-escala-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; }
+.como-escala-fila > div { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
+.como-escala svg { width: 100%; max-width: 140px; aspect-ratio: 1; display: block; }
+.como-escala-fila > div > span { font: 600 13px/1.25 var(--texto); color: #3c3a35; }
+.como-escala-flecha { align-self: center; margin-top: -24px; font: 800 22px/1 var(--sans); color: #6d6a62; }
+.esc-grande { fill: #3d74d4; fill-opacity: .38; stroke: #24508f; stroke-width: 1; }
+.esc-celda { fill: #3d74d4; stroke: rgba(255,255,255,.75); stroke-width: .5; }
+.esc-celda-sel { fill: none; stroke: #13243a; stroke-width: 2.2; }
+.esc-pin-aro { fill: #fff; }
+.esc-pin { fill: #b3261e; }
+.como-escala figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: var(--tinta); font-weight: 600; text-wrap: pretty; }
+.como-escala-fila > div > span { text-wrap: balance; }

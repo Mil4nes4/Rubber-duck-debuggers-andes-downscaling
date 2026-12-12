@@ -36,6 +36,40 @@ function Dibujo({ paso }: { paso: 1 | 2 | 3 }) {
   );
 }
 
+/* Figura de escala: un cuadro de 27 km frente a 9 × 9 cuadritos de 3 km, con un pueblo en la misma posición. */
+const N9 = Array.from({ length: 81 }, (_, i) => i);
+const CELDA = 100 / 9, PUEBLO = { f: 5, c: 3 };
+const tono = (i: number) => .14 + (((i * 37 + Math.floor(i / 9) * 17) % 11) / 11) * .62;
+
+function Escala() {
+  const { t } = useT();
+  const px = (PUEBLO.c + .5) * CELDA, py = (PUEBLO.f + .5) * CELDA;
+  const pin = <><circle cx={px} cy={py} r={4.6} className="esc-pin-aro" /><circle cx={px} cy={py} r={2.6} className="esc-pin" /></>;
+  return (
+    <figure className="como-escala">
+      <div className="como-escala-fila">
+        <div>
+          <svg viewBox="-1 -1 102 102" aria-hidden="true">
+            <rect x={0} y={0} width={100} height={100} className="esc-grande" />
+            {pin}
+          </svg>
+          <span>{t("v.como.escala.27")}</span>
+        </div>
+        <span className="como-escala-flecha" aria-hidden="true">→</span>
+        <div>
+          <svg viewBox="-1 -1 102 102" aria-hidden="true">
+            {N9.map((i) => <rect key={i} x={(i % 9) * CELDA} y={Math.floor(i / 9) * CELDA} width={CELDA} height={CELDA} className="esc-celda" style={{ fillOpacity: tono(i) }} />)}
+            <rect x={PUEBLO.c * CELDA} y={PUEBLO.f * CELDA} width={CELDA} height={CELDA} className="esc-celda-sel" />
+            {pin}
+          </svg>
+          <span>{t("v.como.escala.3")}</span>
+        </div>
+      </div>
+      <figcaption>{t("v.como.escala.nota")}</figcaption>
+    </figure>
+  );
+}
+
 export function Como() {
   const S = useEscena(), M = S.M, meta = M.meta;
   const on = useEstado((e) => e.mantener27);
@@ -50,6 +84,7 @@ export function Como() {
         <p className="meta">{t("vista.como.t")}</p>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true">{t("como.titulo")}</h1>
         <p className="contexto">{t("v.como.intro")}</p>
+        <Escala />
         <button className={`btn mantener${on ? " on" : ""}`}
           onPointerDown={(e) => { e.preventDefault(); S.ver27(true); }} onPointerUp={() => S.ver27(false)} onPointerLeave={() => S.ver27(false)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.repeat) S.ver27(true); }} onKeyUp={(e) => { if (e.key === "Enter") S.ver27(false); }}>
