@@ -118,6 +118,11 @@
   .nota-esc { margin: 0 0 8px; font-size: 13.5px; line-height: 1.35; color: #f5d98b; }
   .nota-esc.hoy { color: #a9b3c4; }
   .sello.esc { background: rgba(242,193,78,.2); color: #f5d98b; }
+  /* beneficio del caso, para leer de un vistazo */
+  .ficha .logro { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; border-left: 5px solid var(--c); background: color-mix(in srgb, var(--c) 16%, rgba(0,0,0,.25)); }
+  .ficha .logro strong { display: block; font-size: clamp(19px, 1.6vw, 24px); line-height: 1.25; color: #fff; }
+  .ficha .logro .decide { display: inline-flex; gap: 8px; align-items: baseline; margin-top: 5px; font-size: 17px; line-height: 1.3; color: #e4e9f2; }
+  .ficha .logro .decide i { font-style: normal; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--c); color: #0c0f16; }
   .creditos { margin: 8px 0 0; font-size: 11.5px; line-height: 1.35; color: #7f8a9c; }
   .panel { overflow-x: hidden; }
   @media (max-height: 820px) {
@@ -134,6 +139,20 @@
   .chip-tel { position: absolute; left: 50%; bottom: -4px; transform: translate(-50%, 50%); z-index: 2; padding: 5px 12px; border-radius: 999px; background: var(--c-tel, var(--hielo)); color: #0c0f16; font: 700 13px/1.1 inherit; white-space: nowrap; }
   .chip-tel:empty { display: none; }
   @media (max-height: 820px) { .casos .bajada { display: none; } .h1-c { font-size: 28px; margin: 6px 0 8px; } .pestanas { margin-top: 8px; } .ficha { margin-top: 10px; } .ficha .antes { margin-bottom: 8px; } .ficha ol { gap: 4px; margin-bottom: 10px; } .pie { margin-top: 10px; } .marca { display: none; } .h1-c { font-size: 24px; margin: 4px 0 8px; } .caso { padding: 6px 10px; } .ficha { padding: 10px 16px 12px; } .ficha .cab { margin-bottom: 6px; } .ficha li::before { width: 28px; height: 28px; } }
+  /* que el panel nunca recorte arriba ni abajo: menos aire en pantallas bajas */
+  .panel { justify-content: safe center; }
+  .casos .bajada { display: none; }
+  @media (max-height: 820px) {
+    .casos .h1-c { display: none; } .lista-casos { margin-top: 4px; } .caso { padding: 5px 10px; line-height: 1.2; }
+    .ficha .cab { padding: 8px 18px 6px; } .ficha .quien { font-size: 16.5px; line-height: 1.3; }
+    .ficha .logro { padding: 6px 12px; margin-bottom: 6px; } .ficha .logro .decide { margin-top: 3px; }
+    .ficha .antes { margin-bottom: 6px; padding: 5px 12px; } .ficha .con-fila { margin-bottom: 4px; } .modo button { padding: 4px 10px; }
+    .ficha ol { gap: 2px; margin-bottom: 8px; } .ficha li { line-height: 1.25; } .ficha .ver { padding: 4px 10px; }
+    .pie { margin-top: 8px; } .pie button { padding: 7px 12px; } .creditos { margin-top: 4px; }
+    .picto, .ficha li .picto { width: 24px; height: 24px; } .picto svg { width: 22px; height: 22px; } .ficha li::before { width: 24px; height: 24px; font-size: 13px; }
+    .ficha li { grid-template-columns: 24px 26px minmax(0, 1fr) auto; } .ficha .ver { padding: 3px 10px; }
+    .creditos { font-size: 9.5px; line-height: 1.2; } .caso { padding: 4px 10px; }
+  }
   @media (max-width: 900px) { body { overflow: auto; } .escenario { grid-template-columns: 1fr; height: auto; } .telefono { --alto: 760px; } }
 </style>
 </head>
@@ -315,40 +334,46 @@
   const CASOS = [
     { t: "Agricultora de Yungay: ¿hiela esta noche?", hash: "chacra", color: "#8fd18a", ico: "chacra", foto: "chacra", esc: true, pic: "proteger",
       quien: "<b>Rosa siembra papa en Yungay</b> y al atardecer necesita saber si esta noche hiela en su chacra.",
-      antes: "Decide a ojo, o con un pronóstico de toda la provincia que no distingue su quebrada.",
+      antes: "Decide a ojo o con un pronóstico de toda la provincia.",
       pasos: [["Abajo, toque <b>«Mi chacra»</b>.", "chacra", "tocar"], ["Toque <b>«Buscar su pueblo»</b> y elija <b>Yungay</b>.", "", "buscar"], ["Lea la frase grande: si hiela, la <b>mínima</b> y <b>a qué hora</b>.", "", "helada"], ["Vea <b>antes de qué hora proteger</b> y qué hacer (regar, cubrir).", "", "reloj"], ["Toque <b>«Escuchar»</b> o <b>«Copiar para WhatsApp»</b>.", "", "burbuja"]],
       ve: "Yungay con helada esta noche: mínima de unos −2 °C hacia las 5 a. m.",
-      ayuda: "Al atardecer decide si <b>riega o cubre sus almácigos esta noche</b>, con el frío de su quebrada a 3 km y no con el promedio de un cuadro de 27 km." },
+      logro: "Sabe al atardecer si hiela y protege su papa", decide: "Regar o cubrir esta noche",
+      ayuda: "Con el frío de <b>su propia quebrada</b>, no el de toda la provincia." },
     { t: "Agencia agraria: ¿a qué distritos aviso hoy?", hash: "distrito", color: "#7fb2ff", ico: "distrito", foto: "distrito", esc: true, pic: "avisar",
       quien: "<b>La agencia agraria o la municipalidad</b> debe decidir a qué distritos avisar primero y hasta qué hora.",
-      antes: "Avisa a todos por igual, o tarde, sin saber qué distritos corren más riesgo esta noche.",
+      antes: "Avisa a todos por igual, o tarde.",
       pasos: [["Abajo, toque <b>«Mi distrito»</b>.", "distrito", "tocar"], ["Lea el título: cuántos distritos tienen <b>prioridad alta</b>.", "", "lista"], ["Deslice la tarjeta: <b>prioridad de cada distrito</b> y hora límite.", "", "reloj"], ["Toque <b>«Copiar comunicado»</b> o <b>«Enviar por WhatsApp»</b>.", "", "avisar"]],
       ve: "Varios distritos con prioridad alta y otros con prioridad media; el comunicado copiado dice «(demostración)».",
-      ayuda: "Antes de la hora límite que indica la app, <b>avisa primero a los distritos de prioridad alta</b>, con un comunicado ya redactado para WhatsApp o radio." },
+      logro: "Avisa primero a los distritos en riesgo, a tiempo", decide: "A quién avisar y hasta qué hora",
+      ayuda: "<b>Comunicado ya redactado</b> para WhatsApp o radio." },
     { t: "Una noche con helada real, de archivo", hash: "distrito", color: "#b89cff", ico: "archivo", foto: "sat", esc: false, pic: "comparar",
       quien: "<b>Hoy no hiela</b>, pero el jurado quiere ver una noche real con helada y por qué importan los 3 km.",
       antes: "El pronóstico mundial de 27 km marca helada en casi todo el valle: se alerta a todos.",
       pasos: [["Abajo, toque <b>«Mi distrito»</b>.", "distrito", "tocar"], ["Deslice la tarjeta hasta el final.", "", "lista"], ["Toque <b>«Ver un día con helada (caso pasado…)»</b>.", "", "helada"], ["Compare los <b>distritos con helada</b> a 27 km y a 3 km.", "", "comparar"], ["Toque <b>«Volver al pronóstico de hoy»</b>.", "", "tocar"]],
       ve: "",
-      ayuda: "Se ve <b>qué quebradas sí hielan y cuáles no</b>: la agencia concentra el aviso donde hace falta y hay menos falsas alarmas." },
+      logro: "Alerta solo donde hiela: menos falsas alarmas", decide: "Dónde concentrar el aviso",
+      ayuda: "Se ve <b>qué quebradas sí hielan y cuáles no</b>." },
     { t: "Montañista: ¿a qué hora subo?", hash: "subir", color: "#6fd3f2", ico: "subir", foto: "subir", esc: true, pic: "montana",
       quien: "<b>Un montañista</b> quiere llegar a la cumbre con el menor frío y viento posible.",
-      antes: "Sale a la hora de siempre, sin saber cuándo hace menos frío y viento arriba.",
+      antes: "Sale a la hora de siempre, a ciegas.",
       pasos: [["Abajo, toque <b>«Voy a subir»</b>.", "subir", "tocar"], ["Elija su <b>destino</b> en la tarjeta.", "", "montana"], ["Mire la <b>franja marcada</b>: menos frío y viento en la cumbre.", "", "reloj"], ["Lea <b>a qué hora salir</b> y toque <b>«Ver detalles»</b>.", "", "tocar"]],
       ve: "En Laguna 69, una franja verde de 8 a 10 a. m.; de madrugada y por la tarde, ámbar o rojo.",
-      ayuda: "La noche anterior <b>elige a qué hora salir</b> para estar en la cumbre en la franja más benigna. La app remite al SENAMHI para lluvia y tormentas." },
+      logro: "Sale a la hora con menos frío y viento arriba", decide: "A qué hora salir mañana",
+      ayuda: "La <b>franja más benigna</b> en la cumbre; lluvia y tormentas: SENAMHI." },
     { t: "Conductor: ¿hielo en Punta Olímpica?", hash: "viajar", color: "#ff9f5a", ico: "viajar", foto: "viajar", esc: true, pic: "carretera",
       quien: "<b>Un conductor</b> va de Carhuaz a Chacas por Punta Olímpica y no quiere encontrar hielo.",
-      antes: "Sale sin saber si habrá hielo en el tramo alto, cerca del túnel.",
+      antes: "Sale sin saber si hay hielo cerca del túnel.",
       pasos: [["Abajo, toque <b>«Voy a viajar»</b>.", "viajar", "tocar"], ["Lea el <b>riesgo de hielo</b> de la ruta.", "", "carretera"], ["Cambie la <b>«Hora de salida»</b> y vea cómo cambia.", "", "reloj"], ["Revise <b>salida</b>, <b>paso por el túnel</b> y <b>llegada</b>.", "", "lista"]],
       ve: "Riesgo de hielo alto en el tramo alto por la noche y de madrugada; saliendo a media mañana, sin hielo.",
-      ayuda: "Antes de partir <b>elige la hora de salida con menos riesgo de hielo</b> en el tramo alto, o decide esperar." },
+      logro: "Cruza Punta Olímpica a la hora sin hielo", decide: "Salir ahora o esperar",
+      ayuda: "Riesgo en <b>salida, túnel y llegada</b> según la hora." },
     { t: "Sin buena señal o en quechua", hash: "chacra", ligero: true, color: "#c3cad6", ico: "senal", foto: "idioma-qu", esc: false, pic: "antena",
       quien: "<b>Un productor con poca señal</b>, o que prefiere el quechua, también necesita el aviso.",
       antes: "Si la página pesa o no está en su idioma, el aviso no le llega.",
       pasos: [["Arriba, toque <b>«QU»</b>: quechua de Huaylas (<b>«ES»</b> vuelve).", "chacra", "burbuja"], ["<b>«Modo liviano»</b> o <b>«2D»</b>: mapa plano, carga más rápido.", "ligero", "antena"], ["Toque <b>«Escuchar»</b>: el aviso se lee en voz alta.", "", "voz"], ["Antes de quedarse sin señal, <b>copie el aviso</b>.", "", "burbuja"]],
       ve: "",
-      ayuda: "<b>Recibe el mismo aviso aunque la red sea lenta</b> o no lea bien en español: texto corto, voz y mapa ligero." },
+      logro: "Recibe el aviso con poca señal o en quechua", decide: "Proteger su chacra, aun sin señal",
+      ayuda: "<b>Texto corto, voz y mapa ligero.</b>" },
   ];
   const escCaso = CASOS.map((c) => !!c.esc);
   const FOTO = (n) => `url("./entrada/${n}.jpg")`;
@@ -372,11 +397,12 @@
     const c = CASOS[caso], e = escCaso[caso], conModo = c.esc;
     ficha.style.setProperty("--c", c.color);
     ficha.innerHTML = `<div class="cab" style='--foto:${FOTO(c.foto)}'><span class="ico">${ICO.persona}</span><div><span class="etq">Caso ${caso + 1} · quién y su problema</span><p class="quien">${c.quien}</p></div></div>`
+      + `<div class="logro"><strong>${c.logro}</strong><span class="decide"><i>Decide:</i> ${c.decide}</span></div>`
       + `<div class="antes"><h3>Antes, sin la app</h3><span>${c.antes}</span></div>`
       + `<div class="con-fila"><h3 class="con">Con Tamya Willay, en el celular</h3>`
       + (conModo ? `<span class="modo" role="group" aria-label="Datos que muestra el celular"><button type="button" data-modo="hoy" aria-pressed="${!e}">Pronóstico de hoy</button><button type="button" class="esc" data-modo="esc" aria-pressed="${e}">Escenario con helada</button></span>` : "")
       + `</div>`
-      + (conModo ? (e ? `<p class="nota-esc">Datos <b>simulados</b> a partir del pronóstico de hoy (noche más fría, viento en las cumbres); la app lo avisa arriba en ámbar.</p>` : `<p class="nota-esc hoy">Pronóstico real de hoy: si esta noche no hiela, la app lo dice así.</p>`) : "")
+      + (conModo ? (e ? `` : `<p class="nota-esc hoy">Pronóstico real de hoy: si esta noche no hiela, la app lo dice así.</p>`) : "")
       + `<ol>${c.pasos.map(([p, v, pi]) => `<li><span class="picto" aria-hidden="true">${PIC[pi] || ""}</span><span>${p}</span>${v ? `<button type="button" class="ver" data-ver="${v}">${v === "ligero" ? (ligero ? "Modo liviano activo" : "Activar modo liviano") : "Mostrar en el celular"}</button>` : "<span></span>"}</li>`).join("")}</ol>`
       + `<div class="ayuda"><span class="picto" aria-hidden="true">${PIC[c.pic]}</span><div><h3>Cómo le ayuda</h3>${c.ayuda}${conModo && e && c.ve ? `<span class="vera"><i>Verá (simulado):</i> ${c.ve}</span>` : ""}</div></div>`;
   }
