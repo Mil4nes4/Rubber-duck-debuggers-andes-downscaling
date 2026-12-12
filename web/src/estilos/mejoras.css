@@ -410,3 +410,5 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 .val-sub { margin: 12px 0 0; font: 700 13px/1.2 var(--texto); letter-spacing: .04em; text-transform: uppercase; color: #45433e; }
 /* celular: el aviso del quechua decía «QU !»; ahora dice qué significa */
 #barra .aviso-qu::before { content: "⚠ en revisión"; font: 700 11px/1 var(--texto); letter-spacing: 0; text-transform: none; }
+/* títulos y paneles que reciben el foco por programa (lectores de pantalla): sin recuadro visible */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
