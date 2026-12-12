@@ -35,8 +35,13 @@ SALIDA = RAIZ / "web" / "public" / "datos"
 CELDAS = RAIZ / "web" / "public" / "terreno" / "celdas.json"
 MODELO = RAIZ / "models" / "modelo_final.pt"
 # Orden de preferencia si no se pasa --modelo: el primero que exista, cargue y dé valores sanos.
-MODELOS = [RAIZ / "models" / n for n in ("modelo_udv_e45.pt", "modelo_final.pt", "modelo_provisional.pt")]
-HORAS_PASADAS = 2   # las ventanas del modelo usan t-2 y t-1
+# models/mezcla/ (carpeta) es la mezcla del envío final (app/modelo_mezcla.py); si falla o da valores
+# fuera de rango se pasa a udv_e45 y luego a los demás.
+MODELOS = [RAIZ / "models" / n for n in ("mezcla", "modelo_udv_e45.pt", "modelo_final.pt", "modelo_provisional.pt")]
+# La mezcla usa el GFS desde las 00 UTC del día (miembros diarios) y hasta t+3 (orográficos):
+# se piden 24 h pasadas y 6 h de más al final; solo se publica desde la hora actual y las horas pedidas.
+HORAS_PASADAS = 24
+HORAS_EXTRA = 6
 
 
 def grilla_celdas(ruta: Path = CELDAS) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -55,7 +60,7 @@ def _gfs_pasado(desde: datetime, horas: int):
     from gfs_forecast import get_gfs_forecast
 
     ini = desde - timedelta(hours=HORAS_PASADAS)
-    fin = desde + timedelta(hours=horas - 1)
+    fin = desde + timedelta(hours=horas - 1 + HORAS_EXTRA)
     X, t = get_gfs_forecast(start_date=ini.strftime("%Y-%m-%d"), end_date=fin.strftime("%Y-%m-%d"))
     ok = (t >= ini.strftime("%Y%m%d%H")) & (t <= fin.strftime("%Y%m%d%H"))
     return X[ok], t[ok]
@@ -79,7 +84,11 @@ def _aplicar(rutas: list[Path], X: np.ndarray, t: np.ndarray):
         if not Path(ruta).exists():
             continue
         try:
-            modelo = cargar(ruta)
+            if Path(ruta).is_dir():
+                from modelo_mezcla import ModeloMezcla
+                modelo = ModeloMezcla(ruta)
+            else:
+                modelo = cargar(ruta)
             y = modelo.predecir(X, t)
             _sano(y)
             if errores:
@@ -98,15 +107,18 @@ def real(rutas: Path | list[Path], horas: int, desde: datetime | None = None) ->
     if not any(Path(r).exists() for r in rutas):
         raise FileNotFoundError(f"no existe ningún modelo: {', '.join(str(r) for r in rutas)}")
     if desde is None:
-        X, t = get_gfs_forecast(forecast_hours=horas, past_hours=HORAS_PASADAS)
+        X, t = get_gfs_forecast(forecast_hours=horas + HORAS_EXTRA, past_hours=HORAS_PASADAS)
+        inicio = datetime.now(timezone.utc).strftime("%Y%m%d%H")
     else:
         X, t = _gfs_pasado(desde, horas)
-    if len(t) <= HORAS_PASADAS:
-        raise RuntimeError(f"el GFS devolvió solo {len(t)} horas")
+        inicio = desde.strftime("%Y%m%d%H")
+    publicar = np.flatnonzero(t >= inicio)[:horas]
+    if len(publicar) == 0:
+        raise RuntimeError(f"el GFS devolvió solo {len(t)} horas, ninguna desde {inicio}")
     modelo, ruta_modelo, y, descartados = _aplicar(rutas, X, t)
     print(f"Modelo: {ruta_modelo.name} · {modelo.descripcion}")
-    # las horas pasadas solo sirven de rezago; se publica desde la hora actual
-    X, y, t = X[HORAS_PASADAS:], y[HORAS_PASADAS:], t[HORAS_PASADAS:]
+    # las horas pasadas y las de más al final solo sirven de rezago; se publica desde la hora actual
+    X, y, t = X[publicar], y[publicar], t[publicar]
     gfs = X.copy()
     gfs[..., 1] -= 273.15
     y = y.copy()
