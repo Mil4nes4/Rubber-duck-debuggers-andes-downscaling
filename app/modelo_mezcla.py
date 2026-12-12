@@ -5,8 +5,9 @@ Versión reducida: solo los miembros cuyos pesos existen y que corren con el GFS
 ``train/gpu_estudio`` (carpeta ``app/mezcla_src``); los checkpoints van en ``models/mezcla/``
 (un archivo por miembro con todas sus semillas, ver ``tools/exportar_mezcla.py``).
 
-Pesos por variable (RH, T, U, V): los de la receta «udv_oro» de MODELO_FINAL.md, quitando los
-miembros que no se incluyen (secuencia, CNN previas, ridge) y renormalizando cada variable a 1.
+Pesos por variable (RH, T, U, V): los del envío final (``results/ajuste_exploracion/final_equipo_wf/
+receta.json`` de la rama modelo/wilson-fable), quitando los miembros que no se incluyen (secuencia,
+CNN previas, ridge físico) y renormalizando cada variable a 1.
 Lo que falta respecto del CSV de Kaggle está en ``models/MEZCLA.md``.
 
 Uso:
@@ -27,14 +28,16 @@ sys.path.insert(0, str(AQUI / "mezcla_src"))
 ESQUEMA = "mezcla/1"
 VARIABLES = ("RH", "T", "U", "V")
 
-# Pesos de la receta udv_oro (MODELO_FINAL.md, rama modelo/wilson-fable), antes de renormalizar.
+# Pesos del envío final (final_equipo_wf/receta.json), antes de renormalizar. Miembros no incluidos:
+# useq_e45_d3 (0,180 / 0 / 0,073 / 0,064), CNN previas (0,144 / 0,205 / 0,075 / 0,123),
+# ridge físico (0,136 / 0,199 / 0,120 / 0,127) y ures_w48 (~0).
 PESOS_RECETA = {
-    "udv_oro": (0.264, 0.402, 0.165, 0.190),
-    "udv_e45": (0.098, 0.159, 0.368, 0.202),
-    "oro_v2": (0.189, 0.058, 0.076, 0.062),
-    "useq_e45_d3": (0.184, 0.0, 0.071, 0.068),
-    "ures_e45_dia": (0.0, 0.0, 0.099, 0.090),
-    "ures_e45": (0.0, 0.0, 0.032, 0.145),
+    "udv_oro": (0.26240, 0.39428, 0.00650, 0.08074),
+    "udv_oro_w": (0.0, 0.0, 0.28931, 0.20578),
+    "udv_e45": (0.08892, 0.14579, 0.29886, 0.15467),
+    "oro_v2": (0.18800, 0.05525, 0.03553, 0.03229),
+    "ures_e45": (0.0, 0.00032, 0.05958, 0.15909),
+    "ures_e45_dia": (0.0, 0.0, 0.04234, 0.05390),
 }
 
 
