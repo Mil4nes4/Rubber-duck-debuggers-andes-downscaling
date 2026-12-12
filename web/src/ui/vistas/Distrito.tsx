@@ -100,7 +100,7 @@ export function Distrito() {
         <BotonVolverGeneral />
         <div className="respuesta-contexto"><span><Ico n="pueblos" />{t("distrito.meta", { n: sc.length })}</span><span><Ico n="luna" />{Noche}</span></div>
         <h1 className="resp-t" aria-live="polite" aria-atomic="true" data-guia="titular"><Picto n={situacion === "ninguno" ? "plantaSol" : situacion === "alta" ? "campana" : "helada"} />{situacion === "ninguno" ? t("v.respuesta.noHelada") : t("v.respuesta.prioridad")}</h1>
-        <div className="cifra" data-guia="cifra"><b>{nHelada}</b><span>{t("v.respuesta.distritos")}</span></div>
+        <div className="cifra" data-guia="cifra"><b>{al.length || nHelada}</b><span>{al.length ? t("v.distrito.cifra.alta", { n: nHelada }) : t("v.respuesta.distritos")}</span></div>
         {situacion !== "ninguno" && <Reparto titulo={t("v.distrito.reparto")} grupos={[
           { n: sc.filter((s) => !s.pocos && s.prioridad === "Alta").length, color: PRIORIDAD_COLORES[0][1], icono: "peligro", txt: t("prioridad.Alta") },
           { n: sc.filter((s) => !s.pocos && s.prioridad === "Media").length, color: PRIORIDAD_COLORES[1][1], icono: "cuidado", txt: t("prioridad.Media"), claro: true },

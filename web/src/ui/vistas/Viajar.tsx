@@ -188,7 +188,7 @@ export function Viajar() {
   return <div className="via-plan">
     <Tarjeta respuesta>
       <div className="respuesta-contexto"><span><Icono vista="viajar" />{ruta.nombre}</span><span><Ico n="distancia" />{Math.round(ruta.km)} km</span></div>
-      <h1 className="resp-t" data-guia="titular"><Picto n={principal.peor === "bajo" ? "camino" : "pistaHielo"} /><Glosado texto={t("v.respuesta.hielo")} ids={["hielo"]} buscar={{ hielo: idioma === "qu" ? "chullunku" : "hielo" }} /></h1>
+      <h1 className="resp-t" data-guia="titular"><Picto n={principal.peor === "bajo" ? "camino" : "pistaHielo"} /><Glosado texto={t(principal.peor === "alto" ? "v.respuesta.hielo.alto" : principal.peor === "medio" ? "v.respuesta.hielo.medio" : "v.respuesta.hielo.bajo")} ids={["hielo"]} buscar={{ hielo: idioma === "qu" ? "chullunku" : "hielo" }} /></h1>
       <p className="via-direccion"><b>{origen}</b> → <b>{destino}</b></p>
       <div className="via-itinerario" data-guia="cifra" aria-live="polite">
         <Riesgo riesgo={principal.riesgo} t={t} />
