@@ -199,6 +199,8 @@ export function Viajar() {
         </dl>
         {principal.incompleto && <p className="via-nota"><Glosado texto={t("via.plan.horizonte")} ids={["pronostico"]} /></p>}
       </div>
+      {/* «Escuchar» junto al resumen (antes estaba al final, en «Compartir») */}
+      <div className="via-escuchar"><BotonEscuchar texto={mensaje.replace(enlace.href, "")} /></div>
       <BotonVolverGeneral />
       {ruta.parcial && <p className="via-nota">{t("via.plan.parcial")}</p>}
       <div className="respuesta-accion" data-guia="reco">
@@ -315,7 +317,6 @@ export function Viajar() {
 
     <Tarjeta titulo={t("via.plan.compartir")} icono="mensaje">
       <BotonesAviso texto={mensaje} copiar={t("via.plan.copiar")} copiado={t("via.plan.copiado")} />
-      {" "}<BotonEscuchar texto={mensaje.replace(enlace.href, "")} />
     </Tarjeta>
   </div>;
 }

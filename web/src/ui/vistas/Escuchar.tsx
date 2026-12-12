@@ -44,33 +44,54 @@ const frases = (t: string) => (paraVoz(t).match(/[^.:;!?]+[.:;!?]*/g) ?? []).map
  */
 export function BotonEscuchar({ texto }: { texto: string }) {
   const [hablando, setHablando] = useState(false), { t, idioma } = useT();
-  const turno = useRef(0), activo = useRef(false);
+  // aviso breve si la voz falla o no empieza (role="status": el lector de pantalla lo anuncia)
+  const [fallo, setFallo] = useState(false);
+  const turno = useRef(0), activo = useRef(false), espera = useRef<number | undefined>(undefined);
 
   const detener = () => {
     turno.current++;
+    window.clearTimeout(espera.current);
     if (activo.current) speechSynthesis.cancel();
     activo.current = false;
     setHablando(false);
   };
   // al salir de la vista (desmontaje) o si cambia el mensaje, se deja de hablar
-  useEffect(() => () => { if (HAY_VOZ) detener(); }, [texto]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setFallo(false); return () => { if (HAY_VOZ) detener(); }; }, [texto]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!HAY_VOZ) return null;
+  // sin voz en el navegador el botón no aparece; queda solo el aviso
+  if (!HAY_VOZ) return <span role="status" className="escuchar-estado">{t("v.escuchar.noVoz")}</span>;
 
   const hablar = () => {
     speechSynthesis.cancel();
+    setFallo(false);
     const mio = ++turno.current, voz = elegirVoz(), partes = frases(texto);
     if (!partes.length) return;
-    const fin = () => { if (turno.current === mio) { activo.current = false; setHablando(false); } };
+    let empezo = false;
+    const fin = () => { if (turno.current === mio) { window.clearTimeout(espera.current); activo.current = false; setHablando(false); } };
+    // «interrupted» y «canceled» llegan al detener a propósito: no son fallos
+    const error = (e: SpeechSynthesisErrorEvent) => {
+      if (turno.current !== mio) return;
+      if (e.error !== "interrupted" && e.error !== "canceled") setFallo(true);
+      fin();
+    };
     partes.forEach((f, i) => {
       const u = new SpeechSynthesisUtterance(f);
       u.lang = voz?.lang ?? "es-PE";
       if (voz) u.voice = voz;
       u.rate = 0.9;
+      if (i === 0) u.onstart = () => { empezo = true; };
       if (i === partes.length - 1) u.onend = fin;
-      u.onerror = fin;
+      u.onerror = error;
       speechSynthesis.speak(u);
     });
+    // algunos equipos aceptan la orden pero nunca hablan (sin voces instaladas): se avisa a los 6 s
+    window.clearTimeout(espera.current);
+    espera.current = window.setTimeout(() => {
+      if (turno.current !== mio || empezo || speechSynthesis.speaking) return;
+      speechSynthesis.cancel();
+      setFallo(true);
+      fin();
+    }, 6000);
     activo.current = true;
     setHablando(true);
   };
@@ -81,6 +102,7 @@ export function BotonEscuchar({ texto }: { texto: string }) {
         <Ico n={hablando ? "detener" : "altavoz"} />
         {hablando ? t("v.escuchar.detener") : t("v.escuchar")}
       </button>
+      <span role="status" className="escuchar-estado">{fallo ? t("v.escuchar.fallo") : ""}</span>
       {idioma === "qu" && <span className="nota" style={{ margin: 0 }}>{t("v.escuchar.nota")}</span>}
     </>
   );

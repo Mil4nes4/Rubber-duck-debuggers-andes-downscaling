@@ -193,3 +193,10 @@ p, .nota, .contexto, .tarjeta li { text-wrap: pretty; }
 /* celular: los hitos van justo bajo el titular, antes de la cifra */
 @media (max-width: 860px) { .tarjeta-respuesta > .sub-hitos { order: 2; } }
 .tarjeta .sub-hito b { overflow-wrap: normal; }
+
+/* ===== Escuchar: aviso si la voz falla y botón junto al resumen en Viajar (auditoría M6) ===== */
+.escuchar-estado { display: block; flex-basis: 100%; font-size: 13.5px; line-height: 1.35; color: #7f3a12; }
+.escuchar-estado:empty { display: inline; flex-basis: auto; }
+.btn.claro.escuchar { min-height: 44px; }
+.via-escuchar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 2px; }
+@media (max-width: 860px) { .tarjeta-respuesta > .via-escuchar { order: 4; } }
