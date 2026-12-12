@@ -1,4 +1,5 @@
 import { CERCA_CERO } from "../../datos/consultas";
+import { colorT } from "../../resumenes";
 import { useT } from "../../i18n/usar";
 import { fmt } from "../texto";
 
@@ -9,10 +10,10 @@ const pos = (v: number): string => `${((Math.max(MIN, Math.min(MAX, v)) - MIN) /
 export function Termometro({ T, umbral, cultivo }: { T: number; umbral?: number; cultivo?: string }) {
   const { t } = useT();
   const zonas = [
-    { de: MIN, a: -3, c: "var(--violeta)", txt: t("leyenda.pal.fuerte") },
-    { de: -3, a: 0, c: "#3d74d4", txt: t("etq.helada") },
-    { de: 0, a: CERCA_CERO, c: "#9cc3ef", txt: t("leyenda.chacra.cerca0") },
-    { de: CERCA_CERO, a: MAX, c: "#7fbf8f", txt: t("etq.no") },
+    { de: MIN, a: -3, c: colorT(-4), txt: t("leyenda.pal.fuerte") },
+    { de: -3, a: 0, c: colorT(-1), txt: t("etq.helada") },
+    { de: 0, a: CERCA_CERO, c: colorT(2), txt: t("leyenda.chacra.cerca0") },
+    { de: CERCA_CERO, a: MAX, c: colorT(6), txt: t("etq.no") },
   ];
   return (
     <figure className="termo" aria-label={`${t("v.termo.aria", { t: fmt(T, 1) })}${umbral !== undefined && cultivo ? ` · ${cultivo} ${fmt(umbral, 1)} °C` : ""}`}>

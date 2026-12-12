@@ -10,12 +10,25 @@ export function normalizar(s: string): string {
  * Primero los que empiezan igual (o tienen una palabra que empieza igual); el resto después.
  * Con la consulta vacía devuelve la lista completa.
  */
+/** Forma «como suena»: junta letras que se confunden al escribir («Huaraz» y «huaras», «Yungay» y «llungai»). */
+export function sonido(s: string): string {
+  return normalizar(s).replace(/z/g, "s").replace(/c([ei])/g, "s$1").replace(/qu([ei])/g, "k$1").replace(/c/g, "k")
+    .replace(/v/g, "b").replace(/ll/g, "y").replace(/i\b/g, "y").replace(/h/g, "").replace(/(.)\1+/g, "$1");
+}
+
 export function filtrarLugares(nombres: string[], consulta: string): string[] {
   const q = normalizar(consulta);
   if (!q) return nombres.slice();
+  const exacto = filtrarCon(nombres, q, normalizar);
+  // sin resultados: se prueba por cómo suena (errores comunes de escritura)
+  return exacto.length ? exacto : filtrarCon(nombres, sonido(consulta), sonido);
+}
+
+function filtrarCon(nombres: string[], q: string, forma: (s: string) => string): string[] {
+  if (!q) return [];
   const inicio: string[] = [], palabra: string[] = [], dentro: string[] = [];
   for (const n of nombres) {
-    const t = normalizar(n);
+    const t = forma(n);
     if (t.startsWith(q)) inicio.push(n);
     else if (t.split(" ").some((p) => p.startsWith(q))) palabra.push(n);
     else if (t.includes(q)) dentro.push(n);

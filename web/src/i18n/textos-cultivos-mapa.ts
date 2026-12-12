@@ -35,7 +35,7 @@ export const TEXTOS_CULTIVOS_MAPA = {
   "cmapa.ley.nota": e("Umbral orientativo de {fuente}. Se compara con la mínima del aire a 2 m de cada cuadrito agrícola de 3 km; en noches despejadas la planta puede enfriarse más.", "Umbralqa yaqallam ({fuente}). Sapa 3 km chakra cuadropa 2 m wayran mas chiri kayninwan tupachikun; qishan paqaschaw yuyuqa mas chiriyanmanmi.", "Leyenda: nota de prudencia."),
   "cmapa.mini.riesgo": e("Riesgo (≤ {umbral} °C)", "Peligro (≤ {umbral} °C)", "CultivosMapa.tsx: leyenda corta bajo la barra (celular, donde no se ve la leyenda del mapa)."),
   "cmapa.mini.cerca": e("Cerca del umbral", "Umbralman yaqa", "CultivosMapa.tsx: leyenda corta bajo la barra."),
-  "cmapa.sinUmbral": e("{cultivo}: sin umbral verificado para esta etapa. El mapa muestra las heladas (0 °C).", "{cultivo}: kay wiñaypaq umbral manam tarikashqatsu. Mapaqa qasakunata (0 °C) rikatsin.", "Leyenda y barra: olluco, oca, madurez o etapas sin corte numérico."),
+  "cmapa.sinUmbral": e("{cultivo}: aún no hay un dato confiable de cuánto frío aguanta en esta etapa. El mapa muestra las heladas (0 °C).", "{cultivo}: kay wiñaypaq umbral manam tarikashqatsu. Mapaqa qasakunata (0 °C) rikatsin.", "Leyenda y barra: olluco, oca, madurez o etapas sin corte numérico."),
 
   /* ---------- distintivo sobre la etiqueta del pueblo ---------- */
   "cmapa.pin.riesgo": e("Riesgo para su {cultivo}", "{cultivo}ykipaq peligro", "escena.ts: título del distintivo (alerta)."),

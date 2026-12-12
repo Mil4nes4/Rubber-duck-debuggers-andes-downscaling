@@ -56,7 +56,7 @@ export const TEXTOS_SUBIR = {
   "sub.lluvia.enlace": { es: "Avisos del SENAMHI", qu: "SENAMHI-pa willakuyninkuna", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: enlace a senamhi.gob.pe." },
   "sub.franja.corta": { es: "Franja más favorable: {tramo}", qu: "Mas allin franja: {tramo}", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: franja principal de 2 a 4 horas dentro de la ventana verde." },
   "sub.franja.completa": { es: "Ventana completa de horas verdes: {tramo}.", qu: "Llapan allin horakuna: {tramo}.", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: dato secundario, ventana verde completa del día." },
-  "sub.lluvia.alcance": { es: "En temporada de lluvias suelen formarse tormentas por la tarde: este pronóstico solo mide frío y viento; revise los avisos del SENAMHI.", qu: "Tamya killakunapi chisi hora qipata illapakuna rurakun; kay pronóstico chiri wayrallatan yupan. SENAMHI-pa willakuyninkunata qawariy.", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: alcance junto a la ventana (tormentas no medidas)." },
+  "sub.lluvia.alcance": { es: "La mejor franja se calcula solo con frío y viento. En temporada de lluvias las tormentas suelen formarse por la tarde: si ve nubes grandes, baje antes y revise los avisos del SENAMHI.", qu: "Tamya killakunapi chisi hora qipata illapakuna rurakun; kay pronóstico chiri wayrallatan yupan. SENAMHI-pa willakuyninkunata qawariy.", certeza: "baja", fuente: NUEVA, nota: "Subir.tsx: alcance junto a la ventana (tormentas no medidas)." },
   "sub.pin.inicio":{ es: "Inicio · {desde}", qu: "Qallanan · {desde}", certeza: "baja", fuente: NUEVA, nota: "escena.ts: marca del punto de partida en el mapa." },
 
   /* ---------- Qué llevar ---------- */

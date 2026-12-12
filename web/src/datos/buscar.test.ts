@@ -39,3 +39,15 @@ describe("lugar más cercano", () => {
     expect(zonaDe([-10, -9, -8.9], [-77.2, -77.8])).toEqual({ latMin: -10, latMax: -8.9, lonMin: -77.8, lonMax: -77.2 });
   });
 });
+
+describe("búsqueda por cómo suena", () => {
+  const L = ["Huaraz", "Yungay", "Carhuaz", "Cátac", "Recuay", "Chacas"];
+  it("encuentra con errores comunes de escritura", () => {
+    expect(filtrarLugares(L, "huaras")).toEqual(["Huaraz"]);
+    expect(filtrarLugares(L, "llungai")).toEqual(["Yungay"]);
+    expect(filtrarLugares(L, "katak")).toEqual(["Cátac"]);
+  });
+  it("si hay coincidencia exacta no agrega parecidos", () => {
+    expect(filtrarLugares(L, "hua")).toEqual(["Huaraz", "Carhuaz"]);
+  });
+});

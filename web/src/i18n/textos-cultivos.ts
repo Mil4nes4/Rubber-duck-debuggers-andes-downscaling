@@ -28,7 +28,7 @@ export const TEXTOS_CULTIVOS = {
   "cultivo.etapa.vainas": nueva("Formación de vainas", "Vainakuna wiñan"),
   "cultivo.etapa.madurez": nueva("Madurez", "Puqutsun"),
   "cultivo.daño": nueva("Riesgo de daño para su cultivo. Se esperan {minima} °C y el umbral es {umbral} °C.", "Qasaqa tarpuykita dañayta puediin. {minima} °C kanqa, umbralqa {umbral} °C."),
-  "cultivo.sinRiesgo": nueva("La mínima prevista de {minima} °C queda por encima del umbral de {umbral} °C.", "{minima} °C kanqa, {umbral} °C umbralpiq mas alto."),
+  "cultivo.sinRiesgo": nueva("La mínima prevista ({minima} °C) no llega a {umbral} °C, el frío que daña a este cultivo.", "{minima} °C kanqa, {umbral} °C umbralpiq mas alto."),
   "cultivo.sinUmbral": nueva("Faltan datos para estimar el riesgo de helada en esta etapa.", "Kay wiñaychaw qasapa riesgunta yachanapaq datukuna faltan."),
   "cultivo.sinMinima": nueva("La mínima de la noche no está disponible.", "Paqaspa mínima temperaturanninqa manam kan tsu."),
   "cultivo.nota": nueva("Umbral aproximado de {fuente}. En noches despejadas, la planta puede estar más fría que el aire a 2 m.", "Umbralqa aproximadullam {fuente}piq. Qishan paqaschaw tarpuyqa 2 m wayrapiq mas chiriy kayta puediin."),
